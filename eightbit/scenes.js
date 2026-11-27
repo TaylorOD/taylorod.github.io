@@ -22,12 +22,12 @@ export const scenes = {
   },
   arcade: {
     name: 'last best arcade', subtitle: 'quarters in. real world out.', width: 768, height: 512,
-    spawn: { x: 408, y: 456 }, bounds: [16, 256, 752, 504], grid: 8,
+    spawn: { x: 408, y: 456 }, bounds: [16, 250, 752, 512], grid: 8,
     obstacles: [[60,230,90,52], [30,260,90,62], [5,300,90,62], [490,300,215,62], [630,30,120,450], [145,360,223,72], [335,400,34,92]],
     points: [
       ...[['lilgotchi','meet lilgotchi',240],['snowcrust','play snowcrust',288],['relay','try relay',336],['fight','fight terminal',384],['sweat','mr game and sweat',432],['moonbean','moonbean coffee',480],['reachoutt','reachoutt',528]].map(([id,label,x]) => point(id,label,x,272,`project:${id}`,{hit:[x-22,132,44,128]})),
       point('hidden-cypunk','look beside the pinball',224,328,'find:cypunk',{hit:[213,315,24,32]}),
-      point('poker','poker seater',472,344,'project:poker',{hit:[490,274,138,88]}),
+      point('poker','poker seater',464,344,'project:poker',{hit:[490,274,138,88]}),
       point('pizza','coins and beer',400,480,'coins',{hit:[145,360,224,132]}),
       point('photo','take a photo',480,392,'photo'),
       point('roof','stairs to the rooftop',600,456,'roof',{hit:[628,344,120,136]}),
@@ -36,13 +36,13 @@ export const scenes = {
   },
   cabin: {
     name: 'home base', subtitle: 'a few things beyond the keyboard', width: 768, height: 512,
-    spawn: { x: 384, y: 424 }, bounds: [32,304,736,456], grid: 8,
+    spawn: { x: 384, y: 424 }, bounds: [32,296,736,472], grid: 8,
     obstacles: [[80,336,248,112],[590,304,144,104],[128,304,128,24],[476,304,112,16]],
     points: [
-      point('about','a bit about taylor',640,432,'about',{hit:[590,276,144,132]}),
-      point('pets','visit Scout and your companions',352,328,'pets',{hit:[140,230,120,98]}),
+      point('about','a bit about taylor',640,440,'about',{hit:[590,276,144,132]}),
+      point('pets','visit Scout and your companions',360,328,'pets',{hit:[140,230,120,98]}),
       point('books','on the bookshelf',384,328,'books',{hit:[284,160,176,144]}),
-      point('exit','back to main street',384,432,'room:town',{hit:[324,438,118,74]}),
+      point('exit','back to main street',384,440,'room:town',{hit:[324,438,118,74]}),
     ],
   },
   rooftop: {
@@ -53,7 +53,7 @@ export const scenes = {
   },
 };
 
-export const collisionRadius=scene=>scene===scenes.arcade?16:scene===scenes.cabin?22:7;
+export const collisionRadius=scene=>scene===scenes.arcade?21:scene===scenes.cabin?28:scene===scenes.rooftop?16:9;
 export function isWalkable(scene, x, y, radius = collisionRadius(scene)) {
   const [left, top, right, bottom] = scene.bounds;
   if (x < left + radius || y < top + radius || x > right - radius || y > bottom - radius) return false;

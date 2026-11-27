@@ -1,7 +1,8 @@
+import {characterSizes} from '../character-art.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { humanPose,humanActions,facings,playerLook,frameIndex,drawHuman,gaitFrame,companionScale,characterScale } from '../character-art.js';
-import { scenePalette,applyPalette,pixelGrid } from '../pixel-renderer.js';
+import { applyPalette,pixelGrid } from '../pixel-renderer.js';
 
 test('every human action has four explicit facings and stable idle ground anchors',()=>{
   for(const action of humanActions)for(const direction of facings)for(let frame=0;frame<8;frame++){
@@ -32,14 +33,11 @@ test('contact hands stay on their prop through all action frames',()=>{
   }
 });
 
-test('final pixels are confined to the same 64 colors for every layer',()=>{
-  assert.equal(pixelGrid,1,'the renderer must not discard half the sprite detail');
-  assert.equal(scenePalette.length,64);
-  const allowed=new Set(scenePalette.map(color=>color.join(',')));
+test('source colors and pixel detail survive the renderer unchanged',()=>{
+  assert.equal(pixelGrid,1);
   const data=new Uint8ClampedArray(4096*4);
   for(let i=0;i<data.length;i++)data[i]=(i*71+19)%256;
-  applyPalette(data);
-  for(let i=0;i<data.length;i+=4)assert.ok(allowed.has(Array.from(data.slice(i,i+3)).join(',')));
+  const source=data.slice();applyPalette(data);assert.deepEqual(data,source);
 });
 
 test('walking shoes touch a leg in every direction and frame',()=>{
@@ -67,6 +65,6 @@ test('the planted side foot cancels forward travel during its stance',()=>{
 
 test('companions keep their size relative to adults in every room',()=>{
   for(const room of ['town','arcade','cabin','rooftop'])for(const y of [260,380,480]){
-    assert.ok(Math.abs(companionScale(room,y)/characterScale(room,y)-.75/.7)<.00001);
+    assert.ok(Math.abs(companionScale(room,y)/characterScale(room,y)-.75/characterSizes.town)<.00001);
   }
 });

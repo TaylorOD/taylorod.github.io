@@ -35,7 +35,7 @@ test('shorter visitors keep their stature and sit on the same cabinet seats',()=
 
 test('house seat and crouching feet meet the chair and clear the couch',()=>{
   const typing=interactionPose('cabin',{id:'about'}),petting=interactionPose('cabin',{id:'pets'});
-  assert.equal(typing.y+humanPose('up','type').hip*characterScale('cabin'),344);
+  assert.ok(Math.abs(typing.y+humanPose('up','type').hip*characterScale('cabin')-344)<1e-8);
   assert.ok(petting.x-9*characterScale('cabin')>328,'kneeling feet stay beside the couch');
 });
 

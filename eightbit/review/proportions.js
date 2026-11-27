@@ -1,5 +1,5 @@
 import {loadInterior} from '../interior-view.js';
-import {bodyReference,sceneProfiles,sceneBodyScale,depthFactor,dimensionReport} from '../scale-rules.js';
+import {bodyReference,bodyZoom,sceneProfiles,sceneBodyScale,depthFactor,dimensionReport} from '../scale-rules.js';
 import {landmarks} from '../scale-landmarks.js';
 import {drawHuman,humanPose} from '../character-art.js';
 import {scenes,isWalkable} from '../scenes.js';
@@ -12,11 +12,11 @@ const line=(ctx,x,y,w,color='#f8e7bd')=>{ctx.fillStyle=color;ctx.fillRect(x,y,w,
 const palette=ctx=>{const pixels=ctx.getImageData(0,0,ctx.canvas.width,ctx.canvas.height);applyPalette(pixels.data);ctx.putImageData(pixels,0,0);};
 const setup=id=>{const ctx=$(id).getContext('2d');ctx.imageSmoothingEnabled=false;ctx.fillStyle='#496475';ctx.fillRect(0,0,ctx.canvas.width,ctx.canvas.height);return ctx;};
 const ctx=setup('body');
-for(const [x,label,proportions] of [[145,'Before',{...bodyReference,legUnits:23,torsoUnits:17}],[385,'Corrected',bodyReference]]){
-  drawHuman(ctx,{x,y:240,scale:3,proportions});line(ctx,x-70,60,140);line(ctx,x-70,240,140);line(ctx,x-45,240-proportions.legUnits*3,90,'#e9b865');
+for(const [x,label,proportions] of [[145,'Rejected tall body',{...bodyReference,heightUnits:60,headUnits:20,legUnits:19,torsoUnits:21}],[385,'Original shape',bodyReference]]){
+  drawHuman(ctx,{x,y:240,scale:180/proportions.heightUnits,proportions});line(ctx,x-70,60,140);line(ctx,x-70,240,140);line(ctx,x-45,240-proportions.legUnits*180/proportions.heightUnits,90,'#e9b865');
   text(ctx,label,x-55,275);text(ctx,`legs ${proportions.legUnits} / torso ${proportions.torsoUnits}`,x-100,300);
 }
-for(const [i,direction] of ['left','right','up'].entries()){const x=650+i*145;drawHuman(ctx,{x,y:240,scale:3,direction});text(ctx,direction,x-30,275);}
+for(const [i,direction] of ['left','right','up'].entries()){const x=650+i*145;drawHuman(ctx,{x,y:240,scale:3*bodyZoom,direction});text(ctx,direction,x-30,275);}
 palette(ctx);
 const linked={cabinet:'lilgotchi',stool:'lilgotchi',bar:'pizza',poker:'poker',desk:'about',keyboard:'about',chair:'about',shelf:'books',bed:'pets','rear-guard':'view','front-guard':'photo','arcade-door':'arcade','wilma-door':'wilma','cabin-door':'cabin','shop-door':'runners','bench-seat':'bench',carousel:'carousel'};
 function reach(room,point){
@@ -48,7 +48,7 @@ async function paint(){
   $('projection').textContent=sceneProfiles[room].projection;$('source').replaceChildren(document.createTextNode(item.source?'Reference object: ':'Reference: chosen design target. '));
   if(item.source){const a=document.createElement('a');a.href=item.source;a.textContent='manufacturer dimensions';$('source').append(a);}
   const depth=setup('depth'),samples=room==='arcade'?[[260,360],[374,360],[488,360]]:room==='town'?[[303,420],[430,420],[576,420]]:room==='cabin'?[[328,384],[380,640],[440,384]]:[[280,384],[340,384],[388,384]];
-  samples.forEach(([groundY,groundX],i)=>{const sx=175+i*350,s=sceneBodyScale(room,groundY)*depthFactor(room,groundX,groundY);drawHuman(depth,{x:sx,y:220,scale:s});line(depth,sx-110,220,220);text(depth,`floor ${groundY} / ${(60*s).toFixed(1)} px`,sx-110,250);text(depth,'same 175 cm adult',sx-100,275);});palette(depth);
+  samples.forEach(([groundY,groundX],i)=>{const sx=175+i*350,s=sceneBodyScale(room,groundY)*depthFactor(room,groundX,groundY);drawHuman(depth,{x:sx,y:220,scale:s});line(depth,sx-110,220,220);text(depth,`floor ${groundY} / ${(bodyReference.heightUnits*s).toFixed(1)} px`,sx-110,250);text(depth,'same 175 cm adult',sx-100,275);});palette(depth);
 }
 function selectRoom(id){$('object').replaceChildren(...landmarks.filter(item=>item.room===$('room').value).map(item=>new Option(item.label,item.id)));if(landmarks.some(item=>item.room===$('room').value&&item.id===id))$('object').value=id;paint();}
 $('room').onchange=()=>selectRoom();$('object').onchange=paint;$('show-contact').onchange=paint;
