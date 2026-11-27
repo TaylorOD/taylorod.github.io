@@ -1,8 +1,8 @@
-import {sceneBodyScale} from './scale-rules.js';
+import {sceneBodyScale,seatDrop} from './scale-rules.js';
 import {roofRail} from './scene-fixtures.js';
 // Hand positions are measured on the original furniture, in world pixels.
 const cabinetCenters={lilgotchi:238,snowcrust:289,relay:338,fight:387,sweat:436,moonbean:486,reachoutt:531};
-function cabinetPose(x,stature=1){let y=261;for(let i=0;i<6;i++)y=232+16*sceneBodyScale('arcade',y)*stature;return {x,y,direction:'up',action:'cabinet',hands:[[x-10,197],[x+10,197]]};}
+function cabinetPose(x,stature=1){let y=261;for(let i=0;i<6;i++)y=232+seatDrop*sceneBodyScale('arcade',y)*stature;return {x,y,direction:'up',action:'cabinet',hands:[[x-10,197],[x+10,197]]};}
 export function interactionPose(room,point) {
   if(!point)return null;
   if(room==='arcade'&&cabinetCenters[point.id]) {
@@ -12,8 +12,8 @@ export function interactionPose(room,point) {
   if(room==='arcade'&&point.id==='pizza')return {x:400,y:480,direction:'left',action:'bar',hands:[[370,415],[365,423]]};
   if(room==='arcade'&&point.id==='poker')return {x:472,y:344,direction:'right',action:'poker',hands:[[501,293],[509,287]]};
   if(room==='cabin'&&point.id==='about')return {x:640,y:380,direction:'up',action:'type',hands:[[636,312],[652,315]]};
-  if(room==='cabin'&&point.id==='books')return {x:384,y:328,direction:'up',action:'read',hands:[[357,265],[410,265]]};
-  if(room==='cabin'&&point.id==='pets')return {x:350,y:344,direction:'left',action:'pet',hands:[[298,302],[300,304]]};
+  if(room==='cabin'&&point.id==='books')return {x:384,y:328,direction:'up',action:'read',hands:[[350,265],[418,265]]};
+  if(room==='cabin'&&point.id==='pets')return {x:356,y:344,direction:'left',action:'pet',hands:[[298,302],[300,304]]};
   if(room==='rooftop'&&point.id==='view')return {x:384,y:288,direction:'up',action:'idle'};
   if(point.id==='photo')return {x:point.x,y:point.y,direction:'down',action:'wave'};
   if(room==='town'&&point.id==='bench')return {x:point.x,y:point.y,direction:'up',action:'talk'};

@@ -1,4 +1,4 @@
-import {sceneBodyScale,depthFactor,woodlandDepth} from './scale-rules.js';
+import {bodyZoom,sceneBodyScale,depthFactor,woodlandDepth} from './scale-rules.js';
 import { woodlandTrees } from './woodland.js';
 import { box, polygon } from './art.js';
 
@@ -49,7 +49,7 @@ export function elkMoment(time) {
 }
 
 export function drawScout(ctx, scout, time, sleeping = false) {
-  ctx.save(); ctx.translate(Math.round(scout.x),Math.round(scout.y-(scout.jump||0))); const size=scout.scale??sceneBodyScale('town')*(scout.depth??depthFactor('town',scout.x,scout.y));ctx.scale((scout.direction||1)*size,size);
+  ctx.save(); ctx.translate(Math.round(scout.x),Math.round(scout.y-(scout.jump||0))); const size=scout.scale??sceneBodyScale('town')/bodyZoom*(scout.depth??depthFactor('town',scout.x,scout.y));ctx.scale((scout.direction||1)*size,size);
   const black = '#222d35', white = '#e6e3ce';
   if (sleeping) {
     ctx.scale(.75*.55,.75*.55);
@@ -104,7 +104,7 @@ export function drawSquirrel(ctx, squirrel, time) {
 
 export function scoutActors(ctx, room, time, reduced = false, layout = null) {
   const scout = scoutMoment(reduced ? 45000 : time);
-  if (room === 'cabin' && scout.indoors) return [{ y: 318, draw: () => drawScout(ctx,{ x: 280, y: 318, direction: 1,scale:sceneBodyScale('cabin') },0,true) }];
+  if (room === 'cabin' && scout.indoors) return [{ y: 318, draw: () => drawScout(ctx,{ x: 280, y: 318, direction: 1,scale:sceneBodyScale('cabin')/bodyZoom },0,true) }];
   if (room !== 'town' || scout.indoors) return [];
   const actors = [{ y: scout.y, draw: () => drawScout(ctx,scout,reduced ? 0 : time * 1.6) }];
   if (scout.squirrel) actors.push({ y: scout.squirrel.y, draw: () => drawSquirrel(ctx,scout.squirrel,time) });

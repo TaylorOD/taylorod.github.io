@@ -1,3 +1,4 @@
+import {bodyZoom} from './scale-rules.js';
 import { PixelRenderer, applyPalette } from './pixel-renderer.js';
 import { campusScale } from './campus-life.js';
 import { playerLook, characterScale, companionScale, companionSpacing } from './character-art.js';
@@ -16,6 +17,7 @@ import { paintScene, ambience, person, pet, box, text, screen } from './art.js';
 import { drawTown } from './town-view.js';
 import { projects } from './content.js';
 
+export const poseDuration=400;
 export class World {
   constructor(canvas, { progress, onAction, onRoom, onNearby, onMove, onPosition, onDaylight }) {
     this.canvas = canvas;
@@ -157,10 +159,10 @@ export class World {
   visualActor(time){
     const smooth=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t);};
     if(this.leaving){
-      const t=smooth((time-this.leaving.start)/320),{from,pose}=this.leaving;
+      const t=smooth((time-this.leaving.start)/poseDuration),{from,pose}=this.leaving;
       return {x:from.x+(this.player.x-from.x)*t,y:from.y+(this.player.y-from.y)*t,pose:{...pose,blend:(from.pose?.blend??1)*(1-t)},direction:pose.direction};
     }
-    const pose=this.interaction,t=pose?(this.reduced.matches?1:smooth((time-this.interactionStarted)/320)):0;
+    const pose=this.interaction,t=pose?(this.reduced.matches?1:smooth((time-this.interactionStarted)/poseDuration)):0;
     return {x:this.player.x+((pose?.x??this.player.x)-this.player.x)*t,y:this.player.y+((pose?.y??this.player.y)-this.player.y)*t,pose:pose?{...pose,blend:t}:null,direction:pose?.direction||this.direction};
   }
 
@@ -168,7 +170,7 @@ export class World {
     this.interaction=interactionPose(this.id,point);
     this.direction=this.interaction.direction;
     this.interactionStarted=this.last;
-    this.pendingAction={point,at:this.last+(this.reduced.matches?0:320)};
+    this.pendingAction={point,at:this.last+(this.reduced.matches?0:poseDuration)};
   }
 
   interact() { if (!this.paused && this.nearby) this.goTo(this.nearby.id); }
@@ -185,7 +187,7 @@ export class World {
   tick(time) {
     const elapsed = Math.max(0, Math.min((time - this.last) / 1000, .25)); this.last = time; this.walking = false;
     if (!this.paused && !this.reduced.matches) this.lifeTime += elapsed * 1000;
-    if(!this.paused&&this.leaving&&time-this.leaving.start>=320){
+    if(!this.paused&&this.leaving&&time-this.leaving.start>=poseDuration){
       this.leaving=null;
       if(this.exitStep){const [dx,dy]=this.exitStep;if(isWalkable(this.scene,this.player.x+dx,this.player.y+dy)){this.player.x+=dx;this.player.y+=dy;this.gaitDistance+=Math.hypot(dx,dy)/characterScale(this.id,this.player.y);}this.exitStep=null;}
     }
@@ -205,7 +207,7 @@ export class World {
       const length = Math.hypot(dx, dy);
       if (length) {
         const bodyScale=characterScale(this.id,this.player.y)*(this.id==='town'?campusScale(this.player.x,this.player.y):1);
-        const speed = Math.min(56 * bodyScale * delta, this.path.length ? Math.hypot(this.path[0].x-this.player.x,this.path[0].y-this.player.y) : Infinity), nx = this.player.x + dx / length * speed, ny = this.player.y + dy / length * speed;
+        const speed = Math.min(56 * bodyScale / bodyZoom * delta, this.path.length ? Math.hypot(this.path[0].x-this.player.x,this.path[0].y-this.player.y) : Infinity), nx = this.player.x + dx / length * speed, ny = this.player.y + dy / length * speed;
         const before = { ...this.player };
         if (isWalkable(this.scene, nx, this.player.y)) this.player.x = nx;
         if (isWalkable(this.scene, this.player.x, ny)) this.player.y = ny;
