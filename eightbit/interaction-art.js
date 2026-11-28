@@ -49,6 +49,11 @@ export const furnitureMasks={
 
 export function drawFurnitureFront(ctx,room,actor,image) {
   if(!image||!(image.width||image.naturalWidth))return;
+  // The stool's near rim stays visible below the seated hips, between the knees.
+  if(room==='arcade'&&actor.action==='cabinet'&&(actor.blend??1)>.9){
+    const x=Object.values(cabinetCenters).find(x=>Math.abs(x-actor.x)<2);
+    if(x!==undefined)ctx.drawImage(image,x-12,232,24,5,x-12,232,24,5);
+  }
   for(const mask of furnitureMasks[room]||[]) {
     const xs=mask.polygon.map(p=>p[0]);
     if(actor.y>mask.behind||actor.x<Math.min(...xs)-36||actor.x>Math.max(...xs)+36)continue;

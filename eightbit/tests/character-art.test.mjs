@@ -9,10 +9,20 @@ test('every human action has four explicit facings and stable idle ground anchor
     const pose=humanPose(direction,action,frame);
     assert.equal(pose.direction,direction);assert.equal(pose.action,action);
     assert.ok(pose.hands.flat().every(Number.isFinite));
-    if(action!=='walk')assert.deepEqual(pose.feet.map(p=>p[1]),[0,0]);
+    if(!['walk','cabinet'].includes(action))assert.deepEqual(pose.feet.map(p=>p[1]),[0,0]);
   }
   assert.throws(()=>humanPose('diagonal','idle'));
   assert.throws(()=>humanPose('up','missing'));
+});
+
+test('cabinet players bend their knees and lift their feet onto the stool rest',()=>{
+  for(const direction of facings){
+    const pose=humanPose(direction,'cabinet');
+    assert.ok(pose.seated);
+    assert.deepEqual(pose.feet.map(p=>p[1]),[-5,-5]);
+    assert.ok(pose.feet.every(p=>Math.abs(p[0])===(pose.side?9:4)));
+    assert.ok(pose.feet[0][1]>pose.hip+4,'ankles stay below the bent knees');
+  }
 });
 
 test('side bodies are narrower, sitting bends the body and walking uses discrete frames',()=>{
