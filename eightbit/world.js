@@ -252,14 +252,19 @@ export class World {
       if (greeting || curious) text(ctx, greeting ? '♥' : this.nearby.id === 'snowcrust' || this.nearby.id === 'pizza' ? 'PIZZA?' : '?', this.companion.x, this.companion.y - 40*companionScale(this.id,this.companion.y), 8, '#edc389');
     };
     const visual=this.visualActor(time),playerPose=visual.pose,playerPosition={x:visual.x,y:visual.y};
+    const carrying=this.progress.pizza==='carrying'&&playerPose?.action!=='cabinet';
     const freeStation=resident=>!playerPose||!resident.playing||Math.hypot(regularPose(resident).x-playerPose.x,regularPose(resident).y-playerPose.y)>32;
     const actors = [
       ...hiddenFriends(ctx,this.id,this.progress,this.reduced.matches?0:time),
       ...scoutActors(ctx, this.id, this.interaction?.action==='pet'?0:this.lifeTime, this.interaction?.action==='pet'?false:this.reduced.matches),
       ...(this.id === 'arcade' ? arcadeRegulars.filter(freeStation).map(resident => ({ ...regularPose(resident),look:resident.look, draw: () => drawArcadeRegular(ctx, resident, time, this.reduced.matches || this.paused) })) : []),
       { x:this.companion.x,y: this.companion.y, draw: companion },
-      { ...playerPosition,action:playerPose?.action,hands:playerPose?.blend===1?playerPose.hands:null,look:playerLook, draw: () => person(ctx, playerPosition.x, playerPosition.y, visual.direction, this.walking && !this.reduced.matches, time, this.progress.pizza === 'carrying', characterScale(this.id,playerPosition.y), this.progress.pizza==='carrying'?null:playerPose,this.gaitDistance) },
-      ...this.residents.filter(resident => resident.room === this.id && !resident.hidden && !resident.home && freeStation(resident)).map(resident => ({ x:resident.x,y: resident.y + (resident.seated ? 16 : 0), draw: () => resident.playing && this.id === 'arcade' ? drawArcadeRegular(ctx, resident, time, this.reduced.matches || this.paused) : drawResident(ctx, resident, time, this.reduced.matches, characterScale(this.id,resident.y)) })),
+      { ...playerPosition,action:playerPose?.action,blend:playerPose?.blend,hands:playerPose?.blend===1?playerPose.hands:null,look:playerLook, draw: () => person(ctx, playerPosition.x, playerPosition.y, visual.direction, this.walking && !this.reduced.matches, time, carrying, characterScale(this.id,playerPosition.y), carrying?null:playerPose,this.gaitDistance) },
+      ...this.residents.filter(resident => resident.room === this.id && !resident.hidden && !resident.home && freeStation(resident)).map(resident => {
+        const playing=resident.playing&&this.id==='arcade';
+        const position=playing?regularPose(resident):{x:resident.x,y:resident.y+(resident.seated?16:0)};
+        return {...position,look:resident.look,draw:()=>playing?drawArcadeRegular(ctx,resident,time,this.reduced.matches||this.paused):drawResident(ctx,resident,time,this.reduced.matches,characterScale(this.id,resident.y))};
+      }),
     ];
 
     actors.sort((a, b) => a.y - b.y).forEach(actor => {actor.draw();if(Number.isFinite(actor.x))drawFurnitureFront(ctx,this.id,actor,interiorImage(this.id));});

@@ -25,6 +25,7 @@ export function humanPose(direction='down',action='idle',frame=0,look=playerLook
   if(action==='carry') {hands[0]=[side?face*17:-7,-16];hands[1]=[side?face*22:8,-16];}
   if(action==='wave'||action==='talk'){hands[1]=[side?face*13:width/2+7,shoulder-(frame%2)*2];}
   const feet=[[side?-3:-6,0],[side?3:6,0]];
+  if(action==='cabinet')for(let i=0;i<2;i++)feet[i]=[side?face*9:(i?4:-4),-5];
   if(action==='walk')for(let i=0;i<2;i++){const phase=(frame+i*4)%8;feet[i]=[side?face*strideX[phase]:feet[i][0],-strideLift[phase]+(side?0:strideX[phase]*.35)];}
   return {direction,action,side,face,seated,stride,width,top,shoulder,hip,hands,feet,seat:[0,hip]};
 }
@@ -46,11 +47,11 @@ export function drawHuman(ctx,{x,y,look=playerLook,direction='down',action='idle
   rect(-width/2-2,1,width+4,2,'#203b3d');
   // One continuous knee and ankle model handles standing, sitting and transitions.
   for(let i=0;i<2;i++){
-    const standingFoot=pose.feet[i],seatX=side?face*9:standingFoot[0];
-    const foot=[standingFoot[0]+(seatX-standingFoot[0])*(seated?blend:0),standingFoot[1]];
+    const standingFoot=action==='cabinet'?standing.feet[i]:pose.feet[i],seatX=side?face*9:action==='cabinet'?pose.feet[i][0]:standingFoot[0];
+    const foot=[standingFoot[0]+(seatX-standingFoot[0])*(seated?blend:0),standingFoot[1]+(pose.feet[i][1]-standingFoot[1])*blend];
     const hipPoint=[side?0:(i?6:-6),hip];
     const walkKnee=[(hipPoint[0]+foot[0])*.5+(side&&action==='walk'?face*2:0),(hip+foot[1])*.5];
-    const seatedKnee=[seatX,hip+4];
+    const seatedKnee=[action==='cabinet'&&!side?(i?9:-9):seatX,hip+4];
     const knee=walkKnee.map((v,n)=>v+(seatedKnee[n]-v)*(seated?blend:0));
     const ankle=[foot[0],foot[1]-2],leg=look.shorts?skin:pants;
     pixelLine(rect,hipPoint,knee,leg,5);pixelLine(rect,knee,ankle,leg,5);
@@ -69,7 +70,7 @@ export function drawHuman(ctx,{x,y,look=playerLook,direction='down',action='idle
     }
   }
   if(direction==='up')drawArms();
-  rect(-width/2,shoulder,width,hip-shoulder+2,shirt);
+  rect(-width/2,shoulder,width,hip-shoulder+(action==='cabinet'?2*(1-blend):2),shirt);
   rect(width/2-3,shoulder+3,3,hip-shoulder-1,look.shade||'#496475');
   if(look.hoodie){
     rect(-width/2+1,shoulder+2,6,4,'#b7d8e9');rect(0,shoulder+8,side?5:9,5,'#a4cfe6');
