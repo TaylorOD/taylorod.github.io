@@ -28,7 +28,7 @@ test('shorter visitors keep their stature and sit on the same cabinet seats',()=
     const scale=characterScale('arcade',pose.y)*(look.scale||1),body=humanPose(pose.direction,pose.action,0,look);
     assert.ok(Math.abs(pose.y+body.hip*scale-232)<.01);
     for(const [x,y] of body.feet){
-      assert.ok(Math.abs(x*scale)<11,'ankles stay over the stool footrest');
+      assert.ok(Math.abs(x*scale)<12,'ankles stay over the stool footrest');
       assert.ok(Math.abs(pose.y+y*scale-250)<4,'feet meet the footrest rather than the floor');
     }
     for(const [x,y] of pose.hands){

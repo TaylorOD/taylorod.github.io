@@ -27,7 +27,7 @@ export function regularPose(resident) {
     return cabinetPose(x,resident.look?.scale||1);
   }
   if(resident.playing==='bar')return {x:310,y:460,direction:'right',action:'bar',hands:[[340,415],[344,424]]};
-  if(resident.playing==='poker')return {x:pokerSeats.regular.x,y:seatedY('arcade',pokerSeats.regular.seatY),direction:'down',action:'poker',hands:[[616,270],[633,273]]};
+  if(resident.playing==='poker')return {x:pokerSeats.regular.x,y:seatedY('arcade',pokerSeats.regular.seatY),direction:'down',action:'poker',hands:[[612,260],[641,261]]};
   const first=resident.x>150;
   return first?{x:160,y:270,direction:'left',action:'pinball',hands:[[142,202],[131,212]]}:
     {x:130,y:308,direction:'left',action:'pinball',hands:[[113,250],[102,260]]};
@@ -54,7 +54,7 @@ export function drawFurnitureFront(ctx,room,actor,image) {
   // The stool's near rim stays visible below the seated hips, between the knees.
   if(room==='arcade'&&actor.action==='cabinet'&&(actor.blend??1)>.9){
     const x=Object.values(cabinetCenters).find(x=>Math.abs(x-actor.x)<2);
-    if(x!==undefined)ctx.drawImage(image,x-12,232,24,5,x-12,232,24,5);
+    if(x!==undefined)ctx.drawImage(image,x-5,232,10,3,x-5,232,10,3);
   }
   for(const mask of furnitureMasks[room]||[]) {
     const xs=mask.polygon.map(p=>p[0]);
