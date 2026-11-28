@@ -104,3 +104,11 @@ test('reaching elbows keep both arm segments balanced without a folded wrist',()
     assert.ok(upper<11);
   }
 });
+
+test('the cane hand stays on the handle through every walking frame',()=>{
+  const look={...playerLook,cane:true,width:20,proportions:bodyReference};
+  for(const direction of facings)for(let frame=0;frame<8;frame++){
+    const pose=humanPose(direction,'walk',frame,look);
+    assert.deepEqual(pose.hands[1],[pose.side?pose.face*9:pose.width/2+4,-16]);
+  }
+});
