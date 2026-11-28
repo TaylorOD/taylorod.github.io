@@ -1,6 +1,6 @@
 # 8 bit missoula todos
 
-Updated November 20, 2026.
+Updated November 28, 2026. This records the live version through PR 142. The separate art review drafts are outside this review.
 
 ## Completed work
 
@@ -38,18 +38,22 @@ Updated November 20, 2026.
 | Arcade poses, legs, patio removal and small poker plaque | PRs 127 and 132, with front furniture superseded by the coin counter |
 | Arcade roof matches outside, wildlife stays behind buildings, header icon | PRs 129 through 131 |
 | Spiral stairs to the roof | PR 135, extended through the ceiling in the latest layout followup |
-| Aligned third pinball and coin counter | Latest layout followup, delivery interaction preserved, matching rooftop stair opening |
+| Aligned third pinball and front bar | PRs 140 and 141. Three pinballs against the left wall, front bar runs up from the entrance and turns left, delivery interaction preserved |
+| Final poker layout and arcade activity | PRs 140 and 141. Poker lowered, widened, then moved up and widened again without taller legs. Animated bartender, cabinet players and rotating visitors. Mountain, space and racing pinballs |
+| Remove the central mountain rug | PR 142. Only the central rug removed, poker rug retained |
 | Full day visual review | PR 136 fixes lamps, labels, sky, raft clearance, room sizing and bench pose. See the review below |
 
 ## Verification
 
-1. 50 automated tests pass, including routes, scenery clearance, saved progress, discovery conditions, wildlife phases and reduced motion.
+The list combines earlier checks with the current pass. See the dated review for exactly what was repeated on November 28.
+
+1. 51 automated tests pass on November 28, including routes, scenery clearance, saved progress, discovery conditions, wildlife phases, cabinet visitor activity and reduced motion.
 2. Actual browser checks covered desktop and phone layouts, the arcade, house and rooftop, all four discoveries, hints, companion selection, saved progress after reload and the postcard reward.
 3. The carousel round trip was repeated after the town and movement changes. Both arrival and return to main street passed.
 4. Each change has its own branch and PR with browser screenshots.
 5. Final deployment passed. The live /8-bit-missoula/ page, bookstore link, collection and desktop and phone views were checked after merging.
 
-Phone checks use a Chrome viewport. A physical iPhone touch check has not been performed.
+Phone checks use a browser viewport. A physical iPhone touch check and an audio listening check have not been performed.
 
 ## References
 
@@ -71,13 +75,13 @@ SBG Missoula: https://sbgmissoula.com/
 
 ## latest review
 
-[Full request audit and review limits](docs/missoula-review.md). The latest check repeated the carousel route, house, arcade, stairs in both directions, desktop and phone layouts, and periodic observations across a full day cycle after fixes. Earlier collection and postcard checks above were not all repeated in this pass.
+[Full request audit and review limits](docs/missoula-review.md). The November 28 review covers the approved live version through PR 142. Earlier carousel checks remain historical evidence.
 
-The coin counter is now an L shaped coins and beer bar at the front. The poker table is taller and sits partly behind the staircase. Updated walking areas keep the exit and every cabinet reachable.
+The front coins and beer bar runs up from the entrance and turns left. The poker table is lower and wider, with its final position moved up. The center mountain rug is gone. The smaller rug under poker remains.
 
 Arcade people now share a larger indoor scale so the player, visitors and regulars fit the cabinets, pinball controls and poker seating. Walking clearance is wider, pinball poses and the poker crop were adjusted, and visitor destinations follow the current furniture layout.
 
-Corrected the bar orientation to run up from the entrance and turn left. Lowered and widened the poker table, pushed the three pinballs against the left wall, and moved the regulars and walking areas to match.
+The bar has no lettering and has an animated bartender. Cabinet players and rotating visitors use the current furniture layout. The pinballs against the left wall have mountain, space and racing artwork.
 
 ## arcade games and bar
 
