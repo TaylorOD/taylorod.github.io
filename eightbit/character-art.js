@@ -5,15 +5,17 @@ export const companionScale=(room,y)=>.75*characterScale(room,y)/characterSizes.
 export const companionSpacing=(room,y)=>Math.max(28,32*companionScale(room,y));
 export const facings=['down','left','right','up'];
 export const humanActions=['idle','walk','carry','talk','sit','cabinet','pinball','poker','bar','read','type','wave','pet'];
-export const playerLook={skin:'#d5aa86',hair:'#684c3b',shirt:'#82b5d9',pants:'#253039',shoes:'#ef553e',width:21,bald:true,beard:true,hoodie:true,shorts:true,proportions:playerReference};
+export const playerLook={skin:'#d5aa86',hair:'#684c3b',shirt:'#82b5d9',pants:'#253039',shoes:'#ef553e',width:21,bald:true,beard:true,hoodie:true,proportions:playerReference};
 export const frameIndex=(time,walking=false)=>Math.floor(Math.max(0,time)/(walking?65:300))%(walking?8:4);
-export const gaitFrame=distance=>Math.floor(Math.max(0,distance)/4)%8;
+export const gaitStep=proportions=>proportions.legUnits*3/16;
+export const gaitFrame=(distance,proportions=playerReference)=>Math.floor(Math.max(0,distance)/gaitStep(proportions))%8;
 const strideX=[8,4,0,-4,-8,-4,0,4],strideLift=[0,0,0,0,0,3,5,3];
 
 export function humanPose(direction='down',action='idle',frame=0,look=playerLook,proportions=look.proportions||bodyReference) {
   if(!facings.includes(direction)||!humanActions.includes(action)) throw new Error('Unknown character pose');
   const side=direction==='left'||direction==='right',face=direction==='left'?-1:1;
-  const seated=['sit','poker','type','cabinet','pet'].includes(action),stride=action==='walk'?strideX[frame%8]:0;
+  const strideScale=gaitStep(proportions)/4;
+  const seated=['sit','poker','type','cabinet','pet'].includes(action),stride=action==='walk'?strideX[frame%8]*strideScale:0;
   const width=side?Math.round((look.width||21)*.65):look.width||21;
   const hip=action==='pet'?-8:seated?-seatDrop:-proportions.legUnits;
   const torso=proportions.torsoUnits*(action==='pet'?.6:['type','sit','poker'].includes(action)?.76:action==='cabinet'?.85:1);
@@ -25,9 +27,9 @@ export function humanPose(direction='down',action='idle',frame=0,look=playerLook
   }
   if(action==='carry') {hands[0]=[side?face*17:-7,-16];hands[1]=[side?face*22:8,-16];}
   if(action==='wave'||action==='talk'){hands[1]=[side?face*13:width/2+7,shoulder-(frame%2)*2];}
-  const feet=[[side?-3:-6,0],[side?3:6,0]];
+  const feet=[[side?-1:-6,0],[side?1:6,0]];
   if(action==='cabinet')for(let i=0;i<2;i++)feet[i]=[side?face*9:(i?4:-4),-2];
-  if(action==='walk')for(let i=0;i<2;i++){const phase=(frame+i*4)%8;feet[i]=[side?face*strideX[phase]:feet[i][0],-strideLift[phase]+(side?0:strideX[phase]*.35)];}
+  if(action==='walk')for(let i=0;i<2;i++){const phase=(frame+i*4)%8;feet[i]=[side?face*strideX[phase]*strideScale:feet[i][0],(-strideLift[phase]+(side?0:strideX[phase]*.35))*strideScale];}
   return {direction,action,side,face,seated,stride,width,top,shoulder,hip,hands,feet,seat:[0,hip]};
 }
 
@@ -38,7 +40,7 @@ function pixelLine(rect,from,to,color,width=3){
 }
 
 export function drawHuman(ctx,{x,y,look=playerLook,direction='down',action='idle',scale=1,time=0,contacts=null,carrying=false,gaitDistance=null,proportions=look.proportions||bodyReference,poseBlend=1}) {
-  const pose=humanPose(direction,action,action==='walk'&&gaitDistance!==null?gaitFrame(gaitDistance):frameIndex(time,action==='walk'),look,proportions);
+  const pose=humanPose(direction,action,action==='walk'&&gaitDistance!==null?gaitFrame(gaitDistance,proportions):frameIndex(time,action==='walk'),look,proportions);
   const blend=Math.max(0,Math.min(1,poseBlend)),standing=humanPose(direction,'idle',0,look,proportions);
   for(const key of ['top','shoulder','hip'])pose[key]=standing[key]+(pose[key]-standing[key])*blend;
   const {side,face,seated,width,top,shoulder,hip}=pose;
@@ -50,13 +52,13 @@ export function drawHuman(ctx,{x,y,look=playerLook,direction='down',action='idle
     const standingFoot=action==='cabinet'?standing.feet[i]:pose.feet[i],seatX=side?face*9:action==='cabinet'?pose.feet[i][0]:standingFoot[0];
     const foot=[standingFoot[0]+(seatX-standingFoot[0])*(seated?blend:0),standingFoot[1]+(pose.feet[i][1]-standingFoot[1])*blend];
     const hipPoint=[side?0:(i?6:-6),hip];
-    const walkKnee=[(hipPoint[0]+foot[0])*.5+(side&&action==='walk'?face*2:0),(hip+foot[1])*.5];
+    const walkKnee=[(hipPoint[0]+foot[0])*.5,(hip+foot[1])*.5];
     const seatedKnee=[action==='cabinet'&&!side?(i?9:-9):seatX,hip+4];
     const knee=walkKnee.map((v,n)=>v+(seatedKnee[n]-v)*(seated?blend:0));
     const ankle=[foot[0],foot[1]-2],leg=look.shorts?skin:pants;
     pixelLine(rect,hipPoint,knee,leg,5);pixelLine(rect,knee,ankle,leg,5);
     if(look.shorts)pixelLine(rect,hipPoint,[hipPoint[0]+(knee[0]-hipPoint[0])*.55,hip+(knee[1]-hip)*.55],pants,6);
-    rect(foot[0]-(side&&face<0?5:3),foot[1]-2,8,3,shoes);
+    rect(foot[0]-(side&&face<0?4:2),foot[1]-2,6,3,shoes);
   }
   function drawArms(layer='front'){
     const hands=contacts?contacts.map(([hx,hy])=>[(hx-x)/scale,(hy-y)/scale]):carrying?humanPose(direction,'carry',0,look).hands:pose.hands;
