@@ -1,6 +1,6 @@
 # restore the original character shape
 
-Status: implemented locally on `codex/missoula-chunky-art`. Browser review and fresh screenshots are pending because this chat has no browser connection. This revision has not been pushed or published. The screenshots from PR 151 show the rejected draft.
+Status: browser reviewed on November 28, 2026 on `codex/missoula-chunky-art`. This is a separate draft for visual approval, based on PR 151. The screenshots from PR 151 show the rejected draft. `gallery.html` collects fresh images of this revision.
 
 The original body has a 17 unit head, 13 unit torso and 16 unit legs. The complete 46 unit silhouette is scaled uniformly to fit the established scene dimensions. Parts of the body are not stretched to reach a counter. Added face, limb and shirt shading has been removed, and the palette filter no longer changes the original colors. Every world pixel is retained.
 
@@ -18,6 +18,12 @@ The bartender remains inside the lower L shaped service area. Cabinet seat heigh
 
 All 70 automated tests pass. Model rendering now covers every declared action, facing and sampled frame at all four scene scales. Checks also cover the original body proportions, preservation of source colors, planted walking feet, fixed hand targets, chair and stool height, arm reach, bartender placement, both directions of every route and continuous entry and departure at every destination. All 22 object references remain within their existing tolerances, with uncertain floor anchors still marked provisional.
 
-## remaining visual checks
+## browser review
 
-Inspect the restored shape and colors in the browser, all character sheets, the full cast height comparison, every contact sheet and actual movement between interactions. Check desktop and phone layouts. Save fresh scene exports and screenshots, attach them to a separate draft PR based on PR 151, then inspect the published preview. Do not use the earlier draft screenshots as evidence for this revision.
+Inspected all 44 rendered character sheets, the 892 supported action and direction views, the complete cast comparison, adult furniture comparisons and all 34 settled interaction crops. Reviewed the eight walking frames in all four directions and the house and arcade entry and departure sheets. The fishing rod and raft equipment overlapped their sheet headings or labels, so those cells now leave room above and below the character.
+
+Used the live movement controls for the desk, bookshelf, Scout, cabinet, bar, poker table and roof. Checked the main game and house interaction at a 390 by 844 phone viewport, plus the desktop review at 1280 by 900. These are browser viewport checks, not a physical phone playtest. No browser console errors were observed.
+
+Fresh evidence includes the main page, four complete scenes, postcard, body comparison, full cast, adult furniture and bar comparisons, character sheet, walking frames, contact sheets and phone views. Files are named `evidence/chunky-*.png`. They use the actual game renderer, not separate concept art.
+
+The existing backgrounds remain more textured than the compact sprites. This restores the requested original character art and preserves the established scene artwork. It does not claim console hardware accuracy or treat the measured scale checks as approval of the overall art style. Estimated furniture anchors remain provisional in the ledger. The draft stays unmerged for review.

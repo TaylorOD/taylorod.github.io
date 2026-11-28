@@ -18,7 +18,7 @@ Cabinet and pinball hands align with the controls. The bartender stands inside t
 
 ## validation
 
-Tests cover every route in both directions, each destination from four starting facings, hand reach, counter clearance, staff and customer sides, seat height, foot attachment and every declared model pose. Browser screenshots are required before publishing each review change. The restored art revision still needs its browser review. Phone checks use viewport emulation.
+Tests cover every route in both directions, each destination from four starting facings, hand reach, counter clearance, staff and customer sides, seat height, foot attachment and every declared model pose. Browser screenshots are required before publishing each review change. The restored art revision was visually reviewed on November 28, 2026. The new scene images are collected in `gallery.html`. Phone checks use viewport emulation.
 
 These are review changes. Source colors and one world pixel of detail preserve the original art. They do not reproduce the hardware restrictions of a specific console. Route and geometry tests do not replace looking at movement and occlusion in the browser.
 
