@@ -1,5 +1,5 @@
 import {sceneBodyScale,seatDrop} from './scale-rules.js';
-import {roofRail} from './scene-fixtures.js';
+import {roofRail,pokerSeats,pokerTop,pokerLegs} from './scene-fixtures.js';
 // Hand positions are measured on the original furniture, in world pixels.
 const cabinetCenters={lilgotchi:238,snowcrust:289,relay:338,fight:387,sweat:436,moonbean:486,reachoutt:531};
 function cabinetPose(x,stature=1){let y=261;for(let i=0;i<6;i++)y=232+seatDrop*sceneBodyScale('arcade',y)*stature;return {x,y,direction:'up',action:'cabinet',hands:[[x-10,197],[x+10,197]]};}
@@ -11,7 +11,7 @@ export function interactionPose(room,point) {
     return cabinetPose(x);
   }
   if(room==='arcade'&&point.id==='pizza')return {x:400,y:460,direction:'left',action:'bar',hands:[[370,415],[365,423]]};
-  if(room==='arcade'&&point.id==='poker')return {x:480,y:seatedY('arcade',314),direction:'right',action:'poker',hands:[[501,293],[509,287]]};
+  if(room==='arcade'&&point.id==='poker')return {x:pokerSeats.player.x,y:seatedY('arcade',pokerSeats.player.seatY),direction:'right',action:'poker',hands:[[501,293],[509,287]]};
   if(room==='cabin'&&point.id==='about')return {x:640,y:seatedY('cabin',344),direction:'up',action:'type',hands:[[636,312],[652,315]]};
   if(room==='cabin'&&point.id==='books')return {x:384,y:328,direction:'up',action:'read',hands:[[350,265],[418,265]]};
   if(room==='cabin'&&point.id==='pets')return {x:342,y:336,direction:'left',action:'pet',hands:[[298,302],[300,304]]};
@@ -27,7 +27,7 @@ export function regularPose(resident) {
     return cabinetPose(x,resident.look?.scale||1);
   }
   if(resident.playing==='bar')return {x:310,y:460,direction:'right',action:'bar',hands:[[340,415],[344,424]]};
-  if(resident.playing==='poker')return {x:626,y:seatedY('arcade',280),direction:'down',action:'poker',hands:[[616,270],[633,273]]};
+  if(resident.playing==='poker')return {x:pokerSeats.regular.x,y:seatedY('arcade',pokerSeats.regular.seatY),direction:'down',action:'poker',hands:[[616,270],[633,273]]};
   const first=resident.x>150;
   return first?{x:160,y:270,direction:'left',action:'pinball',hands:[[142,202],[131,212]]}:
     {x:130,y:308,direction:'left',action:'pinball',hands:[[113,250],[102,260]]};
@@ -39,7 +39,8 @@ export const furnitureMasks={
   arcade:[
     {behind:432,polygon:[[145,376],[151,364],[165,360],[335,360],[335,425],[326,432],[149,432]]},
     {behind:490,polygon:[[338,427],[366,427],[366,485],[358,493],[339,486]]},
-    {behind:360,polygon:[[493,282],[505,266],[534,258],[571,254],[616,254],[652,260],[682,274],[694,292],[682,308],[663,353],[507,358],[493,320]]},
+    {behind:360,polygon:pokerTop.map(([x,y])=>[x,y-21])},
+    ...pokerLegs.map(([x,y])=>({behind:y,polygon:[[x-4,y-48],[x+4,y-48],[x+4,y],[x-4,y]]})),
   ],
   cabin:[{behind:448,polygon:[[80,374],[115,381],[320,381],[328,431],[307,448],[84,448]]}],
   rooftop:[{behind:410,polygon:[[48,389],[718,389],[718,405],[48,405]]},
