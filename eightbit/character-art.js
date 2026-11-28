@@ -44,7 +44,6 @@ export function drawHuman(ctx,{x,y,look=playerLook,direction='down',action='idle
   const skin=look.skin,pants=look.pants||'#324354',shoes=look.shoes||'#1f2632',shirt=look.shirt;
   ctx.save();ctx.translate(Math.round(x),Math.round(y));ctx.scale(scale,scale);
   const rect=(a,b,w,h,color)=>{ctx.fillStyle=color;ctx.fillRect(Math.round(a),Math.round(b),Math.round(w),Math.round(h));};
-  rect(-width/2-2,1,width+4,2,'#203b3d');
   // One continuous knee and ankle model handles standing, sitting and transitions.
   for(let i=0;i<2;i++){
     const standingFoot=action==='cabinet'?standing.feet[i]:pose.feet[i],seatX=side?face*9:action==='cabinet'?pose.feet[i][0]:standingFoot[0];

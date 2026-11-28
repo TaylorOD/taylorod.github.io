@@ -70,7 +70,6 @@ export function drawScout(ctx, scout, time, sleeping = false) {
     } else { box(ctx,-8,-18,17,4,white); box(ctx,-2,-12,4,4,black); }
     ctx.restore(); return;
   }
-  box(ctx,-22,-1,49,4,'#203c3f33');
   for (const [x,offset] of [[-15,step],[-7,-step],[11,-step],[18,step]]) {
     box(ctx,x,-12,4,11+offset,white); box(ctx,x-1,-2+offset,6,3,white);
     box(ctx,x+1,-6,1,2,'#6f7775');
