@@ -27,6 +27,7 @@ export function humanPose(direction='down',action='idle',frame=0,look=playerLook
   }
   if(action==='carry') {hands[0]=[side?face*17:-7,-16];hands[1]=[side?face*22:8,-16];}
   if(action==='wave'||action==='talk'){hands[1]=[side?face*13:width/2+7,shoulder-(frame%2)*2];}
+  if(look.cane&&['idle','walk','talk'].includes(action))hands[1]=[side?face*9:width/2+4,-16];
   const feet=[[side?-1:-6,0],[side?1:6,0]];
   if(action==='cabinet')for(let i=0;i<2;i++)feet[i]=[side?face*(i?7:4):(i?6:-6),-2];
   if(action==='walk')for(let i=0;i<2;i++){const phase=(frame+i*4)%8;feet[i]=[side?face*strideX[phase]*strideScale:feet[i][0],(-strideLift[phase]+(side?0:strideX[phase]*.35))*strideScale];}
@@ -109,7 +110,7 @@ export function drawHuman(ctx,{x,y,look=playerLook,direction='down',action='idle
     if(side)rect(face>0?7:-9,top+11,3,3,skin);
   }
   if(look.hat){rect(-10,top-2,20,6,'#daa34d');rect(side?(face>0?-9:-14):-13,top+3,side?24:27,3,'#daa34d');}
-  if(look.cane){const hx=side?face*9:width/2+4;rect(hx,-16,2,18,'#b99c74');rect(hx-3,-17,5,2,'#b99c74');}
+  if(look.cane&&!contacts&&!carrying&&['idle','walk','talk'].includes(action)){const hx=side?face*9:width/2+4;rect(hx,-16,2,18,'#b99c74');rect(hx-3,-17,5,2,'#b99c74');}
   if(carrying||action==='carry'){
     const px=side?(face>0?8:-26):-11,py=-23;
     if(direction!=='up'){rect(px,py,23,9,'#80664a');rect(px+1,py+1,21,6,'#e2bd85');rect(px+3,py+3,17,1,'#b77a54');}
