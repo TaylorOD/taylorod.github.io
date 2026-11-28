@@ -39,6 +39,17 @@ function pixelLine(rect,from,to,color,width=3){
   for(;;){rect(x-1,y-1,width,width,color);if(x===tx&&y===ty)break;const e=2*err;if(e>=dy){err+=dy;x+=sx;}if(e<=dx){err+=dx;y+=sy;}}
 }
 
+// Bend toward the outside of a vertical reach, or below a horizontal reach.
+// Keeping the bend near the midpoint avoids a long forearm and a folded wrist.
+export function reachElbow(start,hand,outward=1){
+  const dx=hand[0]-start[0],dy=hand[1]-start[1],distance=Math.hypot(dx,dy);
+  if(distance<.01)return [...start];
+  let nx=-dy/distance,ny=dx/distance;
+  if(Math.abs(dy)>Math.abs(dx)?nx*outward<0:ny<0){nx=-nx;ny=-ny;}
+  const bend=Math.min(3,distance*.25);
+  return [(start[0]+hand[0])/2+nx*bend,(start[1]+hand[1])/2+ny*bend];
+}
+
 export function drawHuman(ctx,{x,y,look=playerLook,direction='down',action='idle',scale=1,time=0,contacts=null,carrying=false,gaitDistance=null,proportions=look.proportions||bodyReference,poseBlend=1}) {
   const pose=humanPose(direction,action,action==='walk'&&gaitDistance!==null?gaitFrame(gaitDistance,proportions):frameIndex(time,action==='walk'),look,proportions);
   const blend=Math.max(0,Math.min(1,poseBlend)),standing=humanPose(direction,'idle',0,look,proportions);
@@ -63,17 +74,17 @@ export function drawHuman(ctx,{x,y,look=playerLook,direction='down',action='idle
   function drawArms(layer='front'){
     const hands=contacts?contacts.map(([hx,hy])=>[(hx-x)/scale,(hy-y)/scale]):carrying?humanPose(direction,'carry',0,look).hands:pose.hands;
     for(let i=0;i<2;i++){
-      if(side&&!contacts&&!carrying&&(layer==='back'?i!==0:i!==1))continue;
-      const start=[side?face*(i||contacts||carrying?3:-2):(i?-1:1)*(-width/2),shoulder+3];
+      if(side&&(layer==='back'?i!==0:i!==1))continue;
+      const start=[side?face*(i?3:-2):(i?-1:1)*(-width/2),shoulder+3];
       const target=hands[i]||hands[0],idle=standing.hands[i];
       const hand=target.map((v,n)=>idle[n]+(v-idle[n])*blend);
       const freeArm=!contacts&&!carrying&&['idle','walk'].includes(action);
-      const elbow=freeArm?[start[0]+(hand[0]-start[0])*.5, start[1]+(hand[1]-start[1])*.55]:[start[0]+(hand[0]-start[0])*.35,Math.max(start[1]+4,hand[1]+3)];
+      const elbow=freeArm?[start[0]+(hand[0]-start[0])*.5, start[1]+(hand[1]-start[1])*.55]:reachElbow(start,hand,side?face:i?1:-1);
       pixelLine(rect,start,elbow,shirt,4);pixelLine(rect,elbow,hand,skin,3);rect(hand[0]-2,hand[1]-1,4,3,skin);
     }
   }
   if(direction==='up')drawArms();
-  else if(side&&!contacts&&!carrying)drawArms('back');
+  else if(side)drawArms('back');
   rect(-width/2,shoulder,width,hip-shoulder+(action==='cabinet'?2*(1-blend):2),shirt);
   rect(width/2-3,shoulder+3,3,hip-shoulder-1,look.shade||'#496475');
   if(look.hoodie){
