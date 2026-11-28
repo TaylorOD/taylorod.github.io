@@ -13,7 +13,7 @@ export function interactionPose(room,point) {
   if(room==='arcade'&&point.id==='pizza')return {x:400,y:460,direction:'left',action:'bar',hands:[[370,415],[365,423]]};
   if(room==='arcade'&&point.id==='poker')return {x:pokerSeats.player.x,y:seatedY('arcade',pokerSeats.player.seatY),direction:'right',action:'poker',hands:[[501,293],[509,287]]};
   if(room==='cabin'&&point.id==='about')return {x:640,y:seatedY('cabin',344),direction:'up',action:'type',hands:[[636,312],[652,315]]};
-  if(room==='cabin'&&point.id==='books')return {x:384,y:328,direction:'up',action:'read',hands:[[350,265],[418,265]]};
+  if(room==='cabin'&&point.id==='books')return {x:384,y:328,direction:'up',action:'read',hands:[[360,296],[422,249]]};
   if(room==='cabin'&&point.id==='pets')return {x:342,y:336,direction:'left',action:'pet',hands:[[298,302],[300,304]]};
   if(room==='rooftop'&&point.id==='view')return {x:384,y:288,direction:'up',action:'idle'};
   if(point.id==='photo')return {x:point.x,y:point.y,direction:'down',action:'wave'};

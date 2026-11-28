@@ -1,7 +1,7 @@
 import {characterSizes} from '../character-art.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { humanPose,humanActions,facings,playerLook,frameIndex,drawHuman,gaitFrame,gaitStep,companionScale,characterScale } from '../character-art.js';
+import { humanPose,humanActions,facings,playerLook,frameIndex,drawHuman,gaitFrame,gaitStep,companionScale,characterScale,reachElbow } from '../character-art.js';
 import {bodyReference,playerReference} from '../scale-rules.js';
 import { applyPalette,pixelGrid } from '../pixel-renderer.js';
 
@@ -93,5 +93,14 @@ test('walking arms stay attached and keep their length through the side swing',(
 test('companions keep their size relative to adults in every room',()=>{
   for(const room of ['town','arcade','cabin','rooftop'])for(const y of [260,380,480]){
     assert.ok(Math.abs(companionScale(room,y)/characterScale(room,y)-.75/characterSizes.town)<.00001);
+  }
+});
+
+test('reaching elbows keep both arm segments balanced without a folded wrist',()=>{
+  for(const hand of [[0,12],[12,0],[-12,0],[4,-12],[-4,-12],[15,10]]){
+    const elbow=reachElbow([0,0],hand,Math.sign(hand[0])||1);
+    const upper=Math.hypot(...elbow),forearm=Math.hypot(hand[0]-elbow[0],hand[1]-elbow[1]);
+    assert.ok(Math.abs(upper-forearm)<1e-10);
+    assert.ok(upper<11);
   }
 });
