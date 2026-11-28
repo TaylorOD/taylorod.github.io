@@ -51,7 +51,6 @@ export function trailVisitors(time, reduced = false, layout = null) {
 export function jogger(ctx, visitor, time) {
   const stride = Math.sin(time / 95) * 7;
   ctx.save(); ctx.translate(Math.round(visitor.x), visitor.y); ctx.scale(visitor.direction*.8, .8);
-  box(ctx, -12, 0, 25, 3, '#233c3f44');
   const bounce = Math.abs(Math.sin(time / 95)) * 2;
   ctx.translate(0, -bounce);
   for (const [x, swing] of [[-6, stride], [4, -stride]]) {
@@ -70,7 +69,6 @@ export function dog(ctx, visitor, time) {
   const stride = visitor.activity === 'walk' ? Math.sin(time / 140) * 3 : 0;
   ctx.save(); ctx.translate(Math.round(visitor.dogX), visitor.dogY); ctx.scale(visitor.direction * visitor.size*.75, visitor.size*.75);
   if (visitor.long) ctx.scale(1.25,.75);
-  box(ctx, -17, 0, 37, 3, '#233c3f44');
   for (const [x, swing] of [[-12,stride],[-6,-stride],[10,-stride],[15,stride]]) {
     box(ctx, x + swing, -9, 3, 10, visitor.muzzle);
   }

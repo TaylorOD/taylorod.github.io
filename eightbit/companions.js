@@ -16,7 +16,6 @@ export function drawCompanion(ctx, x, y, kind = 'slice', time = 0, asleep = fals
   const frame = poses[pose] || poses.idle1;
   const pixel = 2 * scale;
   ctx.save();
-  ctx.fillStyle = '#192f3644'; ctx.fillRect(Math.round(x - 12 * scale), Math.round(y), 24 * scale, 4 * scale);
   for (let row = 0; row < frame.length; row++) {
     for (let column = 0; column < frame[row].length; column++) {
       const color = palette[frame[row][column]];
