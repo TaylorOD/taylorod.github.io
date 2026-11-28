@@ -1,5 +1,5 @@
 import {loadInterior} from '../interior-view.js';
-import {bodyReference,bodyZoom,sceneProfiles,sceneBodyScale,depthFactor,dimensionReport} from '../scale-rules.js';
+import {bodyReference,playerReference,bodyZoom,sceneProfiles,sceneBodyScale,depthFactor,dimensionReport} from '../scale-rules.js';
 import {landmarks} from '../scale-landmarks.js';
 import {drawHuman,humanPose} from '../character-art.js';
 import {scenes,isWalkable} from '../scenes.js';
@@ -12,7 +12,7 @@ const line=(ctx,x,y,w,color='#f8e7bd')=>{ctx.fillStyle=color;ctx.fillRect(x,y,w,
 const palette=ctx=>{const pixels=ctx.getImageData(0,0,ctx.canvas.width,ctx.canvas.height);applyPalette(pixels.data);ctx.putImageData(pixels,0,0);};
 const setup=id=>{const ctx=$(id).getContext('2d');ctx.imageSmoothingEnabled=false;ctx.fillStyle='#496475';ctx.fillRect(0,0,ctx.canvas.width,ctx.canvas.height);return ctx;};
 const ctx=setup('body');
-for(const [x,label,proportions] of [[145,'Rejected tall body',{...bodyReference,heightUnits:60,headUnits:20,legUnits:19,torsoUnits:21}],[385,'Original shape',bodyReference]]){
+for(const [x,label,proportions] of [[145,'Previous compact',bodyReference],[385,'Taylor revised',playerReference]]){
   drawHuman(ctx,{x,y:240,scale:180/proportions.heightUnits,proportions});line(ctx,x-70,60,140);line(ctx,x-70,240,140);line(ctx,x-45,240-proportions.legUnits*180/proportions.heightUnits,90,'#e9b865');
   text(ctx,label,x-55,275);text(ctx,`legs ${proportions.legUnits} / torso ${proportions.torsoUnits}`,x-100,300);
 }

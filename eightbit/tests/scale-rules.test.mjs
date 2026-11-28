@@ -1,16 +1,18 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {bodyReference,projectHeight,dimensionReport} from '../scale-rules.js';
+import {bodyReference,playerReference,projectHeight,dimensionReport} from '../scale-rules.js';
 import {humanPose,facings,characterScale} from '../character-art.js';
 import {campusScale} from '../campus-life.js';
 import {landmarks} from '../scale-landmarks.js';
 
-test('the original compact body stays fixed in every standing facing',()=>{
+test('Taylor has shorter legs and a longer torso at the same standing height',()=>{
   assert.deepEqual([bodyReference.heightUnits,bodyReference.headUnits,bodyReference.torsoUnits,bodyReference.legUnits],[46,17,13,16]);
+  assert.deepEqual([playerReference.heightUnits,playerReference.headUnits,playerReference.torsoUnits,playerReference.legUnits],[46,17,17,12]);
   for(const direction of facings){
     const pose=humanPose(direction,'idle');
-    assert.equal(pose.top,-46);assert.equal(pose.shoulder,-29);assert.equal(pose.hip,-16);
+    assert.equal(pose.top,-46);assert.equal(pose.shoulder,-29);assert.equal(pose.hip,-12);
     assert.deepEqual(pose.feet.map(p=>p[1]),[0,0]);
+    assert.equal(humanPose(direction,'idle',0,{}).hip,-16,'neighbor bodies are unchanged');
   }
 });
 

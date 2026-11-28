@@ -1,16 +1,16 @@
-import {bodyReference,bodyZoom,seatDrop,sceneProfiles,sceneBodyScale} from './scale-rules.js';
+import {bodyReference,playerReference,bodyZoom,seatDrop,sceneProfiles,sceneBodyScale} from './scale-rules.js';
 export const characterSizes=Object.fromEntries(Object.entries(sceneProfiles).map(([room,profile])=>[room,profile.scale*bodyZoom]));
 export const characterScale=sceneBodyScale;
 export const companionScale=(room,y)=>.75*characterScale(room,y)/characterSizes.town;
 export const companionSpacing=(room,y)=>Math.max(28,32*companionScale(room,y));
 export const facings=['down','left','right','up'];
 export const humanActions=['idle','walk','carry','talk','sit','cabinet','pinball','poker','bar','read','type','wave','pet'];
-export const playerLook={skin:'#d5aa86',hair:'#684c3b',shirt:'#82b5d9',pants:'#253039',shoes:'#ef553e',width:21,bald:true,beard:true,hoodie:true,shorts:true};
+export const playerLook={skin:'#d5aa86',hair:'#684c3b',shirt:'#82b5d9',pants:'#253039',shoes:'#ef553e',width:21,bald:true,beard:true,hoodie:true,shorts:true,proportions:playerReference};
 export const frameIndex=(time,walking=false)=>Math.floor(Math.max(0,time)/(walking?65:300))%(walking?8:4);
 export const gaitFrame=distance=>Math.floor(Math.max(0,distance)/4)%8;
 const strideX=[8,4,0,-4,-8,-4,0,4],strideLift=[0,0,0,0,0,3,5,3];
 
-export function humanPose(direction='down',action='idle',frame=0,look=playerLook,proportions=bodyReference) {
+export function humanPose(direction='down',action='idle',frame=0,look=playerLook,proportions=look.proportions||bodyReference) {
   if(!facings.includes(direction)||!humanActions.includes(action)) throw new Error('Unknown character pose');
   const side=direction==='left'||direction==='right',face=direction==='left'?-1:1;
   const seated=['sit','poker','type','cabinet','pet'].includes(action),stride=action==='walk'?strideX[frame%8]:0;
@@ -18,7 +18,8 @@ export function humanPose(direction='down',action='idle',frame=0,look=playerLook
   const hip=action==='pet'?-8:seated?-seatDrop:-proportions.legUnits;
   const torso=proportions.torsoUnits*(action==='pet'?.6:['type','sit','poker'].includes(action)?.76:action==='cabinet'?.85:1);
   const shoulder=hip-Math.round(torso),top=shoulder-proportions.headUnits;
-  const hands=side?[[face*(4+stride),shoulder+15-Math.abs(stride)/3],[face*(4-stride),shoulder+15-Math.abs(stride)/3]]:[[-width/2-2,shoulder+15+stride],[width/2+2,shoulder+15-stride]];
+  const swing=stride*.55,armDrop=Math.sqrt(12*12-swing*swing);
+  const hands=side?[[face*(-2-swing),shoulder+3+armDrop],[face*(3+swing),shoulder+3+armDrop]]:[[-width/2-1,shoulder+15+stride*.2],[width/2+1,shoulder+15-stride*.2]];
   if(['cabinet','pinball','read','type','poker','bar','pet'].includes(action)) {
     hands[0]=[side?face*16:-7,shoulder+8];hands[1]=[side?face*18:8,shoulder+8];
   }
@@ -36,7 +37,7 @@ function pixelLine(rect,from,to,color,width=3){
   for(;;){rect(x-1,y-1,width,width,color);if(x===tx&&y===ty)break;const e=2*err;if(e>=dy){err+=dy;x+=sx;}if(e<=dx){err+=dx;y+=sy;}}
 }
 
-export function drawHuman(ctx,{x,y,look=playerLook,direction='down',action='idle',scale=1,time=0,contacts=null,carrying=false,gaitDistance=null,proportions=bodyReference,poseBlend=1}) {
+export function drawHuman(ctx,{x,y,look=playerLook,direction='down',action='idle',scale=1,time=0,contacts=null,carrying=false,gaitDistance=null,proportions=look.proportions||bodyReference,poseBlend=1}) {
   const pose=humanPose(direction,action,action==='walk'&&gaitDistance!==null?gaitFrame(gaitDistance):frameIndex(time,action==='walk'),look,proportions);
   const blend=Math.max(0,Math.min(1,poseBlend)),standing=humanPose(direction,'idle',0,look,proportions);
   for(const key of ['top','shoulder','hip'])pose[key]=standing[key]+(pose[key]-standing[key])*blend;
@@ -57,18 +58,20 @@ export function drawHuman(ctx,{x,y,look=playerLook,direction='down',action='idle
     if(look.shorts)pixelLine(rect,hipPoint,[hipPoint[0]+(knee[0]-hipPoint[0])*.55,hip+(knee[1]-hip)*.55],pants,6);
     rect(foot[0]-(side&&face<0?5:3),foot[1]-2,8,3,shoes);
   }
-  function drawArms(){
+  function drawArms(layer='front'){
     const hands=contacts?contacts.map(([hx,hy])=>[(hx-x)/scale,(hy-y)/scale]):carrying?humanPose(direction,'carry',0,look).hands:pose.hands;
     for(let i=0;i<2;i++){
-      if(side&&i===0&&!contacts&&!carrying)continue;
-      const start=[side?face*3:(i?-1:1)*(-width/2),shoulder+3];
+      if(side&&!contacts&&!carrying&&(layer==='back'?i!==0:i!==1))continue;
+      const start=[side?face*(i||contacts||carrying?3:-2):(i?-1:1)*(-width/2),shoulder+3];
       const target=hands[i]||hands[0],idle=standing.hands[i];
       const hand=target.map((v,n)=>idle[n]+(v-idle[n])*blend);
-      const elbow=[start[0]+(hand[0]-start[0])*.35,Math.max(start[1]+4,hand[1]+3)];
+      const freeArm=!contacts&&!carrying&&['idle','walk'].includes(action);
+      const elbow=freeArm?[start[0]+(hand[0]-start[0])*.5, start[1]+(hand[1]-start[1])*.55]:[start[0]+(hand[0]-start[0])*.35,Math.max(start[1]+4,hand[1]+3)];
       pixelLine(rect,start,elbow,shirt,4);pixelLine(rect,elbow,hand,skin,3);rect(hand[0]-2,hand[1]-1,4,3,skin);
     }
   }
   if(direction==='up')drawArms();
+  else if(side&&!contacts&&!carrying)drawArms('back');
   rect(-width/2,shoulder,width,hip-shoulder+(action==='cabinet'?2*(1-blend):2),shirt);
   rect(width/2-3,shoulder+3,3,hip-shoulder-1,look.shade||'#496475');
   if(look.hoodie){
