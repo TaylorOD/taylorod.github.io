@@ -17,7 +17,7 @@ import { paintScene, ambience, person, pet, box, text, screen } from './art.js';
 import { drawTown } from './town-view.js';
 import { projects } from './content.js';
 
-export const poseDuration=400;
+export const poseDuration=450;
 export class World {
   constructor(canvas, { progress, onAction, onRoom, onNearby, onMove, onPosition, onDaylight }) {
     this.canvas = canvas;

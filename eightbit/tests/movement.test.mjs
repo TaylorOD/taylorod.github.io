@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { World } from '../world.js';
+import { World,poseDuration } from '../world.js';
 
 test('click travel reaches a cabinet and triggers its action once', () => {
   const previous = Object.fromEntries(['matchMedia', 'ResizeObserver', 'document', 'window', 'requestAnimationFrame'].map(key => [key, globalThis[key]]));
@@ -23,7 +23,7 @@ test('click travel reaches a cabinet and triggers its action once', () => {
     assert.deepEqual(world.player, { x: 240, y: 272 });
     world.walk('arrowdown', true); world.walk('arrowdown', false);
     assert.equal(world.player.y,272,'leaving a seat does not snap the feet');
-    time+=416;world.tick(time);
+    time+=poseDuration+16;world.tick(time);
     assert.equal(world.player.y,280,'a quick tap is preserved after standing up');
     world.player.y = 272;
     const outdoorTime = world.lifeTime, gaitDistance=world.gaitDistance;

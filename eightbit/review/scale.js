@@ -17,13 +17,13 @@ line(people,1012,240-60*2.6,90);label(people,'175 cm',1018,76);label(people,'des
 const furniture=setup('furniture'),ground=290,adult=180;
 const prop=(sx,sy,sw,sh,x,height)=>furniture.drawImage(image,sx,sy,sw,sh,x,ground-height,sw/sh*height,height);
 drawHuman(furniture,{x:70,y:ground,scale:adult/bodyReference.heightUnits});
-prop(214,132,50,114,120,114/108*adult);label(furniture,'Rear cabinet',22,330);
+prop(214,132,50,114,120,114/(bodyReference.heightUnits*characterScale('arcade',260))*adult);label(furniture,'Rear cabinet',22,330);
 drawHuman(furniture,{x:410,y:ground,scale:adult/bodyReference.heightUnits});
 prop(335,415,34,77,455,77/(bodyReference.heightUnits*characterScale('arcade',480))*adult);label(furniture,'Front counter',350,330);
 drawHuman(furniture,{x:740,y:ground,scale:adult/bodyReference.heightUnits,action:'cabinet',direction:'right'});
 line(furniture,690,ground-seatDrop*adult/bodyReference.heightUnits,125);label(furniture,'Seat meets hips',670,330);
 line(furniture,20,ground,1080);
-const rows=[['Town',bodyReference.heightUnits*characterScale('town',576),'Adult bodies stay consistent beside doors and neighbors'],['Arcade cabinets',108,'Hips and stool top meet at 232'],['Arcade bar',bodyReference.heightUnits*characterScale('arcade',480),'Same scale for customer and bartender'],['House',bodyReference.heightUnits*characterScale('cabin',432),'Hands fixed to the keyboard'],['Roof',75,'Same body model with the roof scene scale']];
+const rows=[['Town',bodyReference.heightUnits*characterScale('town',576),'Adult bodies stay consistent beside doors and neighbors'],['Arcade cabinets',bodyReference.heightUnits*characterScale('arcade',260),'Hips and stool top meet at 232'],['Arcade bar',bodyReference.heightUnits*characterScale('arcade',460),'Same scale for customer and bartender'],['House',bodyReference.heightUnits*characterScale('cabin',432),'Hands fixed to the keyboard'],['Roof',bodyReference.heightUnits*characterScale('rooftop'),'Same body model with the roof scene scale']];
 $('measurements').replaceChildren(...rows.map(([room,height,contact])=>{const row=document.createElement('tr');for(const value of [room,`${height.toFixed(1)} world pixels`,contact]){const cell=document.createElement('td');cell.textContent=value;row.append(cell);}return row;}));
 const bar=setup('bar');bar.save();bar.scale(1.5,1.5);bar.translate(-90,-330);bar.drawImage(image,0,0,768,512);
 const bartender={...regularPose(arcadeRegulars.find(r=>r.playing==='bar')),look:looks[0]},customer={...interactionPose('arcade',{id:'pizza'}),look:playerLook};

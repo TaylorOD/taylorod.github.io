@@ -5,8 +5,8 @@ export const bodyZoom=60/bodyReference.heightUnits;
 export const seatDrop=16/bodyZoom;
 export const sceneProfiles=Object.freeze({
   town:{scale:.7,projection:'Street level uses one scale. Campus and house paths recede continuously toward their doors.'},
-  arcade:{scale:1.75,back:{y:260,scale:1.8},front:{y:488,scale:2.1},projection:'Scale increases between the rear cabinets and the front counter.'},
-  cabin:{scale:2.25,projection:'One room scale. Floor depth is separate from vertical furniture height.'},
+  arcade:{scale:1.4,back:{y:260,scale:1.4},front:{y:488,scale:1.6},projection:'Adults are 84 pixels at the rear and 96 at the front. The closer room view uses twice the street scale, with a small depth increase.'},
+  cabin:{scale:1.75,projection:'Adults are 105 pixels tall. The whole compact body scales together in this closer room view.'},
   rooftop:{scale:1.25,projection:'One roof scale. Distant buildings are scenery, not the roof floor plane.'},
 });
 export const woodlandDepth=.55;

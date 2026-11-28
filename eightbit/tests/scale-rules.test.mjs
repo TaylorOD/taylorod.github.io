@@ -22,11 +22,22 @@ test('physical height projection agrees with rendered adults through room and ca
   }
 });
 
-test('every scene reference fits while uncertain anchors remain provisional',()=>{
-  for(const item of landmarks){assert.notEqual(dimensionReport(item).status,'mismatch',item.id);assert.notEqual(dimensionReport(item).status,'unmeasured',item.id);}
+test('the ledger exposes painted furniture mismatches at the smaller indoor scale',()=>{
+  for(const item of landmarks){
+    const report=dimensionReport(item);
+    assert.notEqual(report.status,'unmeasured',item.id);
+    if(['arcade','cabin'].includes(item.room))assert.equal(report.status,'mismatch',item.id);
+    else assert.notEqual(report.status,'mismatch',item.id);
+  }
   assert.equal(dimensionReport({...landmarks[0],confidence:'unknown'}).status,'unmeasured');
-  assert.equal(dimensionReport(landmarks.find(item=>item.id==='keyboard')).status,'provisional');
-  assert.equal(dimensionReport(landmarks.find(item=>item.id==='desk')).status,'within range');
+  assert.equal(dimensionReport(landmarks.find(item=>item.id==='bench-seat')).status,'provisional');
+});
+
+test('interior adults retain compact proportions without the previous enlargement',()=>{
+  const town=46*characterScale('town'),rear=46*characterScale('arcade',260),front=46*characterScale('arcade',488),house=46*characterScale('cabin');
+  assert.equal(town,42);
+  assert.ok(rear/town<=2&&front/town<=2.3&&house/town<=2.5);
+  assert.ok(front>rear,'the front of the arcade still has depth');
 });
 
 test('the house path changes scale continuously and meets its door reference',()=>{
