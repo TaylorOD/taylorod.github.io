@@ -1,7 +1,8 @@
 import {characterSizes} from '../character-art.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { humanPose,humanActions,facings,playerLook,frameIndex,drawHuman,gaitFrame,companionScale,characterScale } from '../character-art.js';
+import { humanPose,humanActions,facings,playerLook,frameIndex,drawHuman,gaitFrame,gaitStep,companionScale,characterScale } from '../character-art.js';
+import {bodyReference,playerReference} from '../scale-rules.js';
 import { applyPalette,pixelGrid } from '../pixel-renderer.js';
 
 test('every human action has four explicit facings and stable idle ground anchors',()=>{
@@ -56,21 +57,22 @@ test('walking shoes touch a leg in every direction and frame',()=>{
     const ctx={save(){},restore(){},translate(){},scale(){},fillRect(x,y,w,h){rectangles.push({x,y,w,h,color:this.fillStyle});}};
     drawHuman(ctx,{x:0,y:0,direction,action:'walk',time});
     for(const shoe of rectangles.filter(r=>r.color===playerLook.shoes)){
-      assert.ok(rectangles.some(leg=>leg.color===playerLook.skin&&leg.y<shoe.y&&leg.y+leg.h>=shoe.y&&leg.x<shoe.x+shoe.w&&leg.x+leg.w>shoe.x),`${direction} at ${time}`);
+      assert.ok(rectangles.some(leg=>leg.color===playerLook.pants&&leg.y<shoe.y&&leg.y+leg.h>=shoe.y&&leg.x<shoe.x+shoe.w&&leg.x+leg.w>shoe.x),`${direction} at ${time}`);
     }
   }
 });
 
 test('the planted side foot cancels forward travel during its stance',()=>{
-  for(const direction of ['left','right']){
+  for(const proportions of [bodyReference,playerReference])for(const direction of ['left','right']){
     const sign=direction==='left'?-1:1;
+    const step=gaitStep(proportions);
     for(let frame=0;frame<5;frame++){
-      const pose=humanPose(direction,'walk',gaitFrame(frame*4));
-      assert.equal(frame*4*sign+pose.feet[0][0],8*sign);
+      const pose=humanPose(direction,'walk',gaitFrame(frame*step,proportions),playerLook,proportions);
+      assert.equal(frame*step*sign+pose.feet[0][0],step*2*sign);
       assert.equal(pose.feet[0][1],0);
     }
   }
-  assert.equal(gaitFrame(32),0);
+  assert.equal(gaitFrame(gaitStep(playerReference)*8),0);
 });
 
 test('walking arms stay attached and keep their length through the side swing',()=>{
