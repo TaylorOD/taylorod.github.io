@@ -1,5 +1,6 @@
 // Total stature is a scene reference, not a claim about Taylor's real height.
 export const bodyReference=Object.freeze({heightCm:175,heightUnits:46,headUnits:17,torsoUnits:13,legUnits:16,maxReachUnits:18.4});
+export const playerReference=Object.freeze({...bodyReference,torsoUnits:17,legUnits:12});
 // Scale the complete original silhouette. Never lengthen individual body parts.
 export const bodyZoom=60/bodyReference.heightUnits;
 export const seatDrop=16/bodyZoom;

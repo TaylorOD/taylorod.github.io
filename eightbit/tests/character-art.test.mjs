@@ -73,6 +73,21 @@ test('the planted side foot cancels forward travel during its stance',()=>{
   assert.equal(gaitFrame(32),0);
 });
 
+test('walking arms stay attached and keep their length through the side swing',()=>{
+  for(const direction of ['left','right'])for(let frame=0;frame<8;frame++){
+    const pose=humanPose(direction,'walk',frame);
+    for(const [i,hand] of pose.hands.entries()){
+      const shoulder=[pose.face*(i?3:-2),pose.shoulder+3];
+      assert.ok(Math.abs(Math.hypot(hand[0]-shoulder[0],hand[1]-shoulder[1])-12)<.001);
+      assert.ok(hand[1]>pose.shoulder+13,'walking hands stay below the chest');
+    }
+  }
+  for(const direction of ['up','down'])for(let frame=0;frame<8;frame++){
+    const pose=humanPose(direction,'walk',frame);
+    assert.ok(pose.hands.every(hand=>hand[1]>=pose.shoulder+13&&hand[1]<=pose.shoulder+17));
+  }
+});
+
 test('companions keep their size relative to adults in every room',()=>{
   for(const room of ['town','arcade','cabin','rooftop'])for(const y of [260,380,480]){
     assert.ok(Math.abs(companionScale(room,y)/characterScale(room,y)-.75/characterSizes.town)<.00001);
