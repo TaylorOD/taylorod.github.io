@@ -25,7 +25,7 @@ export function humanPose(direction='down',action='idle',frame=0,look=playerLook
   if(action==='carry') {hands[0]=[side?face*17:-7,-16];hands[1]=[side?face*22:8,-16];}
   if(action==='wave'||action==='talk'){hands[1]=[side?face*13:width/2+7,shoulder-(frame%2)*2];}
   const feet=[[side?-3:-6,0],[side?3:6,0]];
-  if(action==='cabinet')for(let i=0;i<2;i++)feet[i]=[side?face*9:(i?4:-4),-5];
+  if(action==='cabinet')for(let i=0;i<2;i++)feet[i]=[side?face*9:(i?4:-4),-2];
   if(action==='walk')for(let i=0;i<2;i++){const phase=(frame+i*4)%8;feet[i]=[side?face*strideX[phase]:feet[i][0],-strideLift[phase]+(side?0:strideX[phase]*.35)];}
   return {direction,action,side,face,seated,stride,width,top,shoulder,hip,hands,feet,seat:[0,hip]};
 }

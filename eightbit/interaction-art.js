@@ -3,17 +3,18 @@ import {roofRail} from './scene-fixtures.js';
 // Hand positions are measured on the original furniture, in world pixels.
 const cabinetCenters={lilgotchi:238,snowcrust:289,relay:338,fight:387,sweat:436,moonbean:486,reachoutt:531};
 function cabinetPose(x,stature=1){let y=261;for(let i=0;i<6;i++)y=232+seatDrop*sceneBodyScale('arcade',y)*stature;return {x,y,direction:'up',action:'cabinet',hands:[[x-10,197],[x+10,197]]};}
+function seatedY(room,seat){let y=seat;for(let i=0;i<6;i++)y=seat+seatDrop*sceneBodyScale(room,y);return y;}
 export function interactionPose(room,point) {
   if(!point)return null;
   if(room==='arcade'&&cabinetCenters[point.id]) {
     const x=cabinetCenters[point.id];
     return cabinetPose(x);
   }
-  if(room==='arcade'&&point.id==='pizza')return {x:400,y:480,direction:'left',action:'bar',hands:[[370,415],[365,423]]};
-  if(room==='arcade'&&point.id==='poker')return {x:472,y:344,direction:'right',action:'poker',hands:[[501,293],[509,287]]};
-  if(room==='cabin'&&point.id==='about')return {x:640,y:380,direction:'up',action:'type',hands:[[636,312],[652,315]]};
+  if(room==='arcade'&&point.id==='pizza')return {x:400,y:460,direction:'left',action:'bar',hands:[[370,415],[365,423]]};
+  if(room==='arcade'&&point.id==='poker')return {x:480,y:seatedY('arcade',314),direction:'right',action:'poker',hands:[[501,293],[509,287]]};
+  if(room==='cabin'&&point.id==='about')return {x:640,y:seatedY('cabin',344),direction:'up',action:'type',hands:[[636,312],[652,315]]};
   if(room==='cabin'&&point.id==='books')return {x:384,y:328,direction:'up',action:'read',hands:[[350,265],[418,265]]};
-  if(room==='cabin'&&point.id==='pets')return {x:356,y:344,direction:'left',action:'pet',hands:[[298,302],[300,304]]};
+  if(room==='cabin'&&point.id==='pets')return {x:342,y:336,direction:'left',action:'pet',hands:[[298,302],[300,304]]};
   if(room==='rooftop'&&point.id==='view')return {x:384,y:288,direction:'up',action:'idle'};
   if(point.id==='photo')return {x:point.x,y:point.y,direction:'down',action:'wave'};
   if(room==='town'&&point.id==='bench')return {x:point.x,y:point.y,direction:'up',action:'talk'};
@@ -25,8 +26,8 @@ export function regularPose(resident) {
     const x=Object.values(cabinetCenters).reduce((best,x)=>Math.abs(x-resident.x)<Math.abs(best-resident.x)?x:best,238);
     return cabinetPose(x,resident.look?.scale||1);
   }
-  if(resident.playing==='bar')return {x:304,y:480,direction:'right',action:'bar',hands:[[340,415],[344,424]]};
-  if(resident.playing==='poker')return {x:626,y:310,direction:'down',action:'poker',hands:[[616,270],[633,273]]};
+  if(resident.playing==='bar')return {x:310,y:460,direction:'right',action:'bar',hands:[[340,415],[344,424]]};
+  if(resident.playing==='poker')return {x:626,y:seatedY('arcade',280),direction:'down',action:'poker',hands:[[616,270],[633,273]]};
   const first=resident.x>150;
   return first?{x:160,y:270,direction:'left',action:'pinball',hands:[[142,202],[131,212]]}:
     {x:130,y:308,direction:'left',action:'pinball',hands:[[113,250],[102,260]]};

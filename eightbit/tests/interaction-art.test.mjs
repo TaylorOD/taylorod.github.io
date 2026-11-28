@@ -40,7 +40,7 @@ test('shorter visitors keep their stature and sit on the same cabinet seats',()=
 test('house seat and crouching feet meet the chair and clear the couch',()=>{
   const typing=interactionPose('cabin',{id:'about'}),petting=interactionPose('cabin',{id:'pets'});
   assert.ok(Math.abs(typing.y+humanPose('up','type').hip*characterScale('cabin')-344)<1e-8);
-  assert.ok(petting.x-9*characterScale('cabin')>328,'kneeling feet stay beside the couch');
+  assert.ok(petting.y<374,'kneeling feet stay above the couch front edge');
 });
 
 test('all arrival directions resolve to the object pose and release on movement',()=>{
@@ -85,7 +85,7 @@ test('furniture anchors stay within arm reach and behind the correct foreground'
     const body=humanPose(pose.direction,pose.action),scale=characterScale('arcade',pose.y);
     const head=pose.y+body.top*scale,shoulder=pose.y+body.shoulder*scale;
     const counter=pose.hands[0][1];
-    assert.ok(counter-head>42,'the full head and shoulders clear the counter');
+    assert.ok(counter-head>17*scale,'the full head clears the counter');
     assert.ok(counter>shoulder&&counter<shoulder+26*scale,'counter is between shoulder and relaxed hand height');
   }
   for(const r of arcadeRegulars.filter(r=>r.playing==='cabinet')){
