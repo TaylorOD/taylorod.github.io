@@ -21,7 +21,7 @@ test('cabinet players bend their knees and lift their feet onto the stool rest',
     const pose=humanPose(direction,'cabinet');
     assert.ok(pose.seated);
     assert.deepEqual(pose.feet.map(p=>p[1]),[-2,-2]);
-    assert.ok(pose.feet.every(p=>Math.abs(p[0])===(pose.side?9:4)));
+    assert.deepEqual(pose.feet.map(p=>Math.abs(p[0])),pose.side?[4,7]:[6,6]);
     assert.ok(pose.feet[0][1]>pose.hip+4,'ankles stay below the bent knees');
   }
 });

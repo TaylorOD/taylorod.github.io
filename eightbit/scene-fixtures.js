@@ -1,7 +1,7 @@
 // Scene geometry stays in world pixels so the background and foreground masks agree.
 export const roofRail = {left:48,right:718,top:356,floor:403,posts:[48,132,218,304,389,476,562,648,718]};
 export const pokerTop = [[493,296],[509,281],[544,274],[595,271],[645,276],[677,288],[696,305],[693,319],[669,331],[626,340],[552,340],[516,330],[493,316]];
-export const pokerSeats={player:{x:480,seatY:314,floorY:340},regular:{x:626,seatY:258,floorY:282}};
+export const pokerSeats={player:{x:480,seatY:314,floorY:338},regular:{x:626,seatY:244,floorY:266}};
 export const pokerLegs=[[510,329],[548,348],[641,348],[681,329]];
 const polygon=(ctx,points,color)=>{ctx.beginPath();points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();if(color){ctx.fillStyle=color;ctx.fill();}};
 function copyShape(ctx,image,points,dy=0,dx=0){ctx.save();polygon(ctx,points.map(([x,y])=>[x+dx,y+dy]));ctx.clip();ctx.drawImage(image,dx,dy,768,512);ctx.restore();}
