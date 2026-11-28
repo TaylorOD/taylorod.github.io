@@ -6,6 +6,7 @@ import { interactionPose,regularPose,furnitureMasks } from '../interaction-art.j
 import { facings,humanPose,characterScale } from '../character-art.js';
 import { bodyReference } from '../scale-rules.js';
 import { arcadeRegulars,looks } from '../residents.js';
+import {pokerSeats} from '../scene-fixtures.js';
 
 test('every interaction is reachable both ways with clearance along the entire route',()=>{
   for(const [room,scene] of Object.entries(scenes))for(const point of scene.points)for(const [from,to] of [[scene.spawn,point],[point,scene.spawn]]) {
@@ -43,6 +44,16 @@ test('house seat and crouching feet meet the chair and clear the couch',()=>{
   assert.ok(petting.y<374,'kneeling feet stay above the couch front edge');
 });
 
+test('both poker players sit on their chair seats with feet at the chair floor',()=>{
+  const regular=arcadeRegulars.find(resident=>resident.playing==='poker');
+  for(const [seat,pose,look] of [[pokerSeats.player,interactionPose('arcade',{id:'poker'}),undefined],[pokerSeats.regular,regularPose(regular),regular.look]]){
+    const body=humanPose(pose.direction,pose.action,0,look),scale=characterScale('arcade',pose.y);
+    assert.equal(pose.x,seat.x);
+    assert.ok(Math.abs(pose.y+body.hip*scale-seat.seatY)<.01);
+    assert.ok(Math.abs(pose.y-seat.floorY)<4,'shoes meet the chair floor');
+  }
+});
+
 test('all arrival directions resolve to the object pose and release on movement',()=>{
   const keys=['matchMedia','ResizeObserver','document','window','requestAnimationFrame'];
   const previous=Object.fromEntries(keys.map(key=>[key,globalThis[key]]));
@@ -68,9 +79,9 @@ test('all arrival directions resolve to the object pose and release on movement'
 
 test('furniture anchors stay within arm reach and behind the correct foreground',()=>{
   const poses=Object.entries(scenes).flatMap(([room,scene])=>scene.points.map(point=>[room,interactionPose(room,point)]));
-  poses.push(...arcadeRegulars.map(resident=>['arcade',regularPose(resident)]));
-  for(const [room,pose] of poses){
-    const body=humanPose(pose.direction,pose.action),scale=characterScale(room,pose.y);
+  poses.push(...arcadeRegulars.map(resident=>['arcade',regularPose(resident),resident.look]));
+  for(const [room,pose,look] of poses){
+    const body=humanPose(pose.direction,pose.action,0,look),scale=characterScale(room,pose.y)*(look?.scale||1);
     for(const [x,y] of pose.hands||[]){
       const shoulder=[pose.x+(body.side?body.face*3:Math.sign(x-pose.x)*body.width/2)*scale,pose.y+(body.shoulder+3)*scale];
       assert.ok(Math.hypot(x-shoulder[0],y-shoulder[1])<=bodyReference.maxReachUnits*scale,`${room} ${pose.action} arm reach`);

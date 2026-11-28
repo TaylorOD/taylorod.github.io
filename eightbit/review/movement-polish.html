@@ -3,4 +3,9 @@
 <main><h1>Character shape and movement</h1><nav><a href="./?scene=arcade">Try movement</a><a href="sheets.html">All character sheets</a><a href="contacts.html">Interaction checks</a><a href="gallery.html">Scene images</a></nav>
 <h2>Your body proportions</h2><p>Your legs are shorter and your torso is longer. Four pixels move from the legs to the torso. Your total height, head size and room scale stay the same. Each pair below shows the previous body followed by the revised body.</p><div class="scroll"><canvas id="shape" width="1200" height="230" aria-label="Taylor before and after in all four directions"></canvas></div>
 <h2>Walking</h2><p>Arms swing a shorter distance with stable length. The far arm passes behind the torso in side views. The strip shows all eight frames in each direction. The moving view below uses the same character renderer.</p><header><label>Character <select id="character"></select></label><button id="animate">Pause</button></header><canvas id="motion" width="1000" height="190" aria-label="Animated walking in four directions"></canvas><div class="scroll"><canvas id="walk" width="1200" height="760" aria-label="Every walking frame in all four directions"></canvas></div>
-<p>The flat shadow bars have been removed from people, companions, dogs and bikes.</p></main><script type="module" src="movement-polish.js"></script></html>
+<p>The flat shadow bars have been removed from people, companions, dogs and bikes.</p>
+<h2>Poker seating</h2><p>The chairs now meet the seated hips. The table only covers the parts of the body actually behind its top and legs. The person across the table sits high enough to reach the felt.</p>
+<p><a href="./?scene=arcade&amp;point=poker">Try walking to and from poker</a></p>
+<figure><img src="evidence/poker-before.png" alt="Previous poker seats with the near chair offset from the player"><figcaption>Before the seating correction</figcaption></figure>
+<figure><img src="evidence/poker-after.png" alt="Both players sitting on their aligned poker chairs"><figcaption>Revised seating in the actual game renderer</figcaption></figure>
+</main><script type="module" src="movement-polish.js"></script></html>
