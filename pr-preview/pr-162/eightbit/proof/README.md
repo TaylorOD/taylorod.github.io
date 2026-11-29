@@ -26,10 +26,11 @@ Rae is a second person built from the exact same blocks with different colors, c
 6. Objects own their data. Each prop in `objects` holds its collision, and each of its stations holds an approach spot, wait spot, seat or standing anchor, hand targets and seat collision. The drawing, the walking, the sim and the tests all read the same record.
 7. Layers. Things are drawn by the y of their feet. A prop a person sits in splits into a surface layer drawn before the person and a front layer drawn after, so hips sit on the stool and knees go under the table without patches.
 8. Hands. A pose draws in two parts. The body sorts by the feet. Hands resting on a surface sort with that surface, so the bar hides a customer's legs but not the hands on its top. No hand is ever drawn twice.
-9. Angles. The pinball machines sit at an angle like the painted ones. Their shapes come from one turned box, filled on whole pixels. The player uses a three quarter back view, the one pose that is not a straight facing.
+9. Angles. The pinball machines sit at an angle like the painted ones. Each face is texture mapped on whole pixels from art drawn in the machine's own coordinates, so bumpers stay round on the floor and every machine gets its own theme: a racer, a cosmic one and a Montana trout one. Static parts are drawn once and cached, only the lights and the ball redraw. The player uses a three quarter back view, the one pose that is not a straight facing.
 10. Stairs. Each tread is a wedge at its own angle round the pole. Far treads draw behind the pole and near ones in front, so a climber passes behind and in front of it.
 11. Occupancy. A station is reserved when someone heads for it. Anyone else goes to its wait spot and faces it until it frees up. Nobody is hidden to make room. Staff stations are only for staff.
-12. Text. Signs use a 3 by 5 pixel font on the same grid. I is one pixel wide and M, W and & are wider, so full names fit and read.
+12. Variety. Every cabinet in `props.js` has its own top, side art, control layout, coin door lights and animated screen, so the row reads as seven different machines.
+13. Text. Signs use a 3 by 5 pixel font on the same grid. I is one pixel wide and M, W and & are wider, so full names fit and read.
 
 ## what the proof shows
 
