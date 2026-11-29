@@ -1,6 +1,6 @@
 import { box } from './people.js';
 import { fill } from './room.js';
-import { scoutSleeping, scoutAwake, scoutFront, scoutBack } from './dog.js';
+import { scoutSleeping, scoutAwake, scoutFront, scoutBack, scoutWalking, scoutPlayBow, scoutBall } from './dog.js';
 
 // The house on the same native grid as the arcade: 384 by 256, shown at 2x in the game.
 // The layout follows the painted house piece for piece: the A frame with the big window and
@@ -427,16 +427,26 @@ export function houseLayers(frame, time, life) {
     { y: 200, draw: tower },
     { y: 206, draw: basket },
   ];
-  const scout = scoutAt(life?.lifeTime ?? 0);
-  if (scout.home) {
-    const petted = life?.people?.some(p => p.station?.id === 'dog-bed' && ['lowering', 'using'].includes(p.state));
-    const k = Math.floor(time / 160);
-    layers.push({ y: scout.walking ? scout.y : bed.y, actor: true, draw: ctx => {
-      // the way between the bed and the door is mostly toward or away from the camera
-      if (scout.walking) (scout.f > 0 ? scoutFront : scoutBack)(ctx, Math.round(scout.x), Math.round(scout.y), k);
-      else if (petted) scoutAwake(ctx, scout.x, scout.y - 2, 1, k);
-      else scoutSleeping(ctx, scout.x, scout.y - 2, 1, Math.floor(time / 900) % 2);
+  // Scout and her ball come from the house's own Scout, who keeps the town's day.
+  const scout = life?.scout, ball = life?.ball, k = Math.floor(time / 160);
+  if (ball && !ball.held) layers.push({ y: ball.y, actor: true, draw: ctx => scoutBall(ctx, Math.round(ball.x), Math.round(ball.y), ball.roll ? Math.floor(time / 70) : 0) });
+  if (scout && !scout.hidden) {
+    const x = Math.round(scout.x), y = Math.round(scout.y), onSeat = scout.where === 'seat' || scout.hop;
+    // on the chair she sorts just in front of it; on the bed between the bed and its front rim
+    const sortY = onSeat ? 162.2 : scout.where === 'bed' && scout.mode !== 'walk' ? bed.y : y;
+    layers.push({ y: sortY, actor: true, draw: ctx => {
+      const moving = ['walk', 'run', 'carry'].includes(scout.mode) && scout.route.length;
+      if (moving) {
+        const fk = Math.floor(time / (scout.mode === 'run' ? 80 : 120));
+        if (scout.dir === 'down') scoutFront(ctx, x, y, fk);
+        else if (scout.dir === 'up') scoutBack(ctx, x, y, fk);
+        else scoutWalking(ctx, x, y, scout.f, fk);
+        if (life.ball.held && scout.dir !== 'up') scoutBall(ctx, scout.dir === 'down' ? x : x + scout.f * 16, scout.dir === 'down' ? y - 11 : y - 12, 0);
+      } else if (scout.mode === 'bow') scoutPlayBow(ctx, x, y, scout.f, k);
+      else if (scout.mode === 'awake') scoutAwake(ctx, bed.x, bed.y - 2, 1, k);
+      else if (scout.where === 'bed') scoutSleeping(ctx, bed.x, bed.y - 2, 1, Math.floor(time / 900) % 2);
+      else if (scout.where === 'seat') scoutSleeping(ctx, x, y, 1, Math.floor(time / 900) % 2);
+      else scoutWalking(ctx, x, y, scout.f, 0);
     } });
-  }
-  return layers;
+  }  return layers;
 }

@@ -168,6 +168,7 @@ export class World {
     if (this.life.busy) { this.queued = point; return; }
     this.life.cancel();
     if (Math.hypot(point.x - this.player.x, point.y - this.player.y) < 22) { this.arrive(point); return; }
+    this.life.heading?.(point);
     this.path = findPath(this.routeScene(point), this.player, point); this.destination = this.path.length ? point : null; this.target = this.path.at(-1);
   }
 
