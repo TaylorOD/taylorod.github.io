@@ -22,14 +22,25 @@ function say(actor, text, time) { actor.log.unshift(`${time.toFixed(1)}s ${text}
 
 function face(dx, dy) { return Math.abs(dx) > Math.abs(dy) ? dx > 0 ? 'right' : 'left' : dy > 0 ? 'down' : 'up'; }
 
+// People standing still count as small obstacles when someone else plans a route,
+// so a walker goes round a person who is waiting or playing instead of through them.
+let crowd = [];
+export function setCrowd(list) { crowd = list; }
+const settled = new Set(['waiting', 'using', 'turn', 'lowering', 'rising', 'idle']);
 function routeTo(actor, target) {
+  actor.goal = target; actor.replan = .5;
+  const people = crowd.filter(o => o !== actor && settled.has(o.state) && Math.hypot(o.x - target.x, o.y - target.y) > 18 && Math.hypot(o.x - actor.x, o.y - actor.y) > 18)
+    .map(o => [o.x - 10, o.y - 5, 20, 10]);
   // The grid search ends on the nearest cell, so finish on the exact spot.
-  actor.route = findSmoothPath(scene, actor, target);
+  actor.route = findSmoothPath(people.length ? { ...scene, obstacles: [...scene.obstacles, ...people] } : scene, actor, target);
   const end = actor.route.at(-1) || actor;
   if (Math.hypot(target.x - end.x, target.y - end.y) > .01) actor.route.push({ x: target.x, y: target.y });
 }
 
 function walk(actor, delta) {
+  // Re-plan twice a second so a walker reacts to people who stopped after the route was made.
+  actor.replan -= delta;
+  if (actor.replan <= 0 && actor.goal && actor.route.length > 1) routeTo(actor, actor.goal);
   let budget = speed * delta;
   while (budget > 0 && actor.route.length) {
     const t = actor.route[0], dx = t.x - actor.x, dy = t.y - actor.y, d = Math.hypot(dx, dy);
@@ -79,7 +90,8 @@ export function update(actor, stationsById, delta, time) {
     case 'waiting': {
       const s = stationsById.get(next.station);
       actor.direction = s.wait.facing;
-      if (!s.occupant) claim(actor, s, time, `${s.id} opened up`);
+      // Hold until the last person has walked clear, so nobody walks through them.
+      if (!s.occupant && time >= (s.clearAt || 0)) claim(actor, s, time, `${s.id} opened up`);
       return;
     }
     case 'toStation': if (walk(actor, delta)) { actor.state = 'turn'; actor.timer = beats.turn; actor.direction = actor.station.facing; } return;
@@ -124,7 +136,7 @@ export function update(actor, stationsById, delta, time) {
 }
 
 function finish(actor, time) {
-  actor.sortY = null; actor.station.occupant = null; say(actor, `freed ${actor.station.id}`, time);
+  actor.sortY = null; actor.station.occupant = null; actor.station.clearAt = time + .9; say(actor, `freed ${actor.station.id}`, time);
   actor.station = null; actor.plan.shift(); actor.state = 'idle'; actor.timer = .3;
 }
 

@@ -1,6 +1,6 @@
 import { room, roomLayers, paintRoom, objects, fixtures, stations } from './room.js';
 import { looks, drawPose, standing } from './people.js';
-import { createStations, createActor, update, poseOf, hiddenStates } from './sim.js';
+import { createStations, createActor, update, poseOf, hiddenStates, setCrowd } from './sim.js';
 import { person } from '../art.js';
 import { pixelText } from './font.js';
 
@@ -68,6 +68,7 @@ function status() {
 
 function step(delta) {
   clock += delta;
+  setCrowd(actors);
   for (const a of actors) update(a, stationsById, delta, clock);
   if (actors.filter(a => !a.loop).every(a => a.state === 'gone')) {
     actors.restartAt ??= clock + 1.5;

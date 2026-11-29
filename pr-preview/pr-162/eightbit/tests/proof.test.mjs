@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { person } from '../art.js';
 import { looks, standing, drawPose } from '../proof/people.js';
 import { stations, room, objects, projects, marqueeInner, textWidth } from '../proof/room.js';
-import { scene, createStations, createActor, update } from '../proof/sim.js';
+import { scene, createStations, createActor, update, setCrowd } from '../proof/sim.js';
 import { isWalkable, findSmoothPath } from '../scenes.js';
 
 // A canvas stand in that records every filled pixel with its color.
@@ -98,4 +98,21 @@ test('Sam stays inside the lower part of the L shaped bar, and Taylor comes back
     assert.ok(sam.x < bar.side.x && sam.y > bar.counter.front, `Sam left the bar at ${sam.x.toFixed(1)},${sam.y.toFixed(1)}`);
   }
   for (const state of ['climbing', 'upstairs', 'gone']) assert.ok(seen.has(state), state);
+});
+test('people walk around each other instead of through each other', () => {
+  const byId = createStations();
+  const actors = [
+    createActor('taylor', looks.taylor, [{ station: 'stool-relay', time: 14 }, { station: 'poker-seat', time: 7 }, { station: 'pinball-1', time: 5 }, { station: 'stairs-up', time: 3 }, { do: 'exit' }], .2),
+    createActor('rae', looks.rae, [{ station: 'pinball-1', time: 5 }, { station: 'stool-relay', time: 7 }, { station: 'bar-front', time: 6 }, { station: 'stool-moonbean', time: 4 }, { do: 'exit' }], 1.4),
+  ];
+  const hidden = new Set(['outside', 'gone', 'upstairs']);
+  setCrowd(actors);
+  for (let t = 0; t < 90; t += 1 / 60) {
+    for (const a of actors) update(a, byId, 1 / 60, t);
+    const [a, b] = actors;
+    if (hidden.has(a.state) || hidden.has(b.state)) continue;
+    assert.ok(!(Math.abs(a.x - b.x) < 14 && Math.abs(a.y - b.y) < 6), `Taylor and Rae overlap at ${t.toFixed(2)}s`);
+  }
+  setCrowd([]);
+  assert.ok(actors.every(a => a.state === 'gone'));
 });
