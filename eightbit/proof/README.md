@@ -22,7 +22,7 @@ Rae is a second person built from the exact same blocks with different colors, c
 2. Flat color. Three tones per material, light, base and dark, listed in `tones` in `room.js`. No gradients, no transparency, no painted textures.
 3. Projection. Floor y is screen y. Height lifts straight up one pixel per pixel. Real depth is drawn at half size. A table 26 pixels deep on screen is about as deep as it is wide in the world.
 4. People stay one size. A person is 46 pixels tall everywhere in this room. Props are sized to that person, never the other way round. Body proportions are never changed to make a contact work.
-5. Sizes against the person. Cabinet 58 tall and 34 wide, spaced 36 apart so two seated people fit side by side. Stool seat 8. Chair seat 7. Poker table top 20. Bar counter 22. Pinball rail 18.
+5. Sizes against the person. Cabinet 58 tall and 34 wide, spaced 36 apart so two seated people fit side by side and a strip of wall shows between marquees. Stool seat 8. Chair seat 7. Poker table top 20. Bar counter 22. Pinball rail 18.
 6. Objects own their data. Each prop in `objects` holds its collision, and each of its stations holds an approach spot, wait spot, seat or standing anchor, hand targets and seat collision. The drawing, the walking, the sim and the tests all read the same record.
 7. Layers. Things are drawn by the y of their feet. A prop a person sits in splits into a surface layer drawn before the person and a front layer drawn after, so hips sit on the stool and knees go under the table without patches.
 8. Hands. A pose draws in two parts. The body sorts by the feet. Hands resting on a surface sort with that surface, so the bar hides a customer's legs but not the hands on its top. No hand is ever drawn twice.
