@@ -253,29 +253,65 @@ function chairBack(ctx, x, y) {
   box(ctx, x - 5, y - 29, 10, 9, tones.trim[1]); box(ctx, x - 3, y - 27, 6, 5, tones.gold[2]);
 }
 
+// The poker table is a true oval: a gold rim, felt with a betting line, chips at every seat,
+// community cards in the middle, and a curved apron on gold tipped legs.
+const ovalHalf = (rx, ry, dy) => rx * Math.sqrt(Math.max(0, 1 - (dy / ry) ** 2));
+function oval(ctx, cx, cy, rx, ry, color) {
+  for (let y = Math.floor(cy - ry); y < cy + ry; y++) {
+    const h = ovalHalf(rx, ry, y + .5 - cy), l = Math.round(cx - h), r = Math.round(cx + h);
+    if (r > l) box(ctx, l, y, r - l, 1, typeof color === 'function' ? color(y) : color);
+  }
+}
+function ovalLine(ctx, cx, cy, rx, ry, color) {
+  const top = Math.floor(cy - ry), bottom = Math.ceil(cy + ry) - 1;
+  for (let y = top; y <= bottom; y++) {
+    const h = ovalHalf(rx, ry, y + .5 - cy), l = Math.round(cx - h), r = Math.round(cx + h) - 1;
+    if (y === top || y === bottom) box(ctx, l, y, r - l + 1, 1, color);
+    else { box(ctx, l, y, 1, 1, color); box(ctx, r, y, 1, 1, color); }
+  }
+}
+const chip = { red: '#c8453d', white: '#f2f0e6', gold: '#e3ac4f', blue: '#3a6fb0' };
+const chipSide = { '#c8453d': '#98322c', '#f2f0e6': '#c9c4b0', '#e3ac4f': '#b07a2e', '#3a6fb0': '#2a4f80' };
+// One pixel per chip, shaded on the right like a short cylinder, with a shadow on the felt.
+function chips(ctx, x, y, colors) {
+  box(ctx, x, y + 1, 4, 1, tones.felt[2]);
+  colors.forEach((c, i) => { box(ctx, x, y - i, 4, 1, c); box(ctx, x + 3, y - i, 1, 1, chipSide[c]); });
+}
+function card(ctx, x, y, face) {
+  if (face) { box(ctx, x, y, 4, 6, tones.cream[0]); box(ctx, x, y + 5, 4, 1, tones.cream[2]); box(ctx, x + 1, y + 2, 2, 2, face); }
+  else { box(ctx, x, y, 4, 6, '#2f5a9a'); box(ctx, x + 1, y + 1, 2, 4, '#5b86c4'); box(ctx, x, y + 5, 4, 1, '#1f3d6a'); }
+}
+export function pokerTop(o) { return { cx: o.x, cy: o.y - o.height, rx: o.w / 2, ry: o.d / 2 }; }
 function pokerSurface(ctx, o, frame) {
-  const top = o.y - o.d / 2 - o.height, left = o.x - o.w / 2;
-  for (let row = 0; row < o.d; row++) {
-    const inset = row < 2 ? 3 - row : row > o.d - 3 ? row - (o.d - 4) : 0;
-    box(ctx, left + inset, top + row, o.w - inset * 2, 1, tones.gold[row < 2 ? 0 : 1]);
-  }
-  for (let row = 2; row < o.d - 2; row++) {
-    const inset = row < 4 ? 5 - row : row > o.d - 5 ? row - (o.d - 6) : 2;
-    box(ctx, left + inset, top + row, o.w - inset * 2, 1, row < 5 ? tones.felt[0] : tones.felt[1]);
-  }
-  for (let i = 0; i < 3; i++) { box(ctx, o.x - 7 + i * 6, top + 7, 5, 6, tones.cream[1]); box(ctx, o.x - 5 + i * 6, top + 9, 1, 2, '#c8453d'); }
-  for (const [dx, dy, c] of [[-20, 6, '#f2f0e6'], [-17, 12, '#c8453d'], [18, 7, '#f2f0e6'], [21, 12, '#e3ac4f'], [14, 13, '#c8453d']]) {
-    box(ctx, o.x + dx, top + dy, 3, 2, c); box(ctx, o.x + dx, top + dy + 2, 3, 1, tones.felt[2]);
-  }
-  if (frame % 4 === 0) box(ctx, o.x - 22, top + 9, 4, 1, '#f2f0e6');
+  const { cx, cy, rx, ry } = pokerTop(o);
+  oval(ctx, cx, cy, rx, ry, y => y < cy - ry + 2 ? tones.gold[0] : tones.gold[1]);
+  oval(ctx, cx, cy, rx - 3, ry - 2, y => y < cy - 4 ? tones.felt[0] : tones.felt[1]);
+  ovalLine(ctx, cx, cy, rx - 11, ry - 5, '#8cc48f');
+  // five community cards, two still face down
+  ['#c8453d', '#1f2632', '#c8453d', null, null].forEach((face, i) => card(ctx, cx - 12 + i * 5, cy - 3, face));
+  // chips at each seat and the pot
+  chips(ctx, cx - 20, cy - 5, [chip.red, chip.red, chip.white]); chips(ctx, cx - 15, cy - 5, [chip.white, chip.white]);
+  chips(ctx, cx + 16, cy - 5, [chip.gold, chip.gold, chip.red]); chips(ctx, cx + 11, cy - 5, [chip.blue]);
+  chips(ctx, cx - 26, cy + 4, [chip.red, chip.white, chip.red]);
+  chips(ctx, cx + 27, cy + 2, [chip.gold, chip.gold]); chips(ctx, cx + 27, cy + 6, [chip.white]);
+  chips(ctx, cx - 2, cy + 7, [chip.red, chip.red, chip.white, chip.white]); chips(ctx, cx + 3, cy + 7, [chip.gold, chip.blue, chip.gold]);
+  // dealer button and Taylor's own two cards under the hand
+  box(ctx, cx + 22, cy - 9, 4, 2, chip.white); box(ctx, cx + 23, cy - 9, 2, 1, frame % 8 < 4 ? tones.metal[2] : '#ffffff');
+  card(ctx, cx - 34, cy - 3, null); card(ctx, cx - 31, cy - 2, null);
 }
 function pokerSkirt(ctx, o) {
-  const bottom = o.y + o.d / 2 - o.height, left = o.x - o.w / 2;
-  box(ctx, left + 3, bottom, o.w - 6, 7, tones.wood[1]); box(ctx, left + 3, bottom + 6, o.w - 6, 1, tones.wood[2]);
-  box(ctx, left + 1, bottom - 8, 3, 10, tones.wood[1]); box(ctx, left + o.w - 4, bottom - 8, 3, 10, tones.wood[2]);
-  box(ctx, o.x - 26, bottom, 52, 7, tones.gold[2]); box(ctx, o.x - 25, bottom, 50, 6, tones.gold[1]); pixelText(ctx, 'POKER SEATER', o.x, bottom + 1, tones.metal[2]);
-  box(ctx, o.x - 4, bottom + 7, 8, o.height - 9, tones.wood[2]);
-  box(ctx, o.x - 10, o.y + o.d / 2 - 2, 20, 2, tones.wood[2]);
+  const { cx, cy, rx, ry } = pokerTop(o);
+  const near = x => Math.round(cy + ovalHalf(ry, rx, x + .5 - cx));
+  // legs first, then the curved apron over their tops
+  for (const lx of [cx - 30, cx + 28]) {
+    box(ctx, lx, near(lx) + 2, 3, o.y + 8 - near(lx) - 2, tones.wood[2]); box(ctx, lx, near(lx) + 2, 1, o.y + 8 - near(lx) - 2, tones.wood[1]);
+    box(ctx, lx - 1, o.y + 7, 5, 2, tones.gold[1]);
+  }
+  for (let x = Math.round(cx - rx) + 1; x < cx + rx - 1; x++) {
+    const y = near(x);
+    box(ctx, x, y, 1, 1, tones.gold[2]); box(ctx, x, y + 1, 1, 3, tones.wood[1]); box(ctx, x, y + 4, 1, 1, tones.wood[2]);
+  }
+  box(ctx, cx - 26, cy + ry, 52, 7, tones.gold[2]); box(ctx, cx - 25, cy + ry, 50, 6, tones.gold[1]); pixelText(ctx, 'POKER SEATER', cx, cy + ry + 1, tones.metal[2]);
 }
 
 // Static background: wall, floor and decoration that nobody walks behind.
