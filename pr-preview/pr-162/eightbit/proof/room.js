@@ -27,10 +27,10 @@ export const projects = [
   { id: 'relay', lines: ['RELAY'], name: 'relay', body: ['#f2b452', '#e39a2e', '#b67520'], screen: 'net' },
   { id: 'fight', lines: ['FIGHT', 'TERMINAL'], name: 'fight terminal', body: ['#de6a5c', '#c8453d', '#98322c'], screen: 'fight' },
   { id: 'sweat', lines: ['GAME &', 'SWEAT'], name: 'mr game and sweat', body: ['#a9ad55', '#8a8f3c', '#676b2b'], screen: 'heart' },
-  { id: 'moonbean', lines: ['MOONBEAN'], name: 'moonbean coffee', body: ['#5b6cb0', '#3a4a8a', '#2a376a'], screen: 'moon' },
+  { id: 'moonbean', lines: ['MOON', 'BEAN'], name: 'moonbean coffee', body: ['#5b6cb0', '#3a4a8a', '#2a376a'], screen: 'moon' },
   { id: 'reachoutt', lines: ['REACH', 'OUTT'], name: 'reachoutt', body: ['#4fae7a', '#2f8a5a', '#226845'], screen: 'wave' },
 ];
-export const marqueeInner = 33;
+export const marqueeInner = 32;
 
 // Pinball machines sit at an angle like the painted ones. A point on a machine is
 // (u along its length from the backbox, v across its width, h height), turned 59 degrees on the floor.
@@ -79,14 +79,14 @@ export const objects = [
     };
   }),
   {
-    id: 'poker', kind: 'poker', x: 280, y: 178, w: 80, d: 26, height: 20,
-    collision: [240, 165, 80, 26],
+    id: 'poker', kind: 'poker', x: 268, y: 178, w: 80, d: 26, height: 20,
+    collision: [228, 165, 80, 26],
     stations: [{
       id: 'poker-seat', pose: 'seatSide', enter: 'seat', seat: 7, surface: 20, facing: 'right',
-      approach: { x: 234, y: 200 }, anchor: { x: 234, y: 178 },
-      wait: { x: 212, y: 212, facing: 'up' },
-      hands: [{ x: 246, y: 178 - 21 }],
-      collision: [225, 172, 14, 8],
+      approach: { x: 222, y: 200 }, anchor: { x: 222, y: 178 },
+      wait: { x: 200, y: 212, facing: 'up' },
+      hands: [{ x: 234, y: 178 - 21 }],
+      collision: [213, 172, 14, 8],
     }],
   },
   {
@@ -168,9 +168,9 @@ function cabinet(ctx, o, frame) {
   box(ctx, x + 13, y - 54, 4, 54, d);                                 // right side face
   box(ctx, x - 17, y - 58, 30, 58, b);                                // body
   box(ctx, x - 17, y - 58, 1, 58, l);
-  // marquee, one pixel wider than the cabinet on each side
-  box(ctx, x - 18, y - 59, 36, 14, tones.metal[2]); box(ctx, x - 17, y - 58, marqueeInner + 1, 12, '#1b1d27');
-  box(ctx, x - 18, y - 59, 36, 1, l); box(ctx, x - 18, y - 46, 36, 1, d);
+  // marquee, the same width as the cabinet so a strip of wall shows between neighbors
+  box(ctx, x - 17, y - 59, 34, 14, tones.metal[2]); box(ctx, x - 16, y - 58, marqueeInner, 12, '#1b1d27');
+  box(ctx, x - 17, y - 59, 34, 1, l); box(ctx, x - 17, y - 46, 34, 1, d);
   const lines = project.lines;
   lines.forEach((text, i) => pixelText(ctx, text, x, y - (lines.length === 1 ? 55 : 57 - i * 6), l));
   box(ctx, x - 15, y - 44, 26, 18, tones.metal[2]);                   // bezel
@@ -311,8 +311,9 @@ export function paintRoom(ctx) {
   // sconces and a framed picture
   for (const sx of [63, 306]) { box(ctx, sx, 44, 4, 8, tones.trim[2]); box(ctx, sx + 1, 45, 2, 5, tones.gold[0]); }
   rect(ctx, 9, 34, 18, 22, tones.gold); box(ctx, 11, 36, 14, 18, '#3e6f6a'); box(ctx, 13, 46, 10, 6, '#c9b27a');
-  // rug under the poker table
-  rect(ctx, 212, 156, 112, 54, tones.rug); box(ctx, 215, 159, 106, 48, tones.rug[1]); box(ctx, 215, 159, 106, 1, tones.gold[2]); box(ctx, 215, 206, 106, 1, tones.gold[2]);
+  // rug centered under the poker table, wide enough for the chair at its end
+  { const poker = objects.find(o => o.kind === 'poker'), w = 120, left = poker.x - w / 2;
+    rect(ctx, left, 156, w, 54, tones.rug); box(ctx, left + 3, 159, w - 6, 48, tones.rug[1]); box(ctx, left + 3, 159, w - 6, 1, tones.gold[2]); box(ctx, left + 3, 206, w - 6, 1, tones.gold[2]); }
   // rubber mat on the working side of the bar, inside the lower part of the L
   rect(ctx, 76, 219, 92, 14, tones.metal); for (let x = 79; x < 166; x += 4) box(ctx, x, 222, 2, 8, tones.metal[2]);
   // door mat
