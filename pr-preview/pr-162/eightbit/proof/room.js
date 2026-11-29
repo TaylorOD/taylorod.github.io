@@ -105,6 +105,7 @@ export const objects = [
 ];
 export const fixtures = [
   { id: 'plants', collision: [[40, 112, 12, 10], [320, 112, 12, 10]] },
+  { id: 'poker-chair-right', collision: [[308, 172, 14, 8]] },
 ];
 
 export const stations = objects.flatMap(o => o.stations.map(s => ({ ...s, object: o.id })));
@@ -349,7 +350,9 @@ export function roomLayers(frame) {
     } else if (o.kind === 'poker') {
       const s = o.stations[0];
       layers.push({ y: s.anchor.y - 0.2, draw: ctx => chairSide(ctx, s.anchor.x, s.anchor.y, 1) });
-      for (const cx of [o.x - 26, o.x, o.x + 26]) layers.push({ y: o.y - o.d / 2 - 3, draw: ctx => chairBack(ctx, cx, o.y - o.d / 2 - 3) });
+      for (const cx of [o.x - 20, o.x + 20]) layers.push({ y: o.y - o.d / 2 - 3, draw: ctx => chairBack(ctx, cx, o.y - o.d / 2 - 3) });
+      // a chair at the right end, facing in, between the table and the stairs
+      layers.push({ y: o.y - 0.2, draw: ctx => chairSide(ctx, o.x + o.w / 2 + 6, o.y, -1) });
       layers.push({ y: o.y - o.d / 2, draw: ctx => pokerSurface(ctx, o, frame) });
       layers.push({ y: o.y + o.d / 2, draw: ctx => pokerSkirt(ctx, o) });
     } else if (o.kind === 'bar') {
