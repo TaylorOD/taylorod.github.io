@@ -1,0 +1,46 @@
+# 8 bit missoula
+
+A small explorable Missoula at `/8-bit-missoula/`. The portfolio links to it as its own project. Old `?mode=8bit` bookmarks redirect here.
+
+Find four lilgotchi around town and inside the house and arcade. Some are hiding in the scenery. One needs a pizza delivered to a neighbor. Tap the found counter for hints. Found friends become walking companions, and finding everyone unlocks a Missoula postcard.
+
+Click a place to walk there, or use WASD and the arrow keys. E or Enter interacts. Phone visitors have direction buttons. The project menu opens the portfolio projects without walking.
+
+The arcade has seven project cabinets, pinball and a Poker Seater table. It is drawn with the proof system: Taylor sits on the stool before a project opens, stands at the bar, climbs the spiral stairs, and waits a turn when a regular is on the seat. Sam works the bar and three regulars play all day. The house is drawn on the same grid, following the painted house piece for piece. Taylor sits at the desk, reaches for the bookshelf and kneels to pet Scout, who sleeps on the bed and heads out the front door on the same schedule as the squirrel chases in town. Main street is drawn on the same pixels too: the mountains and the M, the Wilma, the street up to Main Hall, the four shops, the arcade, the cabin on the hill, the river walk and the carousel park, traced piece by piece from the painted town. Everyone outside is built from the same blocks as Taylor at the same size, and gets smaller walking up the street toward campus. Deliver the pizza from the arcade to unlock the rooftop. Existing optional sound stays off until enabled. No new audio was added.
+
+## main files
+
+| File | Responsibility |
+| --- | --- |
+| `boot.js` | Old bookmark redirects |
+| `portfolio.js` | Dialogs, navigation, collection and quests |
+| `content.js` | Project content and validated saved progress |
+| `hunt.js` | Discovery rules and old save migration |
+| `hunt-art.js` | Hidden friends drawn separately from backgrounds |
+| `world.js` | Movement, camera and scene rendering |
+| `scenes.js` | Rooms, collision areas and reachable interactions |
+| `town-view.js` | The town drawn from `proof/town.js`, depth and outdoor activity |
+| `interior-view.js` | The rooftop image and rooftop sky |
+| `room-life.js` | Shared base for rooms drawn on the grid: stations, regulars and the player's moves |
+| `house-room.js` | The house drawn from `proof/house.js` |
+| `arcade-room.js` | The arcade drawn from `proof/` at 2x, its regulars and the player's own station moves |
+| `residents.js` | Resident schedules, drawn with the town people from `proof/townsfolk.js` |
+| `scout.js` | Long squirrel chases, safe tree endings and occasional elk flight |
+| `river-life.js` | Fly casting, surfing, rafting, tubers and the bear |
+| `daylight.js` | Six minute outdoor clock |
+| `companions.js` | Real lilgotchi sprites and recorded footstep following |
+| `proof/` | The art system: people, props, the arcade room and the people sim, see its README |
+
+The clock moves through sunset, blue hour, night, dawn and daytime. It continues between rooms and pauses with dialogs or hidden tabs. Reduced motion holds a warm sunset and still wildlife poses.
+
+Progress stays in local storage with a fallback when storage is unavailable. Old adopted companions and completed pizza deliveries become discoveries. Project visit stamps remain saved separately from the hunt.
+
+The source photos used for the house and Scout are private and are not published.
+
+## checking changes
+
+Serve the repository with a static server. Run `node --test eightbit/tests/*.test.mjs` and `git diff --check`.
+
+Look at the changed areas in a browser at desktop and phone widths before pushing. Check walking routes, interactions, collection hints, saved progress, the pizza delivery, rooftop lock, postcard and links. Keep screenshots in each PR.
+
+Phone checks use a Chrome viewport. A physical iPhone touch check remains separate.
