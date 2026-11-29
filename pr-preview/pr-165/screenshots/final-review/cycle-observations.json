@@ -1,0 +1,61 @@
+{
+  "durationSeconds": 371,
+  "shots": [
+    {
+      "sec": 44,
+      "phase": "sunset",
+      "file": "cycle-44-sunset.jpg"
+    },
+    {
+      "sec": 74,
+      "phase": "blue hour",
+      "file": "cycle-74-bluehour.jpg"
+    },
+    {
+      "sec": 104,
+      "phase": "night",
+      "file": "cycle-104-night.jpg"
+    },
+    {
+      "sec": 134,
+      "phase": "night",
+      "file": "cycle-134-night.jpg"
+    },
+    {
+      "sec": 164,
+      "phase": "night",
+      "file": "cycle-164-night.jpg"
+    },
+    {
+      "sec": 194,
+      "phase": "dawn",
+      "file": "cycle-194-dawn.jpg"
+    },
+    {
+      "sec": 224,
+      "phase": "dawn",
+      "file": "cycle-224-dawn.jpg"
+    },
+    {
+      "sec": 254,
+      "phase": "daytime",
+      "file": "cycle-254-daytime.jpg"
+    },
+    {
+      "sec": 284,
+      "phase": "daytime",
+      "file": "cycle-284-daytime.jpg"
+    },
+    {
+      "sec": 314,
+      "phase": "daytime",
+      "file": "cycle-314-daytime.jpg"
+    },
+    {
+      "sec": 344,
+      "phase": "sunset",
+      "file": "cycle-344-sunset.jpg"
+    }
+  ],
+  "errors": []
+}
