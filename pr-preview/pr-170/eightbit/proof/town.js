@@ -51,6 +51,14 @@ export const t = {
   red: ['#d5684c', '#b9503c', '#8f3c2e'],
 };
 
+// ---------- what was drawn where ----------
+// Every window, door, sign, awning, planter and piece of furniture is recorded with the building
+// that owns it as it is drawn. The tests read these to prove windows stay inside their walls and
+// nothing on a facade overlaps anything else.
+export const parts = [];
+let owner = null;
+function part(kind, x, y, w, h) { if (owner) parts.push({ owner, kind, x: Math.round(x), y: Math.round(y), w: Math.round(w), h: Math.round(h) }); }
+
 // ---------- drawing helpers, all on whole pixels ----------
 const rand = seed => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 const r3 = (ctx, x, y, w, h, [light, base, dark]) => { box(ctx, x, y, w, h, base); box(ctx, x, y, w, 1, light); box(ctx, x, y + h - 1, w, 1, dark); };
@@ -158,6 +166,7 @@ export function lamp(ctx, x, base, h = 86) {
   box(ctx, x - 7, base - h - 2, 15, 3, t.post[1]); box(ctx, x - 1, base - h - 4, 3, 2, t.post[1]);
 }
 export function bench(ctx, x, y, w = 66) {
+  part('furniture', x - 2, y - 27, w + 4, 27);
   box(ctx, x, y - 26, w, 4, t.wood[0]); box(ctx, x, y - 21, w, 4, t.wood[1]); box(ctx, x, y - 17, w, 1, t.wood[2]);
   box(ctx, x - 1, y - 13, w + 2, 4, t.wood[1]); box(ctx, x - 1, y - 13, w + 2, 1, t.wood[0]); box(ctx, x - 1, y - 10, w + 2, 1, t.wood[2]);
   for (const lx of [x - 2, x + w - 2]) { box(ctx, lx, y - 27, 4, 27, t.post[1]); box(ctx, lx, y - 27, 1, 27, t.post[0]); }
@@ -213,29 +222,12 @@ function lHill(ctx) {
   for (const [x, y] of [[1318, 115], [1340, 111], [1390, 121], [1328, 137], [1410, 147], [1450, 125]]) box(ctx, x, y, 4, 2, '#91a07b');
 }
 
-// The forest band along the foot of the hills. A solid mass with a ragged top of pine tips,
-// then a row of nearer pines in front, the way the painting reads from across town.
-function treeline(ctx, x0, x1, tipTop, tipBottom, bottom, tones, step, size, seed) {
-  const rng = rand(seed);
-  for (let x = x0; x < x1; x += step + Math.round(rng() * step * .5)) {
-    const tip = Math.round(tipTop + rng() * (tipBottom - tipTop)), h = Math.round(size * (.8 + rng() * .5));
-    box(ctx, x - Math.round(h * .22), tip + h - 2, Math.round(h * .44) + 1, bottom - tip - h + 2, tones[3]);
-    pine(ctx, x, tip + h, h, Math.round(h * .48), tones, x * 7 + seed);
-  }
-}
-function forest(ctx) {
-  const far = t.pineFar, mid = t.pineMid;
-  // the far blue mass across the whole valley, then rows of bigger pines in front of it
-  treeline(ctx, -6, 1546, 186, 202, 340, far, 10, 34, 11);
-  treeline(ctx, -6, 1546, 196, 220, 340, far, 17, 50, 12);
-  treeline(ctx, 280, 1360, 200, 232, 340, mid, 24, 64, 17);
-  // the left woods beside the Wilma reach higher
-  treeline(ctx, -8, 70, 140, 175, 400, mid, 12, 60, 13);
-  treeline(ctx, 236, 330, 196, 236, 400, mid, 14, 50, 14);
-  // round Main Hall, behind the shops and up the hill behind the arcade
-  treeline(ctx, 300, 560, 226, 252, 340, t.pine, 26, 46, 15);
-  treeline(ctx, 520, 1160, 206, 246, 340, t.pine, 32, 70, 16);
-  treeline(ctx, 1150, 1350, 196, 236, 320, t.pine, 30, 72, 18);
+// The far forest: a flat band of deep green behind the rows of pines, so no gaps show between
+// their trunks. The pines themselves are records in townTrees.
+function forestBand(ctx) {
+  fill(ctx, [[0, 214], [300, 222], [760, 214], [1150, 210], [1360, 214], [1536, 210], [1536, 340], [0, 340]], t.pineFar[4]);
+  fill(ctx, [[0, 186], [70, 186], [70, 400], [0, 400]], t.pineMid[4]);
+  fill(ctx, [[236, 246], [330, 246], [330, 400], [236, 400]], t.pineMid[4]);
 }
 
 // The open hillside the cabin sits on, east of the shops, with the gravel path down to the street.
@@ -276,6 +268,7 @@ function cabin(ctx) {
   }
   fill(ctx, [[1414, 140], [1433, 179], [1395, 179]], t.glass[0]); fill(ctx, [[1414, 146], [1427, 174], [1401, 174]], '#ffe3a0');
   box(ctx, 1393, 179, 42, 3, t.wood[2]);
+  part('window', 1393, 140, 42, 42); part('door', 1398, 195, 32, 46); part('window', 1370, 207, 22, 18); part('window', 1440, 207, 22, 18);
   box(ctx, 1398, 195, 32, 46, t.cream[1]); box(ctx, 1401, 198, 26, 43, t.trim[1]); box(ctx, 1404, 201, 20, 16, t.glass[0]); box(ctx, 1404, 201, 20, 3, '#ffe3a0'); box(ctx, 1420, 222, 2, 3, t.gold[0]);
   for (const wx of [1370, 1440]) { box(ctx, wx, 207, 22, 18, t.trim[2]); box(ctx, wx + 2, 209, 8, 14, t.glass[0]); box(ctx, wx + 12, 209, 8, 14, t.glass[0]); box(ctx, wx + 2, 209, 18, 2, '#ffe3a0'); }
   box(ctx, 1388, 240, 52, 6, t.cream[1]); box(ctx, 1388, 240, 52, 1, t.cream[0]); box(ctx, 1388, 245, 52, 1, t.cream[2]);
@@ -284,6 +277,7 @@ function cabin(ctx) {
 // An arched window: a brick or stone arch over it, a dark frame, warm glass with a sash bar.
 function archWindow(ctx, cx, top, w, h, arch, lit = true) {
   const x = cx - Math.floor(w / 2), glass = lit ? t.glass : t.dimGlass;
+  part('window', x - 4, top - 5, w + 8, h + 8);
   // a thick arch of lighter brick or stone with a keystone, then the dark frame
   fill(ctx, archShape(cx, top - 4, w + 8, 13), arch[0]);
   fill(ctx, archShape(cx, top - 1, w + 2, 10), arch[2]);
@@ -328,11 +322,13 @@ function mixHex(a, b, k) {
   return '#' + p.map((v, i) => Math.round(v + (q[i] - v) * k).toString(16).padStart(2, '0')).join('');
 }
 function signBoard(ctx, x0, x1, y, h, label, letter = t.gold[0], opts = {}) {
+  part('sign', x0, y, x1 - x0, h);
   box(ctx, x0, y, x1 - x0, h, t.trim[2]); box(ctx, x0 + 2, y + 2, x1 - x0 - 4, h - 4, t.trim[1]);
   box(ctx, x0 + 2, y + 2, x1 - x0 - 4, 1, t.trim[0]);
   signText(ctx, label, (x0 + x1) / 2 + (opts.shift || 0), y + Math.round((h - 7 * (opts.size || 1)) / 2), letter, { gap: 2, ...opts });
 }
 function stripedAwning(ctx, x0, x1, y, h) {
+  part('awning', x0, y, x1 - x0, h + 4);
   for (let x = x0, i = 0; x < x1; x += 7, i++) box(ctx, x, y, Math.min(7, x1 - x), h, i % 2 ? t.white[1] : t.trim[1]);
   box(ctx, x0, y, x1 - x0, 2, t.trim[2]);
   for (let x = x0, i = 0; x < x1; x += 7, i++) { box(ctx, x, y + h, Math.min(7, x1 - x), 3, i % 2 ? t.white[2] : t.trim[2]); box(ctx, x + 1, y + h + 3, Math.min(5, x1 - x - 1), 1, i % 2 ? t.white[2] : t.trim[2]); }
@@ -340,6 +336,7 @@ function stripedAwning(ctx, x0, x1, y, h) {
 // A shop window seen from the street at dusk: warm light, a pendant lamp, a shelf line.
 function shopWindow(ctx, x, y, w, h, lamps = 1, stuff = 'shelves') {
   // a row of small transom panes above the glass
+  part('window', x - 2, y - 10, w + 4, h + 12);
   const panes = Math.max(2, Math.round(w / 12)), pw = Math.floor(w / panes);
   box(ctx, x - 2, y - 10, w + 4, 8, t.trim[1]);
   for (let i = 0; i < panes; i++) box(ctx, x + i * pw + 1, y - 8, pw - 2, 4, '#f2c27a');
@@ -354,11 +351,13 @@ function shopWindow(ctx, x, y, w, h, lamps = 1, stuff = 'shelves') {
   box(ctx, x, y + h - 1, w, 1, t.trim[2]);
 }
 function shopDoor(ctx, x, y, w, h) {
+  part('door', x - 2, y - 2, w + 4, h + 2);
   box(ctx, x - 2, y - 2, w + 4, h + 2, t.trim[2]); box(ctx, x, y, w, h, t.trim[1]); box(ctx, x + 1, y, 1, h, t.trim[0]);
   box(ctx, x + 3, y + 4, w - 6, Math.round(h * .45), '#f0b866'); box(ctx, x + 3, y + 4, w - 6, 2, '#ffe0a0');
   box(ctx, x + w - 5, y + Math.round(h * .58), 2, 3, t.gold[0]);
 }
-function planter(ctx, x, y, w, color = t.flower[0], seed = 1) {
+export function planter(ctx, x, y, w, color = t.flower[0], seed = 1) {
+  part('planter', x, y - 22, w, 22);
   const rng = rand(seed * 101 + 5);
   for (let i = 0; i < w; i += 2) { const hgt = 4 + Math.round(rng() * 6); box(ctx, x + i, y - 10 - hgt + 4, 1, hgt, '#4f8a45'); }
   for (let i = 1; i < w - 1; i += 3) { const fy = y - 12 - Math.round(rng() * 6); box(ctx, x + i, fy, 2, 2, color); box(ctx, x + i + 1, fy + 1, 1, 1, t.flower[2]); }
@@ -367,8 +366,9 @@ function planter(ctx, x, y, w, color = t.flower[0], seed = 1) {
 }
 
 // A wooden pot spilling over with blossoms, for the roof deck and the shop fronts.
-function flowerPot(ctx, cx, base, w, color, seed = 1) {
+export function flowerPot(ctx, cx, base, w, color, seed = 1) {
   const rng = rand(seed * 211 + 9), x = cx - w / 2;
+  part('planter', x - 1, base - 20, w + 2, 20);
   disc(ctx, cx, base - 12, w / 2 + 1, 6, '#3f7a3e'); disc(ctx, cx - 2, base - 14, w / 2 - 3, 4, '#5f9a4c');
   for (let i = 0; i < w * .6; i++) {
     const fx = Math.round(x + 1 + rng() * (w - 3)), fy = Math.round(base - 19 + rng() * 8);
@@ -392,9 +392,12 @@ function runnersEdge(ctx) {
   shopDoor(ctx, 597, 488, 22, 64);
   box(ctx, x0, 552, x1 - x0, 4, t.stone[2]);
   planter(ctx, 532, 556, 28, t.flower[0], 1);
-  // a bench with a flower box beside the door
+  // a long flower box on legs beside the door
+  part('furniture', 630, 516, 44, 40);
+  const was = owner; owner = null;
   box(ctx, 630, 538, 44, 4, t.wood[1]); box(ctx, 632, 542, 2, 14, t.post[1]); box(ctx, 670, 542, 2, 14, t.post[1]);
   planter(ctx, 634, 538, 36, t.flower[0], 2);
+  owner = was;
 }
 function basal(ctx) {
   const x0 = 681, x1 = 818;
@@ -414,9 +417,10 @@ function basal(ctx) {
   shopWindow(ctx, 690, 492, 46, 44, 2, 'cafe'); shopWindow(ctx, 742, 492, 34, 44, 1, 'cafe');
   shopDoor(ctx, 783, 490, 22, 62);
   box(ctx, x0, 552, x1 - x0, 4, t.stone[2]);
-  // a cafe table out front, and a potted plant by the wall
+  // a cafe table out front with a chair each side, and a potted plant by the wall
+  part('furniture', 726, 518, 48, 38); part('planter', 686, 520, 22, 36);
   box(ctx, 736, 536, 30, 3, t.white[0]); box(ctx, 750, 539, 2, 15, t.post[1]); box(ctx, 742, 554, 18, 2, t.post[1]);
-  for (const cx of [728, 774]) { box(ctx, cx, 530, 8, 3, t.wood[1]); box(ctx, cx, 533, 8, 2, t.wood[0]); box(ctx, cx, 535, 1, 21, t.post[1]); box(ctx, cx + 7, 535, 1, 21, t.post[1]); box(ctx, cx, 518, 1, 12, t.post[1]); }
+  for (const cx of [727, 766]) { box(ctx, cx, 530, 8, 3, t.wood[1]); box(ctx, cx, 533, 8, 2, t.wood[0]); box(ctx, cx, 535, 1, 21, t.post[1]); box(ctx, cx + 7, 535, 1, 21, t.post[1]); box(ctx, cx, 518, 1, 12, t.post[1]); }
   box(ctx, 690, 540, 14, 16, t.wood[1]); disc(ctx, 697, 532, 9, 9, '#5f9a4c'); disc(ctx, 695, 529, 5, 5, '#86b05a');
 }
 function shakespeare(ctx) {
@@ -463,13 +467,14 @@ function arcade(ctx) {
   // cafe table with a pizza box, two chairs
   box(ctx, 1316, 404, 26, 3, t.wood[0]); box(ctx, 1328, 407, 2, 12, t.post[1]); box(ctx, 1322, 418, 14, 2, t.post[1]);
   box(ctx, 1322, 398, 13, 6, t.white[0]); box(ctx, 1322, 398, 13, 1, t.white[2]); box(ctx, 1326, 400, 5, 2, t.red[0]);
-  for (const [cx, f] of [[1302, 1], [1349, -1]]) {
+  for (const [cx, f] of [[1302, 1], [1348, -1]]) {
     const back = f > 0 ? cx : cx + 8;
     box(ctx, back, 397, 2, 12, t.post[1]); box(ctx, back, 397, 2, 1, t.post[0]);
     box(ctx, cx, 408, 10, 3, t.wood[1]); box(ctx, cx, 408, 10, 1, t.wood[0]);
     box(ctx, cx, 411, 2, 9, t.post[1]); box(ctx, cx + 8, 411, 2, 9, t.post[1]);
   }
-  flowerPot(ctx, 1370, 414, 24, t.white[0], 9); flowerPot(ctx, 1180, 440, 26, t.flower[2], 10);
+  flowerPot(ctx, 1376, 414, 24, t.white[0], 9); flowerPot(ctx, 1176, 434, 22, t.flower[2], 10);
+  part('furniture', 1300, 396, 59, 24);
   // railings round the deck
   for (const y of [380, 424]) { box(ctx, x0 + 2, y, x1 - x0 - 4, 2, t.post[0]); box(ctx, x0 + 2, y + 2, x1 - x0 - 4, 1, t.post[2]); }
   for (let x = x0 + 4; x <= x1 - 6; x += 34) { box(ctx, x, 378, 3, 8, t.post[1]); box(ctx, x, 422, 3, 16, t.post[1]); }
@@ -477,25 +482,24 @@ function arcade(ctx) {
   // the front wall
   bricks(ctx, x0, 445, x1, 556, t.brick, 9);
   signBoard(ctx, 1177, 1415, 457, 31, 'LAST BEST ARCADE', t.gold[0], { size: 2, bold: false, gap: 1 });
-  for (const lx of [1225, 1374]) { box(ctx, lx - 1, 448, 2, 6, t.post[1]); box(ctx, lx - 6, 452, 12, 4, t.post[1]); box(ctx, lx - 4, 456, 8, 2, '#ffe9b5'); }
+  for (const lx of [1225, 1374]) { part('lamp', lx - 6, 447, 12, 9); box(ctx, lx - 1, 447, 2, 4, t.post[1]); box(ctx, lx - 6, 450, 12, 4, t.post[1]); box(ctx, lx - 4, 454, 8, 2, '#ffe9b5'); }
   box(ctx, 1174, 490, 246, 4, t.stone[1]); box(ctx, 1174, 490, 246, 1, t.stone[0]);
-  for (const [wx, ww] of [[1180, 106], [1322, 90]]) {
+  for (const [wx, ww] of [[1180, 102], [1324, 88]]) {
+    part('window', wx - 3, 495, ww + 6, 58);
     box(ctx, wx - 3, 495, ww + 6, 58, t.stone[1]); box(ctx, wx, 498, ww, 52, '#1e2a3a'); box(ctx, wx, 498, ww, 4, '#2b3a4e');
     const n = Math.floor(ww / 30);
     for (let i = 0; i < n; i++) {
       const cx = wx + 8 + i * 30, screen = ['#e27ac0', '#58d0e0', '#f2c060'][i % 3];
       box(ctx, cx, 508, 16, 40, '#3a3550'); box(ctx, cx + 2, 512, 12, 9, screen); box(ctx, cx + 2, 506, 12, 3, screen); box(ctx, cx + 3, 525, 10, 3, '#6a6080');
     }
-    if (ww > 100) { box(ctx, wx + 92, 512, 12, 16, '#e8c890'); box(ctx, wx + 94, 514, 8, 2, t.red[0]); }
+    if (ww > 100) { box(ctx, wx + 86, 512, 12, 16, '#e8c890'); box(ctx, wx + 88, 514, 8, 2, t.red[0]); }
     box(ctx, wx + Math.round(ww / 2), 498, 2, 52, t.stone[2]);
   }
+  part('door', 1288, 492, 32, 64);
   box(ctx, 1288, 492, 32, 64, t.stone[1]); box(ctx, 1291, 495, 26, 9, '#f0c070'); box(ctx, 1291, 505, 26, 51, t.trim[1]); box(ctx, 1292, 505, 1, 51, t.trim[0]);
   box(ctx, 1296, 509, 16, 22, '#2f6f68'); box(ctx, 1312, 530, 2, 4, t.gold[0]);
   box(ctx, x0, 552, x1 - x0, 4, t.stone[2]);
-  planter(ctx, 1152, 556, 22, t.flower[2], 11); planter(ctx, 1410, 556, 22, t.flower[2], 12);
-  // the ladder up the side to the deck
-  box(ctx, 1413, 479, 3, 75, '#8b947f'); box(ctx, 1425, 479, 3, 75, '#8b947f');
-  for (let y = 486; y < 554; y += 10) box(ctx, 1413, y, 15, 2, '#b2b79a');
+  planter(ctx, 1156, 556, 20, t.flower[2], 11); planter(ctx, 1414, 556, 20, t.flower[2], 12);
 }
 
 // The Wilma: seven stories of cream terra cotta, the marquee and the tall red WILMA blade.
@@ -515,12 +519,14 @@ function wilma(ctx) {
   for (const top of [247, 285, 323, 361, 399, 439]) {
     box(ctx, x0, top - 7, x1 - x0, 3, t.stone[0]); box(ctx, x0, top - 5, x1 - x0, 1, t.stone[2]);
     for (const cx of [86, 117, 149, 180, 211]) {
+      part('window', cx - 8, top - 1, 16, 29);
       box(ctx, cx - 8, top - 1, 16, 28, t.stone[2]); box(ctx, cx - 7, top, 14, 26, t.trim[2]);
       box(ctx, cx - 5, top + 2, 10, 10, '#c9b48a'); box(ctx, cx - 5, top + 13, 10, 11, '#7c8f80'); box(ctx, cx - 5, top + 2, 10, 2, '#e7d3a6');
       box(ctx, cx - 8, top + 26, 16, 2, t.stone[0]);
     }
   }
   // marquee with bulbs
+  part('sign', 62, 480, 174, 31);
   box(ctx, 62, 480, 174, 31, '#3a2a22'); box(ctx, 66, 484, 166, 23, t.white[0]); box(ctx, 66, 484, 166, 2, '#fff8e6');
   for (let x = 64; x < 236; x += 5) { box(ctx, x, 481, 2, 2, '#ffd36a'); box(ctx, x, 508, 2, 2, '#ffd36a'); }
   signText(ctx, 'THE WILMA', 149, 492, '#2a1e18', { gap: 3 });
@@ -528,10 +534,12 @@ function wilma(ctx) {
   // ground floor: doors in the middle, a lit window each side
   box(ctx, x0, 514, x1 - x0, 42, t.stone[1]);
   for (const px of [x0, 112, 186, x1 - 6]) box(ctx, px, 514, 6, 42, t.stone[0]);
+  part('door', 128, 518, 46, 38);
   box(ctx, 128, 518, 46, 38, '#4a3022'); for (const dx of [130, 142, 154, 166]) { box(ctx, dx, 522, 8, 34, '#e8a050'); box(ctx, dx, 522, 8, 12, '#f6c878'); box(ctx, dx + 7, 522, 1, 34, '#4a3022'); }
-  for (const wx of [74, 198]) { box(ctx, wx, 522, 22, 22, '#4a3022'); box(ctx, wx + 2, 524, 18, 18, '#f0b060'); box(ctx, wx + 2, 524, 18, 6, '#f8d08a'); }
+  for (const wx of [74, 198]) { part('window', wx, 522, 22, 22); box(ctx, wx, 522, 22, 22, '#4a3022'); box(ctx, wx + 2, 524, 18, 18, '#f0b060'); box(ctx, wx + 2, 524, 18, 6, '#f8d08a'); }
   box(ctx, x0, 552, x1 - x0, 4, t.stone[2]);
-  // the blade sign
+  // the blade sign, hung off the corner of the building
+  part('blade', 230, 272, 34, 166);
   box(ctx, 230, 272, 34, 166, '#5a2a20'); box(ctx, 233, 275, 28, 160, t.red[1]); box(ctx, 233, 275, 2, 160, t.red[0]);
   for (let y = 276; y < 434; y += 5) { box(ctx, 231, y, 2, 2, '#ffd36a'); box(ctx, 261, y, 2, 2, '#ffd36a'); }
   [...'WILMA'].forEach((ch, i) => { signText(ctx, ch, 248, 284 + i * 31, '#8a3a2a', { size: 3 }); signText(ctx, ch, 247, 283 + i * 31, '#fbe6b8', { size: 3 }); });
@@ -553,14 +561,15 @@ function mainHall(ctx) {
   bricks(ctx, 340, 236, 515, 286, t.brick, 21);
   fill(ctx, [[336, 238], [348, 226], [508, 226], [520, 238]], t.roof[1]); box(ctx, 336, 236, 184, 3, t.roof[2]); box(ctx, 348, 226, 160, 1, t.roof[0]);
   for (const gx of [377, 485]) { fill(ctx, [[gx - 14, 238], [gx, 218], [gx + 14, 238]], t.brick[1]); fill(ctx, [[gx - 16, 238], [gx, 216], [gx, 219], [gx - 13, 238]], t.brick[0]); box(ctx, gx - 3, 226, 6, 6, t.trim[1]); }
-  for (const wy of [244, 262]) for (let wx = 346; wx < 512; wx += 12) if (wx < 418 || wx > 448) { box(ctx, wx, wy, 6, 10, t.trim[1]); box(ctx, wx + 1, wy + 1, 4, 4, '#4f7f80'); }
+  for (const wy of [244, 262]) for (let wx = 346; wx < 512; wx += 12) if (wx + 6 < 418 || wx > 450) { part('window', wx, wy, 6, 10); box(ctx, wx, wy, 6, 10, t.trim[1]); box(ctx, wx + 1, wy + 1, 4, 4, '#4f7f80'); }
   // the tower and its spire
   bricks(ctx, 420, 196, 448, 286, t.brick, 22); box(ctx, 420, 196, 2, 90, t.brick[0]);
   box(ctx, 418, 194, 32, 4, t.stone[1]);
   fill(ctx, [[418, 194], [434, 166], [450, 194]], t.teal[1]); fill(ctx, [[418, 194], [434, 166], [434, 194]], t.teal[0]);
   box(ctx, 433, 158, 2, 10, t.stone[0]);
   disc(ctx, 434, 214, 6, 6, t.stone[0]); disc(ctx, 434, 214, 4, 4, t.trim[1]); box(ctx, 434, 211, 1, 4, t.stone[0]); box(ctx, 434, 214, 3, 1, t.stone[0]);
-  for (const wy of [228, 246]) { box(ctx, 425, wy, 6, 10, t.trim[1]); box(ctx, 437, wy, 6, 10, t.trim[1]); }
+  for (const wy of [228, 246]) { part('window', 425, wy, 6, 10); part('window', 437, wy, 6, 10); box(ctx, 425, wy, 6, 10, t.trim[1]); box(ctx, 437, wy, 6, 10, t.trim[1]); }
+  part('door', 426, 266, 16, 20);
   box(ctx, 426, 266, 16, 20, t.stone[1]); fill(ctx, archShape(434, 268, 12, 5), t.trim[2]); box(ctx, 428, 273, 12, 13, t.trim[2]);
   box(ctx, 340, 284, 175, 2, t.stone[2]);
 }
@@ -568,24 +577,12 @@ function mainHall(ctx) {
 function sideBuilding(ctx, x0, x1, y0, y1, wall, roof, windows) {
   box(ctx, x0, y0, x1 - x0, y1 - y0, wall[1]); box(ctx, x0, y0, x1 - x0, 1, wall[0]);
   if (roof) { box(ctx, x0 - 2, y0 - 6, x1 - x0 + 4, 6, roof[1]); box(ctx, x0 - 2, y0 - 6, x1 - x0 + 4, 1, roof[0]); box(ctx, x0 - 2, y0 - 1, x1 - x0 + 4, 1, roof[2]); }
-  for (const [wx, wy, ww, wh] of windows) { box(ctx, wx, wy, ww, wh, t.trim[2]); box(ctx, wx + 1, wy + 1, ww - 2, Math.max(1, wh - 2), '#5d7f80'); }
+  for (const [wx, wy, ww, wh] of windows) { part('window', wx, wy, ww, wh); box(ctx, wx, wy, ww, wh, t.trim[2]); box(ctx, wx + 1, wy + 1, ww - 2, Math.max(1, wh - 2), '#5d7f80'); }
 }
 
-function campusStreet(ctx) {
-  // the lawn in front of Main Hall, and trees round it
+// The lawn in front of Main Hall, and the street up to it with its sidewalks and paving.
+function campusGround(ctx) {
   box(ctx, 330, 284, 200, 20, t.grass[1]);
-  for (const [x, root, h, w, seed] of [[352, 300, 46, 40, 1], [515, 304, 48, 44, 2], [470, 300, 40, 34, 3], [392, 298, 36, 30, 4]]) leafTree(ctx, x, root, h, w, seed);
-  pine(ctx, 330, 316, 74, 34, t.pine, 5); pine(ctx, 535, 300, 84, 38, t.pine, 6);
-  // left side buildings, back to front
-  sideBuilding(ctx, 283, 364, 306, 372, ['#7d8fa0', '#6f8194', '#5c6d80'], t.roof, [[300, 318, 6, 12], [322, 318, 6, 12], [344, 318, 6, 12]]);
-  sideBuilding(ctx, 280, 382, 340, 396, t.brick, t.roof, [[294, 356, 6, 12], [314, 356, 6, 12], [352, 356, 6, 12], [368, 356, 6, 12]]);
-  fill(ctx, [[322, 352], [333, 340], [344, 352]], t.roof[1]); box(ctx, 326, 352, 14, 10, t.brick[0]); box(ctx, 330, 354, 6, 8, t.trim[1]);
-  sideBuilding(ctx, 297, 362, 362, 432, ['#8095a6', '#71869a', '#5e7286'], null, [[336, 376, 4, 22], [346, 376, 4, 22], [356, 376, 4, 22]]);
-  sideBuilding(ctx, 288, 338, 370, 440, t.cream, ['#d8c8b0', '#c8b8a0', '#a89880'], [[296, 386, 5, 26], [306, 386, 5, 26], [316, 386, 5, 26], [326, 386, 5, 26]]);
-  // little shop with the orange awning, lit
-  box(ctx, 318, 438, 36, 66, t.brick[2]); box(ctx, 321, 452, 30, 48, '#e8a85a'); box(ctx, 321, 452, 30, 14, '#f3c47a');
-  fill(ctx, [[316, 432], [352, 432], [358, 452], [320, 452]], '#d88848'); for (let x = 320; x < 356; x += 6) box(ctx, x, 446, 3, 6, '#b86a34');
-  // the street, the sidewalks and the paving
   fill(ctx, [[288, 560], [347, 560], [425, 290], [414, 290]], t.sidewalk[1]);
   fill(ctx, [[467, 560], [534, 560], [450, 290], [443, 290]], t.sidewalk[1]);
   fill(ctx, [[345, 560], [469, 560], [444, 290], [424, 290]], t.street[1]);
@@ -594,31 +591,34 @@ function campusStreet(ctx) {
     box(ctx, l + 1, y, r - l - 2, 1, t.street[2]);
   }
   line(ctx, 345, 559, 424, 291, t.street[0]); line(ctx, 469, 559, 444, 291, t.sidewalk[2]);
-  // the building on the right, seen side on as it runs up the street, in its own shade
-  fill(ctx, [[488, 304], [524, 298], [524, 556], [488, 546]], t.brickDark[1]);
-  fill(ctx, [[486, 302], [526, 294], [526, 299], [486, 306]], t.brickDark[0]);
-  for (const [wx, wy] of [[494, 318], [506, 316], [517, 314], [494, 364], [506, 362], [517, 360]]) { box(ctx, wx, wy, 5, 26, t.trim[2]); box(ctx, wx + 1, wy + 1, 3, 10, '#5d7f80'); }
-  fill(ctx, [[484, 424], [520, 412], [522, 436], [486, 452]], t.trim[1]); fill(ctx, [[484, 424], [520, 412], [520, 415], [484, 427]], t.trim[0]);
-  fill(ctx, [[490, 458], [518, 450], [518, 546], [490, 544]], '#c98a4c'); fill(ctx, [[490, 458], [518, 450], [518, 470], [490, 476]], '#e3a75c');
-  for (const wx of [499, 509]) box(ctx, wx, 456, 1, 90, t.trim[2]);
-  box(ctx, 524, 294, 2, 262, t.brickDark[2]);
-  // street trees
-  leafTree(ctx, 298, 556, 150, 70, 11); leafTree(ctx, 378, 430, 64, 48, 12); leafTree(ctx, 360, 470, 54, 44, 13);
-  leafTree(ctx, 468, 514, 104, 70, 14); leafTree(ctx, 470, 372, 70, 56, 15); leafTree(ctx, 268, 470, 90, 60, 16);
-  // planters and the pink umbrella on the left sidewalk
-  box(ctx, 322, 482, 32, 4, '#e07a8a'); fill(ctx, [[318, 486], [338, 474], [358, 486]], '#e88a98'); box(ctx, 337, 486, 2, 40, t.post[1]);
-  planter(ctx, 326, 530, 16, t.flower[0], 21); planter(ctx, 346, 546, 14, t.flower[2], 22); planter(ctx, 470, 548, 14, t.flower[0], 23); planter(ctx, 496, 530, 14, t.flower[0], 24);
-  // lamps both sides, smaller as they go up the street
-  for (const [x, base, h] of [[417, 330, 24], [408, 368, 30], [385, 458, 58], [356, 513, 62], [451, 343, 30], [458, 372, 34], [486, 557, 90]]) streetLamp(ctx, x, base, h);
 }
 
-// Trees round the Wilma: big pines and leafy trees on the left edge and in the gap to the street.
-function wilmaTrees(ctx) {
-  // a solid wood behind, so no gaps show between the trunks
-  fill(ctx, [[0, 250], [60, 230], [60, 560], [0, 560]], t.pine[3]);
-  fill(ctx, [[236, 300], [300, 296], [300, 560], [236, 560]], t.pine[3]);
-  for (const [x, root, h, w, seed] of [[8, 300, 160, 60, 31], [40, 322, 150, 54, 32], [-6, 380, 150, 56, 36], [30, 420, 130, 50, 37], [268, 352, 150, 52, 35], [292, 372, 120, 44, 38]]) pine(ctx, x, root, h, w, t.pine, seed);
-  for (const [x, root, h, w, seed] of [[10, 470, 120, 64, 41], [34, 520, 120, 70, 42], [8, 556, 110, 60, 43], [262, 430, 100, 60, 44], [254, 500, 110, 58, 45]]) leafTree(ctx, x, root, h, w, seed);
+// The houses down the left of the street. Each is its own building with its own foot, so the
+// street trees on the sidewalk stand in front of them.
+const houseGrey = ctx => sideBuilding(ctx, 283, 364, 306, 372, ['#7d8fa0', '#6f8194', '#5c6d80'], t.roof, [[300, 318, 6, 12], [322, 318, 6, 12], [344, 318, 6, 12]]);
+function houseBrick(ctx) {
+  sideBuilding(ctx, 280, 382, 340, 396, t.brick, t.roof, [[294, 356, 6, 12], [314, 356, 6, 12], [352, 356, 6, 12], [368, 356, 6, 12]]);
+  fill(ctx, [[322, 352], [333, 340], [344, 352]], t.roof[1]); box(ctx, 326, 352, 14, 10, t.brick[0]); part('window', 330, 354, 6, 8); box(ctx, 330, 354, 6, 8, t.trim[1]);
+}
+const houseBlue = ctx => sideBuilding(ctx, 297, 362, 362, 432, ['#8095a6', '#71869a', '#5e7286'], null, [[336, 376, 4, 22], [346, 376, 4, 22], [356, 376, 4, 22]]);
+const houseCream = ctx => sideBuilding(ctx, 288, 338, 370, 440, t.cream, ['#d8c8b0', '#c8b8a0', '#a89880'], [[296, 386, 5, 26], [306, 386, 5, 26], [316, 386, 5, 26], [326, 386, 5, 26]]);
+// The little shop with the orange awning, lit.
+function streetShop(ctx) {
+  box(ctx, 318, 438, 36, 66, t.brick[2]); part('window', 321, 452, 30, 48); box(ctx, 321, 452, 30, 48, '#e8a85a'); box(ctx, 321, 452, 30, 14, '#f3c47a');
+  part('awning', 316, 432, 42, 20); fill(ctx, [[316, 432], [352, 432], [358, 452], [320, 452]], '#d88848'); for (let x = 320; x < 356; x += 6) box(ctx, x, 446, 3, 6, '#b86a34');
+}
+// The building on the right, seen side on as it runs up the street, in its own shade.
+function streetRight(ctx) {
+  fill(ctx, [[488, 304], [524, 298], [524, 556], [488, 546]], t.brickDark[1]);
+  fill(ctx, [[486, 302], [526, 294], [526, 299], [486, 306]], t.brickDark[0]);
+  for (const [wx, wy] of [[494, 318], [505, 316], [515, 314], [494, 364], [505, 362], [515, 360]]) { part('window', wx, wy, 5, 26); box(ctx, wx, wy, 5, 26, t.trim[2]); box(ctx, wx + 1, wy + 1, 3, 10, '#5d7f80'); }
+  part('awning', 486, 412, 36, 40); fill(ctx, [[486, 424], [520, 412], [522, 436], [488, 450]], t.trim[1]); fill(ctx, [[486, 424], [520, 412], [520, 415], [486, 427]], t.trim[0]);
+  part('window', 490, 455, 28, 91); fill(ctx, [[490, 460], [518, 456], [518, 546], [490, 544]], '#c98a4c'); fill(ctx, [[490, 460], [518, 456], [518, 470], [490, 476]], '#e3a75c');
+  for (const wx of [499, 509]) box(ctx, wx, 458, 1, 88, t.trim[2]);
+  box(ctx, 524, 294, 2, 262, t.brickDark[2]);
+}
+export function umbrella(ctx) {
+  box(ctx, 322, 482, 32, 4, '#e07a8a'); fill(ctx, [[318, 486], [338, 474], [358, 486]], '#e88a98'); box(ctx, 337, 486, 2, 40, t.post[1]); box(ctx, 333, 525, 10, 2, t.post[1]);
 }
 
 // ---------- the river walk ----------
@@ -706,8 +706,6 @@ function park(ctx) {
     if (kind === 'f') flowers(ctx, x, y, t.flower[0], x); else tuft(ctx, x, y, t.flower[2], x);
   }
   for (const [x, y, w, h] of [[1165, 978, 30, 18], [1125, 990, 16, 8], [1190, 1000, 18, 9], [1216, 1000, 22, 10], [1336, 986, 16, 7], [1530, 972, 18, 10], [570, 998, 18, 8]]) rock(ctx, x, y, w, h);
-  // a planter of white flowers by the plaza
-  planter(ctx, 447, 905, 32, t.white[0], 31);
 }
 
 // The carousel pavilion: green cone roof, red eave with a ring of bulbs, gold poles, and the
@@ -737,58 +735,150 @@ export function carouselFront(ctx, time = 0) {
   for (let x = left - 4, i = 0; x < right + 6; x += 7, i++) box(ctx, x, 869, 2, 2, (i + on) % 2 ? '#ffe7a0' : '#f2b860');
 }
 
-function parkTrees(ctx) {
-  pine(ctx, 28, 960, 156, 60, t.pine, 51);
-  leafTree(ctx, 132, 902, 104, 68, 52);
-  leafTree(ctx, 640, 880, 92, 66, 53);
+// ---------- every tree in town ----------
+// Each tree is a record: where its foot is, how tall and wide it is, and what it is drawn with.
+// Its box is what it covers on screen. Trees anyone can walk behind are props: they sort with
+// the people and animals and fade while someone is behind them. The rest are painted once.
+function treeBox(tree) { return [tree.x - Math.ceil(tree.w / 2) - 3, tree.base - tree.h - 1, tree.w + 6, tree.h + 1]; }
+function row(area, x0, x1, tipTop, tipBottom, tones, step, size, seed, ground = null) {
+  const rng = rand(seed), out = [];
+  for (let x = x0; x < x1; x += step + Math.round(rng() * step * .5)) {
+    const h = Math.round(size * (.8 + rng() * .5)), tip = Math.round(tipTop + rng() * (tipBottom - tipTop));
+    // far rows stand behind the crest of the cabin's hill, never down on the meadow
+    let base = ground ? Math.round(ground(x)) + Math.round(rng() * 18) : tip + h;
+    if (!ground && x > 1150) base = Math.min(base, Math.round(meadowTop(x)) - 2);
+    out.push({ area, shape: 'pine', x, base, h, w: Math.round(h * .48), tones, seed: x * 7 + seed });
+  }
+  return out;
+}
+function meadowTop(x) { return x < 1260 ? 290 - (x - 1150) * 20 / 110 : x < 1350 ? 270 - (x - 1260) * 24 / 90 : 246; }
+const pines = (area, list, tones = 'pine') => list.map(([x, base, h, w, seed]) => ({ area, shape: 'pine', x, base, h, w, tones, seed }));
+const leaves = (area, list) => list.map(([x, base, h, w, seed]) => ({ area, shape: 'leaf', x, base, h, w, seed }));
+
+// The big pines on the hill, traced from the painting. Scout, the squirrel and the elk walk among
+// them. chase marks the ones a squirrel can run up. The two behind the elk's grazing spot stand a
+// little further up the slope than painted, so the elk graze in a real clearing in front of them.
+export const hillPines = [
+  { x: 1125, y: 304, top: 187, width: 43 }, { x: 1176, y: 402, top: 268, width: 48 }, { x: 1210, y: 244, top: 160, width: 30 },
+  { x: 1232, y: 310, top: 229, width: 35, chase: true }, { x: 1256, y: 257, top: 155, width: 39 }, { x: 1282, y: 358, top: 246, width: 47, chase: true },
+  { x: 1251, y: 358, top: 283, width: 32 }, { x: 1312, y: 258, top: 150, width: 43 }, { x: 1318, y: 352, top: 253, width: 43 },
+  { x: 1344, y: 296, top: 210, width: 35, chase: true }, { x: 1367, y: 219, top: 147, width: 30 }, { x: 1486, y: 238, top: 139, width: 35 },
+  { x: 1507, y: 301, top: 210, width: 37, chase: true }, { x: 1482, y: 414, top: 340, width: 31, chase: true }, { x: 1522, y: 415, top: 279, width: 43, chase: true },
+];
+
+// x0, top, x1 and foot of the buildings a generated tree must not grow out of
+const buildingFeet = [[336, 156, 520, 286], [1352, 93, 1483, 247]];
+export const townTrees = [
+  // the far blue rows across the valley, then nearer rows behind the buildings
+  ...row('forest', -6, 1546, 186, 202, 'pineFar', 10, 34, 11),
+  ...row('forest', -6, 1546, 196, 220, 'pineFar', 17, 50, 12),
+  ...row('forest', 280, 1150, 200, 232, 'pineMid', 24, 64, 17),
+  ...row('forest', -8, 70, 140, 175, 'pineMid', 12, 60, 13),
+  ...row('forest', 236, 330, 196, 236, 'pineMid', 14, 50, 14),
+  ...row('forest', 300, 560, 226, 252, 'pine', 26, 46, 15),
+  ...row('forest', 520, 1150, 206, 246, 'pine', 32, 70, 16),
+  // behind the arcade the pines stand on the meadow, roots on the grass, not sunk into it
+  ...row('meadow', 1156, 1350, 0, 0, 'pine', 30, 66, 18, meadowTop),
+  // the woods round the Wilma
+  ...pines('woods', [[8, 300, 160, 60, 31], [40, 322, 150, 54, 32], [-6, 380, 150, 56, 36], [30, 420, 130, 50, 37], [268, 352, 150, 52, 35], [292, 372, 120, 44, 38]]),
+  ...leaves('woods', [[10, 470, 120, 64, 41], [34, 520, 120, 70, 42], [8, 556, 110, 60, 43], [262, 430, 100, 60, 44], [254, 500, 110, 58, 45]]),
+  // round Main Hall and up the street
+  ...leaves('campus', [[352, 300, 46, 40, 1], [540, 304, 48, 44, 2], [470, 300, 40, 34, 3], [392, 298, 36, 30, 4]]),
+  ...pines('campus', [[330, 316, 74, 34, 5], [535, 300, 84, 38, 6]]),
+  ...leaves('street', [[298, 556, 150, 70, 11], [372, 446, 64, 44, 12], [482, 514, 104, 62, 14], [476, 372, 70, 48, 15]]),
+  ...leaves('woods', [[268, 470, 90, 60, 16]]),
+  // the river walk and the park
+  ...leaves('river', [[336, 674, 124, 86, 61], [720, 674, 118, 82, 62], [1101, 674, 118, 82, 63]]),
+  ...pines('river', [[1490, 674, 120, 52, 64]]),
+  ...pines('park', [[28, 960, 156, 60, 51], [803, 962, 137, 64, 803], [982, 957, 152, 66, 982], [1359, 957, 132, 62, 1359], [1511, 887, 107, 50, 1511]]),
+  ...leaves('park', [[132, 902, 104, 68, 52], [640, 880, 92, 66, 53], [1061, 972, 96, 56, 1061], [1227, 970, 122, 90, 1227], [1481, 985, 128, 84, 1481]]),
+  // the hill pines
+  ...hillPines.map(tree => ({ area: 'hill', shape: 'pine', x: tree.x, base: tree.y, h: tree.y - tree.top, w: Math.round(tree.width * 1.3), tones: 'pine', seed: tree.x, chase: !!tree.chase, hill: tree })),
+].filter(tree => !['forest', 'meadow'].includes(tree.area) || !buildingFeet.some(([x0, y0, x1, base]) => tree.x > x0 && tree.x < x1 && tree.base > y0 && tree.base >= base))
+  .map((tree, i) => ({ ...tree, id: `${tree.area}-${i}`, kind: 'tree', box: treeBox(tree) }));
+
+export function drawTree(ctx, tree) {
+  if (tree.shape === 'pine') pine(ctx, tree.x, tree.base, tree.h, tree.w, t[tree.tones || 'pine'], tree.seed);
+  else leafTree(ctx, tree.x, tree.base, tree.h, tree.w, tree.seed);
+}
+export function hillPine(ctx, tree) { drawTree(ctx, townTrees.find(item => item.hill === tree)); }
+
+// ---------- everything else that stands up ----------
+// Buildings own their windows and doors, recorded as parts while they draw. Each one has a box
+// and the y of its foot, so it sorts with the trees in front of and behind it.
+const building = (id, box, base, draw) => ({ id, kind: 'building', box, base, draw: ctx => { owner = id; draw(ctx); owner = null; } });
+export const townBuildings = [
+  building('main-hall', [336, 156, 184, 131], 286, mainHall),
+  building('house-grey', [281, 300, 85, 72], 372, houseGrey),
+  building('house-brick', [278, 334, 106, 62], 396, houseBrick),
+  building('house-blue', [297, 362, 65, 70], 432, houseBlue),
+  building('house-cream', [286, 364, 54, 76], 440, houseCream),
+  building('street-shop', [316, 432, 42, 72], 504, streetShop),
+  // seen side on, it runs up the street, so anything on the sidewalk is in front of it
+  building('street-right', [484, 292, 42, 264], 300, streetRight),
+  building('runners-edge', [522, 295, 160, 261], 556, runnersEdge),
+  building('basal', [679, 290, 141, 266], 556, basal),
+  building('shakespeare', [817, 278, 179, 278], 556, shakespeare),
+  building('sbg', [994, 297, 160, 259], 556, sbg),
+  building('arcade', [1154, 376, 282, 180], 556, arcade),
+  building('wilma', [52, 170, 214, 386], 556, wilma),
+  building('cabin', [1352, 93, 131, 155], 247, cabin),
+];
+const thing = (id, kind, box, base, draw) => ({ id, kind, box, base, draw });
+export const townThings = [
+  // lamps up the street, smaller with distance
+  ...[[417, 330, 24], [408, 368, 30], [385, 458, 58], [356, 513, 62], [451, 343, 30], [458, 372, 34], [486, 557, 90]].map(([x, base, h], i) =>
+    thing(`street-lamp-${i}`, 'lamp', [x - 8, base - h - 4, 16, h + 4], base, ctx => streetLamp(ctx, x, base, h))),
+  thing('umbrella', 'furniture', [318, 474, 40, 53], 527, umbrella),
+  ...[[326, 530, 16, 21], [346, 546, 14, 22], [470, 548, 14, 23], [496, 530, 14, 24]].map(([x, base, w, seed], i) =>
+    thing(`street-planter-${i}`, 'planter', [x, base - 22, w, 22], base, ctx => planter(ctx, x, base, w, i === 1 ? t.flower[2] : t.flower[0], seed))),
+  // the river walk and the park
+  ...[[55, 648, 96], [802, 648, 96], [1441, 648, 96], [101, 978, 108], [436, 912, 90], [736, 978, 100]].map(([x, base, h], i) =>
+    thing(`lamp-${i}`, 'lamp', [x - 8, base - h - 4, 16, h + 4], base, ctx => lamp(ctx, x, base, h))),
+  ...[[164, 648, 64], [520, 648, 80], [1198, 648, 68], [120, 988, 56], [666, 990, 56]].map(([x, base, w], i) =>
+    thing(`bench-${i}`, 'bench', [x - 2, base - 27, w + 4, 27], base, ctx => bench(ctx, x, base, w))),
+  ...[[252, 648], [997, 648]].map(([x, base], i) => thing(`bin-${i}`, 'bin', [x - 1, base - 32, 26, 32], base, ctx => trashCan(ctx, x, base))),
+  thing('plaza-planter', 'planter', [447, 883, 32, 22], 905, ctx => planter(ctx, 447, 905, 32, t.white[0], 31)),
+];
+
+// Which of them sort with the people and the animals instead of being painted once. The tests
+// check this against every spot a person or an animal can reach: anything someone can stand
+// behind is a prop.
+const propTreeAreas = new Set(['river', 'park', 'hill', 'street']);
+for (const tree of townTrees) tree.prop = propTreeAreas.has(tree.area) && !(tree.area === 'hill' && tree.base < 262);
+for (const item of townThings) item.prop = true;
+export const townProps = [...townTrees.filter(tree => tree.prop), ...townThings.filter(item => item.prop)]
+  .map(item => ({ ...item, y: item.base, draw: item.kind === 'tree' ? ctx => drawTree(ctx, item) : item.draw }));
+
+// Buildings something can walk behind are drawn again over whatever is behind them, so a pine,
+// Scout or an elk behind the arcade is hidden by it and never painted on top of it.
+export const occluderIds = ['runners-edge', 'basal', 'shakespeare', 'sbg', 'arcade', 'cabin', 'street-shop'];
+let sprites = null;
+export function townOccluders() {
+  if (!sprites && typeof document !== 'undefined') {
+    const kept = parts.length;
+    sprites = townBuildings.filter(b => occluderIds.includes(b.id)).map(b => {
+      const [x, y, w, h] = b.box, c = document.createElement('canvas'); c.width = w; c.height = h;
+      const g = c.getContext('2d'); g.translate(-x, -y); b.draw(g);
+      return { id: b.id, y: b.base, x, top: y, canvas: c };
+    });
+    parts.length = kept;
+  }
+  return sprites || [];
 }
 
-// ---------- things people walk in front of and behind ----------
-// Each one has the y of its foot, so it sorts with the people, Scout and the wildlife.
-const riverTreeSpots = [{ x: 336, y: 674, h: 124, w: 86, seed: 61 }, { x: 720, y: 674, h: 118, w: 82, seed: 62 }, { x: 1101, y: 674, h: 118, w: 82, seed: 63 }, { x: 1490, y: 674, h: 120, w: 52, pine: true, seed: 64 }];
-export const townProps = [
-  ...[[55, 648], [802, 648], [1441, 648]].map(([x, y]) => ({ id: 'lamp', x, y, draw: ctx => lamp(ctx, x, y, 96) })),
-  ...[[101, 978, 108], [436, 912, 90], [736, 978, 100]].map(([x, y, h]) => ({ id: 'lamp', x, y, draw: ctx => lamp(ctx, x, y, h) })),
-  ...[[164, 648, 64], [524, 648, 72], [1198, 648, 68], [120, 988, 56], [666, 990, 56]].map(([x, y, w]) => ({ id: 'bench', x, y, draw: ctx => bench(ctx, x, y, w) })),
-  ...[[252, 648], [997, 648]].map(([x, y]) => ({ id: 'trash', x, y, draw: ctx => trashCan(ctx, x, y) })),
-  ...riverTreeSpots.map(s => ({ id: 'river-tree', ...s, draw: ctx => s.pine ? pine(ctx, s.x, s.y, s.h, s.w, t.pine, s.seed) : leafTree(ctx, s.x, s.y, s.h, s.w, s.seed) })),
-  ...[[803, 962, 137, 64], [982, 957, 152, 66], [1359, 957, 132, 62], [1511, 887, 107, 50]].map(([x, y, h, w]) => ({ id: 'park-pine', x, y, draw: ctx => pine(ctx, x, y, h, w, t.pine, x) })),
-  ...[[1061, 972, 96, 56], [1227, 970, 122, 90], [1481, 985, 128, 84]].map(([x, y, h, w]) => ({ id: 'park-tree', x, y, draw: ctx => leafTree(ctx, x, y, h, w, x) })),
-];
-
-// The big pines on the hill, traced from the painting. Their roots set their draw order, since
-// Scout, the squirrel and the elk walk among them. chase marks the ones a squirrel can run up.
-export const hillPines = [
-  { x: 1125, y: 304, top: 187, width: 43 }, { x: 1182, y: 402, top: 268, width: 48 }, { x: 1210, y: 244, top: 160, width: 30 },
-  { x: 1232, y: 310, top: 229, width: 35, chase: true }, { x: 1256, y: 257, top: 155, width: 39 }, { x: 1282, y: 358, top: 246, width: 47, chase: true },
-  { x: 1251, y: 411, top: 336, width: 32 }, { x: 1312, y: 258, top: 150, width: 43 }, { x: 1318, y: 409, top: 310, width: 43 },
-  { x: 1344, y: 296, top: 210, width: 35, chase: true }, { x: 1367, y: 219, top: 147, width: 30 }, { x: 1486, y: 238, top: 139, width: 35 },
-  { x: 1507, y: 301, top: 210, width: 37, chase: true }, { x: 1470, y: 414, top: 340, width: 31, chase: true }, { x: 1522, y: 415, top: 279, width: 43, chase: true },
-];
-export function hillPine(ctx, tree) { pine(ctx, tree.x, tree.y, tree.y - tree.top, Math.round(tree.width * 1.3), t.pine, tree.x); }
-
 export function paintTown(ctx) {
+  parts.length = 0;
+  // the flat ground first, far to near
   mountains(ctx);
-  // a solid wood floor under everything, so nothing behind the trees is ever left empty
   box(ctx, 0, 300, town.width, town.height - 300, t.pine[4]);
-  lHill(ctx);
-  sentinel(ctx);
-  forest(ctx);
-  hill(ctx);
-  gravelPath(ctx);
-  cabin(ctx);
-  for (const tree of [...hillPines].sort((a, b) => a.y - b.y)) hillPine(ctx, tree);
-  mainHall(ctx);
-  wilmaTrees(ctx);
-  campusStreet(ctx);
-  runnersEdge(ctx); basal(ctx); shakespeare(ctx); sbg(ctx);
-  arcade(ctx);
-  wilma(ctx);
-  ground(ctx);
-  bridgeStairs(ctx);
-  park(ctx);
-  parkTrees(ctx);
-  carouselBack(ctx);
+  lHill(ctx); sentinel(ctx); forestBand(ctx);
+  hill(ctx); gravelPath(ctx); campusGround(ctx);
+  ground(ctx); bridgeStairs(ctx); park(ctx); carouselBack(ctx);
+  // then everything that stands up, back to front by the y of its foot
+  const standing = [...townTrees.filter(tree => !tree.prop).map(tree => ({ base: tree.base, draw: c => drawTree(c, tree) })),
+    ...townBuildings, ...townThings.filter(item => !item.prop)];
+  standing.sort((a, b) => a.base - b.base).forEach(item => item.draw(ctx));
 }
 // For the proof page: the whole town with its props in place and the carousel closed up.
 export function paintTownWithProps(ctx) {

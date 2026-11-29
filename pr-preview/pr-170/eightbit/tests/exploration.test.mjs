@@ -9,8 +9,9 @@ test('rooftop access requires the completed delivery', () => {
   assert.equal(canEnter('arcade', {}), true);
 });
 
-test('the ladder wins its overlapping building hit area', () => {
-  assert.equal(hitTest(scenes.town, { x: 1420, y: 500 }).id, 'roof');
+test('the rooftop is reached through the arcade stairs, with no ladder outside', () => {
+  assert.equal(scenes.town.points.find(point => point.id === 'roof'), undefined);
+  assert.equal(hitTest(scenes.town, { x: 1420, y: 500 }).id, 'arcade');
   assert.equal(hitTest(scenes.town, { x: 1304, y: 500 }).id, 'arcade');
   assert.equal(hitTest(scenes.town, { x: 1416, y: 200 }).id, 'cabin');
 });

@@ -26,7 +26,7 @@ export function bearMoment(time) {
   return { x: lerp(gate.x, -40, (t - 31000) / 8000), y: bank.y, pose: 'walk', f: -1, t };
 }
 
-function drawBear(ctx, b, time) {
+export function drawBear(ctx, b, time) {
   const x = Math.round(b.x), y = Math.round(b.y), k = Math.floor(time / 150);
   if (b.pose === 'walk') bearWalk(ctx, x, y, b.f, k);
   else if (b.pose === 'front' || b.pose === 'back') {
@@ -64,7 +64,7 @@ function plot(ctx, curve, color, w = 1, steps = 90) {
 const bezier = (p0, p1, p2, p3) => k => [0, 1].map(i => (1 - k) ** 3 * p0[i] + 3 * (1 - k) ** 2 * k * p1[i] + 3 * (1 - k) * k * k * p2[i] + k ** 3 * p3[i]);
 const quad = (p0, p1, p2) => k => [0, 1].map(i => (1 - k) ** 2 * p0[i] + 2 * (1 - k) * k * p1[i] + k * k * p2[i]);
 
-function fisher(ctx, time, watching = false) {
+export function fisher(ctx, time, watching = false) {
   drawPose(ctx, fisherLook, { kind: 'stand', direction: 'right', hold: 'rod' }, 83, 779);
   // with the bear in his spot he stops casting and holds the rod still, line slack on the water
   const cast = watching ? { casting: false, angle: -.5, drift: .9, phase: .9 } : castMoment(time), hand = [97,755];
@@ -82,6 +82,20 @@ function fisher(ctx, time, watching = false) {
   }
 }
 
+// The surfer on Brennan's Wave, crouched on the board.
+export function drawSurfer(ctx, surfX, surfY, t) {
+  fill(ctx,[[surfX-18,surfY],[surfX-12,surfY-3],[surfX+16,surfY-3],[surfX+20,surfY],[surfX+14,surfY+2],[surfX-14,surfY+2]],'#e1ad56');
+  px(ctx,surfX-12,surfY-3,28,1,'#f2cf86'); px(ctx,surfX-14,surfY+1,28,1,'#b8843a');
+  drawPose(ctx,surferLook,{kind:'surf',direction:'right',frame:Math.floor(t/600)},surfX,surfY-2);
+}
+// The raft with its two paddlers, low in the water, the near side of the hull in front of them.
+export function drawRaft(ctx, rx, ry, t) {
+  fill(ctx,[[rx-31,ry],[rx-26,ry-6],[rx+22,ry-6],[rx+28,ry],[rx+22,ry+5],[rx-26,ry+5]],'#ba6749');
+  fill(ctx,[[rx-26,ry-3],[rx+21,ry-3],[rx+24,ry+1],[rx-28,ry+1]],'#344e4d');
+  for(const [offset,look] of [[-12,rafterLooks[0]],[10,rafterLooks[1]]]) drawPose(ctx,look,{kind:'paddle',frame:Math.floor(t/420+offset)},rx+offset,ry+1);
+  px(ctx,rx-29,ry+1,55,4,'#ba6749'); px(ctx,rx-29,ry+1,55,1,'#d0805e'); px(ctx,rx-27,ry+4,51,1,'#8f4a34');
+}
+
 export function drawRiverLife(ctx,time,reduced=false) {
   const t=reduced?5200:time;
   ctx.save();ctx.beginPath();ctx.rect(0,680,820,92);ctx.rect(979,680,557,92);ctx.clip();
@@ -95,15 +109,8 @@ export function drawRiverLife(ctx,time,reduced=false) {
     box(ctx,x,y,7,2,row%2?'#cbdcd0':'#8fbdb4');
     box(ctx,x-9-(t/100%9),y+3,4,1,'#b0cec1');
   }
-  const surfX=Math.round(579+Math.sin(t/1400)*23), surfY=Math.round(735+Math.sin(t/750)*3);
-  fill(ctx,[[surfX-18,surfY],[surfX-12,surfY-3],[surfX+16,surfY-3],[surfX+20,surfY],[surfX+14,surfY+2],[surfX-14,surfY+2]],'#e1ad56');
-  px(ctx,surfX-12,surfY-3,28,1,'#f2cf86'); px(ctx,surfX-14,surfY+1,28,1,'#b8843a');
-  drawPose(ctx,surferLook,{kind:'surf',direction:'right',frame:Math.floor(t/600)},surfX,surfY-2);
-  const raft=raftPosition(t), rx=Math.round(raft.x), ry=Math.round(raft.y);
-  fill(ctx,[[rx-31,ry],[rx-26,ry-6],[rx+22,ry-6],[rx+28,ry],[rx+22,ry+5],[rx-26,ry+5]],'#ba6749');
-  fill(ctx,[[rx-26,ry-3],[rx+21,ry-3],[rx+24,ry+1],[rx-28,ry+1]],'#344e4d');
-  for(const [offset,look] of [[-12,rafterLooks[0]],[10,rafterLooks[1]]]) drawPose(ctx,look,{kind:'paddle',frame:Math.floor(t/420+offset)},rx+offset,ry+1);
-  px(ctx,rx-29,ry+1,55,4,'#ba6749'); px(ctx,rx-29,ry+1,55,1,'#d0805e'); px(ctx,rx-27,ry+4,51,1,'#8f4a34');
+  drawSurfer(ctx,Math.round(579+Math.sin(t/1400)*23),Math.round(735+Math.sin(t/750)*3),t);
+  const raft=raftPosition(t); drawRaft(ctx,Math.round(raft.x),Math.round(raft.y),t);
   ctx.restore();
 
   const b = reduced ? null : bearMoment(time);

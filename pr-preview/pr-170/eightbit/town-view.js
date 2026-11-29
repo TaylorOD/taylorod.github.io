@@ -1,4 +1,3 @@
-import { woodlandTrees, behindWoodlandBuildings } from './woodland.js';
 import { hiddenFriends } from './hunt-art.js';
 import { drawRiverLife } from './river-life.js';
 import { box, polygon, pet, text } from './art.js';
@@ -8,13 +7,13 @@ import { trailActors, trailVisitors } from './trail-visitors.js';
 import { drawBike } from './bikes.js';
 import { carouselHorses } from './carousel.js';
 import { campusActors, campusScale } from './campus-life.js';
-import { scoutActors, elkMoment } from './scout.js';
+import { scoutActors, scoutMoment, elkMoment } from './scout.js';
 import { elk } from './proof/critters.js';
-import { paintTown, townProps, hillPine, carouselFront, carouselHorse, carouselBox } from './proof/town.js';
+import { paintTown, townProps, townOccluders, carouselFront, carouselHorse, carouselBox } from './proof/town.js';
 import { signText } from './proof/font.js';
 import { looks } from './proof/people.js';
 import { drawTownsperson } from './proof/townsfolk.js';
-import { riverTrees, treeOpacity } from './depth.js';
+import { fadeBehind } from './depth.js';
 import { townLayout } from './town-layout.js';
 
 // The town is drawn on the grid once and kept. Only the sky, the people and the animals redraw.
@@ -77,41 +76,42 @@ export function drawTown(world,time) {
   drawRiverLife(ctx,moment,reduced);carousel(ctx,moment,reduced);
 
   const actors=trailActors(ctx,moment,reduced,townLayout);
-  actors.push(
-    // the elk stand in the clearing in front of the pines whose roots sit just below them
-    ...herd.map(({x,y,m,bull})=>({y:415,draw:()=>behindWoodlandBuildings(ctx,()=>elk(ctx,Math.round(x-m.offset),y,m.offset||m.mode==='run'?m.facing:bull?1:-1,m.mode,
-      reduced?0:Math.floor(moment/(m.mode==='run'?85:m.mode==='walk'?170:420)),bull))})),
-    // the hill pines are drawn again over anything standing behind them, never over the buildings
-    ...woodlandTrees.map(tree=>({y:tree.y,draw:()=>behindWoodlandBuildings(ctx,()=>hillPine(ctx,tree))})),
-  );
+  // the elk graze in a clearing and sort by their own feet, so Scout passing in front of them
+  // is drawn in front, and pines in front of them while they run are drawn over them
+  actors.push(...herd.map(({x,y,m,bull})=>({y,draw:()=>elk(ctx,Math.round(x-m.offset),y,m.offset||m.mode==='run'?m.facing:bull?1:-1,m.mode,
+    reduced?0:Math.floor(moment/(m.mode==='run'?85:m.mode==='walk'?170:420)),bull)})));
   actors.push(...hiddenFriends(ctx,'town',progress,reduced?0:moment));
-  for(let i=0;i<2;i++) {
-    const travel=((reduced?6000:moment)/1000*(i?48:58)+i*730)%1664;
-    const bike={x:i?1600-travel:travel-64,y:i?586:579,facing:i?-1:1};
-    actors.push({y:bike.y,draw:()=>drawBike(ctx,bike,reduced?0:moment,i)});
-  }
-  actors.push(...campusActors(ctx,moment,reduced), ...scoutActors(ctx,'town',moment,reduced,townLayout).map(actor=>({
-    ...actor,draw:()=>behindWoodlandBuildings(ctx,actor.draw),
-  })));
+  const bikes=[0,1].map(i=>{ const travel=((reduced?6000:moment)/1000*(i?48:58)+i*730)%1664; return {x:i?1600-travel:travel-64,y:i?586:579,facing:i?-1:1}; });
+  bikes.forEach((bike,i)=>actors.push({y:bike.y,draw:()=>drawBike(ctx,bike,reduced?0:moment,i)}));
+  actors.push(...campusActors(ctx,moment,reduced), ...scoutActors(ctx,'town',moment,reduced,townLayout));
   // someone sitting on a bench sorts just in front of it
   for(const resident of world.residents.filter(r=>r.room==='town'&&!r.hidden&&!r.home)) actors.push({y:resident.seated||resident.resting==='sit'?649:resident.y,draw:()=>drawResident(ctx,resident,moment,reduced,campusScale(resident.x,resident.y))});
   // The pet's sprite pixels land one to one on the town grid, half the size they are indoors,
   // the same as Taylor, so the two keep their size together everywhere.
   if(progress.adopted) actors.push({y:companion.y,draw:()=>pet(ctx,Math.round(companion.x),Math.round(companion.y),progress.pet,reduced?0:moment,false,.5*Math.round(campusScale(companion.x,companion.y)*4)/4,companion.direction)});
   actors.push({y:player.y,draw:()=>drawTownsperson(ctx,looks.taylor,{kind:world.walking&&!reduced?'walk':'stand',direction:world.direction,frame:Math.floor(moment/110)%4,carry:progress.pizza==='carrying'},player.x,player.y,campusScale(player.x,player.y))});
-  const visible = [player, companion, ...trailVisitors(moment, reduced, townLayout), ...world.residents.filter(r => r.room === 'town' && !r.home)];
-  // lamps, benches, bins and trees on the river walk and in the park sort with everyone else.
-  // A river tree fades while someone walks behind it, so nobody is lost from view.
-  for (const prop of townProps) {
-    const tree = prop.id === 'river-tree' && riverTrees.find(([x]) => x === prop.x);
-    actors.push({ y: prop.y, draw: () => {
-      if (!tree) return prop.draw(ctx);
-      ctx.save(); ctx.globalAlpha = treeOpacity(tree, visible); prop.draw(ctx); ctx.restore();
-    }});
-  }
+  // Everyone a tree can hide: people full height, Scout and the companion low to the ground.
+  const scout=scoutMoment(reduced?45000:moment);
+  const visible=[
+    {x:player.x,y:player.y,h:50*campusScale(player.x,player.y)}, ...(progress.adopted?[{x:companion.x,y:companion.y,h:20}]:[]),
+    ...trailVisitors(moment,reduced,townLayout).flatMap(v=>[{x:v.x,y:v.y,h:50},...(v.kind==='dog'?[{x:v.dogX,y:v.dogY,h:24}]:[])]),
+    ...world.residents.filter(r=>r.room==='town'&&!r.home&&!r.hidden).map(r=>({x:r.x,y:r.seated||r.resting==='sit'?649:r.y,h:50})),
+    ...bikes.map(b=>({x:b.x,y:b.y,h:56,w:60})),
+    ...(scout.indoors?[]:[{x:scout.x,y:scout.y,h:24,w:34}]),
+  ];
+  // lamps, benches, bins and every tree someone can stand behind sort with everyone else.
+  // A tree fades while someone is behind it, so nobody is lost from view.
+  for (const prop of townProps) actors.push({ y: prop.y, draw: () => {
+    if (prop.kind !== 'tree') return prop.draw(ctx);
+    const alpha = fadeBehind(prop, visible);
+    if (alpha === 1) return prop.draw(ctx);
+    ctx.save(); ctx.globalAlpha = alpha; prop.draw(ctx); ctx.restore();
+  }});
+  // the shops, the arcade and the cabin go back over anything standing behind them
+  for (const b of townOccluders()) actors.push({ y: b.y, draw: () => ctx.drawImage(b.canvas, b.x, b.top) });
   actors.sort((a,b)=>a.y-b.y).forEach(a=>a.draw());
   // after the delivery the empty pizza box sits on the bench beside the neighbor
-  if(progress.pizza==='delivered') { box(ctx,526,628,18,7,'#80664a');box(ctx,527,629,16,5,'#e2bd85');box(ctx,526,628,18,1,'#9a7c58');signText(ctx,'THANKS!',560,590,'#f1d8a7'); }
+  if(progress.pizza==='delivered') { box(ctx,522,628,14,7,'#80664a');box(ctx,523,629,12,5,'#e2bd85');box(ctx,522,628,14,1,'#9a7c58');signText(ctx,'THANKS!',552,590,'#f1d8a7'); }
   if(world.target&&world.path.length) {const {x,y}=world.target;box(ctx,x-5,y,10,2,'#efdbab');box(ctx,x,y-5,2,10,'#efdbab');}
   lighting(ctx,light);
   for(const point of world.scene.points) if(point.id===world.hovered?.id) {
