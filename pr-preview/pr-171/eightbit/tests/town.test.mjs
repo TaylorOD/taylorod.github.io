@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { paintTown, townProps, hillPines, carouselFront, carouselHorse } from '../proof/town.js';
+import { paintTown, townProps, hillPines, carouselFront, carouselHorse, drawTree } from '../proof/town.js';
 import { looks, drawPose } from '../proof/people.js';
 import { neighborLooks, studentLooks, fisherLook, surferLook, rafterLooks, riderLooks, dogWalk, bike } from '../proof/townsfolk.js';
 import { woodlandTrees } from '../woodland.js';
@@ -142,5 +142,31 @@ test('trees never stand inside a building or on top of each other wrongly', () =
     const [x, y, w, h] = b.box, inside = tree.x > x + 4 && tree.x < x + w - 4 && tree.base > y + 4 && tree.base < y + h;
     // a tree whose foot is inside a building's outline must be behind it, so the building covers its trunk
     if (inside) assert.ok(tree.base < b.base, `${tree.id} grows out of ${b.id}`);
+  }
+});
+
+test('the cabin windows sit inside the slope of the A frame', () => {
+  // the triangle window up in the gable has its own sloped shape, the rest are boxes
+  const drawnParts = paintedParts().filter(p => p.owner === 'cabin' && p.y > 180);
+  // the wooden wall between the roof edges at any height
+  const inside = (x, y) => Math.abs(x - 1413) <= (y - 105) * 107 / 2 / 138;
+  for (const p of drawnParts) for (const [x, y] of [[p.x, p.y], [p.x + p.w, p.y], [p.x, p.y + p.h], [p.x + p.w, p.y + p.h]]) assert.ok(inside(x, y), `cabin ${p.kind} corner ${x},${y}`);
+});
+
+test('no tree standing in front of a building covers its walls', () => {
+  for (const tree of townTrees) for (const b of townBuildings) {
+    if (tree.base <= b.base || !overlap(tree.box, b.box)) continue;
+    const [x, y, w, h] = b.box, [tx, ty, tw, th] = tree.box;
+    const dx = Math.min(x + w, tx + tw) - Math.max(x, tx), dy = Math.min(y + h, ty + th) - Math.max(y, ty);
+    // the houses up the street sit back from the sidewalk trees, and the lawn trees stand out in front of Main Hall
+    // the cabin is a triangle, so its box is mostly sky: a pine beside it is checked pixel by pixel
+    // against the A frame itself
+    let besideCabin = false;
+    if (b.id === 'cabin') {
+      const ctx = recorder(); drawTree(ctx, tree);
+      besideCabin = ![...ctx.pixels.keys()].some(k => { const [px, py] = k.split(',').map(Number); return py > 95 && py < 247 && Math.abs(px - 1413) < (py - 95) * 123 / 2 / 152; });
+    }
+    const allowed = b.id.startsWith('house') || (b.id === 'main-hall' && tree.area === 'campus') || besideCabin;
+    assert.ok(dx <= 3 || dy <= 3 || allowed, `${tree.id} at ${tree.x} covers ${b.id} by ${dx}x${dy}`);
   }
 });

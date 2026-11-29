@@ -109,9 +109,7 @@ export function pine(ctx, x, root, h, w, tones = t.pine, seed = 1) {
 export function leafTree(ctx, x, root, h, w, seed = 1, tones = t.leaf) {
   const [hi, light, mid, dark, deep] = tones;
   const rng = rand(seed * 7919 + 3), crownH = Math.round(h * .74), top = root - h, cy = top + crownH / 2, rx = w / 2, ry = crownH / 2;
-  const trunkTop = Math.round(top + crownH * .7);
-  box(ctx, x - 2, trunkTop, 5, root - trunkTop, t.trunk[1]); box(ctx, x + 2, trunkTop, 1, root - trunkTop, t.trunk[2]); box(ctx, x - 2, trunkTop, 1, root - trunkTop, t.trunk[0]);
-  box(ctx, x - 4, root - 1, 9, 1, t.trunk[2]);
+  trunk(ctx, x, root, top, crownH, w, rand(seed * 131 + 17));
   const clumps = [];
   for (let i = 0; i < 16; i++) {
     const a = rng() * Math.PI * 2, d = Math.sqrt(rng()) * .62;
@@ -125,6 +123,30 @@ export function leafTree(ctx, x, root, h, w, seed = 1, tones = t.leaf) {
     if (lit < .6) disc(ctx, Math.round(cx - crx * .2), Math.round(cyy - cry * .25), Math.round(crx * .72), Math.round(cry * .66), mid);
     if (lit < 0) disc(ctx, Math.round(cx - crx * .32), Math.round(cyy - cry * .4), Math.round(crx * .45), Math.round(cry * .4), light);
     if (lit < -.6) disc(ctx, Math.round(cx - crx * .4), Math.round(cyy - cry * .5), Math.max(1, Math.round(crx * .2)), Math.max(1, Math.round(cry * .18)), hi);
+  }
+}
+
+// Bark for the leafy trees: cottonwood and maple browns, a greyer brown, and pale aspen with dark eyes.
+const barkTones = [t.trunk, ['#8a7058', '#6e5844', '#4e3f32'], ['#e4dccb', '#cfc6b2', '#8f877a']];
+// The trunk of a leafy tree: as thick as the tree is big, flared at the roots, leaning a little,
+// forking into two or three limbs that reach up into the crown. No two come out the same.
+function trunk(ctx, x, root, top, crownH, w, rng) {
+  const roll = rng(), bark = roll < .62 ? barkTones[0] : roll < .86 ? barkTones[1] : barkTones[2];
+  const tw = Math.max(3, Math.min(10, Math.round(w * .1 + rng() * 2))), lean = Math.round((rng() - .5) * Math.max(2, w * .08));
+  const trunkTop = Math.round(top + crownH * (.58 + rng() * .14));
+  for (let y = trunkTop; y < root; y++) {
+    const k = (root - y) / (root - trunkTop), cx = Math.round(x + lean * k), flare = y >= root - 2 ? 2 : y >= root - 4 ? 1 : 0;
+    const half = Math.floor(tw / 2) + flare;
+    box(ctx, cx - half, y, half * 2 + 1, 1, bark[1]); box(ctx, cx - half, y, 1, 1, bark[0]); box(ctx, cx + half, y, 1, 1, bark[2]);
+    if (bark === barkTones[2] && (y * 7 + x) % 9 === 0) box(ctx, cx - 1, y, 2, 1, '#3e3a34');
+  }
+  box(ctx, x - Math.floor(tw / 2) - 3, root - 1, tw + 6, 1, bark[2]);
+  // the limbs fork from the top of the trunk up into the crown
+  const limbs = 2 + Math.round(rng()), topX = Math.round(x + lean);
+  for (let i = 0; i < limbs; i++) {
+    const side = i === 0 ? -1 : i === 1 ? 1 : rng() < .5 ? -1 : 1, reach = w * (.14 + rng() * .14), rise = crownH * (.22 + rng() * .18);
+    const thick = Math.max(1, Math.round(tw / 3)), from = trunkTop + Math.round(rng() * 4);
+    for (let s = 0; s <= 1; s += 1 / Math.max(4, rise)) box(ctx, Math.round(topX + side * reach * s), Math.round(from - rise * s), thick + (s < .4 ? 1 : 0), 1, s < .5 ? bark[1] : bark[2]);
   }
 }
 
@@ -209,7 +231,7 @@ function sentinel(ctx) {
   // the M, leaning with the slope
   fill(ctx, [[484, 133], [490, 118], [497, 118], [500, 125], [507, 118], [515, 118], [512, 133], [506, 133], [508, 125], [502, 131], [497, 131], [495, 125], [491, 133]], t.letter[0]);
   // the switchback trail up to it
-  const trail = [[516, 145], [478, 160], [510, 172], [470, 188], [500, 198], [458, 214]];
+  const trail = [[499, 135], [472, 150], [506, 164], [468, 180], [500, 194], [458, 214]];
   for (let i = 0; i + 1 < trail.length; i++) line(ctx, ...trail[i], ...trail[i + 1], t.trail[0], 2);
 }
 
@@ -268,9 +290,10 @@ function cabin(ctx) {
   }
   fill(ctx, [[1414, 140], [1433, 179], [1395, 179]], t.glass[0]); fill(ctx, [[1414, 146], [1427, 174], [1401, 174]], '#ffe3a0');
   box(ctx, 1393, 179, 42, 3, t.wood[2]);
-  part('window', 1393, 140, 42, 42); part('door', 1398, 195, 32, 46); part('window', 1370, 207, 22, 18); part('window', 1440, 207, 22, 18);
+  part('window', 1393, 140, 42, 42); part('door', 1398, 195, 32, 46); part('window', 1379, 209, 16, 14); part('window', 1433, 209, 16, 14);
   box(ctx, 1398, 195, 32, 46, t.cream[1]); box(ctx, 1401, 198, 26, 43, t.trim[1]); box(ctx, 1404, 201, 20, 16, t.glass[0]); box(ctx, 1404, 201, 20, 3, '#ffe3a0'); box(ctx, 1420, 222, 2, 3, t.gold[0]);
-  for (const wx of [1370, 1440]) { box(ctx, wx, 207, 22, 18, t.trim[2]); box(ctx, wx + 2, 209, 8, 14, t.glass[0]); box(ctx, wx + 12, 209, 8, 14, t.glass[0]); box(ctx, wx + 2, 209, 18, 2, '#ffe3a0'); }
+  // side windows kept small enough to sit inside the slope of the walls
+  for (const wx of [1379, 1433]) { box(ctx, wx, 209, 16, 14, t.trim[2]); box(ctx, wx + 2, 211, 5, 10, t.glass[0]); box(ctx, wx + 9, 211, 5, 10, t.glass[0]); box(ctx, wx + 2, 211, 12, 2, '#ffe3a0'); }
   box(ctx, 1388, 240, 52, 6, t.cream[1]); box(ctx, 1388, 240, 52, 1, t.cream[0]); box(ctx, 1388, 245, 52, 1, t.cream[2]);
 }
 // ---------- buildings ----------
@@ -484,16 +507,16 @@ function arcade(ctx) {
   signBoard(ctx, 1177, 1415, 457, 31, 'LAST BEST ARCADE', t.gold[0], { size: 2, bold: false, gap: 1 });
   for (const lx of [1225, 1374]) { part('lamp', lx - 6, 447, 12, 9); box(ctx, lx - 1, 447, 2, 4, t.post[1]); box(ctx, lx - 6, 450, 12, 4, t.post[1]); box(ctx, lx - 4, 454, 8, 2, '#ffe9b5'); }
   box(ctx, 1174, 490, 246, 4, t.stone[1]); box(ctx, 1174, 490, 246, 1, t.stone[0]);
-  for (const [wx, ww] of [[1180, 102], [1324, 88]]) {
+  // two windows the same size, three panes each with a cabinet glowing in every pane
+  for (const wx of [1189, 1325]) {
+    const ww = 94, pane = ww / 3;
     part('window', wx - 3, 495, ww + 6, 58);
     box(ctx, wx - 3, 495, ww + 6, 58, t.stone[1]); box(ctx, wx, 498, ww, 52, '#1e2a3a'); box(ctx, wx, 498, ww, 4, '#2b3a4e');
-    const n = Math.floor(ww / 30);
-    for (let i = 0; i < n; i++) {
-      const cx = wx + 8 + i * 30, screen = ['#e27ac0', '#58d0e0', '#f2c060'][i % 3];
+    for (let i = 0; i < 3; i++) {
+      const cx = Math.round(wx + pane * i + (pane - 16) / 2), screen = ['#e27ac0', '#58d0e0', '#f2c060'][(i + (wx > 1300 ? 1 : 0)) % 3];
       box(ctx, cx, 508, 16, 40, '#3a3550'); box(ctx, cx + 2, 512, 12, 9, screen); box(ctx, cx + 2, 506, 12, 3, screen); box(ctx, cx + 3, 525, 10, 3, '#6a6080');
     }
-    if (ww > 100) { box(ctx, wx + 86, 512, 12, 16, '#e8c890'); box(ctx, wx + 88, 514, 8, 2, t.red[0]); }
-    box(ctx, wx + Math.round(ww / 2), 498, 2, 52, t.stone[2]);
+    for (const k of [1, 2]) box(ctx, Math.round(wx + pane * k) - 1, 498, 2, 52, t.stone[2]);
   }
   part('door', 1288, 492, 32, 64);
   box(ctx, 1288, 492, 32, 64, t.stone[1]); box(ctx, 1291, 495, 26, 9, '#f0c070'); box(ctx, 1291, 505, 26, 51, t.trim[1]); box(ctx, 1292, 505, 1, 51, t.trim[0]);
@@ -583,9 +606,9 @@ function sideBuilding(ctx, x0, x1, y0, y1, wall, roof, windows) {
 // The lawn in front of Main Hall, and the street up to it with its sidewalks and paving.
 function campusGround(ctx) {
   box(ctx, 330, 284, 200, 20, t.grass[1]);
-  fill(ctx, [[288, 560], [347, 560], [425, 290], [414, 290]], t.sidewalk[1]);
-  fill(ctx, [[467, 560], [534, 560], [450, 290], [443, 290]], t.sidewalk[1]);
-  fill(ctx, [[345, 560], [469, 560], [444, 290], [424, 290]], t.street[1]);
+  fill(ctx, [[288, 560], [347, 560], [425, 284], [414, 284]], t.sidewalk[1]);
+  fill(ctx, [[467, 560], [534, 560], [450, 284], [443, 284]], t.sidewalk[1]);
+  fill(ctx, [[345, 560], [469, 560], [444, 284], [424, 284]], t.street[1]);
   for (let y = 296; y < 560; y += Math.max(3, Math.round((y - 270) / 9))) {
     const k = (y - 290) / 270, l = 424 - (424 - 345) * k, r = 444 + (469 - 444) * k;
     box(ctx, l + 1, y, r - l - 2, 1, t.street[2]);
@@ -762,7 +785,7 @@ export const hillPines = [
   { x: 1125, y: 304, top: 187, width: 43 }, { x: 1176, y: 402, top: 268, width: 48 }, { x: 1210, y: 244, top: 160, width: 30 },
   { x: 1232, y: 310, top: 229, width: 35, chase: true }, { x: 1256, y: 257, top: 155, width: 39 }, { x: 1282, y: 358, top: 246, width: 47, chase: true },
   { x: 1251, y: 358, top: 283, width: 32 }, { x: 1312, y: 258, top: 150, width: 43 }, { x: 1318, y: 352, top: 253, width: 43 },
-  { x: 1344, y: 296, top: 210, width: 35, chase: true }, { x: 1367, y: 219, top: 147, width: 30 }, { x: 1486, y: 238, top: 139, width: 35 },
+  { x: 1334, y: 296, top: 210, width: 35, chase: true }, { x: 1367, y: 219, top: 147, width: 30 }, { x: 1486, y: 238, top: 139, width: 35 },
   { x: 1507, y: 301, top: 210, width: 37, chase: true }, { x: 1482, y: 414, top: 340, width: 31, chase: true }, { x: 1522, y: 415, top: 279, width: 43, chase: true },
 ];
 
@@ -783,9 +806,9 @@ export const townTrees = [
   ...pines('woods', [[8, 300, 160, 60, 31], [40, 322, 150, 54, 32], [-6, 380, 150, 56, 36], [30, 420, 130, 50, 37], [268, 352, 150, 52, 35], [292, 372, 120, 44, 38]]),
   ...leaves('woods', [[10, 470, 120, 64, 41], [34, 520, 120, 70, 42], [8, 556, 110, 60, 43], [262, 430, 100, 60, 44], [254, 500, 110, 58, 45]]),
   // round Main Hall and up the street
-  ...leaves('campus', [[352, 300, 46, 40, 1], [540, 304, 48, 44, 2], [470, 300, 40, 34, 3], [392, 298, 36, 30, 4]]),
+  ...leaves('campus', [[352, 300, 46, 40, 1], [552, 304, 48, 44, 2], [470, 300, 40, 34, 3], [392, 298, 36, 30, 4]]),
   ...pines('campus', [[330, 316, 74, 34, 5], [535, 300, 84, 38, 6]]),
-  ...leaves('street', [[298, 556, 150, 70, 11], [372, 446, 64, 44, 12], [482, 514, 104, 62, 14], [476, 372, 70, 48, 15]]),
+  ...leaves('street', [[282, 556, 150, 60, 11], [372, 446, 64, 44, 12], [466, 514, 84, 36, 14], [464, 372, 64, 36, 15]]),
   ...leaves('woods', [[268, 470, 90, 60, 16]]),
   // the river walk and the park
   ...leaves('river', [[336, 674, 124, 86, 61], [720, 674, 118, 82, 62], [1101, 674, 118, 82, 63]]),
@@ -794,7 +817,11 @@ export const townTrees = [
   ...leaves('park', [[132, 902, 104, 68, 52], [640, 880, 92, 66, 53], [1061, 972, 96, 56, 1061], [1227, 970, 122, 90, 1227], [1481, 985, 128, 84, 1481]]),
   // the hill pines
   ...hillPines.map(tree => ({ area: 'hill', shape: 'pine', x: tree.x, base: tree.y, h: tree.y - tree.top, w: Math.round(tree.width * 1.3), tones: 'pine', seed: tree.x, chase: !!tree.chase, hill: tree })),
-].filter(tree => !['forest', 'meadow'].includes(tree.area) || !buildingFeet.some(([x0, y0, x1, base]) => tree.x > x0 && tree.x < x1 && tree.base > y0 && tree.base >= base))
+].filter(tree => !['forest', 'meadow'].includes(tree.area) || !buildingFeet.some(([x0, y0, x1, base]) => {
+  // a generated tree may not stand in front of these buildings and cover them, nor grow out of them
+  const [bx, by, bw, bh] = treeBox(tree), dx = Math.min(x1, bx + bw) - Math.max(x0, bx), dy = Math.min(base, by + bh) - Math.max(y0, by);
+  return tree.base >= base && dx > 3 && dy > 3 || (tree.x > x0 && tree.x < x1 && tree.base > y0 && tree.base >= base);
+}))
   .map((tree, i) => ({ ...tree, id: `${tree.area}-${i}`, kind: 'tree', box: treeBox(tree) }));
 
 export function drawTree(ctx, tree) {
