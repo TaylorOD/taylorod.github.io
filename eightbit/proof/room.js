@@ -1,5 +1,7 @@
 import { box } from './people.js';
 import { pixelText, textWidth } from './font.js';
+import { pinballPoint, pinballSize, drawPinball, drawCabinet } from './props.js';
+export { pinballPoint, pinballSize };
 
 // One grid for the whole room: 384 by 256 native pixels, shown at a whole number scale.
 // Floor y is screen y. Heights lift straight up. Real depth is drawn at half size.
@@ -32,14 +34,6 @@ export const projects = [
 ];
 export const marqueeInner = 32;
 
-// Pinball machines sit at an angle like the painted ones. A point on a machine is
-// (u along its length from the backbox, v across its width, h height), turned 59 degrees on the floor.
-const AX = .516, AY = .43, CX = -.857, CY = .258;
-export const pinballSize = { length: 50, width: 24, rail: 18, body: 10, backbox: 32 };
-export function pinballPoint(o, u, v, h = 0) { return [o.x + u * AX + v * CX, o.y + u * AY + v * CY - h]; }
-const railHeight = u => pinballSize.rail + 3 * (1 - u / pinballSize.length);
-
-// The spiral stair. Tread i turns a little further round the pole each step.
 // A tread end at angle a sits at (cos a, sin a / 2) times the radius, since depth is drawn at half size.
 export const stair = { cx: 352, steps: 20, top: 12, bottom: 232, radius: 26, sort: 245 };
 export function tread(i) {
@@ -148,41 +142,6 @@ function line(ctx, [x0, y0], [x1, y1], color, thick = 1) {
   for (let s = 0; s <= steps; s++) box(ctx, Math.round(x0 + (x1 - x0) * s / steps), Math.round(y0 + (y1 - y0) * s / steps), thick, thick, color);
 }
 
-function screenArt(ctx, kind, x, y, w, h, color, frame) {
-  box(ctx, x, y, w, h, '#14202a');
-  const cx = x + Math.floor(w / 2), cy = y + Math.floor(h / 2);
-  const blink = frame % 2;
-  if (kind === 'pet') { box(ctx, cx - 4, cy - 3, 8, 7, '#f3c6d6'); box(ctx, cx - 2, cy - 1, 1, 1, '#14202a'); box(ctx, cx + 1, cy - 1, 1, 1, '#14202a'); box(ctx, cx - 3, cy - 5, 2, 2, '#f3c6d6'); box(ctx, cx + 1, cy - 5, 2, 2, '#f3c6d6'); box(ctx, x, y + h - 3, w, 3, '#3f7d43'); }
-  else if (kind === 'peak') { for (let i = 0; i < 7; i++) box(ctx, cx - i, cy - 4 + i, i * 2 + 1, 1, i < 2 ? '#ffffff' : '#bcd9dc'); box(ctx, x, y + h - 3, w, 3, '#3e8f86'); box(ctx, x + 3 + (frame % 4) * 5, y + 2, 1, 1, '#ffffff'); }
-  else if (kind === 'net') { for (let i = 0; i < 3; i++) { box(ctx, x + 3 + i * 7, cy - 1, 4, 3, color); if (i < 2) box(ctx, x + 7 + i * 7, cy, 3, 1, '#8bc4c9'); } box(ctx, x + 3 + (frame % 3) * 7, cy - 1, 1, 1, '#fff'); }
-  else if (kind === 'fight') { box(ctx, cx - 7, cy - 4, 3, 8, '#f0a2b4'); box(ctx, cx + 4, cy - 4, 3, 8, '#9fcacf'); box(ctx, cx - 4 + blink, cy - 1, 5, 1, '#f3d6ba'); box(ctx, x + 2, y + 2, 7, 1, '#f0a2b4'); box(ctx, x + w - 9, y + 2, 7, 1, '#9fcacf'); }
-  else if (kind === 'heart') { box(ctx, cx - 4, cy - 3, 3, 2, '#f2f0e6'); box(ctx, cx + 1, cy - 3, 3, 2, '#f2f0e6'); box(ctx, cx - 4, cy - 1, 8, 2, '#f2f0e6'); box(ctx, cx - 3, cy + 1, 6, 1, '#f2f0e6'); box(ctx, cx - 1, cy + 2, 2, 1, '#f2f0e6'); }
-  else if (kind === 'moon') { box(ctx, cx - 4, cy - 4, 6, 8, '#f4e3a1'); box(ctx, cx - 1, cy - 4, 4, 6, '#14202a'); box(ctx, cx + 4, cy - 5 + blink, 1, 1, '#f4e3a1'); box(ctx, cx + 6, cy + 1, 1, 1, '#f4e3a1'); }
-  else if (kind === 'wave') { box(ctx, cx - 1, cy - 4, 2, 8, '#e8f2d0'); box(ctx, cx - 4, cy - 2 - blink, 1, 4, '#e8f2d0'); box(ctx, cx + 3, cy - 2 - blink, 1, 4, '#e8f2d0'); box(ctx, cx - 7, cy - 3, 1, 6, '#9fd8b4'); box(ctx, cx + 6, cy - 3, 1, 6, '#9fd8b4'); }
-  box(ctx, x, y, w, 1, '#2a3946');
-}
-
-function cabinet(ctx, o, frame) {
-  const { x, y, project } = o, [l, b, d] = project.body;
-  box(ctx, x - 17, y - 1, 36, 2, tones.floor[2]);                     // contact line on the floor
-  box(ctx, x + 13, y - 54, 4, 54, d);                                 // right side face
-  box(ctx, x - 17, y - 58, 30, 58, b);                                // body
-  box(ctx, x - 17, y - 58, 1, 58, l);
-  // marquee, the same width as the cabinet so a strip of wall shows between neighbors
-  box(ctx, x - 17, y - 59, 34, 14, tones.metal[2]); box(ctx, x - 16, y - 58, marqueeInner, 12, '#1b1d27');
-  box(ctx, x - 17, y - 59, 34, 1, l); box(ctx, x - 17, y - 46, 34, 1, d);
-  const lines = project.lines;
-  lines.forEach((text, i) => pixelText(ctx, text, x, y - (lines.length === 1 ? 55 : 57 - i * 6), l));
-  box(ctx, x - 15, y - 44, 26, 18, tones.metal[2]);                   // bezel
-  screenArt(ctx, project.screen, x - 13, y - 42, 22, 14, l, frame);
-  box(ctx, x - 17, y - 26, 34, 5, tones.metal[1]); box(ctx, x - 17, y - 26, 34, 1, tones.metal[0]);  // control panel
-  box(ctx, x - 12, y - 29, 1, 3, tones.metal[2]); box(ctx, x - 13, y - 31, 3, 2, '#d8433a');        // joystick
-  box(ctx, x + 9, y - 25, 2, 1, '#d8433a'); box(ctx, x + 12, y - 25, 2, 1, '#f0c24a');            // buttons
-  box(ctx, x - 16, y - 21, 29, 1, d);
-  box(ctx, x - 5, y - 15, 8, 7, tones.metal[2]); box(ctx, x - 4, y - 14, 2, 2, tones.gold[1]); box(ctx, x + 1, y - 14, 1, 2, tones.gold[1]);
-  box(ctx, x - 17, y - 3, 30, 3, d);
-}
-
 function stoolTop(ctx, s) {
   const { x, y } = s.anchor;
   box(ctx, x - 6, y - 10, 12, 3, tones.wood[0]); box(ctx, x - 5, y - 11, 10, 1, tones.wood[0]);
@@ -195,49 +154,6 @@ function stoolFront(ctx, s) {
   box(ctx, x - 5, y - 3, 10, 1, tones.gold[2]);
 }
 
-const pinArt = [['#e4573f', '#f5d36b', '#1f2a5a', '#b23a2b'], ['#7a5cc4', '#f0a2d0', '#20183c', '#5a3f9a'], ['#3ca0c8', '#f2f0e6', '#1a2d48', '#2a7a9c']];
-function pinball(ctx, o, frame) {
-  const [hot, light, deep, hotDark] = pinArt[o.art];
-  const P = (u, v, h = 0) => pinballPoint(o, u, v, h);
-  const { body: B, backbox: BB } = pinballSize;
-  const leg = (u, v, c) => { const [x, y] = P(u, v); box(ctx, Math.round(x) - 1, Math.round(y) - B, 2, B, c); box(ctx, Math.round(x) - 2, Math.round(y) - 1, 4, 1, tones.metal[2]); };
-  // far legs first
-  leg(6, 3, tones.metal[2]); leg(PL - 4, 3, tones.metal[2]);
-  // backbox: near side, then its face toward the player, then the cap
-  const bh = railHeight(0);
-  fill(ctx, [P(0, PW, bh), P(5, PW, bh), P(5, PW, bh + BB), P(0, PW, bh + BB)], tones.metal[2]);
-  fill(ctx, [P(5, 0, bh), P(5, PW, bh), P(5, PW, bh + BB), P(5, 0, bh + BB)], tones.metal[1]);
-  fill(ctx, [P(5, 2, bh + 4), P(5, PW - 2, bh + 4), P(5, PW - 2, bh + BB - 3), P(5, 2, bh + BB - 3)], hot);
-  fill(ctx, [P(5, 5, bh + 10), P(5, PW - 5, bh + 10), P(5, PW - 5, bh + BB - 6), P(5, 5, bh + BB - 6)], deep);
-  fill(ctx, [P(5, 9, bh + 14), P(5, PW - 9, bh + 14), P(5, PW - 9, bh + 22), P(5, 9, bh + 22)], light);
-  fill(ctx, [P(5, 11, bh + 16), P(5, PW - 11, bh + 16), P(5, PW - 11, bh + 20), P(5, 11, bh + 20)], hot);
-  fill(ctx, [P(0, 0, bh + BB), P(5, 0, bh + BB), P(5, PW, bh + BB), P(0, PW, bh + BB)], tones.metal[0]);
-  line(ctx, P(5, 0, bh + BB), P(5, PW, bh + BB), tones.chrome);
-  // cabinet body: near side, player end, then the glass top
-  fill(ctx, [P(5, PW, B), P(PL, PW, B), P(PL, PW, railHeight(PL)), P(5, PW, railHeight(5))], tones.metal[1]);
-  fill(ctx, [P(5, PW, 13), P(PL, PW, 13), P(PL, PW, 15), P(5, PW, 15)], hot);
-  fill(ctx, [P(PL, 0, B), P(PL, PW, B), P(PL, PW, railHeight(PL)), P(PL, 0, railHeight(PL))], tones.metal[2]);
-  fill(ctx, [P(PL, 9, 12), P(PL, 15, 12), P(PL, 15, 16), P(PL, 9, 16)], tones.gold[2]);
-  fill(ctx, [P(5, 0, railHeight(5)), P(PL, 0, railHeight(PL)), P(PL, PW, railHeight(PL)), P(5, PW, railHeight(5))], deep);
-  // playfield art
-  fill(ctx, [P(8, 3, railHeight(8)), P(PL - 3, 3, railHeight(PL - 3)), P(PL - 3, PW - 3, railHeight(PL - 3)), P(8, PW - 3, railHeight(8))], hotDark);
-  fill(ctx, [P(10, 5, railHeight(10)), P(PL - 8, 5, railHeight(PL - 8)), P(PL - 8, PW - 5, railHeight(PL - 8)), P(10, PW - 5, railHeight(10))], deep);
-  for (const [u, v] of [[16, 7], [22, 16], [28, 9]]) { const [x, y] = P(u, v, railHeight(u)); box(ctx, Math.round(x) - 2, Math.round(y) - 1, 4, 3, hot); box(ctx, Math.round(x) - 1, Math.round(y) - 1, 2, 1, light); }
-  for (const v of [6, 12, 18]) { const [x, y] = P(36, v, railHeight(36)); box(ctx, Math.round(x), Math.round(y), 2, 1, light); }
-  line(ctx, P(PL - 6, 6, railHeight(PL - 6)), P(PL - 4, 10, railHeight(PL - 4)), light);
-  line(ctx, P(PL - 6, 18, railHeight(PL - 6)), P(PL - 4, 14, railHeight(PL - 4)), light);
-  const t = (frame * 7) % 60, bu = 12 + Math.abs(30 - t), bv = 6 + (frame * 5) % 12;
-  { const [x, y] = P(bu, bv, railHeight(bu)); box(ctx, Math.round(x), Math.round(y) - 1, 2, 2, '#ffffff'); }
-  // chrome rails on the top edges
-  line(ctx, P(5, PW, railHeight(5)), P(PL, PW, railHeight(PL)), tones.chrome);
-  line(ctx, P(PL, 0, railHeight(PL)), P(PL, PW, railHeight(PL)), tones.chrome);
-  line(ctx, P(5, 0, railHeight(5)), P(PL, 0, railHeight(PL)), tones.metal[0]);
-  // flipper button on the near corner, where the player's hand goes
-  { const [x, y] = P(PL - 1, PW, railHeight(PL) - 3); box(ctx, Math.round(x) - 1, Math.round(y), 2, 2, '#f0c24a'); }
-  // near legs last
-  leg(6, PW - 2, tones.metal[1]); leg(PL - 4, PW - 2, tones.metal[1]);
-}
-
 function chairSide(ctx, x, y, facing = 1) {
   const r = (dx, dy, w, h, c) => box(ctx, facing > 0 ? x + dx : x - dx - w, y + dy, w, h, c);
   r(-9, -30, 3, 30, tones.trim[1]); r(-9, -30, 1, 30, tones.trim[0]);          // back post
@@ -248,9 +164,9 @@ function chairSide(ctx, x, y, facing = 1) {
 
 // A chair on the far side of the table, facing the room. Only the back shows above the rim.
 function chairBack(ctx, x, y) {
-  box(ctx, x - 7, y - 34, 14, 3, tones.trim[1]); box(ctx, x - 7, y - 34, 14, 1, tones.trim[0]);
-  box(ctx, x - 7, y - 31, 2, 24, tones.trim[2]); box(ctx, x + 5, y - 31, 2, 24, tones.trim[2]);
-  box(ctx, x - 5, y - 29, 10, 9, tones.trim[1]); box(ctx, x - 3, y - 27, 6, 5, tones.gold[2]);
+  box(ctx, x - 7, y - 29, 14, 3, tones.trim[1]); box(ctx, x - 7, y - 29, 14, 1, tones.trim[0]); box(ctx, x - 8, y - 28, 1, 2, tones.gold[1]); box(ctx, x + 7, y - 28, 1, 2, tones.gold[1]);
+  box(ctx, x - 7, y - 26, 2, 20, tones.trim[2]); box(ctx, x + 5, y - 26, 2, 20, tones.trim[2]);
+  box(ctx, x - 5, y - 24, 10, 8, tones.trim[1]); box(ctx, x - 3, y - 22, 6, 4, tones.gold[2]); box(ctx, x - 2, y - 21, 4, 2, tones.gold[1]);
 }
 
 // The poker table is a true oval: a gold rim, felt with a betting line, chips at every seat,
@@ -424,16 +340,16 @@ export function roomLayers(frame) {
   for (const o of objects) {
     if (o.kind === 'cabinet') {
       const s = o.stations[0];
-      layers.push({ y: o.y - 0.5, draw: ctx => cabinet(ctx, o, frame) });
+      layers.push({ y: o.y - 0.5, draw: ctx => drawCabinet(ctx, o, frame) });
       layers.push({ y: s.anchor.y - 0.1, draw: ctx => stoolTop(ctx, s) });
       layers.push({ y: s.anchor.y + 0.1, draw: ctx => stoolFront(ctx, s) });
     } else if (o.kind === 'pinball') {
       // Sorted by its nearest floor corner. The player stands just past it.
-      layers.push({ y: o.y + 28, draw: ctx => pinball(ctx, o, frame) });
+      layers.push({ y: o.y + 28, draw: ctx => drawPinball(ctx, o, frame, room) });
     } else if (o.kind === 'poker') {
       const s = o.stations[0];
       layers.push({ y: s.anchor.y - 0.2, draw: ctx => chairSide(ctx, s.anchor.x, s.anchor.y, 1) });
-      for (const cx of [o.x - 18, o.x + 18]) layers.push({ y: o.y - o.d / 2 - 3, draw: ctx => chairBack(ctx, cx, o.y - o.d / 2 - 3) });
+      for (const cx of [o.x - 26, o.x, o.x + 26]) layers.push({ y: o.y - o.d / 2 - 3, draw: ctx => chairBack(ctx, cx, o.y - o.d / 2 - 3) });
       layers.push({ y: o.y - o.d / 2, draw: ctx => pokerSurface(ctx, o, frame) });
       layers.push({ y: o.y + o.d / 2, draw: ctx => pokerSkirt(ctx, o) });
     } else if (o.kind === 'bar') {
