@@ -1,6 +1,6 @@
 import { room, roomLayers, paintRoom, objects, fixtures, stations } from './room.js';
 import { looks, drawPose, standing } from './people.js';
-import { createStations, createActor, update, poseOf } from './sim.js';
+import { createStations, createActor, update, poseOf, hiddenStates } from './sim.js';
 import { person } from '../art.js';
 import { pixelText } from './font.js';
 
@@ -10,15 +10,18 @@ view.width = room.width; view.height = room.height;
 const backdrop = document.createElement('canvas'); backdrop.width = room.width; backdrop.height = room.height;
 paintRoom(backdrop.getContext('2d'));
 
-// Two people with overlapping plans, so the relay stool is contested on every loop.
+// Two visitors with overlapping plans, so the relay stool is contested on every loop,
+// and Sam working the bar the whole time.
 const plans = {
-  taylor: [{ station: 'stool-relay', time: 14 }, { station: 'poker-seat', time: 7 }, { station: 'pinball-1', time: 5 }, { do: 'exit' }],
-  rae: [{ station: 'pinball-1', time: 5 }, { station: 'stool-relay', time: 7 }, { station: 'stool-moonbean', time: 4 }, { do: 'exit' }],
+  taylor: [{ station: 'stool-relay', time: 14 }, { station: 'poker-seat', time: 7 }, { station: 'pinball-1', time: 5 }, { station: 'stairs-up', time: 3 }, { do: 'exit' }],
+  rae: [{ station: 'pinball-1', time: 5 }, { station: 'stool-relay', time: 7 }, { station: 'bar-front', time: 6 }, { station: 'stool-moonbean', time: 4 }, { do: 'exit' }],
+  sam: [{ station: 'bar-taps', time: 5 }, { station: 'bar-register', time: 4 }],
 };
 let stationsById, actors, clock;
 function reset() {
   stationsById = createStations();
-  actors = [createActor('taylor', looks.taylor, plans.taylor, .2), createActor('rae', looks.rae, plans.rae, 1.4)];
+  actors = [createActor('taylor', looks.taylor, plans.taylor, .2), createActor('rae', looks.rae, plans.rae, 1.4),
+    createActor('sam', looks.sam, plans.sam, 0, { start: { x: 120, y: 226 }, loop: true })];
   clock = 0;
 }
 reset();
@@ -30,7 +33,13 @@ function frameCount() { return Math.floor(clock * 1000 / 240); }
 function render() {
   ctx.drawImage(backdrop, 0, 0);
   const layers = roomLayers(frameCount());
-  for (const a of actors) if (a.state !== 'gone' && a.state !== 'outside') layers.push({ y: a.y, actor: true, draw: c => drawPose(c, a.look, poseOf(a), a.x, a.y) });
+  for (const a of actors) {
+    if (hiddenStates.has(a.state)) continue;
+    const pose = poseOf(a), surface = a.state === 'using' && a.station.handsSort;
+    // Hands on a counter sort with the counter top, the rest of the body sorts by the feet.
+    layers.push({ y: a.sortY ?? a.y, actor: true, draw: c => drawPose(c, a.look, pose, a.x, a.y, surface ? 'body' : null) });
+    if (surface) layers.push({ y: surface, actor: true, draw: c => drawPose(c, a.look, pose, a.x, a.y, 'hands') });
+  }
   layers.sort((a, b) => a.y - b.y || (a.actor ? 1 : 0) - (b.actor ? 1 : 0));
   for (const layer of layers) layer.draw(ctx);
   if (showAnchors) anchors();
@@ -41,7 +50,7 @@ function outline(x, y, w, h, color) {
   ctx.fillRect(x, y, w, 1); ctx.fillRect(x, y + h - 1, w, 1); ctx.fillRect(x, y, 1, h); ctx.fillRect(x + w - 1, y, 1, h);
 }
 function anchors() {
-  for (const o of objects) { outline(...o.collision, '#ff3b30'); if (o.station.collision) outline(...o.station.collision, '#ff9500'); }
+  for (const o of objects) { outline(...o.collision, '#ff3b30'); for (const e of o.extra || []) outline(...e, '#ff3b30'); for (const s of o.stations) if (s.collision) outline(...s.collision, '#ff9500'); }
   for (const f of fixtures) for (const c of f.collision) outline(...c, '#ff3b30');
   for (const s of stations) {
     ctx.fillStyle = '#00e5ff'; ctx.fillRect(s.approach.x - 1, s.approach.y - 1, 3, 3);
@@ -60,7 +69,7 @@ function status() {
 function step(delta) {
   clock += delta;
   for (const a of actors) update(a, stationsById, delta, clock);
-  if (actors.every(a => a.state === 'gone')) {
+  if (actors.filter(a => !a.loop).every(a => a.state === 'gone')) {
     actors.restartAt ??= clock + 1.5;
     if (clock > actors.restartAt) reset();
   }
@@ -95,11 +104,13 @@ const sheetPoses = [
   ['lower u', { kind: 'lower', direction: 'up' }], ['lower r', { kind: 'lower', direction: 'right' }],
   ['stool 1', { kind: 'seatBack', frame: 0, seat: 8 }], ['stool 2', { kind: 'seatBack', frame: 1, seat: 8 }],
   ['chair 1', { kind: 'seatSide', direction: 'right', frame: 0, seat: 7, surface: 20 }], ['chair 2', { kind: 'seatSide', direction: 'right', frame: 1, seat: 7, surface: 20 }],
-  ['pin 1', { kind: 'pinball', direction: 'left', frame: 0, reach: 17 }], ['pin 2', { kind: 'pinball', direction: 'left', frame: 1, reach: 17 }],
+  ['pin 1', { kind: 'pinballBack', frame: 0 }], ['pin 2', { kind: 'pinballBack', frame: 1 }],
+  ['bar back 1', { kind: 'counterBack', frame: 0 }], ['bar back 2', { kind: 'counterBack', frame: 1 }],
+  ['bar front', { kind: 'counterFront', frame: 0 }], ['bar sip', { kind: 'counterFront', frame: 1 }],
 ];
 function sheet() {
   const canvas = $('sheet'), c = canvas.getContext('2d'), cell = 44, tall = 60, cols = 8, rows = Math.ceil(sheetPoses.length / cols);
-  canvas.width = cols * cell; canvas.height = rows * tall * 2;
+  canvas.width = cols * cell; canvas.height = rows * tall * Object.keys(looks).length;
   c.fillStyle = '#243b40'; c.fillRect(0, 0, canvas.width, canvas.height);
   Object.values(looks).forEach((look, li) => sheetPoses.forEach(([label, pose], i) => {
     const x = (i % cols) * cell + cell / 2, y = (li * rows + Math.floor(i / cols)) * tall + tall - 4;
