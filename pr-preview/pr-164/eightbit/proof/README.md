@@ -50,7 +50,7 @@ The real arcade uses this room through `../arcade-room.js`. Points in `../scenes
 
 `house.js` is the house on the same grid. It keeps the painted house's layout: the A frame with the big window and the L on the mountain, the green bookshelf, the stone fireplace, the desk with five monitors, the green armchair under the floor lamp, the grey sofa on the rug, the plants and Scout's bed. Furniture is sized against Taylor instead of the painting, so it is a little smaller than in the painting.
 
-The desk has a chair Taylor sits in from behind with hands on the keyboard. The bookshelf has a reaching pose with the hand sliding along the spines. The dog bed has a kneeling pose with the hand on Scout's head. `dog.js` draws Scout asleep, awake and walking. Scout keeps the town's day, so Scout is on the bed exactly when the town says Scout is home, and walks to and from the front door in between.
+The desk has a chair Taylor sits in from behind with hands on the keyboard. The bookshelf has a reaching pose with the hand sliding along the spines. The dog bed has a kneeling pose with the hand on Scout's head. `dog.js` draws Scout asleep, awake, walking side on, toward and away from the camera, and watching a tree. The town chase uses the same drawings, so Scout looks the same at home and outside. Scout keeps the town's day, so Scout is on the bed exactly when the town says Scout is home, and walks to and from the front door in between.
 
 ## known limits
 

@@ -1,6 +1,6 @@
 import { box } from './people.js';
 import { fill } from './room.js';
-import { scoutSleeping, scoutAwake, scoutWalking } from './dog.js';
+import { scoutSleeping, scoutAwake, scoutFront, scoutBack } from './dog.js';
 
 // The house on the same native grid as the arcade: 384 by 256, shown at 2x in the game.
 // The layout follows the painted house piece for piece: the A frame with the big window and
@@ -275,21 +275,31 @@ function sideTable(ctx) {
   for (const [lx, ly] of [[x + 1, y - 31], [x + 5, y - 33], [x + 8, y - 29], [x + 2, y - 27]]) box(ctx, lx, ly, 4, 4, t.leaf[(lx + ly) % 2]);
 }
 
-// A broad fiddle leaf: a pointed oval with a light upper half and a dark vein, tipped left or right.
-function leaf(ctx, x, y, dir, k = 0) {
-  const light = t.leaf[k % 2], dark = t.leaf[1 + (k % 2)];
-  // drooping out and down from the stem: each row starts a little further out
-  const rows = [[0, 3], [0, 6], [1, 8], [3, 7], [5, 5], [8, 2]];
-  rows.forEach(([o, w], i) => box(ctx, dir > 0 ? x + o : x - o - w, y + i, w, 1, i < 3 ? light : dark));
-  for (let i = 1; i < 9; i++) box(ctx, dir > 0 ? x + i : x - i - 1, y + 1 + Math.floor(i * .55), 1, 1, t.leaf[2]);
+// One broad pointed leaf on whole pixels: a long oval rotated to angle a (0 points right, up is
+// negative), starting at its stem. The half facing up is lit, the midrib is dark.
+function leaf(ctx, sx, sy, a, len = 13, wide = 3.2) {
+  const ux = Math.cos(a), uy = Math.sin(a), cx = sx + ux * len / 2, cy = sy + uy * len / 2, r = len / 2 + 1;
+  for (let y = Math.floor(cy - r); y <= cy + r; y++) for (let x = Math.floor(cx - r); x <= cx + r; x++) {
+    const dx = x + .5 - cx, dy = y + .5 - cy, along = dx * ux + dy * uy, across = -dx * uy + dy * ux;
+    // pointed at the tip, rounder at the base
+    const half = wide * Math.sqrt(Math.max(0, 1 - (along / (len / 2)) ** 2)) * (along > 0 ? 1 - along / len : 1);
+    if (Math.abs(across) > half) continue;
+    const up = across * (ux >= 0 ? -1 : 1) > 0;
+    box(ctx, x, y, 1, 1, Math.abs(across) < .6 && along > -len / 2 + 1 ? t.leaf[2] : up ? t.leaf[0] : t.leaf[1]);
+  }
 }
 
+// The big leafy plant in the corner, like the painting: broad leaves fanning out of a terracotta pot.
 function bigPlant(ctx) {
-  const x = 28, y = 196;
-  box(ctx, x - 1, y - 44, 2, 30, t.leaf[2]);
-  box(ctx, x - 6, y - 36, 1, 20, t.leaf[2]); box(ctx, x + 5, y - 34, 1, 18, t.leaf[2]);
-  for (const [dx, dy, d, k] of [[-2, -58, -1, 0], [1, -56, 1, 1], [-7, -50, -1, 1], [6, -49, 1, 0], [-1, -48, 1, 0], [-12, -42, -1, 0], [10, -41, 1, 1], [-4, -40, -1, 1], [3, -38, 1, 0], [-14, -32, -1, 1], [12, -31, 1, 0], [-6, -30, -1, 0], [5, -28, 1, 1], [-11, -23, -1, 0], [9, -22, 1, 1], [-1, -24, -1, 1]]) leaf(ctx, x + dx, y + dy, d, k);
-  box(ctx, x - 10, y - 17, 20, 3, '#d27a52'); box(ctx, x - 9, y - 14, 18, 14, '#b8613f'); box(ctx, x + 4, y - 14, 5, 14, '#984c30'); box(ctx, x - 9, y - 1, 18, 1, '#7a3a24');
+  const x = 28, y = 196, top = y - 17;
+  const stems = [[-1.6, 30], [-2.05, 26], [-1.15, 26], [-2.5, 20], [-0.7, 20], [-2.85, 12], [-0.3, 12], [-1.8, 18], [-1.35, 18]];
+  for (const [a, h] of stems) {
+    const ex = x + Math.cos(a) * h * .5, ey = top + Math.sin(a) * h * .5;
+    for (let i = 0; i <= 16; i++) box(ctx, Math.round(x + (ex - x) * i / 16), Math.round(top + (ey - top) * i / 16), 1, 1, t.leaf[2]);
+    leaf(ctx, ex, ey, a, 12 + h * .15, 3.4);
+  }
+  box(ctx, x - 10, y - 17, 20, 3, '#d27a52'); box(ctx, x - 10, y - 17, 20, 1, '#e08a62');
+  box(ctx, x - 9, y - 14, 18, 14, '#b8613f'); box(ctx, x + 4, y - 14, 5, 14, '#984c30'); box(ctx, x - 9, y - 1, 18, 1, '#7a3a24');
 }
 function sofa(ctx) {
   const x = 32, y = 222, w = 114;
@@ -422,7 +432,8 @@ export function houseLayers(frame, time, life) {
     const petted = life?.people?.some(p => p.station?.id === 'dog-bed' && ['lowering', 'using'].includes(p.state));
     const k = Math.floor(time / 160);
     layers.push({ y: scout.walking ? scout.y : bed.y, actor: true, draw: ctx => {
-      if (scout.walking) scoutWalking(ctx, Math.round(scout.x), Math.round(scout.y), scout.f, k);
+      // the way between the bed and the door is mostly toward or away from the camera
+      if (scout.walking) (scout.f > 0 ? scoutFront : scoutBack)(ctx, Math.round(scout.x), Math.round(scout.y), k);
       else if (petted) scoutAwake(ctx, scout.x, scout.y - 2, 1, k);
       else scoutSleeping(ctx, scout.x, scout.y - 2, 1, Math.floor(time / 900) % 2);
     } });

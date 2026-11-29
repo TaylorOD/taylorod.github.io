@@ -54,3 +54,44 @@ export function scoutWalking(ctx, x, y, f = 1, frame = 0) {
     r(12, -18, 1, 1, c.eye); r(7, -12, 6, 1, c.collar);
   });
 }
+
+// Walking toward the camera: the white blaze and chest face out, the front legs step in turn.
+export function scoutFront(ctx, x, y, frame = 0) {
+  const s = [0, 1, 0, -1][frame % 4];
+  const r = (vx, vy, w, h, color) => box(ctx, x + vx, y + vy, w, h, color);
+  r(-6, -14, 12, 8, c.black);                                              // shoulders and back behind the chest
+  r(-5, -7, 3, 6 + s, c.white); r(2, -7, 3, 6 - s, c.white);               // front legs
+  r(-5, -1 + s, 3, 1, c.shade); r(2, -1 - s, 3, 1, c.shade);
+  r(-3, -13, 6, 8, c.white);                                               // chest
+  r(-5, -22, 10, 9, c.black); r(-7, -24, 3, 4, c.black); r(4, -24, 3, 4, c.black); r(-6, -23, 1, 2, c.dark); r(5, -23, 1, 2, c.dark);
+  r(-1, -22, 2, 6, c.white); r(-2, -16, 4, 3, c.white); r(-1, -16, 2, 1, c.nose);
+  r(-4, -19, 2, 1, c.eye); r(2, -19, 2, 1, c.eye);
+  r(-1, -13, 2, 2, c.tongue); r(-5, -13, 10, 1, c.collar); r(0, -12, 1, 1, c.tag);
+}
+
+// Walking away from the camera: tail up and going, white socks on the back feet.
+export function scoutBack(ctx, x, y, frame = 0) {
+  const s = [0, 1, 0, -1][frame % 4], wag = [0, 1, 0, -1][(frame + 1) % 4];
+  const r = (vx, vy, w, h, color) => box(ctx, x + vx, y + vy, w, h, color);
+  r(-5, -6, 3, 5 + s, c.black); r(2, -6, 3, 5 - s, c.black);
+  r(-5, -2 + s, 3, 2, c.white); r(2, -2 - s, 3, 2, c.white);
+  r(-5, -21, 10, 8, c.black); r(-6, -23, 3, 4, c.black); r(3, -23, 3, 4, c.black);
+  r(-5, -15, 10, 2, c.white);                                              // white ruff round the neck
+  r(-6, -13, 12, 8, c.black); r(-5, -13, 4, 1, '#3c4b56');
+  // tail up and going, edged so it shows against the black coat, white tip on top
+  r(-2 + wag, -16, 1, 8, '#3c4b56'); r(1 + wag, -16, 1, 8, '#3c4b56'); r(-1 + wag, -16, 2, 8, c.black); r(-1 + wag, -19, 2, 3, c.white);
+}
+
+// Standing at the foot of a tree, head up at the squirrel, tail going.
+export function scoutWatch(ctx, x, y, f = 1, frame = 0) {
+  const wag = [0, 1, 2, 1][frame % 4];
+  mirror(ctx, x, y, f, r => {
+    for (const lx of [-9, -5, 5, 9]) { r(lx, -7, 2, 6, c.white); r(lx, -1, 3, 1, c.white); }
+    r(-14, -16 - wag, 4, 2, c.black); r(-16, -18 - wag, 3, 2, c.white);
+    r(-11, -14, 21, 7, c.black); r(-9, -15, 15, 1, c.black);
+    r(5, -14, 6, 8, c.white);
+    r(8, -25, 8, 9, c.black); r(13, -27, 4, 4, c.white); r(16, -28, 1, 1, c.nose);   // head tipped up
+    r(10, -25, 2, 7, c.white); r(7, -27, 3, 3, c.black); r(11, -27, 2, 2, c.dark);
+    r(13, -23, 1, 1, c.eye); r(8, -16, 6, 1, c.collar);
+  });
+}
