@@ -22,24 +22,24 @@ Rae is a second person built from the exact same blocks with different colors, c
 2. Flat color. Three tones per material, light, base and dark, listed in `tones` in `room.js`. No gradients, no transparency, no painted textures.
 3. Projection. Floor y is screen y. Height lifts straight up one pixel per pixel. Real depth is drawn at half size. A table 26 pixels deep on screen is about as deep as it is wide in the world.
 4. People stay one size. A person is 46 pixels tall everywhere in this room. Props are sized to that person, never the other way round. Body proportions are never changed to make a contact work.
-5. Sizes against the person. Cabinet 56 tall and 28 wide. Stool seat 8. Chair seat 7. Poker table top 20. Pinball rail 18. Cabinets are spaced 30 apart so two seated people fit side by side.
-6. Objects own their data. Each prop in `objects` holds its collision, approach spot, wait spot, seat anchor, hand targets and seat collision. The drawing, the walking, the sim and the tests all read the same record.
-7. Layers. Things are drawn by the y of their feet. A prop a person sits in splits into a surface layer drawn before the person and a front layer drawn after, so hips sit on the stool and knees go under the table without patches. A prop people touch from the side, like pinball, sorts by its back edge.
-8. Occupancy. A station is reserved when someone heads for it. Anyone else goes to its wait spot and faces it until it frees up. Nobody is hidden to make room.
+5. Sizes against the person. Cabinet 58 tall and 34 wide, spaced 36 apart so two seated people fit side by side. Stool seat 8. Chair seat 7. Poker table top 20. Bar counter 22. Pinball rail 18.
+6. Objects own their data. Each prop in `objects` holds its collision, and each of its stations holds an approach spot, wait spot, seat or standing anchor, hand targets and seat collision. The drawing, the walking, the sim and the tests all read the same record.
+7. Layers. Things are drawn by the y of their feet. A prop a person sits in splits into a surface layer drawn before the person and a front layer drawn after, so hips sit on the stool and knees go under the table without patches.
+8. Hands. A pose draws in two parts. The body sorts by the feet. Hands resting on a surface sort with that surface, so the bar hides a customer's legs but not the hands on its top. No hand is ever drawn twice.
+9. Angles. The pinball machines sit at an angle like the painted ones. Their shapes come from one turned box, filled on whole pixels. The player uses a three quarter back view, the one pose that is not a straight facing.
+10. Stairs. Each tread is a wedge at its own angle round the pole. Far treads draw behind the pole and near ones in front, so a climber passes behind and in front of it.
+11. Occupancy. A station is reserved when someone heads for it. Anyone else goes to its wait spot and faces it until it frees up. Nobody is hidden to make room. Staff stations are only for staff.
+12. Text. Signs use a 3 by 5 pixel font on the same grid. I is one pixel wide and M, W and & are wider, so full names fit and read.
 
 ## what the proof shows
 
-Taylor and Rae walk in, both want the relay stool, and Rae waits beside it until Taylor gets up. Taylor sits at the poker table, then plays pinball. Rae plays pinball, the relay cabinet, then moonbean. Both walk out and the loop restarts.
+Taylor and Rae walk in and both want the relay stool, so Rae waits beside it until Taylor gets up. Taylor then sits at the poker table, plays pinball, climbs the spiral stairs to the roof, comes back down and leaves. Rae plays pinball, the relay cabinet, has a drink at the bar and plays moonbean before leaving. Sam works inside the lower part of the L shaped bar the whole time, below the long counter and left of the short side, moving between the taps and the register. Then the loop restarts.
 
-The page has play, step, speed and scale controls, an anchors overlay, the painted arcade for comparison, the reference check and a model sheet with every pose for both people.
+The page has play, step, speed and scale controls, an anchors overlay, the painted arcade for comparison, the reference check and a model sheet with every pose for all three people.
 
 ## known limits
 
-The room keeps the painted arcade layout but swaps the painting for flat pixel art, as Taylor asked. Cabinet labels are short because full names do not fit a 28 pixel marquee at this size.
-
-The pinball machines are side on, not diagonal like the painting.
-
-The bar, stairs, plants and windows are decoration only. Nobody uses them yet.
+The stairs rise past where the ceiling would really be at the front of the room. The painting does the same and the proof keeps it so the room still reads the same.
 
 Seated from behind on a stool, the short legs mean the head stays about where it is when standing. That is the honest result of the compact body.
 

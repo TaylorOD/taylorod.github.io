@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { person } from '../art.js';
 import { looks, standing, drawPose } from '../proof/people.js';
-import { objects, stations, room } from '../proof/room.js';
+import { stations, room, objects, projects, marqueeInner, textWidth } from '../proof/room.js';
 import { scene, createStations, createActor, update } from '../proof/sim.js';
 import { isWalkable, findSmoothPath } from '../scenes.js';
 
@@ -34,9 +34,9 @@ test('proof Taylor matches the ac1533b drawing in every direction, without the s
 
 test('hands land on each station hand target', () => {
   const marker = '#ff00ff';
-  for (const s of stations) {
+  for (const s of stations.filter(s => s.hands.length)) {
     const ctx = recorder();
-    drawPose(ctx, { ...looks.taylor, hand: marker }, { kind: s.pose, direction: s.facing, frame: 0, seat: s.seat, surface: s.surface, reach: s.reach }, s.anchor.x, s.anchor.y);
+    drawPose(ctx, { ...looks.taylor, hand: marker }, { kind: s.pose, direction: s.facing, frame: 0, seat: s.seat, surface: s.surface }, s.anchor.x, s.anchor.y);
     const hands = [...ctx.pixels].filter(([, c]) => c === marker).map(([k]) => k.split(',').map(Number));
     assert.ok(hands.length, s.id);
     for (const target of s.hands) {
@@ -54,11 +54,11 @@ test('approach and wait spots are reachable from the door', () => {
 });
 
 test('seats sit inside their own collision, so only the scripted step reaches them', () => {
-  for (const o of objects) {
-    const c = o.station.collision;
+  for (const s of stations) {
+    const c = s.collision;
     if (!c) continue;
-    const { x, y } = o.station.anchor;
-    assert.ok(x >= c[0] && x <= c[0] + c[2] && y >= c[1] && y <= c[1] + c[3], o.id);
+    const { x, y } = s.anchor;
+    assert.ok(x >= c[0] && x <= c[0] + c[2] && y >= c[1] && y <= c[1] + c[3], s.id);
   }
 });
 
@@ -78,4 +78,24 @@ test('two people share a contested stool by waiting, never by overlapping or van
   }
   assert.ok(seen.has('rae:waiting'), 'Rae should wait for the relay stool');
   assert.ok(actors.every(a => a.state === 'gone'), 'both people leave');
+});
+
+test('every cabinet shows its full name inside the marquee', () => {
+  for (const p of projects) {
+    assert.equal(p.lines.join('').replace(/ /g, ''), p.name.replace(/^mr /, '').replace(/ and /, '&').replace(/ coffee$/, '').replace(/ /g, '').toUpperCase(), p.id);
+    for (const line of p.lines) assert.ok(textWidth(line) <= marqueeInner, `${line} is ${textWidth(line)} wide`);
+  }
+});
+
+test('Sam stays inside the lower part of the L shaped bar, and Taylor comes back down the stairs', () => {
+  const bar = objects.find(o => o.id === 'bar');
+  const byId = createStations();
+  const sam = createActor('sam', looks.taylor, [{ station: 'bar-taps', time: 2 }, { station: 'bar-register', time: 2 }], 0, { start: { x: 120, y: 226 }, loop: true });
+  const taylor = createActor('taylor', looks.taylor, [{ station: 'stairs-up', time: 2 }, { do: 'exit' }], 0);
+  const seen = new Set();
+  for (let t = 0; t < 60; t += 1 / 60) {
+    update(sam, byId, 1 / 60, t); update(taylor, byId, 1 / 60, t); seen.add(taylor.state);
+    assert.ok(sam.x < bar.side.x && sam.y > bar.counter.front, `Sam left the bar at ${sam.x.toFixed(1)},${sam.y.toFixed(1)}`);
+  }
+  for (const state of ['climbing', 'upstairs', 'gone']) assert.ok(seen.has(state), state);
 });

@@ -1,5 +1,5 @@
 import { box } from './people.js';
-import { pixelText } from './font.js';
+import { pixelText, textWidth } from './font.js';
 
 // One grid for the whole room: 384 by 256 native pixels, shown at a whole number scale.
 // Floor y is screen y. Heights lift straight up. Real depth is drawn at half size.
@@ -17,66 +17,107 @@ export const tones = {
   leaf: ['#6aa457', '#3f7d43', '#2c5e33'],
   cream: ['#fbf0d0', '#f3dfb0', '#d9c08a'],
   rug: ['#9a4048', '#7a2f35', '#5c2328'],
+  chrome: '#c9cdd8',
 };
 
+// Marquees use the full names, split where the name splits naturally, like FIGHT TERMINAL in the painting.
 export const projects = [
-  { id: 'lilgotchi', label: 'LILGO', name: 'lilgotchi', body: ['#e27a9c', '#c85a80', '#9e4363'], screen: 'pet' },
-  { id: 'snowcrust', label: 'SNOW', name: 'snowcrust', body: ['#5fb3a6', '#3e8f86', '#2c6c66'], screen: 'peak' },
-  { id: 'relay', label: 'RELAY', name: 'relay', body: ['#f2b452', '#e39a2e', '#b67520'], screen: 'net' },
-  { id: 'fight', label: 'FIGHT', name: 'fight terminal', body: ['#de6a5c', '#c8453d', '#98322c'], screen: 'fight' },
-  { id: 'sweat', label: 'SWEAT', name: 'mr game and sweat', body: ['#a9ad55', '#8a8f3c', '#676b2b'], screen: 'heart' },
-  { id: 'moonbean', label: 'MOON', name: 'moonbean coffee', body: ['#5b6cb0', '#3a4a8a', '#2a376a'], screen: 'moon' },
-  { id: 'reachoutt', label: 'REACH', name: 'reachoutt', body: ['#4fae7a', '#2f8a5a', '#226845'], screen: 'wave' },
+  { id: 'lilgotchi', lines: ['LILGOTCHI'], name: 'lilgotchi', body: ['#e27a9c', '#c85a80', '#9e4363'], screen: 'pet' },
+  { id: 'snowcrust', lines: ['SNOW', 'CRUST'], name: 'snowcrust', body: ['#5fb3a6', '#3e8f86', '#2c6c66'], screen: 'peak' },
+  { id: 'relay', lines: ['RELAY'], name: 'relay', body: ['#f2b452', '#e39a2e', '#b67520'], screen: 'net' },
+  { id: 'fight', lines: ['FIGHT', 'TERMINAL'], name: 'fight terminal', body: ['#de6a5c', '#c8453d', '#98322c'], screen: 'fight' },
+  { id: 'sweat', lines: ['GAME &', 'SWEAT'], name: 'mr game and sweat', body: ['#a9ad55', '#8a8f3c', '#676b2b'], screen: 'heart' },
+  { id: 'moonbean', lines: ['MOONBEAN'], name: 'moonbean coffee', body: ['#5b6cb0', '#3a4a8a', '#2a376a'], screen: 'moon' },
+  { id: 'reachoutt', lines: ['REACH', 'OUTT'], name: 'reachoutt', body: ['#4fae7a', '#2f8a5a', '#226845'], screen: 'wave' },
 ];
+export const marqueeInner = 33;
+
+// Pinball machines sit at an angle like the painted ones. A point on a machine is
+// (u along its length from the backbox, v across its width, h height), turned 59 degrees on the floor.
+const AX = .516, AY = .43, CX = -.857, CY = .258;
+export const pinballSize = { length: 50, width: 24, rail: 18, body: 10, backbox: 32 };
+export function pinballPoint(o, u, v, h = 0) { return [o.x + u * AX + v * CX, o.y + u * AY + v * CY - h]; }
+const railHeight = u => pinballSize.rail + 3 * (1 - u / pinballSize.length);
+
+// The spiral stair. Tread i turns a little further round the pole each step.
+// A tread end at angle a sits at (cos a, sin a / 2) times the radius, since depth is drawn at half size.
+export const stair = { cx: 352, steps: 20, top: 12, bottom: 232, radius: 26, sort: 245 };
+export function tread(i) {
+  const a = i * .62 + .4, y = Math.round(stair.bottom - i * (stair.bottom - stair.top) / stair.steps);
+  const at = (r, da = 0) => [stair.cx + Math.cos(a + da) * r, y + Math.sin(a + da) * r / 2];
+  const [fx, fy] = at(stair.radius * .55);
+  return { i, a, y, at, near: Math.sin(a) > 0, foot: { x: Math.round(fx), y: Math.round(fy) } };
+}
 
 // Every interactive prop lives here. Drawing, collision, approach, seats, hands and
 // layers all read from these records, so there is one source of truth per object.
-const cabinetX = i => 102 + i * 30;
+const cabinetX = i => 78 + i * 36;
+const { length: PL, width: PW } = pinballSize;
 export const objects = [
   ...projects.map((project, i) => ({
     id: `cabinet-${project.id}`, kind: 'cabinet', project, x: cabinetX(i), y: room.floor,
-    collision: [cabinetX(i) - 14, room.floor - 10, 28, 10],
-    station: {
-      id: `stool-${project.id}`, pose: 'seatBack', seat: 8, facing: 'up',
+    collision: [cabinetX(i) - 17, room.floor - 10, 34, 10],
+    stations: [{
+      id: `stool-${project.id}`, pose: 'seatBack', enter: 'seat', facing: 'up',
       approach: { x: cabinetX(i), y: 146 }, anchor: { x: cabinetX(i), y: room.floor + 10 },
-      wait: { x: cabinetX(i) + 22, y: 150, facing: 'left' },
-      hands: [{ x: cabinetX(i) - 12, y: room.floor - 24 }, { x: cabinetX(i) + 13, y: room.floor - 24 }],
+      wait: i < projects.length - 1 ? { x: cabinetX(i) + 26, y: 150, facing: 'left' } : { x: cabinetX(i) - 26, y: 150, facing: 'right' },
+      hands: [{ x: cabinetX(i) - 12, y: room.floor - 24 }, { x: cabinetX(i) + 12, y: room.floor - 24 }],
       collision: [cabinetX(i) - 6, room.floor + 6, 12, 6],
-    },
+    }],
   })),
-  ...[150, 176, 202].map((y, i) => ({
-    id: `pinball-${i}`, kind: 'pinball', x: 6, y, length: 50, depth: 12, height: 18, art: i,
-    collision: [6, y - 12, 50, 12],
-    station: {
-      id: `pinball-${i}`, pose: 'pinball', reach: 17, facing: 'left',
-      approach: { x: 69, y: y - 6 }, anchor: { x: 69, y: y - 6 },
-      wait: { x: 92, y: Math.min(y - 2, 190), facing: 'left' },
-      hands: [{ x: 56, y: y - 6 - 17 }],
-    },
-  })),
+  ...[[34, 128], [24, 160], [14, 192]].map(([x, y], i) => {
+    const o = { id: `pinball-${i}`, kind: 'pinball', x, y, art: i };
+    const [hx, hy] = pinballPoint(o, PL - 1, PW - 1, pinballSize.rail);
+    return {
+      ...o, collision: [x - 16, y + 1, 32, 19],
+      stations: [{
+        id: `pinball-${i}`, pose: 'pinballBack', enter: 'stand', facing: 'up',
+        approach: { x: Math.round(hx + 17), y: Math.round(hy + 20.5) }, anchor: { x: Math.round(hx + 17), y: Math.round(hy + 20.5) },
+        wait: { x: x + 44, y: y + 30, facing: 'left' },
+        hands: [{ x: Math.round(hx), y: Math.round(hy) }],
+      }],
+    };
+  }),
   {
-    id: 'poker', kind: 'poker', x: 288, y: 172, w: 80, d: 26, height: 20,
-    collision: [248, 159, 80, 26],
-    station: {
-      id: 'poker-seat', pose: 'seatSide', seat: 7, surface: 20, facing: 'right',
-      approach: { x: 242, y: 194 }, anchor: { x: 242, y: 172 },
-      wait: { x: 220, y: 206, facing: 'up' },
-      hands: [{ x: 254, y: 172 - 21 }],
-      collision: [233, 166, 14, 8],
-    },
+    id: 'poker', kind: 'poker', x: 280, y: 178, w: 80, d: 26, height: 20,
+    collision: [240, 165, 80, 26],
+    stations: [{
+      id: 'poker-seat', pose: 'seatSide', enter: 'seat', seat: 7, surface: 20, facing: 'right',
+      approach: { x: 234, y: 200 }, anchor: { x: 234, y: 178 },
+      wait: { x: 212, y: 212, facing: 'up' },
+      hands: [{ x: 246, y: 178 - 21 }],
+      collision: [225, 172, 14, 8],
+    }],
+  },
+  {
+    // The L shaped bar. Sam works inside the lower part, below the long counter and left of
+    // the short side. Customers stand on the far side, so the counter hides their legs.
+    id: 'bar', kind: 'bar', counter: { x: 72, w: 114, back: 204, front: 216, height: 22 }, side: { x: 172, w: 14, front: 248 },
+    collision: [72, 204, 114, 12], extra: [[172, 216, 14, 32]],
+    stations: [
+      { id: 'bar-front', pose: 'counterFront', enter: 'stand', facing: 'down', approach: { x: 113, y: 196 }, anchor: { x: 113, y: 196 },
+        wait: { x: 140, y: 190, facing: 'left' }, hands: [{ x: 103, y: 184 }, { x: 125, y: 184 }], handsSort: 216.5 },
+      { id: 'bar-taps', pose: 'counterBack', enter: 'stand', facing: 'up', staff: true, approach: { x: 128, y: 224 }, anchor: { x: 128, y: 224 },
+        wait: { x: 128, y: 230, facing: 'up' }, hands: [{ x: 116, y: 193 }, { x: 141, y: 193 }] },
+      { id: 'bar-register', pose: 'counterBack', enter: 'stand', facing: 'up', staff: true, approach: { x: 94, y: 224 }, anchor: { x: 94, y: 224 },
+        wait: { x: 94, y: 230, facing: 'up' }, hands: [{ x: 82, y: 193 }, { x: 107, y: 193 }] },
+    ],
+  },
+  {
+    id: 'stairs', kind: 'stairs', collision: [324, 136, 56, 114],
+    stations: [{ id: 'stairs-up', pose: 'climb', enter: 'climb', facing: 'right', approach: { x: 314, y: 244 }, anchor: tread(0).foot,
+      wait: { x: 296, y: 236, facing: 'right' }, hands: [] }],
   },
 ];
 export const fixtures = [
-  { id: 'bar', collision: [[72, 204, 114, 12], [172, 216, 14, 32]] },
-  { id: 'stairs', collision: [[330, 136, 54, 108]] },
-  { id: 'plants', collision: [[64, 112, 16, 10], [304, 112, 16, 10]] },
+  { id: 'plants', collision: [[40, 112, 12, 10], [320, 112, 12, 10]] },
 ];
 
-export const stations = objects.map(o => ({ ...o.station, object: o.id }));
+export const stations = objects.flatMap(o => o.stations.map(s => ({ ...s, object: o.id })));
 
 export function obstacles() {
   return [
-    ...objects.flatMap(o => [o.collision, o.station.collision].filter(Boolean)),
+    ...objects.flatMap(o => [o.collision, ...(o.extra || []), ...o.stations.map(s => s.collision)].filter(Boolean)),
     ...fixtures.flatMap(f => f.collision),
   ];
 }
@@ -86,37 +127,60 @@ function rect(ctx, x, y, w, h, [light, base, dark], edge = true) {
   if (edge) { box(ctx, x, y, w, 1, light); box(ctx, x, y + h - 1, w, 1, dark); }
 }
 
+// Fills a polygon on whole pixels, sampling pixel centers, so angled shapes stay crisp.
+export function fill(ctx, points, color) {
+  const ys = points.map(p => p[1]), top = Math.floor(Math.min(...ys)), bottom = Math.ceil(Math.max(...ys));
+  for (let y = top; y < bottom; y++) {
+    const yc = y + .5, xs = [];
+    points.forEach(([x0, y0], i) => {
+      const [x1, y1] = points[(i + 1) % points.length];
+      if ((y0 <= yc && y1 > yc) || (y1 <= yc && y0 > yc)) xs.push(x0 + (yc - y0) * (x1 - x0) / (y1 - y0));
+    });
+    xs.sort((a, b) => a - b);
+    for (let k = 0; k + 1 < xs.length; k += 2) {
+      const start = Math.ceil(xs[k] - .5), end = Math.floor(xs[k + 1] - .5);
+      if (end >= start) box(ctx, start, y, end - start + 1, 1, color);
+    }
+  }
+}
+function line(ctx, [x0, y0], [x1, y1], color, thick = 1) {
+  const steps = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1);
+  for (let s = 0; s <= steps; s++) box(ctx, Math.round(x0 + (x1 - x0) * s / steps), Math.round(y0 + (y1 - y0) * s / steps), thick, thick, color);
+}
+
 function screenArt(ctx, kind, x, y, w, h, color, frame) {
   box(ctx, x, y, w, h, '#14202a');
   const cx = x + Math.floor(w / 2), cy = y + Math.floor(h / 2);
   const blink = frame % 2;
-  if (kind === 'pet') { box(ctx, cx - 4, cy - 3, 8, 7, '#f3c6d6'); box(ctx, cx - 2, cy - 1, 1, 1, '#14202a'); box(ctx, cx + 1, cy - 1, 1, 1, '#14202a'); box(ctx, x, y + h - 3, w, 3, '#3f7d43'); }
-  else if (kind === 'peak') { for (let i = 0; i < 6; i++) box(ctx, cx - i, cy - 3 + i, i * 2 + 1, 1, '#dff1f2'); box(ctx, x, y + h - 3, w, 3, '#3e8f86'); }
-  else if (kind === 'net') { for (let i = 0; i < 3; i++) { box(ctx, x + 2 + i * 6, cy - 1, 4, 3, color); if (i < 2) box(ctx, x + 6 + i * 6, cy, 2, 1, '#8bc4c9'); } box(ctx, x + 2 + (frame % 3) * 6, cy - 1, 1, 1, '#fff'); }
-  else if (kind === 'fight') { box(ctx, cx - 6, cy - 3, 3, 7, '#f0a2b4'); box(ctx, cx + 3, cy - 3, 3, 7, '#9fcacf'); box(ctx, cx - 3 + blink, cy - 1, 4, 1, '#f3d6ba'); }
-  else if (kind === 'heart') { box(ctx, cx - 3, cy - 2, 2, 2, '#f2f0e6'); box(ctx, cx + 1, cy - 2, 2, 2, '#f2f0e6'); box(ctx, cx - 3, cy, 6, 2, '#f2f0e6'); box(ctx, cx - 1, cy + 2, 2, 1, '#f2f0e6'); }
-  else if (kind === 'moon') { box(ctx, cx - 3, cy - 3, 5, 6, '#f4e3a1'); box(ctx, cx - 1, cy - 3, 3, 4, '#14202a'); box(ctx, cx + 3, cy - 4 + blink, 1, 1, '#f4e3a1'); }
-  else if (kind === 'wave') { box(ctx, cx - 1, cy - 3, 2, 6, '#e8f2d0'); box(ctx, cx - 4, cy - 2 - blink, 1, 3, '#e8f2d0'); box(ctx, cx + 3, cy - 2 - blink, 1, 3, '#e8f2d0'); }
+  if (kind === 'pet') { box(ctx, cx - 4, cy - 3, 8, 7, '#f3c6d6'); box(ctx, cx - 2, cy - 1, 1, 1, '#14202a'); box(ctx, cx + 1, cy - 1, 1, 1, '#14202a'); box(ctx, cx - 3, cy - 5, 2, 2, '#f3c6d6'); box(ctx, cx + 1, cy - 5, 2, 2, '#f3c6d6'); box(ctx, x, y + h - 3, w, 3, '#3f7d43'); }
+  else if (kind === 'peak') { for (let i = 0; i < 7; i++) box(ctx, cx - i, cy - 4 + i, i * 2 + 1, 1, i < 2 ? '#ffffff' : '#bcd9dc'); box(ctx, x, y + h - 3, w, 3, '#3e8f86'); box(ctx, x + 3 + (frame % 4) * 5, y + 2, 1, 1, '#ffffff'); }
+  else if (kind === 'net') { for (let i = 0; i < 3; i++) { box(ctx, x + 3 + i * 7, cy - 1, 4, 3, color); if (i < 2) box(ctx, x + 7 + i * 7, cy, 3, 1, '#8bc4c9'); } box(ctx, x + 3 + (frame % 3) * 7, cy - 1, 1, 1, '#fff'); }
+  else if (kind === 'fight') { box(ctx, cx - 7, cy - 4, 3, 8, '#f0a2b4'); box(ctx, cx + 4, cy - 4, 3, 8, '#9fcacf'); box(ctx, cx - 4 + blink, cy - 1, 5, 1, '#f3d6ba'); box(ctx, x + 2, y + 2, 7, 1, '#f0a2b4'); box(ctx, x + w - 9, y + 2, 7, 1, '#9fcacf'); }
+  else if (kind === 'heart') { box(ctx, cx - 4, cy - 3, 3, 2, '#f2f0e6'); box(ctx, cx + 1, cy - 3, 3, 2, '#f2f0e6'); box(ctx, cx - 4, cy - 1, 8, 2, '#f2f0e6'); box(ctx, cx - 3, cy + 1, 6, 1, '#f2f0e6'); box(ctx, cx - 1, cy + 2, 2, 1, '#f2f0e6'); }
+  else if (kind === 'moon') { box(ctx, cx - 4, cy - 4, 6, 8, '#f4e3a1'); box(ctx, cx - 1, cy - 4, 4, 6, '#14202a'); box(ctx, cx + 4, cy - 5 + blink, 1, 1, '#f4e3a1'); box(ctx, cx + 6, cy + 1, 1, 1, '#f4e3a1'); }
+  else if (kind === 'wave') { box(ctx, cx - 1, cy - 4, 2, 8, '#e8f2d0'); box(ctx, cx - 4, cy - 2 - blink, 1, 4, '#e8f2d0'); box(ctx, cx + 3, cy - 2 - blink, 1, 4, '#e8f2d0'); box(ctx, cx - 7, cy - 3, 1, 6, '#9fd8b4'); box(ctx, cx + 6, cy - 3, 1, 6, '#9fd8b4'); }
   box(ctx, x, y, w, 1, '#2a3946');
 }
 
 function cabinet(ctx, o, frame) {
   const { x, y, project } = o, [l, b, d] = project.body;
-  box(ctx, x - 14, y - 1, 30, 2, tones.floor[2]);                     // contact line on the floor
-  box(ctx, x + 11, y - 52, 4, 52, d);                                 // right side face
-  box(ctx, x - 14, y - 56, 25, 56, b);                                // body
-  box(ctx, x - 14, y - 56, 1, 56, l);
-  box(ctx, x - 14, y - 56, 29, 10, tones.metal[2]); box(ctx, x - 13, y - 55, 27, 8, '#1b1d27');
-  box(ctx, x - 14, y - 56, 29, 1, l);
-  pixelText(ctx, project.label, x, y - 53, l);
-  box(ctx, x - 13, y - 45, 24, 19, tones.metal[2]);                   // bezel
-  screenArt(ctx, project.screen, x - 11, y - 43, 20, 15, l, frame);
-  box(ctx, x - 15, y - 26, 30, 5, tones.metal[1]); box(ctx, x - 15, y - 26, 30, 1, tones.metal[0]);  // control panel
+  box(ctx, x - 17, y - 1, 36, 2, tones.floor[2]);                     // contact line on the floor
+  box(ctx, x + 13, y - 54, 4, 54, d);                                 // right side face
+  box(ctx, x - 17, y - 58, 30, 58, b);                                // body
+  box(ctx, x - 17, y - 58, 1, 58, l);
+  // marquee, one pixel wider than the cabinet on each side
+  box(ctx, x - 18, y - 59, 36, 14, tones.metal[2]); box(ctx, x - 17, y - 58, marqueeInner + 1, 12, '#1b1d27');
+  box(ctx, x - 18, y - 59, 36, 1, l); box(ctx, x - 18, y - 46, 36, 1, d);
+  const lines = project.lines;
+  lines.forEach((text, i) => pixelText(ctx, text, x, y - (lines.length === 1 ? 55 : 57 - i * 6), l));
+  box(ctx, x - 15, y - 44, 26, 18, tones.metal[2]);                   // bezel
+  screenArt(ctx, project.screen, x - 13, y - 42, 22, 14, l, frame);
+  box(ctx, x - 17, y - 26, 34, 5, tones.metal[1]); box(ctx, x - 17, y - 26, 34, 1, tones.metal[0]);  // control panel
   box(ctx, x - 12, y - 29, 1, 3, tones.metal[2]); box(ctx, x - 13, y - 31, 3, 2, '#d8433a');        // joystick
   box(ctx, x + 9, y - 25, 2, 1, '#d8433a'); box(ctx, x + 12, y - 25, 2, 1, '#f0c24a');            // buttons
-  box(ctx, x - 13, y - 21, 24, 1, d);
-  box(ctx, x - 4, y - 15, 7, 6, tones.metal[2]); box(ctx, x - 3, y - 14, 2, 2, tones.gold[1]); box(ctx, x + 1, y - 14, 1, 2, tones.gold[1]);
-  box(ctx, x - 14, y - 3, 25, 3, d);
+  box(ctx, x - 16, y - 21, 29, 1, d);
+  box(ctx, x - 5, y - 15, 8, 7, tones.metal[2]); box(ctx, x - 4, y - 14, 2, 2, tones.gold[1]); box(ctx, x + 1, y - 14, 1, 2, tones.gold[1]);
+  box(ctx, x - 17, y - 3, 30, 3, d);
 }
 
 function stoolTop(ctx, s) {
@@ -131,43 +195,47 @@ function stoolFront(ctx, s) {
   box(ctx, x - 5, y - 3, 10, 1, tones.gold[2]);
 }
 
-const pinArt = [['#e4573f', '#f5d36b', '#1f2a5a'], ['#7a5cc4', '#f0a2d0', '#20183c'], ['#3ca0c8', '#f2f0e6', '#1a2d48']];
+const pinArt = [['#e4573f', '#f5d36b', '#1f2a5a', '#b23a2b'], ['#7a5cc4', '#f0a2d0', '#20183c', '#5a3f9a'], ['#3ca0c8', '#f2f0e6', '#1a2d48', '#2a7a9c']];
 function pinball(ctx, o, frame) {
-  const { x, y, length, height: H } = o, [hot, light, deep] = pinArt[o.art];
-  const near = y, far = y - 12, end = x + length, chrome = '#c9cdd8';
-  // The cabinet top rises 4 pixels from the player end to the backbox, in 12 pixel steps.
-  const rise = px => Math.min(4, Math.floor((end - px) / 12));
-  // legs, far pair first, each with a foot
-  for (const lx of [x + 13, end - 6]) box(ctx, lx, far - H + 8, 2, H - 8, tones.metal[2]);
-  for (const lx of [x + 10, end - 8]) { box(ctx, lx, near - H + 8, 3, H - 8, tones.metal[1]); box(ctx, lx, near - H + 8, 1, H - 8, tones.metal[0]); box(ctx, lx - 1, near - 1, 5, 1, tones.metal[2]); }
-  for (let px = x + 10; px < end; px++) {
-    const r = rise(px);
-    // playfield glass seen from above
-    box(ctx, px, far - H - r, 1, 12, deep);
-    box(ctx, px, far - H - r, 1, 1, chrome);
-    // near side wall with a stripe and a chrome rail on top
-    box(ctx, px, near - H - r, 1, 8 + r, tones.metal[1]);
-    box(ctx, px, near - H - r, 1, 1, chrome);
-    box(ctx, px, near - H - r + 3, 1, 2, hot);
-    box(ctx, px, near - H + 7, 1, 1, tones.metal[2]);
-  }
-  // bumpers, lanes, flippers and the ball
-  for (const [bx, by] of [[x + 18, 3], [x + 24, 7], [x + 30, 3]]) { box(ctx, bx, far - H - 4 + by, 4, 3, hot); box(ctx, bx + 1, far - H - 4 + by, 2, 1, light); }
-  for (let i = 0; i < 3; i++) box(ctx, x + 38 + i * 3, far - H - 1 + i % 2, 2, 1, light);
-  box(ctx, end - 8, far - H + 2, 4, 1, light); box(ctx, end - 8, far - H + 8, 4, 1, light);
-  box(ctx, x + 16 + ((frame * 7) % 26), far - H + 1 + (frame % 3) * 3, 2, 2, '#ffffff');
-  // player end: plunger and the button the hand rests on
-  box(ctx, end, far - H, 1, 20, tones.metal[2]);
-  box(ctx, end - 2, near - H + 1, 2, 2, '#f0c24a'); box(ctx, end, near - H - 7, 2, 1, chrome);
-  // backglass, cheated to face the room like the painted machines
-  box(ctx, x, far - H - 32, 14, 36, tones.metal[2]);
-  box(ctx, x + 1, far - H - 31, 12, 22, hot);
-  box(ctx, x + 2, far - H - 29, 10, 13, deep);
-  box(ctx, x + 4, far - H - 27, 6, 6, light); box(ctx, x + 5, far - H - 26, 4, 4, hot);
-  box(ctx, x + 2, far - H - 14, 10, 2, light); box(ctx, x + 3, far - H - 11, 8, 1, light);
-  box(ctx, x, far - H - 33, 14, 1, chrome);
-  box(ctx, x + 1, far - H - 8, 12, 12, tones.metal[1]); box(ctx, x + 1, far - H - 8, 12, 1, chrome);
-  box(ctx, x + 1, near - H - 4, 9, 12, tones.metal[1]);
+  const [hot, light, deep, hotDark] = pinArt[o.art];
+  const P = (u, v, h = 0) => pinballPoint(o, u, v, h);
+  const { body: B, backbox: BB } = pinballSize;
+  const leg = (u, v, c) => { const [x, y] = P(u, v); box(ctx, Math.round(x) - 1, Math.round(y) - B, 2, B, c); box(ctx, Math.round(x) - 2, Math.round(y) - 1, 4, 1, tones.metal[2]); };
+  // far legs first
+  leg(6, 3, tones.metal[2]); leg(PL - 4, 3, tones.metal[2]);
+  // backbox: near side, then its face toward the player, then the cap
+  const bh = railHeight(0);
+  fill(ctx, [P(0, PW, bh), P(5, PW, bh), P(5, PW, bh + BB), P(0, PW, bh + BB)], tones.metal[2]);
+  fill(ctx, [P(5, 0, bh), P(5, PW, bh), P(5, PW, bh + BB), P(5, 0, bh + BB)], tones.metal[1]);
+  fill(ctx, [P(5, 2, bh + 4), P(5, PW - 2, bh + 4), P(5, PW - 2, bh + BB - 3), P(5, 2, bh + BB - 3)], hot);
+  fill(ctx, [P(5, 5, bh + 10), P(5, PW - 5, bh + 10), P(5, PW - 5, bh + BB - 6), P(5, 5, bh + BB - 6)], deep);
+  fill(ctx, [P(5, 9, bh + 14), P(5, PW - 9, bh + 14), P(5, PW - 9, bh + 22), P(5, 9, bh + 22)], light);
+  fill(ctx, [P(5, 11, bh + 16), P(5, PW - 11, bh + 16), P(5, PW - 11, bh + 20), P(5, 11, bh + 20)], hot);
+  fill(ctx, [P(0, 0, bh + BB), P(5, 0, bh + BB), P(5, PW, bh + BB), P(0, PW, bh + BB)], tones.metal[0]);
+  line(ctx, P(5, 0, bh + BB), P(5, PW, bh + BB), tones.chrome);
+  // cabinet body: near side, player end, then the glass top
+  fill(ctx, [P(5, PW, B), P(PL, PW, B), P(PL, PW, railHeight(PL)), P(5, PW, railHeight(5))], tones.metal[1]);
+  fill(ctx, [P(5, PW, 13), P(PL, PW, 13), P(PL, PW, 15), P(5, PW, 15)], hot);
+  fill(ctx, [P(PL, 0, B), P(PL, PW, B), P(PL, PW, railHeight(PL)), P(PL, 0, railHeight(PL))], tones.metal[2]);
+  fill(ctx, [P(PL, 9, 12), P(PL, 15, 12), P(PL, 15, 16), P(PL, 9, 16)], tones.gold[2]);
+  fill(ctx, [P(5, 0, railHeight(5)), P(PL, 0, railHeight(PL)), P(PL, PW, railHeight(PL)), P(5, PW, railHeight(5))], deep);
+  // playfield art
+  fill(ctx, [P(8, 3, railHeight(8)), P(PL - 3, 3, railHeight(PL - 3)), P(PL - 3, PW - 3, railHeight(PL - 3)), P(8, PW - 3, railHeight(8))], hotDark);
+  fill(ctx, [P(10, 5, railHeight(10)), P(PL - 8, 5, railHeight(PL - 8)), P(PL - 8, PW - 5, railHeight(PL - 8)), P(10, PW - 5, railHeight(10))], deep);
+  for (const [u, v] of [[16, 7], [22, 16], [28, 9]]) { const [x, y] = P(u, v, railHeight(u)); box(ctx, Math.round(x) - 2, Math.round(y) - 1, 4, 3, hot); box(ctx, Math.round(x) - 1, Math.round(y) - 1, 2, 1, light); }
+  for (const v of [6, 12, 18]) { const [x, y] = P(36, v, railHeight(36)); box(ctx, Math.round(x), Math.round(y), 2, 1, light); }
+  line(ctx, P(PL - 6, 6, railHeight(PL - 6)), P(PL - 4, 10, railHeight(PL - 4)), light);
+  line(ctx, P(PL - 6, 18, railHeight(PL - 6)), P(PL - 4, 14, railHeight(PL - 4)), light);
+  const t = (frame * 7) % 60, bu = 12 + Math.abs(30 - t), bv = 6 + (frame * 5) % 12;
+  { const [x, y] = P(bu, bv, railHeight(bu)); box(ctx, Math.round(x), Math.round(y) - 1, 2, 2, '#ffffff'); }
+  // chrome rails on the top edges
+  line(ctx, P(5, PW, railHeight(5)), P(PL, PW, railHeight(PL)), tones.chrome);
+  line(ctx, P(PL, 0, railHeight(PL)), P(PL, PW, railHeight(PL)), tones.chrome);
+  line(ctx, P(5, 0, railHeight(5)), P(PL, 0, railHeight(PL)), tones.metal[0]);
+  // flipper button on the near corner, where the player's hand goes
+  { const [x, y] = P(PL - 1, PW, railHeight(PL) - 3); box(ctx, Math.round(x) - 1, Math.round(y), 2, 2, '#f0c24a'); }
+  // near legs last
+  leg(6, PW - 2, tones.metal[1]); leg(PL - 4, PW - 2, tones.metal[1]);
 }
 
 function chairSide(ctx, x, y, facing = 1) {
@@ -178,9 +246,15 @@ function chairSide(ctx, x, y, facing = 1) {
   r(-7, -5, 2, 5, tones.trim[2]); r(3, -5, 2, 5, tones.trim[2]);                 // legs
 }
 
+// A chair on the far side of the table, facing the room. Only the back shows above the rim.
+function chairBack(ctx, x, y) {
+  box(ctx, x - 7, y - 34, 14, 3, tones.trim[1]); box(ctx, x - 7, y - 34, 14, 1, tones.trim[0]);
+  box(ctx, x - 7, y - 31, 2, 24, tones.trim[2]); box(ctx, x + 5, y - 31, 2, 24, tones.trim[2]);
+  box(ctx, x - 5, y - 29, 10, 9, tones.trim[1]); box(ctx, x - 3, y - 27, 6, 5, tones.gold[2]);
+}
+
 function pokerSurface(ctx, o, frame) {
   const top = o.y - o.d / 2 - o.height, left = o.x - o.w / 2;
-  // rounded rim
   for (let row = 0; row < o.d; row++) {
     const inset = row < 2 ? 3 - row : row > o.d - 3 ? row - (o.d - 4) : 0;
     box(ctx, left + inset, top + row, o.w - inset * 2, 1, tones.gold[row < 2 ? 0 : 1]);
@@ -189,9 +263,7 @@ function pokerSurface(ctx, o, frame) {
     const inset = row < 4 ? 5 - row : row > o.d - 5 ? row - (o.d - 6) : 2;
     box(ctx, left + inset, top + row, o.w - inset * 2, 1, row < 5 ? tones.felt[0] : tones.felt[1]);
   }
-  for (const [i, suit] of [[0, '#c8453d'], [1, '#c8453d'], [2, '#c8453d']]) {
-    box(ctx, o.x - 7 + i * 6, top + 7, 5, 6, tones.cream[1]); box(ctx, o.x - 5 + i * 6, top + 9, 1, 2, suit);
-  }
+  for (let i = 0; i < 3; i++) { box(ctx, o.x - 7 + i * 6, top + 7, 5, 6, tones.cream[1]); box(ctx, o.x - 5 + i * 6, top + 9, 1, 2, '#c8453d'); }
   for (const [dx, dy, c] of [[-20, 6, '#f2f0e6'], [-17, 12, '#c8453d'], [18, 7, '#f2f0e6'], [21, 12, '#e3ac4f'], [14, 13, '#c8453d']]) {
     box(ctx, o.x + dx, top + dy, 3, 2, c); box(ctx, o.x + dx, top + dy + 2, 3, 1, tones.felt[2]);
   }
@@ -199,9 +271,9 @@ function pokerSurface(ctx, o, frame) {
 }
 function pokerSkirt(ctx, o) {
   const bottom = o.y + o.d / 2 - o.height, left = o.x - o.w / 2;
-  box(ctx, left + 3, bottom, o.w - 6, 5, tones.wood[1]); box(ctx, left + 3, bottom + 4, o.w - 6, 1, tones.wood[2]);
+  box(ctx, left + 3, bottom, o.w - 6, 7, tones.wood[1]); box(ctx, left + 3, bottom + 6, o.w - 6, 1, tones.wood[2]);
   box(ctx, left + 1, bottom - 8, 3, 10, tones.wood[1]); box(ctx, left + o.w - 4, bottom - 8, 3, 10, tones.wood[2]);
-  box(ctx, left + 3, bottom + 5, o.w - 6, 2, tones.wood[1]); box(ctx, o.x - 12, bottom, 24, 7, tones.gold[2]); box(ctx, o.x - 11, bottom, 22, 6, tones.gold[1]); pixelText(ctx, 'POKER', o.x, bottom + 1, tones.metal[2]);
+  box(ctx, o.x - 26, bottom, 52, 7, tones.gold[2]); box(ctx, o.x - 25, bottom, 50, 6, tones.gold[1]); pixelText(ctx, 'POKER SEATER', o.x, bottom + 1, tones.metal[2]);
   box(ctx, o.x - 4, bottom + 7, 8, o.height - 9, tones.wood[2]);
   box(ctx, o.x - 10, o.y + o.d / 2 - 2, 20, 2, tones.wood[2]);
 }
@@ -216,37 +288,38 @@ export function paintRoom(ctx) {
   }
   for (let i = 0; i < 70; i++) box(ctx, (i * 97) % W, 9 + ((i * 41) % 18) * 6 + 2, 4, 2, tones.brick[2]);
   rect(ctx, 0, 0, W, 8, tones.trim); box(ctx, 0, 8, W, 1, tones.gold[2]);
-  for (const x of [0, 44, 336, 378]) { rect(ctx, x, 0, 6, floor, tones.trim, false); box(ctx, x, 0, 1, floor, tones.trim[0]); }
+  for (const x of [0, 378]) { rect(ctx, x, 0, 6, floor, tones.trim, false); box(ctx, x, 0, 1, floor, tones.trim[0]); }
   rect(ctx, 0, floor - 6, W, 6, tones.trim);
+  // the hole the stairs climb through
   // floor
   box(ctx, 0, floor, W, H - floor, tones.floor[1]);
   box(ctx, 0, floor, W, 2, tones.floor[2]);
   for (let i = 0; i < 260; i++) { const x = (i * 131 + 17) % W, y = floor + 3 + (i * 53) % (H - floor - 3); box(ctx, x, y, i % 5 ? 2 : 3, 1, i % 3 ? tones.floor[2] : tones.floor[0]); }
   // sign
-  rect(ctx, 106, 22, 172, 26, tones.gold); box(ctx, 109, 25, 166, 20, tones.trim[2]); box(ctx, 110, 26, 164, 18, tones.trim[1]);
-  pixelText(ctx, 'LAST BEST ARCADE', 192, 30, tones.cream[1], 2);
-  for (const px of [119, 265]) { for (let i = 0; i < 6; i++) box(ctx, px - i, 30 + i * 2, i * 2 + 1, 2, tones.cream[2]); box(ctx, px, 42, 1, 2, tones.cream[2]); }
+  rect(ctx, 100, 20, 172, 26, tones.gold); box(ctx, 103, 23, 166, 20, tones.trim[2]); box(ctx, 104, 24, 164, 18, tones.trim[1]);
+  pixelText(ctx, 'LAST BEST ARCADE', 186, 28, tones.cream[1], 2);
+  for (const px of [113, 259]) { for (let i = 0; i < 6; i++) box(ctx, px - i, 28 + i * 2, i * 2 + 1, 2, tones.cream[2]); box(ctx, px, 40, 1, 2, tones.cream[2]); }
   // hanging lamps
-  for (const lx of [148, 192, 236]) { box(ctx, lx, 9, 1, 4, tones.metal[2]); box(ctx, lx - 4, 13, 9, 3, tones.trim[1]); box(ctx, lx - 5, 16, 11, 1, tones.trim[2]); box(ctx, lx - 1, 17, 3, 1, tones.gold[0]); }
-  // windows with pines outside
-  for (const wx of [62, 300]) {
-    rect(ctx, wx, 30, 24, 40, tones.trim); box(ctx, wx + 2, 34, 20, 34, '#2d5d4a'); box(ctx, wx + 4, 31, 16, 3, tones.trim[1]);
-    for (let t = 0; t < 3; t++) for (let i = 0; i < 5; i++) box(ctx, wx + 5 + t * 6 - i, 44 + i * 3, i * 2 + 1, 3, t % 2 ? '#3e7a5a' : '#24503c');
-    box(ctx, wx + 11, 34, 2, 34, tones.trim[1]); box(ctx, wx + 2, 50, 20, 2, tones.trim[1]);
-    rect(ctx, wx - 3, 70, 30, 3, tones.wood);
+  for (const lx of [142, 186, 230]) { box(ctx, lx, 9, 1, 3, tones.metal[2]); box(ctx, lx - 4, 12, 9, 3, tones.trim[1]); box(ctx, lx - 5, 15, 11, 1, tones.trim[2]); box(ctx, lx - 1, 16, 3, 1, tones.gold[0]); }
+  // windows with pines outside, plants stand below them
+  for (const wx of [34, 314]) {
+    rect(ctx, wx, 26, 24, 38, tones.trim); box(ctx, wx + 2, 30, 20, 32, '#2d5d4a'); box(ctx, wx + 4, 27, 16, 3, tones.trim[1]);
+    for (let t = 0; t < 3; t++) for (let i = 0; i < 5; i++) box(ctx, wx + 5 + t * 6 - i, 40 + i * 3, i * 2 + 1, 3, t % 2 ? '#3e7a5a' : '#24503c');
+    box(ctx, wx + 11, 30, 2, 32, tones.trim[1]); box(ctx, wx + 2, 46, 20, 2, tones.trim[1]);
+    rect(ctx, wx - 3, 64, 30, 3, tones.wood);
   }
-  // sconces
-  for (const sx of [94, 290]) { box(ctx, sx, 52, 4, 8, tones.trim[2]); box(ctx, sx + 1, 53, 2, 5, tones.gold[0]); }
-  // frames on the side walls
-  for (const fx of [14, 352]) { rect(ctx, fx, 46, 18, 22, tones.gold); box(ctx, fx + 2, 48, 14, 18, '#3e6f6a'); box(ctx, fx + 4, 58, 10, 6, '#c9b27a'); }
+  // sconces and a framed picture
+  for (const sx of [63, 306]) { box(ctx, sx, 44, 4, 8, tones.trim[2]); box(ctx, sx + 1, 45, 2, 5, tones.gold[0]); }
+  rect(ctx, 9, 34, 18, 22, tones.gold); box(ctx, 11, 36, 14, 18, '#3e6f6a'); box(ctx, 13, 46, 10, 6, '#c9b27a');
   // rug under the poker table
-  rect(ctx, 222, 152, 110, 52, tones.rug); box(ctx, 225, 155, 104, 46, tones.rug[1]); box(ctx, 225, 155, 104, 1, tones.gold[2]); box(ctx, 225, 200, 104, 1, tones.gold[2]);
+  rect(ctx, 212, 156, 112, 54, tones.rug); box(ctx, 215, 159, 106, 48, tones.rug[1]); box(ctx, 215, 159, 106, 1, tones.gold[2]); box(ctx, 215, 206, 106, 1, tones.gold[2]);
+  // rubber mat on the working side of the bar, inside the lower part of the L
+  rect(ctx, 76, 219, 92, 14, tones.metal); for (let x = 79; x < 166; x += 4) box(ctx, x, 222, 2, 8, tones.metal[2]);
   // door mat
   rect(ctx, 188, 248, 40, 8, tones.trim);
 }
 
 function plant(ctx, x, y) {
-  // leaves fan out from the pot, darkest at the back
   for (const [dx, dy, w, h, t] of [
     [-12, -22, 7, 4, 2], [6, -23, 7, 4, 2], [-9, -29, 5, 12, 2], [5, -30, 5, 13, 2],
     [-6, -34, 4, 18, 1], [2, -35, 4, 19, 1], [-2, -39, 4, 24, 0],
@@ -256,69 +329,90 @@ function plant(ctx, x, y) {
   box(ctx, x - 6, y - 11, 12, 11, tones.cream[1]); box(ctx, x + 3, y - 11, 3, 11, tones.cream[2]);
 }
 
-function bar(ctx) {
-  // long counter: top surface then front face
-  box(ctx, 72, 182, 114, 12, tones.wood[0]); box(ctx, 72, 182, 114, 1, tones.gold[0]); box(ctx, 72, 193, 100, 1, tones.gold[2]);
-  rect(ctx, 72, 194, 100, 22, tones.trim);
-  for (let px = 76; px < 168; px += 23) { box(ctx, px, 198, 19, 14, tones.trim[2]); box(ctx, px + 1, 199, 17, 12, tones.trim[1]); }
-  box(ctx, 72, 194, 100, 1, tones.gold[1]);
-  // register, taps and glasses on top
-  box(ctx, 80, 174, 14, 10, tones.trim[2]); box(ctx, 82, 176, 10, 3, '#b6cf9e'); for (let i = 0; i < 6; i++) box(ctx, 82 + (i % 3) * 3, 180 + Math.floor(i / 3) * 2, 2, 1, tones.cream[1]);
-  for (const tx of [138, 146]) { box(ctx, tx, 172, 2, 10, tones.gold[1]); box(ctx, tx - 2, 170, 6, 3, tones.gold[0]); }
-  for (const gx of [156, 162]) { box(ctx, gx, 178, 4, 6, tones.gold[0]); box(ctx, gx, 178, 4, 2, tones.cream[0]); }
-  for (let i = 0; i < 3; i++) { box(ctx, 104 + i * 8, 182, 6, 4, tones.metal[2]); box(ctx, 105 + i * 8, 183, 4, 2, ['#c8453d', '#e3ac4f', '#5fb3a6'][i]); }
+function barCounter(ctx, o, frame) {
+  const { x, w, back, front, height } = o.counter, top = back - height, face = front - height;
+  box(ctx, x, top, w, face - top, tones.wood[0]); box(ctx, x, top, w, 1, tones.gold[0]); box(ctx, x, face - 1, w - o.side.w, 1, tones.gold[2]);
+  rect(ctx, x, face, w - o.side.w, height, tones.trim);
+  for (let px = x + 4; px < x + w - o.side.w - 4; px += 23) { box(ctx, px, face + 4, 19, 14, tones.trim[2]); box(ctx, px + 1, face + 5, 17, 12, tones.trim[1]); }
+  box(ctx, x, face, w - o.side.w, 1, tones.gold[1]);
+  // register, taps, glasses and coin trays sit on the top
+  box(ctx, 80, top - 8, 14, 10, tones.trim[2]); box(ctx, 82, top - 6, 10, 3, '#b6cf9e'); for (let i = 0; i < 6; i++) box(ctx, 82 + (i % 3) * 3, top - 2 + Math.floor(i / 3) * 2, 2, 1, tones.cream[1]);
+  for (const tx of [138, 146]) { box(ctx, tx, top - 10, 2, 10, tones.gold[1]); box(ctx, tx - 2, top - 12, 6, 3, tones.gold[0]); }
+  for (const gx of [156, 162]) { box(ctx, gx, top - 4, 4, 6, tones.gold[0]); box(ctx, gx, top - 4, 4, 2, tones.cream[0]); }
+  for (let i = 0; i < 3; i++) { box(ctx, 104 + i * 8, top + 1, 6, 4, tones.metal[2]); box(ctx, 105 + i * 8, top + 2, 4, 2, ['#c8453d', '#e3ac4f', '#5fb3a6'][i]); }
+  if (frame % 6 === 0) box(ctx, 88, top - 5, 2, 1, '#ffffff');
 }
-function barSide(ctx) {
-  box(ctx, 172, 194, 14, 32, tones.wood[0]); box(ctx, 185, 194, 1, 32, tones.wood[2]);
-  rect(ctx, 172, 226, 14, 22, tones.trim); box(ctx, 174, 230, 10, 14, tones.trim[2]); box(ctx, 172, 226, 14, 1, tones.gold[1]);
+function barSide(ctx, o) {
+  const { x, w, front } = o.side, height = o.counter.height, top = o.counter.front - height;
+  box(ctx, x, top, w, front - height - top, tones.wood[0]); box(ctx, x + w - 1, top, 1, front - height - top, tones.wood[2]);
+  rect(ctx, x, front - height, w, height, tones.trim); box(ctx, x + 2, front - height + 4, w - 4, 14, tones.trim[2]); box(ctx, x, front - height, w, 1, tones.gold[1]);
 }
 
-// A spiral: each tread turns a little further round the pole. Treads on the far side
-// are drawn before the pole and darker, near treads after it, and the rail follows the outer ends.
-function stairs(ctx) {
-  const cx = 358, steps = 22, top = 14, bottom = 234, radius = 22;
-  const tread = i => { const a = i * .62 + .4; return { y: Math.round(bottom - i * (bottom - top) / steps), dx: Math.cos(a), near: Math.sin(a) > 0 }; };
-  const draw = i => {
-    const { y, dx, near } = tread(i), reach = Math.round(dx * radius), left = Math.min(cx, cx + reach), w = Math.max(6, Math.abs(reach));
-    const t = near ? tones.wood : [tones.wood[1], tones.wood[2], '#4c2a17'];
-    box(ctx, left, y, w, 3, t[0]); box(ctx, left, y + 3, w, 2, t[2]);
-    box(ctx, cx + reach - (reach < 0 ? 0 : 1), y - 10, 1, 10, near ? tones.trim[1] : tones.trim[2]);
-  };
-  rect(ctx, cx - 24, bottom + 2, 48, 6, tones.wood);
-  for (let i = 0; i < steps; i++) if (!tread(i).near) draw(i);
-  box(ctx, cx - 2, top - 6, 4, bottom - top + 10, tones.trim[2]); box(ctx, cx - 2, top - 6, 1, bottom - top + 10, tones.trim[0]);
-  for (let i = 0; i < steps; i++) if (tread(i).near) draw(i);
-  for (let i = 0; i < steps - 1; i++) {
+// Stairs split into layers so a climber can pass behind the pole and in front of it.
+// Each tread is a wedge from the pole out to the rim, with a darker edge for its thickness.
+function stairTread(ctx, i) {
+  const t = tread(i), d = .3, [x0, y0] = t.at(stair.radius, -d), [x1, y1] = t.at(stair.radius, d);
+  fill(ctx, [[stair.cx - 2, t.y + 2], [x0, y0 + 3], [x1, y1 + 3], [stair.cx + 2, t.y + 2]], tones.wood[2]);
+  fill(ctx, [[stair.cx - 2, t.y], [x0, y0], [x1, y1], [stair.cx + 2, t.y]], t.near ? tones.gold[1] : tones.wood[0]);
+  line(ctx, [x0, y0], [x1, y1], t.near ? tones.gold[1] : tones.wood[2]);
+  const [bx, by] = t.at(stair.radius);
+  box(ctx, Math.round(bx), Math.round(by) - 12, 1, 12, t.near ? tones.trim[1] : tones.trim[2]);
+}
+function stairRail(ctx, near) {
+  for (let i = 0; i < stair.steps - 1; i++) {
     const a = tread(i), b = tread(i + 1);
-    for (let s = 0; s < 8; s++) {
-      const t = s / 8, x = cx + Math.round((a.dx + (b.dx - a.dx) * t) * radius), y = Math.round(a.y - 10 + (b.y - a.y) * t);
-      box(ctx, x - 1, y, 2, 2, a.near ? tones.trim[1] : tones.trim[2]);
+    if (Math.sin((a.a + b.a) / 2) > 0 !== near) continue;
+    for (let s = 0; s < 10; s++) {
+      const k = s / 10, ang = a.a + (b.a - a.a) * k, y = a.y + (b.y - a.y) * k;
+      const x = stair.cx + Math.cos(ang) * stair.radius, yy = y + Math.sin(ang) * stair.radius / 2 - 12;
+      box(ctx, Math.round(x) - 1, Math.round(yy), 2, 2, near ? tones.trim[0] : tones.trim[2]);
+      if (near) box(ctx, Math.round(x) - 1, Math.round(yy) + 2, 2, 1, tones.trim[2]);
     }
   }
-  box(ctx, cx - 2, top - 8, 4, 2, tones.gold[1]);
-  rect(ctx, cx - 26, top - 6, 30, 4, tones.trim);
 }
+function stairBase(ctx) {
+  fill(ctx, [[stair.cx - 30, stair.bottom + 6], [stair.cx - 20, stair.bottom - 2], [stair.cx + 20, stair.bottom - 2], [stair.cx + 30, stair.bottom + 6], [stair.cx + 20, stair.bottom + 14], [stair.cx - 20, stair.bottom + 14]], tones.wood[2]);
+  fill(ctx, [[stair.cx - 28, stair.bottom + 5], [stair.cx - 19, stair.bottom - 1], [stair.cx + 19, stair.bottom - 1], [stair.cx + 28, stair.bottom + 5], [stair.cx + 19, stair.bottom + 11], [stair.cx - 19, stair.bottom + 11]], tones.wood[1]);
+}
+function stairPole(ctx) {
+  box(ctx, stair.cx - 3, 0, 6, stair.bottom + 4, tones.trim[1]); box(ctx, stair.cx - 3, 0, 1, stair.bottom + 4, tones.trim[0]); box(ctx, stair.cx + 2, 0, 1, stair.bottom + 4, tones.trim[2]);
+  for (let y = 30; y < stair.bottom; y += 40) box(ctx, stair.cx - 3, y, 6, 2, tones.gold[2]);
+  box(ctx, stair.cx - 4, stair.bottom, 8, 4, tones.gold[1]);
+  const [nx, ny] = tread(0).at(stair.radius); box(ctx, Math.round(nx) - 2, Math.round(ny) - 15, 4, 4, tones.gold[0]); box(ctx, Math.round(nx) - 1, Math.round(ny) - 11, 2, 11, tones.trim[1]);
+}export const stairLayers = { back: stair.sort, climberBack: stair.sort + .01, pole: stair.sort + .02, front: stair.sort + .04, climberFront: stair.sort + .05, rail: stair.sort + .06 };
 
 // Sortable layers for the room. Actors are merged in by their feet.
 export function roomLayers(frame) {
   const layers = [];
   for (const o of objects) {
     if (o.kind === 'cabinet') {
+      const s = o.stations[0];
       layers.push({ y: o.y - 0.5, draw: ctx => cabinet(ctx, o, frame) });
-      layers.push({ y: o.station.anchor.y - 0.1, draw: ctx => stoolTop(ctx, o.station) });
-      layers.push({ y: o.station.anchor.y + 0.1, draw: ctx => stoolFront(ctx, o.station) });
+      layers.push({ y: s.anchor.y - 0.1, draw: ctx => stoolTop(ctx, s) });
+      layers.push({ y: s.anchor.y + 0.1, draw: ctx => stoolFront(ctx, s) });
     } else if (o.kind === 'pinball') {
-      // People touch its top, so it sorts by its back edge.
-      layers.push({ y: o.y - o.depth, draw: ctx => pinball(ctx, o, frame) });
+      // Sorted by its nearest floor corner. The player stands just past it.
+      layers.push({ y: o.y + 28, draw: ctx => pinball(ctx, o, frame) });
     } else if (o.kind === 'poker') {
-      layers.push({ y: o.station.anchor.y - 0.2, draw: ctx => chairSide(ctx, o.station.anchor.x, o.station.anchor.y, 1) });
+      const s = o.stations[0];
+      layers.push({ y: s.anchor.y - 0.2, draw: ctx => chairSide(ctx, s.anchor.x, s.anchor.y, 1) });
+      for (const cx of [o.x - 18, o.x + 18]) layers.push({ y: o.y - o.d / 2 - 3, draw: ctx => chairBack(ctx, cx, o.y - o.d / 2 - 3) });
       layers.push({ y: o.y - o.d / 2, draw: ctx => pokerSurface(ctx, o, frame) });
       layers.push({ y: o.y + o.d / 2, draw: ctx => pokerSkirt(ctx, o) });
+    } else if (o.kind === 'bar') {
+      layers.push({ y: o.counter.front, draw: ctx => barCounter(ctx, o, frame) });
+      layers.push({ y: o.side.front, draw: ctx => barSide(ctx, o) });
+    } else if (o.kind === 'stairs') {
+      layers.push({ y: stairLayers.back, draw: ctx => { stairBase(ctx); stairRail(ctx, false); for (let i = 0; i < stair.steps; i++) if (!tread(i).near) stairTread(ctx, i); } });
+      layers.push({ y: stairLayers.pole, draw: stairPole });
+      layers.push({ y: stairLayers.front, draw: ctx => { for (let i = 0; i < stair.steps; i++) if (tread(i).near) stairTread(ctx, i); } });
+      layers.push({ y: stairLayers.rail, draw: ctx => stairRail(ctx, true) });
     }
   }
-  layers.push({ y: 121, draw: ctx => { plant(ctx, 72, 121); plant(ctx, 312, 121); } });
-  layers.push({ y: 216, draw: bar });
-  layers.push({ y: 248, draw: barSide });
-  layers.push({ y: 136, draw: stairs });
+  layers.push({ y: 121, draw: ctx => { plant(ctx, 46, 121); plant(ctx, 326, 121); } });
+  // The ceiling edge covers anyone climbing out through the hole.
+  layers.push({ y: 1e6, draw: ctx => { rect(ctx, stair.cx - 26, 0, 52, 8, tones.trim); box(ctx, stair.cx - 26, 8, 52, 1, tones.gold[2]); } });
   return layers;
 }
+
+export { textWidth };
