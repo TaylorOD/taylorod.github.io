@@ -636,9 +636,9 @@ function campusGround(ctx) {
     box(ctx, l + 1, y, cl - l - 1, 1, t.sidewalk[2]); box(ctx, cr + 1, y, r - cr - 1, 1, t.sidewalk[2]);
     if (Math.round(k * 4) % 2 === 0) box(ctx, cl + 1, y, cr - cl - 1, 1, t.street[2]);
   }
-  // the curbs, lit on the right of the street, in shade on the left, and the center stripe
+  // the curbs, lit on the right of the street, in shade on the left. No center line: it's the
+  // walk up to campus, not a road
   for (const [X, c] of [[-avenue.road, t.street[2]], [avenue.road, t.sidewalk[0]]]) line(ctx, ...ap(X, avenue.near - 1), ...ap(X, avenue.top), c);
-  for (let k = .1; lotY(k + .12) > avenue.top + 4; k += .3) line(ctx, ...ap(0, lotY(k)), ...ap(0, lotY(k + .12)), '#c9c2b4');
 }
 
 // One house on the avenue, seen from the front like every building in town, with its gable up
