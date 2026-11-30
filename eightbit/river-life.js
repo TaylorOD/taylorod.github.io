@@ -1,5 +1,7 @@
-import { box, polygon } from './art.js';
-import { drawResident } from './residents.js';
+import { box } from './art.js';
+import { drawPose, box as px } from './proof/people.js';
+import { fill } from './proof/room.js';
+import { fisherLook, surferLook, rafterLooks } from './proof/townsfolk.js';
 import { bearWalk, bearFront, bearBack, bearWade } from './proof/critters.js';
 
 // Once in a while a black bear comes along the far bank from the woods to the west, wades in
@@ -24,7 +26,7 @@ export function bearMoment(time) {
   return { x: lerp(gate.x, -40, (t - 31000) / 8000), y: bank.y, pose: 'walk', f: -1, t };
 }
 
-function drawBear(ctx, b, time) {
+export function drawBear(ctx, b, time) {
   const x = Math.round(b.x), y = Math.round(b.y), k = Math.floor(time / 150);
   if (b.pose === 'walk') bearWalk(ctx, x, y, b.f, k);
   else if (b.pose === 'front' || b.pose === 'back') {
@@ -43,38 +45,55 @@ export function castMoment(time) {
   return { phase, casting, angle: -.9 + swing * .85, drift: casting ? 0 : (phase - .4) / .6 };
 }
 
-export const raftScale = .65;
+// The rafters are drawn at full size like everyone else. Sitting in the raft they reach this
+// far above its middle, which keeps them below the surfer on the wave.
+export const raftScale = 1;
 
 export function raftPosition(time) {
-  return { x: 1630 - (time / 36 % 1750), y: 758 + Math.sin(time / 2700) };
+  return { x: 1630 - (time / 36 % 1750), y: 767 + Math.sin(time / 2700) };
 }
 
-function stroke(ctx, points, color, width = 1) {
-  ctx.strokeStyle = color; ctx.lineWidth = width; ctx.beginPath();
-  points.forEach(([x,y], i) => i ? ctx.lineTo(x,y) : ctx.moveTo(x,y)); ctx.stroke();
+// Rod and line are plotted pixel by pixel along their curves, so they stay on the grid.
+function plot(ctx, curve, color, w = 1, steps = 90) {
+  let last = '';
+  for (let i = 0; i <= steps; i++) {
+    const [x, y] = curve(i / steps).map(Math.round), key = x + ',' + y;
+    if (key !== last) { px(ctx, x, y, w, w, color); last = key; }
+  }
 }
+const bezier = (p0, p1, p2, p3) => k => [0, 1].map(i => (1 - k) ** 3 * p0[i] + 3 * (1 - k) ** 2 * k * p1[i] + 3 * (1 - k) * k * k * p2[i] + k ** 3 * p3[i]);
+const quad = (p0, p1, p2) => k => [0, 1].map(i => (1 - k) ** 2 * p0[i] + 2 * (1 - k) * k * p1[i] + k * k * p2[i]);
 
-function fisher(ctx, time, watching = false) {
-  drawResident(ctx, { x:83, y:779, direction:'right', walking:false,
-    look:{skin:'#b58261',hair:'#dad4bd',shirt:'#b46f44',width:23,hat:true} },0,true);
+export function fisher(ctx, time, watching = false) {
+  drawPose(ctx, fisherLook, { kind: 'stand', direction: 'right', hold: 'rod' }, 83, 779);
   // with the bear in his spot he stops casting and holds the rod still, line slack on the water
-  const cast = watching ? { casting: false, angle: -.5, drift: .9, phase: .9 } : castMoment(time), hand = [95,752];
+  const cast = watching ? { casting: false, angle: -.5, drift: .9, phase: .9 } : castMoment(time), hand = [97,755];
   const tip = [hand[0] + Math.cos(cast.angle) * 54, hand[1] + Math.sin(cast.angle) * 54 - 27];
-  stroke(ctx, [hand, [hand[0]+(tip[0]-hand[0])*.6, hand[1]+(tip[1]-hand[1])*.6-4], tip], '#54573c', 2);
-  stroke(ctx, [[91,757],[99,746]], '#bc9562', 3);
-  box(ctx,90,756,5,5,'#c9c4a6');box(ctx,92,758,2,2,'#384c49');
-  ctx.strokeStyle='#e4dcc0';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(...tip);
+  plot(ctx, quad(hand, [hand[0]+(tip[0]-hand[0])*.6, hand[1]+(tip[1]-hand[1])*.6-4], tip), '#54573c', 2, 60);
   if(cast.casting) {
     const reach = Math.sin(cast.phase/.4*Math.PI*4)*62;
-    ctx.bezierCurveTo(tip[0]+reach,tip[1]-28,tip[0]+reach+22,tip[1]-20,tip[0]+reach-12,tip[1]+10);
+    plot(ctx, bezier(tip, [tip[0]+reach,tip[1]-28], [tip[0]+reach+22,tip[1]-20], [tip[0]+reach-12,tip[1]+10]), '#e4dcc0');
   } else if (watching) {
-    ctx.quadraticCurveTo(tip[0]+4,tip[1]+30,tip[0]-6,758);
+    plot(ctx, quad(tip, [tip[0]+4,tip[1]+30], [tip[0]-6,758]), '#e4dcc0');
   } else {
     const flyX=188-cast.drift*31, flyY=734+cast.drift*14;
-    ctx.quadraticCurveTo(169,712,flyX,flyY);
-    box(ctx,flyX,flyY,2,1,'#f0dab2');
+    plot(ctx, quad(tip, [169,712], [flyX,flyY]), '#e4dcc0');
+    px(ctx,Math.round(flyX),Math.round(flyY),2,1,'#f0dab2');
   }
-  ctx.stroke();
+}
+
+// The surfer on Brennan's Wave, crouched on the board.
+export function drawSurfer(ctx, surfX, surfY, t) {
+  fill(ctx,[[surfX-18,surfY],[surfX-12,surfY-3],[surfX+16,surfY-3],[surfX+20,surfY],[surfX+14,surfY+2],[surfX-14,surfY+2]],'#e1ad56');
+  px(ctx,surfX-12,surfY-3,28,1,'#f2cf86'); px(ctx,surfX-14,surfY+1,28,1,'#b8843a');
+  drawPose(ctx,surferLook,{kind:'surf',direction:'right',frame:Math.floor(t/600)},surfX,surfY-2);
+}
+// The raft with its two paddlers, low in the water, the near side of the hull in front of them.
+export function drawRaft(ctx, rx, ry, t) {
+  fill(ctx,[[rx-31,ry],[rx-26,ry-6],[rx+22,ry-6],[rx+28,ry],[rx+22,ry+5],[rx-26,ry+5]],'#ba6749');
+  fill(ctx,[[rx-26,ry-3],[rx+21,ry-3],[rx+24,ry+1],[rx-28,ry+1]],'#344e4d');
+  for(const [offset,look] of [[-12,rafterLooks[0]],[10,rafterLooks[1]]]) drawPose(ctx,look,{kind:'paddle',frame:Math.floor(t/420+offset)},rx+offset,ry+1);
+  px(ctx,rx-29,ry+1,55,4,'#ba6749'); px(ctx,rx-29,ry+1,55,1,'#d0805e'); px(ctx,rx-27,ry+4,51,1,'#8f4a34');
 }
 
 export function drawRiverLife(ctx,time,reduced=false) {
@@ -90,23 +109,10 @@ export function drawRiverLife(ctx,time,reduced=false) {
     box(ctx,x,y,7,2,row%2?'#cbdcd0':'#8fbdb4');
     box(ctx,x-9-(t/100%9),y+3,4,1,'#b0cec1');
   }
-  const surfX=579+Math.sin(t/1400)*23, surfY=735+Math.sin(t/750)*3;
-  polygon(ctx,[[surfX-17,surfY],[surfX-10,surfY-3],[surfX+18,surfY-2],[surfX+12,surfY+3]],'#e1ad56');
-  stroke(ctx,[[surfX-9,surfY-2],[surfX-4,surfY-12],[surfX+4,surfY-16],[surfX+10,surfY-2]],'#344b53',3);
-  polygon(ctx,[[surfX-5,surfY-24],[surfX+5,surfY-25],[surfX+6,surfY-14],[surfX-3,surfY-12]],'#b85e48');
-  box(ctx,surfX-3,surfY-33,8,8,'#c89c76');box(ctx,surfX-3,surfY-35,9,4,'#38433a');
-  stroke(ctx,[[surfX-14,surfY-20],[surfX-4,surfY-23],[surfX+4,surfY-22],[surfX+16,surfY-17]],'#c89c76',3);
-  const raft=raftPosition(t), x=0, y=0;
-  ctx.save();ctx.translate(raft.x,raft.y);ctx.scale(raftScale,raftScale);
-  polygon(ctx,[[x-30,y-10],[x+25,y-10],[x+34,y],[x+25,y+10],[x-30,y+10],[x-38,y]],'#ba6749');
-  polygon(ctx,[[x-25,y-5],[x+23,y-5],[x+26,y+4],[x-26,y+4]],'#344e4d');
-  for(const offset of [-15,12]) {
-    box(ctx,x+offset-5,y-13,10,12,'#d5a34a');box(ctx,x+offset-4,y-21,8,8,'#bb9270');box(ctx,x+offset-5,y-24,10,5,'#698d91');
-    const paddle=Math.sin(t/420+offset)*5;
-    stroke(ctx,[[x+offset,y-9],[x+offset-16,y+12+paddle]],'#d7c39a',2);
-    stroke(ctx,[[x+offset-16,y+12+paddle],[x+offset-22,y+18+paddle]],'#dfb367',4);
-  }
-  ctx.restore();ctx.restore();
+  drawSurfer(ctx,Math.round(579+Math.sin(t/1400)*23),Math.round(735+Math.sin(t/750)*3),t);
+  const raft=raftPosition(t); drawRaft(ctx,Math.round(raft.x),Math.round(raft.y),t);
+  ctx.restore();
+
   const b = reduced ? null : bearMoment(time);
   if (b) drawBear(ctx, b, t);
   fisher(ctx, t, !!b && b.t > 6000);

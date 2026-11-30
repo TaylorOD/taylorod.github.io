@@ -52,6 +52,54 @@ The real arcade uses this room through `../arcade-room.js`. Points in `../scenes
 
 The desk has a chair Taylor sits in from behind with hands on the keyboard. The bookshelf has a reaching pose with the hand sliding along the spines. The dog bed has a kneeling pose with the hand on Scout's head. `dog.js` draws Scout asleep, awake, walking side on, toward and away from the camera, and watching a tree. The town chase uses the same drawings, so Scout looks the same at home and outside. Scout keeps the town's day, so Scout is on the bed exactly when the town says Scout is home, and walks to and from the front door in between.
 
+## the town
+
+`town.js` is main street on the grid, one native pixel to one world pixel, the same pixel the people, Scout and the wildlife already use outside. It traces the approved town painting piece for piece and keeps every place where it was: the far range, Mount Sentinel with the M and its switchback trail, the L across the valley, the forest band, the Wilma with its blade sign and marquee, the street up to Main Hall in perspective with its lamps and trees, Runner's Edge, Basal, Shakespeare Books and SBG Missoula, the arcade with its roof deck, the A frame on the hill with the gravel path, the sidewalk, the river walk with its benches, bins and lamps, the river, the wooden stairs across it, and the park with the carousel, the plaza and its trees.
+
+Everything is flat color on whole pixels, three tones per material picked from the painting. Shop signs use a 5 by 7 letter on the same grid, and the big signs use it at double size. The town is drawn once and kept, so only the sky, the people and the animals redraw.
+
+### what stands where
+
+Everything in town that stands up is a record with the box it covers and the y of its foot: every tree in `townTrees`, every building in `townBuildings` and every lamp, bench, bin, planter and umbrella in `townThings`. The flat ground is drawn first, far to near. Then everything that stands up is drawn back to front by its foot, so a tree behind a building is covered by it and a tree in front of one covers it.
+
+Buildings record their windows, doors, signs, awnings, lamps, planters and furniture as they draw, with the building that owns them.
+
+Anything someone can stand behind is a prop. Props are sorted every frame with the people, Scout, the squirrel and the elk instead of being painted once. That's the trees on the river walk, in the park, up the street and on the hill, and every lamp, bench, bin and planter. A tree fades while someone is behind it, so nobody is lost from view. The shops, the arcade, the cabin and the little shop up the street are drawn again over anything standing behind them, so an elk or a pine behind the arcade is covered by it.
+
+The squirrel on a trunk sorts just in front of its tree. The elk sort by their own feet and graze in a clearing with no pine in front of them. Two hill pines stand a little further up the slope than painted to make that clearing.
+
+### the checks
+
+`tests/town.test.mjs` proves these rules against the real drawing:
+
+* every window, door, sign and awning stays inside its own building
+* nothing on a facade overlaps anything else, and no furniture stands in a doorway
+* no tree, building or thing painted once can stand in front of any spot a person can walk, at their size up the street, or anywhere Scout, the squirrel, the elk or the bear goes
+* no prop is ever drawn over something standing in front of it, or over the bear and the river folk
+* no tree grows out of a building
+* the elk graze with no pine in front of them
+
+`tests/depth.test.mjs` checks every tree someone can walk behind fades for them, and only then. `tests/residents.test.mjs` checks neighbors never stop on top of each other: each one holds the spot they walk to, they plan round anyone standing still, the one behind keeps pace, and when two meet head on the one walking left passes in front. They come out of the Wilma one at a time in the morning.
+
+### the models
+
+`town-models.html` draws every model in town on its own tile. It's saved as these sheets:
+
+| Sheet | What's on it |
+| --- | --- |
+| `docs/screenshots/town-models-buildings.png` | Main Hall, the four houses and the little shop up the street, the side of the building on the right, Runner's Edge, Basal, Shakespeare Books, SBG Missoula, the arcade, the Wilma and the cabin |
+| `docs/screenshots/town-models-trees.png` | Every tree that isn't in the far forest rows, labeled with its id, whether it's a prop and whether the squirrel can climb it, then the far, middle and near pines at three sizes |
+| `docs/screenshots/town-models-things.png` | The lamps on the river walk and in the park, the street lamps at every size up the street, the benches, the bin, the planter, the flower pot, the umbrella and the carousel with its horses |
+| `docs/screenshots/town-models-animals.png` | The bear walking, coming toward and going away in four frames, and standing, rearing, pouncing and with its fish in the water. The bull and the cow grazing, alert, running and walking. The squirrel eating, alert, running, climbing up and down and perched. Scout walking, toward and away, watching, paws up and asleep. All six dogs on the leash |
+| `docs/screenshots/town-models-river.png` | The fisherman casting, drifting and holding still for the bear, the surfer, and the raft with its two paddlers |
+| `docs/screenshots/townsfolk.png` | Every person in town in every pose, from `townsfolk.html` |
+
+`town.html` shows the painting next to the grid town, cropped and zoomed to any area, for checking them side by side.
+
+`townsfolk.js` builds everyone who lives in town from the same blocks as Taylor: the neighbors, the students, the joggers and dog walkers, the cyclists, the fisherman, the surfer and the rafters. Each look starts from a skin, hair, shirt, legs and shoes. New features are added to the blocks instead of changing the body: long hair, a sun hat, a bike helmet, a cane and shorter legs for kids. New poses are sitting on a bench, riding a bike, surfing and paddling a raft, and a side view holding a rod or a leash. Dogs on the leash and the bikes are drawn on the grid too. `townsfolk.html` is the model sheet with every person in every pose.
+
+Walking up the street toward campus people get smaller with distance. They are drawn at full size off screen and copied down with nearest neighbor, so every pixel stays a hard square of color. Nobody outside has a shadow bar anymore, and the companion pet's pixels land one to one on the town grid.
+
 ## wildlife
 
 `critters.js` draws the squirrel and the elk on the same grid. The squirrel eats on the ground until Scout bursts out, runs just ahead of her, climbs the trunk, scolds from up there while she has her paws on the tree, comes down head first once she heads home, has a snack at the foot of the tree and darts back up into the branches. The elk graze and look up now and then. On some of Scout's trips they throw their heads up, gallop off until they're behind the arcade building, and later walk back. There's a bull with antlers and a cow.
@@ -65,5 +113,7 @@ The stairs rise past where the ceiling would really be at the front of the room.
 Seated from behind on a stool, the short legs mean the head stays about where it is when standing. That is the honest result of the compact body.
 
 Town visitors who walk into the arcade still count as inside, but the room shows its own regulars instead of drawing them.
+
+The town keeps the old painting at `assets/town.png` only as the reference for the side by side page. The game no longer loads it.
 
 This has been checked in a desktop and phone sized Chrome viewport. Not on a real phone.
