@@ -50,6 +50,8 @@ The source photos used for the house and Scout are private and are not published
 
 Serve the repository with a static server. Run `node --test eightbit/tests/*.test.mjs` and `git diff --check`.
 
+Anything new that gets drawn gets a model in the same change, every pose and frame on a model sheet: animals, birds and things in town on `proof/town-models.html`, people on `proof/townsfolk.html` and `proof/cast.html`. Save the sheet to `docs/screenshots`, list it in the models table in `proof/README.md` and put it in the PR. `tests/models.test.mjs` fails if a drawing from the town's art files isn't on a sheet.
+
 Look at the changed areas in a browser at desktop and phone widths before pushing. Check walking routes, interactions, collection hints, saved progress, the pizza delivery, rooftop lock, postcard and links. Keep screenshots in each PR.
 
 Phone checks use a Chrome viewport. A physical iPhone touch check remains separate.
