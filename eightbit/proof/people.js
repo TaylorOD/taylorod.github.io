@@ -135,11 +135,15 @@ function head(ctx, look, direction, side, facing) {
       else b(ctx, -3, -31, 7, 2, look.beard ? look.skin : '#6b3f35');
     } else if (!look.beard) b(ctx, facing < 0 ? -6 : 4, -31, look.lips ? 2 : 3, 1, look.lips || '#6b3f35');
     if (side) b(ctx, facing < 0 ? (look.nose === 'small' ? -10 : -11) : 8, -35, look.nose === 'small' ? 2 : 3, look.nose === 'small' ? 3 : 4, look.skin);
-    // with lashes the eyes are a pixel taller and the lashes run out past the outside corner, and
-    // a little color on the cheeks
-    if (look.lashes) {
-      if (direction === 'down') { b(ctx, -4, -37, 2, 1, look.eye); b(ctx, 4, -37, 2, 1, look.eye); b(ctx, -5, -38, 1, 1, look.eye); b(ctx, 6, -38, 1, 1, look.eye); }
-      else { b(ctx, eye, -37, 2, 1, look.eye); b(ctx, facing < 0 ? eye - 1 : eye + 2, -38, 1, 1, look.eye); }
+    // taller eyes read softer, with thin brows above them a shade of the hair, and a little color
+    // on the cheeks
+    if (look.eyes === 'tall') {
+      if (direction === 'down') { b(ctx, -4, -37, 2, 1, look.eye); b(ctx, 4, -37, 2, 1, look.eye); }
+      else b(ctx, eye, -37, 2, 1, look.eye);
+    }
+    if (look.brows) {
+      if (direction === 'down') { b(ctx, -5, -40, 3, 1, look.brows); b(ctx, 4, -40, 3, 1, look.brows); }
+      else b(ctx, facing < 0 ? eye - 1 : eye, -40, 3, 1, look.brows);
     }
     if (look.blush) {
       if (direction === 'down') { b(ctx, -7, -33, 2, 1, look.blush); b(ctx, 6, -33, 2, 1, look.blush); }

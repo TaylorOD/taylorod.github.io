@@ -22,7 +22,7 @@ export const cast = [
   // ---------- the cabin ----------
   { id: 'leah', name: 'Leah', speed: .035, home: 'cabin', job: 'Taylor\'s wife, works from home some days and around town others',
     look: makeLook('Leah', { skin: '#f2cdb0', hair: '#b8452a', shirt: '#2f7a72', legs: '#2e3b52', shoes: '#7a4a32', curls: true, long: true,
-      flowing: true, hairLight: '#d9683a', hairDark: '#8e3220', lashes: true, lips: '#c4505a', blush: '#efae9c', nose: 'small', fitted: true, build: 'slim' }),
+      flowing: true, hairLight: '#d9683a', hairDark: '#8e3220', eyes: 'tall', brows: '#a8503a', lips: '#c4505a', blush: '#efae9c', nose: 'small', fitted: true, build: 'slim' }),
     outfits: { night: { shirt: '#34303f' }, dog: { shirt: '#c98a3a' } } },
   // ---------- the regulars on the paths ----------
   { id: 'steve', name: 'Steve', speed: .09, home: 'west', job: 'bike guy, fixes bikes out of his garage and rides out of town every day',
