@@ -130,6 +130,16 @@ Walt never leaves his bench. Leah's walks with Scout follow Scout's own cycles, 
 
 `tests/week.test.mjs` checks over the whole week, and several weeks for Leah: thirty people each with a job and a look, Steve, Shirley and Leah as asked for, every week with at least three different days and no two days of the town alike, every walk over before the next thing starts, nobody standing where someone else is and nobody on top of anyone for more than a moment, everyone on the walkways and only vanishing at a door or the edge of town, no jumps, visitors in every shop, Basal and the Wilma, takeout eaten in at least five places, surf watchers on both banks while someone's riding, Steve and Shirley out every day, the run club at Shirley's pace, Scout with Leah on her walks and nowhere else, the bartenders' shifts, and the clothes for each activity.
 
+### the paragliders
+
+Missoula's free flyers use both hills. Mount Sentinel, behind the M, is the old hang gliding site, and in season hang gliders can drive up. Mount Jumbo, the L hill, has a launch you can only hike to, so it's mainly paragliders up there. So the gliders around the L are paragliders.
+
+`paragliders.js` has them. Wednesday and Saturday evenings, just before sunset, three pilots launch one after another from the slope above the L. Each lays out the wing and pulls it up overhead, takes off, and works the ridge in front of the L back and forth in their own height band, so nobody flies through anybody. Then they glide out west across the valley over town in the last light, slowly losing height but always above the rooftops, and off the edge. Each wing is a curved row of cells in two colors with a dark leading edge, the lines run down to the pilot in the harness, and banking drops one wing tip. They're drawn over everything, under the evening light.
+
+`tests/paragliders.test.mjs` checks the two evenings and the hours, that every pilot launches standing above the L and leaves off the west edge, that wings never come within a wing of each other, that they stay over the rooftops and the cabin roof and never jump, and that they're on the pixel grid in flat colors.
+
+Sources for where people fly: [Sport Flying in the Big Sky, Distinctly Montana](https://www.distinctlymontana.com/sport-flying-big-sky), [Hang Gliders Offer Chance to Fly Off Mt. Sentinel](https://kyssfm.com/hang-gliders-offer-chance-to-fly-off-mt-sentinel/), [Paragliders fly over Missoula, KPAX](https://www.kpax.com/news/missoula-county/2019/06/09/paragliders-fly-over-missoula/).
+
 ### the checks
 
 `tests/town.test.mjs` proves these rules against the real drawing:
