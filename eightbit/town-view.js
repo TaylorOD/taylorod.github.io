@@ -14,6 +14,7 @@ import { drawTownsperson } from './proof/townsfolk.js';
 import { fadeBehind } from './depth.js';
 import { townLayout } from './town-layout.js';
 import { birdMoments, drawBirdMoment, cocoMoment, drawCoco, cocoHome } from './birds.js';
+import { paragliders, drawParaglider } from './paragliders.js';
 
 // The town is drawn on the grid once and kept. Only the sky, the people and the animals redraw.
 let backdrop;
@@ -111,6 +112,8 @@ export function drawTown(world,time) {
   for (const b of townOccluders()) actors.push({ y: b.y, draw: () => ctx.drawImage(b.canvas, b.x, b.top) });
   actors.sort((a,b)=>a.y-b.y).forEach(a=>a.draw());
   for (const b of birds.filter(b => b.layer === 'sky' || b.layer === 'high')) drawBirdMoment(ctx, b, moment);
+  // paragliders off the L hill a couple of evenings a week, high over everything
+  if (!reduced) for (const g of paragliders(moment)) drawParaglider(ctx, g);
   // after the delivery the empty pizza box sits on the bench beside the neighbor
   if(progress.pizza==='delivered') { box(ctx,522,628,14,7,'#80664a');box(ctx,523,629,12,5,'#e2bd85');box(ctx,522,628,14,1,'#9a7c58');signText(ctx,'THANKS!',552,590,'#f1d8a7'); }
   if(world.target&&world.path.length) {const {x,y}=world.target;box(ctx,x-5,y,10,2,'#efdbab');box(ctx,x,y-5,2,10,'#efdbab');}

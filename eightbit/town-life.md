@@ -102,6 +102,9 @@ Their weeks are in `river-life.js`.
 
 **Gus** is retired and fly fishes nearly every day for most of the day at his spot west of the bridge, with a cooler for his trout. **Dale** is a mail carrier who fishes at the bend some afternoons and Sunday mornings and lets his go. **Kai** surfs Brennan's Wave most days and works mornings at Runner's Edge. **Mia**, a nursing student, and **Leo**, who bartends across the river, surf some evenings. **Jess** plays the wave in her kayak some mornings. **Bo** and **Cy** are brother and sister raft guides who float a trip down through town from nine to seven every day.
 
+### Up on the L
+Wednesday and Saturday evenings three pilots from the paragliding club hike up above the L, launch one after another around sunset, work the ridge and glide out west over town. Their evenings are in `paragliders.js`.
+
 ### Inside the arcade
 Rae, Jo and Ash are the arcade regulars. They're at the cabinets and the pinball whenever you go in.
 
