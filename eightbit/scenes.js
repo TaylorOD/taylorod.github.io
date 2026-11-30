@@ -1,8 +1,13 @@
 import { townPaths, insidePolygon } from './town-layout.js';
+import { house, houseStations, houseObstacles } from './proof/house.js';
 import { room as arcadeRoom, objects as arcadeObjects, stations as arcadeStations, obstacles as arcadeObstacles } from './proof/room.js';
 // Coordinates are world pixels. Every interaction has a clear, reachable approach point.
 const point = (id, label, x, y, action, extra = {}) => ({ id, label, x, y, action, ...extra });
 const arcadeObject = id => arcadeObjects.find(o => o.id === id);
+const houseStation = (id, label, station, action, hit) => {
+  const s = houseStations.find(item => item.id === station);
+  return point(id, label, s.approach.x * 2, s.approach.y * 2, action, { station, hit: hit.map(v => v * 2) });
+};
 // A point that hands the visitor to a station: walk to its approach, then the station takes over.
 const stationPoint = (id, label, station, action, hit) => {
   const s = arcadeStations.find(item => item.id === station);
@@ -44,18 +49,18 @@ export const scenes = {
       point('exit','back to main street',arcadeRoom.door.x * 2,arcadeRoom.door.y * 2,'room:town',{hit:[376,480,80,32]}),
     ],
   },
+  // The house is drawn on the same grid as the arcade, at two world pixels per native pixel.
   cabin: {
-    name: 'home base', subtitle: 'a few things beyond the keyboard', width: 768, height: 512,
-    spawn: { x: 384, y: 432 }, bounds: [32,304,736,456], grid: 8,
-    obstacles: [[80,336,248,112],[590,304,144,104],[128,304,128,24],[476,304,112,16]],
+    name: 'home base', subtitle: 'a few things beyond the keyboard', width: 768, height: 512, scale: 2,
+    spawn: { x: house.door.x * 2, y: house.door.y * 2 - 12 }, bounds: house.bounds.map(v => v * 2), grid: 8,
+    obstacles: houseObstacles().map(r => r.map(v => v * 2)),
     points: [
-      point('about','a bit about taylor',568,416,'about',{hit:[590,276,144,132]}),
-      point('pets','visit Scout and your companions',280,320,'pets',{hit:[140,230,120,98]}),
-      point('books','on the bookshelf',384,328,'books',{hit:[284,160,176,144]}),
-      point('exit','back to main street',384,440,'room:town',{hit:[324,438,118,74]}),
+      houseStation('about', 'a bit about taylor', 'desk-chair', 'about', [294, 126, 76, 72]),
+      houseStation('pets', 'visit Scout and your companions', 'dog-bed', 'pets', [124, 136, 34, 24]),
+      houseStation('books', 'on the bookshelf', 'bookshelf', 'books', [142, 82, 90, 70]),
+      point('exit','back to main street',house.door.x * 2,house.door.y * 2,'room:town',{hit:[324,430,120,82]}),
     ],
-  },
-  rooftop: {
+  },  rooftop: {
     name: 'above it all', subtitle: 'a sunset over missoula', width: 768, height: 512,
     spawn: { x: 624, y: 368 }, bounds: [64,272,728,388], grid: 8,
     obstacles: [[132,272,100,32],[488,272,136,48],[648,344,72,44]],
