@@ -64,7 +64,7 @@ Everything is flat color on whole pixels, three tones per material picked from t
 
 The street up to Main Hall is University Avenue, drawn in one perspective with its vanishing point just above Main Hall's door. `avenue` in `town.js` holds it, and `avenueScale(y)` is how big anything is at that y, full size at the bottom of the avenue. The lots are all the same real length, so they get closer together toward the top, the way they would.
 
-The two sides are mirror images. A lamp stands on each curb at every lot line, in pairs, and a street tree stands in each sidewalk between them, never in the road. Five houses line each side, one to a lot, set back the same distance behind the sidewalk with a front walk out to it and a low hedge along the sidewalk, open at each walk. They face the street like every building in town, each a little smaller and higher than the one before, so the avenue climbs to Main Hall. Big trees stand in the back yards past the houses. The corner shop by the Wilma and the edge of Runner's Edge frame the bottom.
+The two sides are mirror images. A lamp stands on each curb at every lot line, in pairs, and a street tree stands in each sidewalk between them, never in the road. Five houses line each side, one to a lot, set back the same distance behind the sidewalk with a front walk out to it and a low hedge along the sidewalk, open at each walk. They face the street like every building in town, each a little smaller and higher than the one before, so the avenue climbs to Main Hall. Big trees stand in the back yards past the houses. At the bottom the avenue is framed by Runner's Edge on the right and a brick building as tall as it on the left by the Wilma, with a shop on the corner. Each shows the thickness of its corner along the sidewalk, back to the same depth, so the two corners match.
 
 ### what stands where
 
@@ -72,7 +72,7 @@ Everything in town that stands up is a record with the box it covers and the y o
 
 Buildings record their windows, doors, signs, awnings, lamps, planters and furniture as they draw, with the building that owns them.
 
-Anything someone can stand behind is a prop. Props are sorted every frame with the people, Scout, the squirrel and the elk instead of being painted once. That's the trees on the river walk, in the park, along the avenue and on the hill, and every lamp, bench, bin and planter. A tree fades while someone is behind it, so nobody is lost from view. The shops, the arcade, the cabin and the corner shop at the bottom of the avenue are drawn again over anything standing behind them, so an elk or a pine behind the arcade is covered by it.
+Anything someone can stand behind is a prop. Props are sorted every frame with the people, Scout, the squirrel and the elk instead of being painted once. That's the trees on the river walk, in the park, along the avenue and on the hill, and every lamp, bench, bin and planter. A tree fades while someone is behind it, so nobody is lost from view. The shops, the arcade, the cabin and the corner building at the bottom of the avenue are drawn again over anything standing behind them, so an elk or a pine behind the arcade is covered by it.
 
 The squirrel on a trunk sorts just in front of its tree. The elk sort by their own feet and graze in a clearing with no pine in front of them. Two hill pines stand a little further up the slope than painted to make that clearing.
 
@@ -167,7 +167,7 @@ Sources for where people fly: [Sport Flying in the Big Sky, Distinctly Montana](
 
 | Sheet | What's on it |
 | --- | --- |
-| `docs/screenshots/town-models-buildings.png` | Main Hall, the ten houses along University Avenue, the corner shop by the Wilma, the edge of Runner's Edge along the avenue, Runner's Edge, Basal, Shakespeare Books, SBG Missoula, the arcade, the Wilma and the cabin |
+| `docs/screenshots/town-models-buildings.png` | Main Hall, the ten houses along University Avenue, the corner building by the Wilma, the edge of Runner's Edge along the avenue, Runner's Edge, Basal, Shakespeare Books, SBG Missoula, the arcade, the Wilma and the cabin |
 | `docs/screenshots/town-models-trees.png` | Every tree that isn't in the far forest rows, labeled with its id, whether it's a prop and whether the squirrel can climb it, then the far, middle and near pines at three sizes |
 | `docs/screenshots/town-models-things.png` | The lamps on the river walk and in the park, the street lamps at every size up the avenue, the benches, the bin, the planter, the flower pot and the carousel with its horses |
 | `docs/screenshots/town-models-animals.png` | The bear walking, coming toward and going away in four frames, and standing, rearing, pouncing and with its fish in the water. The bull and the cow grazing, alert, running and walking. The squirrel eating, alert, running, climbing up and down and perched. Scout walking, toward and away, watching, paws up and asleep. All six dogs on the leash |

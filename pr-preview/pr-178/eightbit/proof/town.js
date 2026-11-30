@@ -681,16 +681,29 @@ export function avenueHouseBox(side, k, look) {
   const top = g.y - g.h - g.r - px(6) - 1;
   return [g.x0 - px(2), top, g.w + px(4) + 1, g.y - top + px(4)];
 }
-// The corner building on the left, by the Wilma: brick, a floor over a shop on the corner with an
-// orange awning and a warm window.
+// The corner building on the left, by the Wilma, the mirror of Runner's Edge across the avenue:
+// brick up to the same cornice, with the thickness of its corner along the sidewalk in shade, two
+// arched windows up top, two floors of plain windows and a shop on the corner with an orange
+// awning and a warm window.
 function avenueCorner(ctx) {
+  const x0 = 266, x1 = 342, top = 297;
+  // its side along the avenue, back to the same depth as Runner's Edge's
+  const [nx, ny] = ap(-93, 556), [fx, fy] = ap(-93, lotY(.25));
+  fill(ctx, [[nx, ny], [fx, fy], [fx, top], [nx, top]], t.brickDark[2]);
+  box(ctx, nx, top, fx - nx, 4, t.brickDark[1]); box(ctx, nx, top + 22, fx - nx, 2, t.brickDark[1]);
+  for (let y = top + 30; y < fy - 6; y += 12) box(ctx, nx + 1, y, fx - nx - 2, 1, t.brickDark[1]);
+  bricks(ctx, x0, top, x1, 556, t.brick, 31);
+  cornice(ctx, x0, x1, top, 24, t.brickDark);
+  box(ctx, x0, 345, x1 - x0, 2, t.brickDark[0]);
+  for (const cx of [285, 323]) archWindow(ctx, cx, 358, 20, 52, t.stone);
+  box(ctx, x0, 424, x1 - x0, 3, t.brickDark[0]);
+  for (const wy of [438, 488]) for (const wx of [276, 298, 320]) { part('window', wx, wy, 12, 20); box(ctx, wx, wy, 12, 20, t.trim[2]); box(ctx, wx + 2, wy + 2, 8, 16, t.dimGlass[1]); }
+  box(ctx, x0, 470, x1 - x0, 6, t.stone[1]); box(ctx, x0, 470, x1 - x0, 1, t.stone[0]);
   // the shop front on the corner, facing the main street
-  bricks(ctx, 266, 476, 344, 560, t.brick, 31);
-  box(ctx, 266, 476, 78, 6, t.stone[1]); box(ctx, 266, 476, 78, 1, t.stone[0]);
-  for (const wx of [276, 300, 324]) { part('window', wx, 488, 12, 20); box(ctx, wx, 488, 12, 20, t.trim[2]); box(ctx, wx + 2, 490, 8, 16, t.dimGlass[1]); }
   part('awning', 268, 514, 74, 12); fill(ctx, [[268, 514], [342, 514], [346, 526], [264, 526]], '#d88848'); for (let x = 270; x < 342; x += 8) box(ctx, x, 520, 4, 6, '#b86a34');
-  part('window', 272, 528, 44, 30); box(ctx, 272, 528, 44, 30, t.trim[2]); box(ctx, 274, 530, 40, 26, '#e8a85a'); box(ctx, 274, 530, 40, 8, '#f3c47a');
-  part('door', 322, 530, 14, 30); box(ctx, 322, 530, 14, 30, t.trim[1]); box(ctx, 324, 532, 10, 12, t.glass[1]);
+  part('window', 272, 528, 44, 24); box(ctx, 272, 528, 44, 24, t.trim[2]); box(ctx, 274, 530, 40, 20, '#e8a85a'); box(ctx, 274, 530, 40, 7, '#f3c47a');
+  part('door', 322, 526, 14, 26); box(ctx, 322, 526, 14, 26, t.trim[1]); box(ctx, 324, 528, 10, 10, t.glass[1]);
+  box(ctx, x0, 552, x1 - x0, 4, t.stone[2]);
 }
 // The arcade side of the corner: Runner's Edge's west wall runs back up the avenue to the end of
 // its lot, its upper windows and the big side window with the green awning in perspective.
@@ -928,7 +941,7 @@ export const townBuildings = [
     const side = name === 'left' ? -1 : 1, k = i + 1;
     return building(`house-${name[0]}${k}`, avenueHouseBox(side, k, look), Math.round(lotY(k + houseLot.front)), ctx => avenueHouse(ctx, side, k, look));
   })),
-  building('avenue-corner', [264, 476, 83, 84], 560, avenueCorner),
+  building('avenue-corner', [264, 296, 92, 260], 556, avenueCorner),
   // Runner's Edge's west wall up the avenue, just behind its front so the front's edge is clean
   building('runners-side', [516, 296, 11, 260], 555, runnersSide),
   building('runners-edge', [522, 295, 160, 261], 556, runnersEdge),
