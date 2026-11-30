@@ -34,7 +34,6 @@ export const scenes = {
       point('river', "Brennan's Wave", 600, 800, 'river', {hit:[490,707,160,65]}),
       ...[['runners',"Runner's Edge",608],['basal','Basal',744],['shakespeare','Shakespeare Books',904],['sbg','SBG Missoula',1072]].map(([id,label,x]) => point(id,label,x,576,`place:${id}`,{hit:[x-64,434,128,122]})),
       point('campus', 'the university', 432, 304, 'campus', { hit: [337,158,166,132] }),
-      point('roof', 'the rooftop', 1424, 576, 'roof', { hit: [1408,468,24,88] }),
     ],
   },
   // The arcade is the proof room at two world pixels per native pixel. Every point comes

@@ -2,11 +2,13 @@ import { room, roomLayers, paintRoom, stair, stations, obstacles } from './proof
 import { looks } from './proof/people.js';
 import { createActor } from './proof/sim.js';
 import { RoomLife, roomScale } from './room-life.js';
+import { barKeeper } from './week.js';
 
 export const arcadeScale = roomScale;
 
 // Regulars who hang out all day. Each one loops through a few stations and waits a turn
-// when someone else is on one. Sam works the bar from inside the lower part of the L.
+// when someone else is on one. The bartender works from inside the lower part of the L: Sam
+// opens, and Lou takes over for the late shift, whoever the town's week has behind the bar.
 const cast = [
   ['sam', [{ station: 'bar-taps', time: 6 }, { station: 'bar-register', time: 4 }], { x: 120, y: 226 }, 0],
   ['rae', [{ station: 'pinball-1', time: 9 }, { station: 'stool-moonbean', time: 12 }, { station: 'bar-front', time: 7 }, { station: 'pinball-0', time: 8 }], { x: 230, y: 214 }, .6],
@@ -22,6 +24,12 @@ export const arcadeRoom = {
 
 export class ArcadeLife extends RoomLife {
   constructor() { super(arcadeRoom); }
+
+  draw(ctx, player, time, still, extra = []) {
+    const bar = this.regulars.find(r => r.id === 'sam');
+    if (bar) bar.look = barKeeper(this.lifeTime ?? 0);
+    return super.draw(ctx, player, time, still, extra);
+  }
 
   // Coming down from the roof starts on the top tread.
   arriveFromRoof() {
