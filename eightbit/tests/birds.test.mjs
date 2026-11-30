@@ -9,7 +9,8 @@ import { birdModels, birdPalettes, drawBird, cocoWalk, cocoSit, cocoStalk, cocoP
 import { townTrees, townThings, townBuildings } from '../proof/town.js';
 import { riverTop, riverBottom } from '../proof/river-shape.js';
 import { weekLength, clock } from '../clock.js';
-import { destinations } from '../residents.js';
+import { places } from '../week.js';
+const destinations = Object.values(places).filter(p => !p.door && !p.edge && !p.seat);
 import { bearMoment, tubers, wave } from '../river-life.js';
 
 // A canvas stand in that keeps every fill, and notes anything that would blur the grid.

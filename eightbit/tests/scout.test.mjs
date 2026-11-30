@@ -48,12 +48,17 @@ test('the squirrel faces its direction of travel on both legs of the chase',()=>
 test('Scout stops only at trees in the open, never behind a building', async () => {
   const { woodlandBuildings } = await import('../woodland.js');
   const inside = (x, y, poly) => { let c = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const [xi, yi] = poly[i], [xj, yj] = poly[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c; } return c; };
-  for (let cycle = 0; cycle < 6; cycle++) {
+  let checked = 0;
+  for (let cycle = 0; cycle < 8; cycle++) {
     const s = scoutMoment(cycle * 90000 + 45000);
+    // some evenings she's off with Leah instead
+    if (s.withLeah) continue;
+    checked++;
     assert.ok(s.watching);
     for (let dx = -16; dx <= 18; dx += 2) for (let dy = -30; dy <= 0; dy += 2)
       assert.ok(!woodlandBuildings.some(p => inside(s.x + dx, s.y + dy, p)), `Scout hidden at ${Math.round(s.x)},${Math.round(s.y)}`);
   }
+  assert.ok(checked >= 6);
 });
 
 test('the elk end up fully behind the building when they run off, never half showing', async () => {
