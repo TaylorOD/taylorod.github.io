@@ -53,6 +53,7 @@ const hb = (ctx, x, y, w, h, look) => { if (only !== 'body') box(ctx, x, y, w, h
 
 function hair(ctx, look, direction) {
   if (!look.hair) return;
+  if (look.flowing) return flowing(ctx, look, direction);
   const c = look.hair;
   // Long hair falls past the shoulders, behind the head from the front and down the back.
   if (look.long) {
@@ -80,6 +81,44 @@ function hair(ctx, look, direction) {
   }
 }
 
+// Long hair in soft waves: a side part with the bangs swept across, locks that frame the face and
+// fall past the shoulders with a wave at the edge and the ends curling, and a shine down them.
+function flowing(ctx, look, direction) {
+  const c = look.hair, hl = look.hairLight || c, dk = look.hairDark || mixDark(c);
+  // close to the head on top, fuller from the ears down
+  const crown = r => { r(-5, -49, 11, 1, c); r(-7, -48, 15, 1, c); r(-9, -47, 19, 3, c); };
+  if (direction === 'up') {
+    crown((x, y, w, h, col) => b(ctx, x, y, w, h, col));
+    b(ctx, -10, -44, 21, 10, c); b(ctx, -11, -38, 23, 10, c); b(ctx, -12, -35, 1, 4, c); b(ctx, 12, -35, 1, 4, c);
+    b(ctx, -10, -28, 21, 2, c); b(ctx, -9, -26, 8, 1, c); b(ctx, 2, -26, 8, 1, c); b(ctx, -8, -25, 5, 1, c); b(ctx, 4, -25, 5, 1, c);
+    b(ctx, -6, -48, 5, 1, hl);
+    for (const [x, y, h] of [[-6, -45, 5], [3, -45, 6], [-8, -36, 6], [7, -37, 6], [0, -33, 5]]) b(ctx, x, y, 1, h, hl);
+    for (const [x, y, h] of [[-2, -41, 6], [4, -32, 4], [-5, -30, 3]]) b(ctx, x, y, 1, h, dk);
+    return;
+  }
+  if (direction === 'left' || direction === 'right') {
+    // drawn facing left and mirrored, so the long hair always falls down the back
+    const r = (x, y, w, h, col) => b(ctx, direction === 'left' ? x : -x - w + 1, y, w, h, col);
+    crown(r);
+    r(-9, -44, 5, 2, c); r(-9, -42, 2, 1, c);
+    r(1, -44, 9, 9, c); r(2, -36, 8, 10, c); r(10, -41, 1, 4, c); r(10, -33, 1, 4, c); r(3, -26, 6, 1, c); r(4, -25, 4, 1, c);
+    r(-5, -48, 5, 1, hl); r(4, -43, 1, 7, hl); r(7, -33, 1, 5, hl);
+    r(8, -40, 1, 4, dk); r(4, -30, 1, 3, dk);
+    return;
+  }
+  // from the front the locks frame the face and lie over the shoulders
+  for (const s of [-1, 1]) {
+    const r = (x, y, w, h, col) => b(ctx, s < 0 ? x : -x - w + 1, y, w, h, col);
+    r(-10, -46, 3, 10, c); r(-12, -40, 3, 14, c); r(-10, -37, 2, 11, c); r(-13, -36, 1, 4, c); r(-13, -30, 1, 3, c);
+    r(-11, -26, 3, 1, c); r(-10, -25, 2, 1, c);
+    r(-11, -38, 1, 6, hl); r(-12, -30, 1, 3, dk);
+  }
+  crown((x, y, w, h, col) => b(ctx, x, y, w, h, col));
+  // the part is just right of center and the bangs sweep across to the left temple
+  b(ctx, -9, -44, 10, 1, c); b(ctx, 3, -44, 7, 1, c); b(ctx, -9, -43, 6, 1, c); b(ctx, -9, -42, 3, 1, c); b(ctx, 7, -43, 3, 2, c);
+  b(ctx, -6, -48, 5, 1, hl); b(ctx, -5, -44, 3, 1, hl); b(ctx, 4, -47, 3, 1, hl);
+}
+
 function head(ctx, look, direction, side, facing) {
   b(ctx, -8, -43, 17, 16, look.skin); b(ctx, -5, -46, 11, 4, look.skin);
   b(ctx, -5, -43, 7, 2, look.skinLight);
@@ -88,12 +127,24 @@ function head(ctx, look, direction, side, facing) {
       b(ctx, side ? facing < 0 ? -8 : 1 : -7, -33, side ? 8 : 15, 7, look.beard);
       b(ctx, side ? facing < 0 ? -6 : 2 : -4, -27, side ? 5 : 9, 3, look.beard);
     }
-    b(ctx, direction === 'left' ? -7 : direction === 'right' ? 5 : -4, -36, 2, 2, look.eye);
+    const eye = direction === 'left' ? -7 : direction === 'right' ? 5 : -4;
+    b(ctx, eye, -36, 2, 2, look.eye);
     if (direction === 'down') {
       b(ctx, 4, -36, 2, 2, look.eye);
-      b(ctx, -3, -31, 7, 2, look.beard ? look.skin : '#6b3f35');
-    } else if (!look.beard) b(ctx, facing < 0 ? -6 : 4, -31, 3, 1, '#6b3f35');
-    if (side) b(ctx, facing < 0 ? -11 : 8, -35, 3, 4, look.skin);
+      if (look.lips) { b(ctx, -1, -31, 3, 1, look.lips); b(ctx, -2, -32, 1, 1, look.lips); b(ctx, 2, -32, 1, 1, look.lips); }
+      else b(ctx, -3, -31, 7, 2, look.beard ? look.skin : '#6b3f35');
+    } else if (!look.beard) b(ctx, facing < 0 ? -6 : 4, -31, look.lips ? 2 : 3, 1, look.lips || '#6b3f35');
+    if (side) b(ctx, facing < 0 ? (look.nose === 'small' ? -10 : -11) : 8, -35, look.nose === 'small' ? 2 : 3, look.nose === 'small' ? 3 : 4, look.skin);
+    // with lashes the eyes are a pixel taller and the lashes run out past the outside corner, and
+    // a little color on the cheeks
+    if (look.lashes) {
+      if (direction === 'down') { b(ctx, -4, -37, 2, 1, look.eye); b(ctx, 4, -37, 2, 1, look.eye); b(ctx, -5, -38, 1, 1, look.eye); b(ctx, 6, -38, 1, 1, look.eye); }
+      else { b(ctx, eye, -37, 2, 1, look.eye); b(ctx, facing < 0 ? eye - 1 : eye + 2, -38, 1, 1, look.eye); }
+    }
+    if (look.blush) {
+      if (direction === 'down') { b(ctx, -7, -33, 2, 1, look.blush); b(ctx, 6, -33, 2, 1, look.blush); }
+      else b(ctx, facing < 0 ? eye + 2 : eye - 3, -33, 2, 1, look.blush);
+    }
   }
   hair(ctx, look, direction);
   if (look.hat) hat(ctx, look);
@@ -129,6 +180,7 @@ function cane(ctx, look, x) {
 const girth = look => look.build === 'big' ? 2 : look.build === 'slim' ? -1 : 0;
 function hoodie(ctx, look, direction, side) {
   const g = girth(look), left = side ? -7 - Math.max(0, g) : -10 - g, width = side ? 15 + Math.max(0, g) * 2 + Math.min(0, g) : 21 + g * 2;
+  if (look.fitted) return fitted(ctx, look, direction, left, width);
   b(ctx, left, -29, width, 18, look.shirt);
   b(ctx, left, -27, 8, 5, look.shirtLight); b(ctx, 1, -22, side ? 6 : 9, 7, look.shirtMid);
   b(ctx, -6, -17, 8, 4, look.shirtHem); b(ctx, -2, -28, 5, 4, look.shirtDark);
@@ -139,8 +191,20 @@ function hoodie(ctx, look, direction, side) {
   if (direction === 'down' && look.apron) { b(ctx, -6, -22, 13, 11, look.apron); b(ctx, -6, -22, 13, 1, '#fbf0d0'); }
 }
 
-// The hood sits over the back of the neck, so it draws after the head.
-function hood(ctx, look) { b(ctx, -9, -29, 19, 6, look.hood); b(ctx, -6, -24, 13, 3, look.hoodDark); }
+// A fitted top tucked into the jeans with a belt, so the legs look longer than under a hoodie,
+// with a scoop neck and a little gold pendant from the front.
+function fitted(ctx, look, direction, left, width) {
+  b(ctx, left, -29, width, 13, look.shirt);
+  b(ctx, left + 1, -27, 5, 4, look.shirtLight); b(ctx, left + width - 2, -26, 2, 9, look.shirtDark);
+  b(ctx, left + 1, -16, width - 2, 1, look.belt || '#5a3a2a');
+  if (direction === 'down') {
+    b(ctx, 0, -16, 2, 1, '#e3c06a');
+    b(ctx, -3, -27, 7, 1, look.skin); b(ctx, -2, -26, 5, 1, look.skin); b(ctx, 0, -25, 1, 1, '#e3c06a');
+  }
+}
+
+// The hood sits over the back of the neck, so it draws after the head. A fitted top has none.
+function hood(ctx, look) { if (look.fitted) return; b(ctx, -9, -29, 19, 6, look.hood); b(ctx, -6, -24, 13, 3, look.hoodDark); }
 function apronTies(ctx, look) { if (look.apron) { b(ctx, -10, -19, 21, 2, look.apron); b(ctx, 0, -18, 2, 4, look.apron); } }
 
 // The pizza box from ac1533b, with its P drawn on the pixel grid instead of a font.

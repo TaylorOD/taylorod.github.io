@@ -26,7 +26,7 @@ Runs Basal with Salad Taylor, does the books and the baking. Long brown hair. Sw
 Sees every day: Salad Taylor, Leah, Walt, the regulars.
 
 ### Leah
-Taylor's wife. Curly red hair, really nice to everybody. She lives in the cabin on the hill with Taylor and Scout. Most mornings she's out by the door with Scout while Scout goes after her squirrel. Five evenings a week she takes Scout out on the leash, down the trail and off east toward the trailhead and back. Into town most days: coffee at Basal with Julie, the bookshop, SBG, lunch next to Walt on Wednesday, watching the surfers on Saturday and Sunday, a movie at the Wilma on Friday.
+Taylor's wife. Long curly red hair with a side part and a copper shine, lashes and a smile, a fitted teal top tucked into jeans with a belt and brown boots. Really nice to everybody. She lives in the cabin on the hill with Taylor and Scout. Most mornings she's out by the door with Scout while Scout goes after her squirrel. Five evenings a week she takes Scout out on the leash, down the trail and off east toward the trailhead and back. Into town most days: coffee at Basal with Julie, the bookshop, SBG, lunch next to Walt on Wednesday, watching the surfers on Saturday and Sunday, a movie at the Wilma on Friday.
 Whenever she's home she's inside the cabin: in through the front door, then by the fire with a coffee, in the green armchair with a book, or on the sofa, a while in each, and out the door in time for wherever she's going next. She goes up to bed at midnight and comes down at half past five.
 Sees every day: Taylor, Scout, Julie. Often: Walt, Mina, Raven at the box office.
 

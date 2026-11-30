@@ -22,6 +22,7 @@ test('thirty people, each with a name, a job or a place in life, and a look', ()
   assert.equal(castById.steve.look.build, 'big'); assert.ok(castById.steve.look.glasses && castById.steve.look.long && !castById.steve.look.helmet);
   assert.equal(castById.shirley.look.build, 'slim');
   assert.ok(castById.leah.look.curls && /^#b/.test(castById.leah.look.hair));
+  for (const k of ['flowing', 'lashes', 'lips', 'blush', 'fitted']) assert.ok(castById.leah.look[k], `Leah ${k}`);
 });
 
 test('everyone in town has a full week that isn\'t the same day over and over', () => {
