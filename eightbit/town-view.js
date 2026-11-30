@@ -7,7 +7,8 @@ import { campusScale } from './campus-life.js';
 import { weekActors, weekVisible } from './week-view.js';
 import { scoutActors, scoutMoment, elkMoment } from './scout.js';
 import { elk } from './proof/critters.js';
-import { paintTown, townProps, townOccluders, carouselFront, carouselHorse, carouselBox } from './proof/town.js';
+import { paintTown, townProps, townOccluders, carouselFront, carouselHorse, carouselBox, wilmaMarquee } from './proof/town.js';
+import { wilmaBands, bandOn } from './wilma-bands.js';
 import { signText } from './proof/font.js';
 import { looks } from './proof/people.js';
 import { drawTownsperson } from './proof/townsfolk.js';
@@ -16,13 +17,19 @@ import { townLayout } from './town-layout.js';
 import { birdMoments, drawBirdMoment, cocoMoment, drawCoco, cocoHome } from './birds.js';
 import { paragliders, drawParaglider } from './paragliders.js';
 
-// The town is drawn on the grid once and kept. Only the sky, the people and the animals redraw.
-let backdrop;
+// The town is drawn on the grid once and kept. Only the sky, the people and the animals redraw,
+// and the Wilma's marquee, which gets a new band each day.
+let backdrop, marqueeBand;
 function townBackdrop() {
   if (backdrop || typeof document === 'undefined') return backdrop;
   backdrop = document.createElement('canvas'); backdrop.width = 1536; backdrop.height = 1024;
-  paintTown(backdrop.getContext('2d'));
+  paintTown(backdrop.getContext('2d')); marqueeBand = wilmaBands[0];
   return backdrop;
+}
+function marqueeFor(art, time) {
+  const band = bandOn(time);
+  if (band !== marqueeBand) { marqueeBand = band; wilmaMarquee(art.getContext('2d'), band); }
+  return band;
 }
 export const loadTownArt = townBackdrop;
 
@@ -63,6 +70,7 @@ export function drawTown(world,time) {
   const {ctx,canvas,player,companion,progress}=world;
   const reduced=world.reduced.matches, moment=world.lifeTime, light=daylight(moment,reduced);
   const art=townBackdrop();
+  canvas.dataset.marquee=marqueeFor(art,moment);
   canvas.dataset.art='ready'; canvas.dataset.daylight=light.label;
   const label=`town:${light.label}`;
   if(world.skyLabel!==label) { world.skyLabel=label;world.onDaylight?.('town',light.label); }
