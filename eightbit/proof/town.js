@@ -599,52 +599,164 @@ function mainHall(ctx) {
   box(ctx, 340, 284, 175, 2, t.stone[2]);
 }
 
-function sideBuilding(ctx, x0, x1, y0, y1, wall, roof, windows) {
-  box(ctx, x0, y0, x1 - x0, y1 - y0, wall[1]); box(ctx, x0, y0, x1 - x0, 1, wall[0]);
-  if (roof) { box(ctx, x0 - 2, y0 - 6, x1 - x0 + 4, 6, roof[1]); box(ctx, x0 - 2, y0 - 6, x1 - x0 + 4, 1, roof[0]); box(ctx, x0 - 2, y0 - 1, x1 - x0 + 4, 1, roof[2]); }
-  for (const [wx, wy, ww, wh] of windows) { part('window', wx, wy, ww, wh); box(ctx, wx, wy, ww, wh, t.trim[2]); box(ctx, wx + 1, wy + 1, ww - 2, Math.max(1, wh - 2), '#5d7f80'); }
-}
+// ---------- University Avenue ----------
+// The street up to campus runs straight to Main Hall's door in one point perspective. Everything
+// on it is placed by where it really stands: X across the street from its middle, y where its
+// foot meets the ground, Z how high above the ground. Things shrink toward the vanishing point
+// above Main Hall's door, so the two sides match pair for pair, the lamps at the curbs and the
+// trees in the sidewalk, and the houses line both sides in lots of equal real length.
+export const avenue = { vx: 434, vy: 222, near: 560, top: 288, road: 50, walk: 90, yard: 330 };
+export const avenueScale = y => (y - avenue.vy) / (avenue.near - avenue.vy);
+const ap = (X, y, Z = 0) => { const k = avenueScale(y); return [Math.round(avenue.vx + X * k), Math.round(y - Z * k)]; };
+// house lots counted from the corner: equal steps of k are equal lengths of street
+export const lotY = k => avenue.vy + (avenue.near - avenue.vy) / (1 + k / 2);
+const bounds = pts => { const xs = pts.map(q => q[0]), ys = pts.map(q => q[1]); return [Math.min(...xs), Math.min(...ys), Math.max(...xs) - Math.min(...xs) + 1, Math.max(...ys) - Math.min(...ys) + 1]; };
+const quadPart = (kind, pts) => { const [x, y, w, h] = bounds(pts); part(kind, x, y, w, h); };
 
-// The lawn in front of Main Hall, and the street up to it with its sidewalks and paving.
+// The lawn in front of Main Hall, and the avenue: the road down the middle, a sidewalk each side
+// with a curb, and paving joints that close up with distance.
 function campusGround(ctx) {
-  box(ctx, 330, 284, 200, 20, t.grass[1]);
-  fill(ctx, [[288, 560], [347, 560], [425, 284], [414, 284]], t.sidewalk[1]);
-  fill(ctx, [[467, 560], [534, 560], [450, 284], [443, 284]], t.sidewalk[1]);
-  fill(ctx, [[345, 560], [469, 560], [444, 284], [424, 284]], t.street[1]);
-  for (let y = 296; y < 560; y += Math.max(3, Math.round((y - 270) / 9))) {
-    const k = (y - 290) / 270, l = 424 - (424 - 345) * k, r = 444 + (469 - 444) * k;
-    box(ctx, l + 1, y, r - l - 2, 1, t.street[2]);
+  box(ctx, 330, 284, 200, 22, t.grass[1]);
+  const band = (X0, X1, c) => fill(ctx, [ap(X0, avenue.near), ap(X1, avenue.near), ap(X1, avenue.top), ap(X0, avenue.top)], c);
+  // lawns on both sides, the houses' yards, out to the woods behind them
+  band(-avenue.yard, -avenue.walk, t.grass[1]); band(avenue.walk, avenue.yard, t.grass[1]);
+  band(-avenue.walk, -avenue.road, t.sidewalk[1]); band(avenue.road, avenue.walk, t.sidewalk[1]); band(-avenue.road, avenue.road, t.street[1]);
+  // along the corner buildings and their wings the sidewalk runs right up to the wall
+  for (const side of [-1, 1]) fill(ctx, [ap(side * (avenue.walk - 3), avenue.near), ap(side * (avenue.walk - 3), lotY(avenueWing.to)), ap(side * (avenueWing.X + 1), lotY(avenueWing.to)), ap(side * (avenueWing.X + 1), avenue.near)], t.sidewalk[1]);
+  // a low hedge along the back of each sidewalk, open at every front walk
+  for (const side of [-1, 1]) for (let k = 0; lotY(k + .05) > avenue.top + 6; k += .05) {
+    const gate = avenueLooks[side < 0 ? 'left' : 'right'].some((_, i) => Math.abs(k - (i + 1 + houseLot.front)) < .1);
+    if (k < .95 || gate) continue;
+    const [x, y] = ap(side * (avenue.walk + 2), lotY(k)), h = Math.max(1, Math.round(5 * avenueScale(y)));
+    box(ctx, x - (side < 0 ? h : 0), y - h, h + 1, h, t.leaf[3]); box(ctx, x - (side < 0 ? h : 0), y - h, h + 1, 1, t.leaf[2]);
   }
-  line(ctx, 345, 559, 424, 291, t.street[0]); line(ctx, 469, 559, 444, 291, t.sidewalk[2]);
+  for (let k = .25; lotY(k) > avenue.top + 2; k += .25) {
+    const y = Math.round(lotY(k));
+    const [l] = ap(-avenue.walk, y), [cl] = ap(-avenue.road, y), [cr] = ap(avenue.road, y), [r] = ap(avenue.walk, y);
+    box(ctx, l + 1, y, cl - l - 1, 1, t.sidewalk[2]); box(ctx, cr + 1, y, r - cr - 1, 1, t.sidewalk[2]);
+    if (Math.round(k * 4) % 2 === 0) box(ctx, cl + 1, y, cr - cl - 1, 1, t.street[2]);
+  }
+  // the curbs, lit on the right of the street, in shade on the left. No center line: it's the
+  // walk up to campus, not a road
+  for (const [X, c] of [[-avenue.road, t.street[2]], [avenue.road, t.sidewalk[0]]]) line(ctx, ...ap(X, avenue.near - 1), ...ap(X, avenue.top), c);
 }
 
-// The houses down the left of the street. Each is its own building with its own foot, so the
-// street trees on the sidewalk stand in front of them.
-const houseGrey = ctx => sideBuilding(ctx, 283, 364, 306, 372, ['#7d8fa0', '#6f8194', '#5c6d80'], t.roof, [[300, 318, 6, 12], [322, 318, 6, 12], [344, 318, 6, 12]]);
-function houseBrick(ctx) {
-  sideBuilding(ctx, 280, 382, 340, 396, t.brick, t.roof, [[294, 356, 6, 12], [314, 356, 6, 12], [352, 356, 6, 12], [368, 356, 6, 12]]);
-  fill(ctx, [[322, 352], [333, 340], [344, 352]], t.roof[1]); box(ctx, 326, 352, 14, 10, t.brick[0]); part('window', 330, 354, 6, 8); box(ctx, 330, 354, 6, 8, t.trim[1]);
+// One house on the avenue, seen from the front like every building in town, with its gable up
+// top, set back a little in its own yard. side is -1 on the left and 1 on the right, k its lot.
+// The house stands at the back of its lot, so there's yard in front of it and each house shows
+// over the one before. A front walk runs from the sidewalk to its door.
+export const houseLot = { front: .3, setback: 96 };
+export function avenueHouseGeometry(side, k, look) {
+  const { H = 62, R = 18, D = 60 } = look, y = Math.round(lotY(k + houseLot.front)), sc = avenueScale(y);
+  const inner = avenue.vx + side * houseLot.setback * sc, outer = avenue.vx + side * (houseLot.setback + D) * sc;
+  const x0 = Math.round(Math.min(inner, outer)), x1 = Math.round(Math.max(inner, outer));
+  return { y, sc, x0, x1, w: x1 - x0, h: Math.round(H * sc), r: Math.round(R * sc) };
 }
-const houseBlue = ctx => sideBuilding(ctx, 297, 362, 362, 432, ['#8095a6', '#71869a', '#5e7286'], null, [[336, 376, 4, 22], [346, 376, 4, 22], [356, 376, 4, 22]]);
-const houseCream = ctx => sideBuilding(ctx, 288, 338, 370, 440, t.cream, ['#d8c8b0', '#c8b8a0', '#a89880'], [[296, 386, 5, 26], [306, 386, 5, 26], [316, 386, 5, 26], [326, 386, 5, 26]]);
-// The little shop with the orange awning, lit.
-function streetShop(ctx) {
-  box(ctx, 318, 438, 36, 66, t.brick[2]); part('window', 321, 452, 30, 48); box(ctx, 321, 452, 30, 48, '#e8a85a'); box(ctx, 321, 452, 30, 14, '#f3c47a');
-  part('awning', 316, 432, 42, 20); fill(ctx, [[316, 432], [352, 432], [358, 452], [320, 452]], '#d88848'); for (let x = 320; x < 356; x += 6) box(ctx, x, 446, 3, 6, '#b86a34');
+export function avenueHouse(ctx, side, k, look) {
+  const { wall, roof, lit = 0, chimney = false, porch = true } = look, g = avenueHouseGeometry(side, k, look);
+  const { y, sc, x0, x1, w, h, r } = g, top = y - h, mid = Math.round((x0 + x1) / 2), px = v => Math.max(1, Math.round(v * sc));
+  const glass = i => (lit >> i) & 1 ? t.glass : t.dimGlass;
+  // the front walk out to the sidewalk, from in front of the door
+  const doorX = side < 0 ? x1 - px(20) : x0 + px(10), [walkX] = ap(side * (avenue.walk - 2), y + 2);
+  box(ctx, Math.min(doorX, walkX), y, Math.abs(walkX - doorX) + px(10), px(4), t.sidewalk[2]);
+  // chimney behind the gable
+  if (chimney) { const cx = side < 0 ? x0 + px(12) : x1 - px(18); box(ctx, cx, top - r - px(6), px(6), r + px(6), t.brickDark[1]); box(ctx, cx, top - r - px(6), px(6), 1, t.brickDark[0]); }
+  // the wall, lit from the left, and the gable over it with its eaves
+  box(ctx, x0, top, w, h, wall[1]); box(ctx, x0, top, w, 1, wall[0]); box(ctx, side < 0 ? x0 : x1 - px(3), top, px(3), h, wall[2]);
+  fill(ctx, [[x0 - px(2), top + 1], [mid, top - r], [x1 + px(2), top + 1]], roof[1]);
+  fill(ctx, [[x0 + px(3), top], [mid, top - r + px(4)], [x1 - px(3), top]], wall[1]);
+  line(ctx, x0 - px(2), top + 1, mid, top - r, roof[0]); line(ctx, mid, top - r, x1 + px(2), top + 1, roof[2]);
+  box(ctx, x0, y - px(4), w, px(4), t.stone[2]);
+  // the attic window in the gable
+  const aw = px(6), ah = px(6);
+  if (r > 5) { part('window', mid - Math.floor(aw / 2), top - Math.round(r * .55), aw, ah); box(ctx, mid - Math.floor(aw / 2), top - Math.round(r * .55), aw, ah, t.trim[2]); if (aw > 2) box(ctx, mid - Math.floor(aw / 2) + 1, top - Math.round(r * .55) + 1, aw - 2, ah - 2, glass(3)[1]); }
+  // upstairs two windows, downstairs a window and the door under a little porch roof
+  const win = (wx, wy, i) => { const ww = px(12), wh = px(15); part('window', wx, wy, ww, wh); box(ctx, wx, wy, ww, wh, t.trim[2]); if (ww > 2 && wh > 2) { box(ctx, wx + 1, wy + 1, ww - 2, wh - 2, glass(i)[1]); box(ctx, wx + 1, wy + 1, ww - 2, 1, glass(i)[0]); } };
+  win(x0 + px(10), top + px(8), 0); win(x1 - px(22), top + px(8), 1);
+  const doorW = px(10), doorH = px(24), dx = side < 0 ? x1 - px(22) : x0 + px(12);
+  win(side < 0 ? x0 + px(10) : x1 - px(22), y - px(4) - px(22), 2);
+  part('door', dx, y - px(4) - doorH, doorW, doorH); box(ctx, dx, y - px(4) - doorH, doorW, doorH, look.door || t.trim[1]);
+  if (porch && sc > .35) { box(ctx, dx - px(3), y - px(4) - doorH - px(4), doorW + px(6), px(3), roof[1]); box(ctx, dx - px(3), y - px(4) - doorH - px(4), doorW + px(6), 1, roof[0]); }
 }
-// The building on the right, seen side on as it runs up the street, in its own shade.
-function streetRight(ctx) {
-  fill(ctx, [[488, 304], [524, 298], [524, 556], [488, 546]], t.brickDark[1]);
-  fill(ctx, [[486, 302], [526, 294], [526, 299], [486, 306]], t.brickDark[0]);
-  for (const [wx, wy] of [[494, 318], [505, 316], [515, 314], [494, 364], [505, 362], [515, 360]]) { part('window', wx, wy, 5, 26); box(ctx, wx, wy, 5, 26, t.trim[2]); box(ctx, wx + 1, wy + 1, 3, 10, '#5d7f80'); }
-  part('awning', 486, 412, 36, 40); fill(ctx, [[486, 424], [520, 412], [522, 436], [488, 450]], t.trim[1]); fill(ctx, [[486, 424], [520, 412], [520, 415], [486, 427]], t.trim[0]);
-  part('window', 490, 455, 28, 91); fill(ctx, [[490, 460], [518, 456], [518, 546], [490, 544]], '#c98a4c'); fill(ctx, [[490, 460], [518, 456], [518, 470], [490, 476]], '#e3a75c');
-  for (const wx of [499, 509]) box(ctx, wx, 458, 1, 88, t.trim[2]);
-  box(ctx, 524, 294, 2, 262, t.brickDark[2]);
+export function avenueHouseBox(side, k, look) {
+  const g = avenueHouseGeometry(side, k, look), px = v => Math.max(1, Math.round(v * g.sc));
+  const top = g.y - g.h - g.r - px(6) - 1;
+  return [g.x0 - px(2), top, g.w + px(4) + 1, g.y - top + px(4)];
 }
-export function umbrella(ctx) {
-  box(ctx, 322, 482, 32, 4, '#e07a8a'); fill(ctx, [[318, 486], [338, 474], [358, 486]], '#e88a98'); box(ctx, 337, 486, 2, 40, t.post[1]); box(ctx, 333, 525, 10, 2, t.post[1]);
+// Each corner building runs back along the sidewalk to the first house as a lower wing, two floors
+// with a flat roof, so there's no lawn left between the corner and the houses. Seen from the
+// street the wing's side faces the avenue and its roof shows from above, like the rest of the
+// avenue. side is -1 on the left and 1 on the right, tones the brick of its side.
+export const avenueWing = { X: 93, from: .25, to: .96, Z: 60, D: 60 };
+function avenueWing_(ctx, side, tones) {
+  const { X, from, to, Z, D } = avenueWing, sx = side * X, yF = lotY(from), yB = lotY(to);
+  const at = (k, z, x = sx) => ap(x, lotY(k), z);
+  // the flat roof first, with a parapet along its edges
+  fill(ctx, [at(from, Z), at(to, Z), at(to, Z, sx + side * D), at(from, Z, sx + side * D)], '#8c857c');
+  line(ctx, ...at(from, Z), ...at(to, Z), tones[0]); line(ctx, ...at(to, Z), ...at(to, Z, sx + side * D), '#a39b90');
+  // the side facing the avenue, its floor line and its windows in perspective
+  fill(ctx, [ap(sx, yF), ap(sx, yB), at(to, Z), at(from, Z)], tones[1]);
+  line(ctx, ...at(from, Z - 2), ...at(to, Z - 2), tones[2]);
+  line(ctx, ...at(from, 31), ...at(to, 31), tones[2]);
+  for (const k of [.36, .58, .8]) for (const [z0, z1] of [[8, 24], [38, 52]]) {
+    fill(ctx, [at(k, z0), at(k + .1, z0), at(k + .1, z1), at(k, z1)], t.trim[2]);
+    fill(ctx, [at(k + .025, z0 + 2), at(k + .075, z0 + 2), at(k + .075, z1 - 2), at(k + .025, z1 - 2)], t.dimGlass[1]);
+  }
 }
+// The corner building on the left, by the Wilma, the mirror of Runner's Edge across the avenue:
+// brick up to the same cornice, running in under the Wilma's blade sign so the sign hangs in
+// front of it, with the thickness of its corner along the sidewalk in shade, two arched windows
+// up top, two floors of plain windows and a shop on the corner with an orange awning.
+function avenueCorner(ctx) {
+  const x0 = 242, x1 = 342, top = 297;
+  avenueWing_(ctx, -1, t.brickDark.slice().reverse());
+  // its side along the avenue, back to the same depth as Runner's Edge's
+  const [nx, ny] = ap(-93, 556), [fx, fy] = ap(-93, lotY(avenueWing.from));
+  fill(ctx, [[nx, ny], [fx, fy], [fx, top], [nx, top]], t.brickDark[2]);
+  box(ctx, nx, top, fx - nx, 4, t.brickDark[1]); box(ctx, nx, top + 22, fx - nx, 2, t.brickDark[1]);
+  for (let y = top + 30; y < fy - 6; y += 12) box(ctx, nx + 1, y, fx - nx - 2, 1, t.brickDark[1]);
+  bricks(ctx, x0, top, x1, 556, t.brick, 31);
+  cornice(ctx, x0, x1, top, 24, t.brickDark);
+  box(ctx, x0, 345, x1 - x0, 2, t.brickDark[0]);
+  for (const cx of [285, 321]) archWindow(ctx, cx, 358, 20, 52, t.stone);
+  box(ctx, x0, 424, x1 - x0, 3, t.brickDark[0]);
+  for (const wy of [442, 488]) for (const wx of [253, 275, 297, 319]) { part('window', wx, wy, 12, 20); box(ctx, wx, wy, 12, 20, t.trim[2]); box(ctx, wx + 2, wy + 2, 8, 16, t.dimGlass[1]); }
+  box(ctx, x0, 472, x1 - x0, 6, t.stone[1]); box(ctx, x0, 472, x1 - x0, 1, t.stone[0]);
+  // the shop front on the corner, facing the main street
+  part('awning', 246, 514, 94, 12); fill(ctx, [[246, 514], [340, 514], [344, 526], [242, 526]], '#d88848'); for (let x = 248; x < 340; x += 8) box(ctx, x, 520, 4, 6, '#b86a34');
+  part('window', 252, 528, 56, 24); box(ctx, 252, 528, 56, 24, t.trim[2]); box(ctx, 254, 530, 52, 20, '#e8a85a'); box(ctx, 254, 530, 52, 7, '#f3c47a'); box(ctx, 279, 530, 2, 20, t.trim[2]);
+  part('door', 318, 526, 14, 26); box(ctx, 318, 526, 14, 26, t.trim[1]); box(ctx, 320, 528, 10, 10, t.glass[1]);
+  box(ctx, x0, 552, x1 - x0, 4, t.stone[2]);
+}
+// The arcade side of the corner: Runner's Edge's west wall, the thickness of its corner along
+// the avenue, and its wing back to the first house.
+function runnersSide(ctx) {
+  avenueWing_(ctx, 1, t.brickDark);
+  // the thickness of its corner along the avenue, level on top with the roof in front
+  const [nx, ny] = ap(93, 556), [fx, fy] = ap(93, lotY(avenueWing.from)), top = 297;
+  fill(ctx, [[nx, ny], [fx, fy], [fx, top], [nx, top]], t.brickDark[1]);
+  box(ctx, fx, top, nx - fx, 4, t.brickDark[0]); box(ctx, fx, top + 22, nx - fx, 2, t.brickDark[2]);
+  for (let y = top + 30; y < fy - 6; y += 12) box(ctx, fx + 1, y, nx - fx - 2, 1, t.brickDark[2]);
+}
+export const avenueLooks = {
+  left: [
+    { H: 60, R: 18, wall: t.cream, roof: t.roof, lit: 0b0101, chimney: true },
+    { H: 64, R: 16, wall: ['#9fb4c4', '#8aa0b2', '#71879a'], roof: ['#8a6a54', '#74563f', '#5a4030'], lit: 0b0010, door: t.red[2] },
+    { H: 58, R: 18, wall: ['#b8c69a', '#a4b486', '#88986c'], roof: t.roof, lit: 0b1001, chimney: true },
+    { H: 62, R: 16, wall: t.white, roof: ['#a65744', '#8f4a3a', '#6f3a2e'], lit: 0b0110 },
+    { H: 58, R: 18, wall: ['#ecc87c', '#dcb464', '#b8924a'], roof: t.roof, lit: 0b0001 },
+  ],
+  right: [
+    { H: 62, R: 16, wall: t.brick, roof: t.roof, lit: 0b0100, chimney: true },
+    { H: 58, R: 18, wall: t.white, roof: ['#2f6b5c', '#24584b', '#1b443a'], lit: 0b1010 },
+    { H: 64, R: 16, wall: ['#9fb4c4', '#8aa0b2', '#71879a'], roof: ['#8a6a54', '#74563f', '#5a4030'], lit: 0b0001, chimney: true },
+    { H: 58, R: 18, wall: t.cream, roof: ['#a65744', '#8f4a3a', '#6f3a2e'], lit: 0b0110 },
+    { H: 60, R: 16, wall: ['#b8c69a', '#a4b486', '#88986c'], roof: t.roof, lit: 0b0011 },
+  ],
+};
+// where the lamps and the street trees stand: the same distances on both sides
+export const avenueLamps = [.15, .75, 1.75, 2.75, 3.75, 4.75].map(k => ({ k, y: Math.round(lotY(k)) }));
+export const avenueTrees = [1.25, 2.25, 3.25, 4.25].map(k => ({ k, y: Math.round(lotY(k)) }));
 
 // ---------- the river walk ----------
 // the straight bands north of the water. The river, its far bank and the lower path curve, see river-shape.js
@@ -817,10 +929,13 @@ export const townTrees = [
   // round Main Hall and up the street
   ...leaves('campus', [[352, 300, 46, 40, 1], [552, 304, 48, 44, 2], [470, 300, 40, 34, 3], [392, 298, 36, 30, 4]]),
   ...pines('campus', [[330, 316, 74, 34, 5], [535, 300, 84, 38, 6]]),
-  ...leaves('street', [[282, 556, 150, 60, 11], [372, 446, 64, 44, 12], [466, 514, 84, 36, 14], [464, 372, 64, 36, 15]]),
+  // big trees in the back yards, a pair on each lot, out past the houses
+  ...[1.75, 2.75, 3.75].flatMap((k, i) => [-1, 1].map(side => { const y = Math.round(lotY(k)), sc = avenueScale(y); return { area: 'yard', shape: 'leaf', x: Math.round(avenue.vx + side * 186 * sc), base: y, h: Math.round(110 * sc), w: Math.round(70 * sc), seed: 41 + i * 2 + (side > 0) }; })),
+  // street trees in pairs, in the sidewalk between the lamps
+  ...avenueTrees.flatMap(({ y }, i) => [-1, 1].map(side => { const k = avenueScale(y); return { area: 'street', shape: 'leaf', x: ap(side * 70, y)[0], base: y, h: Math.round(84 * k), w: Math.round(52 * k), seed: 11 + i * 2 + (side > 0) }; })),
   ...leaves('woods', [[268, 470, 90, 60, 16]]),
   // the river walk and the park
-  ...leaves('river', [[336, 674, 124, 86, 61], [720, 674, 118, 82, 62], [1101, 674, 118, 82, 63]]),
+  ...leaves('river', [[336, 674, 112, 86, 61], [720, 674, 118, 82, 62], [1101, 674, 118, 82, 63]]),
   ...pines('river', [[1490, 674, 120, 52, 64]]),
   ...pines('park', [[28, 960, 156, 60, 51], [803, 962, 137, 64, 803], [982, 957, 152, 66, 982], [1359, 957, 132, 62, 1359], [1511, 887, 107, 50, 1511]]),
   ...leaves('park', [[132, 902, 104, 68, 52], [640, 880, 92, 66, 53], [1061, 972, 96, 56, 1061], [1227, 970, 122, 90, 1227], [1481, 985, 128, 84, 1481]]),
@@ -845,13 +960,14 @@ export function hillPine(ctx, tree) { drawTree(ctx, townTrees.find(item => item.
 const building = (id, box, base, draw) => ({ id, kind: 'building', box, base, draw: ctx => { owner = id; draw(ctx); owner = null; } });
 export const townBuildings = [
   building('main-hall', [336, 156, 184, 131], 286, mainHall),
-  building('house-grey', [281, 300, 85, 72], 372, houseGrey),
-  building('house-brick', [278, 334, 106, 62], 396, houseBrick),
-  building('house-blue', [297, 362, 65, 70], 432, houseBlue),
-  building('house-cream', [286, 364, 54, 76], 440, houseCream),
-  building('street-shop', [316, 432, 42, 72], 504, streetShop),
-  // seen side on, it runs up the street, so anything on the sidewalk is in front of it
-  building('street-right', [484, 292, 42, 264], 300, streetRight),
+  // the houses lining both sides of the avenue, far ones first, and the corner building
+  ...['left', 'right'].flatMap(name => avenueLooks[name].map((look, i) => {
+    const side = name === 'left' ? -1 : 1, k = i + 1;
+    return building(`house-${name[0]}${k}`, avenueHouseBox(side, k, look), Math.round(lotY(k + houseLot.front)), ctx => avenueHouse(ctx, side, k, look));
+  })),
+  building('avenue-corner', [240, 296, 132, 260], 555, avenueCorner),
+  // Runner's Edge's west wall up the avenue, just behind its front so the front's edge is clean
+  building('runners-side', [494, 296, 80, 260], 555, runnersSide),
   building('runners-edge', [522, 295, 160, 261], 556, runnersEdge),
   building('basal', [679, 290, 141, 266], 556, basal),
   building('shakespeare', [817, 278, 179, 278], 556, shakespeare),
@@ -862,12 +978,11 @@ export const townBuildings = [
 ];
 const thing = (id, kind, box, base, draw) => ({ id, kind, box, base, draw });
 export const townThings = [
-  // lamps up the street, smaller with distance
-  ...[[417, 330, 24], [408, 368, 30], [385, 458, 58], [356, 513, 62], [451, 343, 30], [458, 372, 34], [486, 557, 90]].map(([x, base, h], i) =>
-    thing(`street-lamp-${i}`, 'lamp', [x - 8, base - h - 4, 16, h + 4], base, ctx => streetLamp(ctx, x, base, h))),
-  thing('umbrella', 'furniture', [318, 474, 40, 53], 527, umbrella),
-  ...[[326, 530, 16, 21], [346, 546, 14, 22], [470, 548, 14, 23], [496, 530, 14, 24]].map(([x, base, w, seed], i) =>
-    thing(`street-planter-${i}`, 'planter', [x, base - 22, w, 22], base, ctx => planter(ctx, x, base, w, i === 1 ? t.flower[2] : t.flower[0], seed))),
+  // lamps up the avenue in pairs, one at each curb, smaller with distance
+  ...avenueLamps.flatMap(({ y }, i) => [-1, 1].map(side => {
+    const [x] = ap(side * (avenue.road + 5), y), h = Math.round(66 * avenueScale(y));
+    return thing(`street-lamp-${i}${side < 0 ? 'l' : 'r'}`, 'lamp', [x - 8, y - h - 4, 16, h + 4], y, ctx => streetLamp(ctx, x, y, h));
+  })),
   // the river walk and the park
   ...[[55, 648, 96], [802, 648, 96], [1441, 648, 96], [101, 978, 108], [436, 912, 90], [736, 978, 100]].map(([x, base, h], i) =>
     thing(`lamp-${i}`, 'lamp', [x - 8, base - h - 4, 16, h + 4], base, ctx => lamp(ctx, x, base, h))),
@@ -890,7 +1005,7 @@ export const townProps = [...townTrees.filter(tree => tree.prop), ...townThings.
 
 // Buildings something can walk behind are drawn again over whatever is behind them, so a pine,
 // Scout or an elk behind the arcade is hidden by it and never painted on top of it.
-export const occluderIds = ['runners-edge', 'basal', 'shakespeare', 'sbg', 'arcade', 'cabin', 'street-shop'];
+export const occluderIds = ['runners-edge', 'runners-side', 'basal', 'shakespeare', 'sbg', 'arcade', 'cabin'];
 let sprites = null;
 export function townOccluders() {
   if (!sprites && typeof document !== 'undefined') {

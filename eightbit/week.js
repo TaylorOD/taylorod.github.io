@@ -24,11 +24,11 @@ const spot = (x, y, face, on) => ({ x, y, face, on });
 const seat = (x, base, on) => ({ x, y: base, face: 'down', seat: true, sortY: base + 1, on });
 export const places = {
   wilma: door(150, 574), runners: door(607, 574), basal: door(795, 574), books: door(907, 574), sbg: door(1072, 574),
-  arcade: door(1304, 576), cabin: door(1416, 264, ['trail', [1416, 264]]), campus: door(436, 304, ['campus', [436, 304]]),
+  arcade: door(1304, 576), cabin: door(1416, 264, ['trail', [1416, 264]]), campus: door(434, 304, ['campus', [434, 304]]),
   west: edge(-40, 579, ['street', -40]), east: edge(1576, 579, ['street', 1576]), westRiver: edge(-40, 656, ['river', -40]), eastRiver: edge(1576, 656, ['river', 1576]),
   westLow: edge(-40, low(-40), ['lower', -40]), eastLow: edge(1576, low(1576), ['lower', 1576]),
   // on the sidewalk, close to the shop windows or out front, clear of the walking lanes
-  corner: spot(440, 562, 'down', ['street', 440]), wilmaFront: spot(96, 567, 'down', ['street', 96]), wilmaFront2: spot(206, 567, 'down', ['street', 206]),
+  corner: spot(360, 562, 'down', ['street', 360]), wilmaFront: spot(96, 567, 'down', ['street', 96]), wilmaFront2: spot(206, 567, 'down', ['street', 206]),
   winRunners: spot(572, 567, 'up', ['street', 572]), winRunners2: spot(650, 567, 'up', ['street', 650]), winBasal: spot(720, 567, 'up', ['street', 720]),
   basalFront: spot(770, 567, 'down', ['street', 770]), basalSweep: spot(826, 568, 'down', ['street', 826]), winBooks: spot(858, 567, 'up', ['street', 858]),
   winBooks2: spot(956, 567, 'up', ['street', 956]), winBooks3: spot(984, 567, 'up', ['street', 984]), winSbg: spot(1030, 567, 'up', ['street', 1030]), winSbg2: spot(1116, 567, 'up', ['street', 1116]),
@@ -108,11 +108,11 @@ let network = null;
 function walkways() {
   if (network) return network;
   const lines = [
-    xsOn(579, [432, 912, 1468, ...stops('street')]),
+    xsOn(579, [434, 912, 1468, ...stops('street')]),
     xsOn(656, [912, ...stops('river')]),
     xsOn(low, [766, 912, ...Array.from({ length: 41 }, (_, i) => i * 40), ...stops('lower')]),
     [[912, 579], [912, 656], [912, 690], [912, 744], [912, low(912)]],
-    [[432, 579], [432, 560], [436, 304]],
+    [[434, 579], [434, 304]],
     [[1468, 579], [1468, 550], [1470, 500], [1458, 450], [1436, 420], [1416, 400], [1398, 380], [1374, 352], [1370, 336], [1376, 320], [1390, 300], [1406, 280], [1416, 264]],
     [[766, low(766)], [740, 832], [716, 860], [694, 884], [664, 912], [624, 928], [560, 936], [470, 952], [430, 966], [300, 974], [163, 978], [133, 978]],
   ];
@@ -252,7 +252,7 @@ function laneAt(r, d, index, bike = false) {
   const raw = s => {
     const p = along(r, s), lane = (bike ? bikeLanes : lanes)(p.y);
     if (lane && Math.abs(p.dx) > Math.abs(p.dy) * 2) return [0, (p.dx > 0 ? lane[0] : lane[1]) + sub];
-    if (Math.abs(p.dy) > Math.abs(p.dx) * 2 && (Math.abs(p.x - 912) < 3 || (p.x > 428 && p.x < 440))) return [(p.dy > 0 ? -4 : 4) + sub, 0];
+    if (Math.abs(p.dy) > Math.abs(p.dx) * 2 && (Math.abs(p.x - 912) < 3 || Math.abs(p.x - 434) < 3)) return [(p.dy > 0 ? -4 : 4) + sub, 0];
     return [0, 0];
   };
   const fade = Math.max(0, Math.min(1, d / 14, (r.length - d) / 14)), samples = [0, 8, 16, 24, 32].map(k => raw(d - k));
