@@ -391,7 +391,28 @@ export function kneel(ctx, look, direction = 'right', frame = 0) {
   ctx.save(); ctx.translate(0, 6); head(ctx, look, direction, true, f); ctx.restore();
 }
 
-export const poseKinds = ['stand', 'walk', 'lower', 'seatBack', 'seatSide', 'pinballBack', 'counterBack', 'counterFront', 'reachUp', 'kneel', 'seatFront', 'ride', 'surf', 'paddle'];
+// Sitting down in an inner tube on the river, facing the camera. The body sinks into the hole so
+// the tube's near rim covers the hips, the arms rest out along the rim, and the shins and feet
+// stick out over the front (drawn by tubeFeet after the rim).
+export function tube(ctx, look, frame = 0) {
+  const lean = frame % 2;
+  ctx.save(); ctx.translate(0, 13);
+  hoodie(ctx, look, 'down', false);
+  // arms out and resting along the top of the tube
+  b(ctx, -15, -27, 5, 5, look.sleeve); b(ctx, 11, -27, 5, 5, look.sleeve);
+  b(ctx, -20, -24, 7, 3, look.sleeve); b(ctx, 14, -24, 7, 3, look.sleeve);
+  hb(ctx, -23, -24 + lean, 3, 3, look); hb(ctx, 21, -24 - lean, 3, 3, look);
+  head(ctx, look, 'down', false, 1);
+  if (look.shades) b(ctx, -6, -37, 13, 3, '#1a1d22');
+  ctx.restore();
+}
+export function tubeFeet(ctx, look, frame = 0) {
+  const kick = frame % 2;
+  b(ctx, -8, -2, 5, 5, legColor(look)); b(ctx, 4, -2, 5, 5, legColor(look));
+  b(ctx, -9, 2 + kick, 6, 3, look.feet || look.skin); b(ctx, 4, 2 - kick, 6, 3, look.feet || look.skin);
+}
+
+export const poseKinds = ['stand', 'walk', 'lower', 'seatBack', 'seatSide', 'pinballBack', 'counterBack', 'counterFront', 'reachUp', 'kneel', 'seatFront', 'ride', 'surf', 'paddle', 'tube'];
 
 export function drawPose(ctx, look, pose, x, y, part = null) {
   only = part;
@@ -402,6 +423,7 @@ export function drawPose(ctx, look, pose, x, y, part = null) {
   else if (kind === 'ride') ride(ctx, look, direction, frame);
   else if (kind === 'surf') surf(ctx, look, direction, frame);
   else if (kind === 'paddle') paddle(ctx, look, frame);
+  else if (kind === 'tube') tube(ctx, look, frame);
   else if (kind === 'seatBack') seatedBack(ctx, look, frame);
   else if (kind === 'lower') lowering(ctx, look, direction);
   else if (kind === 'seatSide') seatedSide(ctx, look, direction, frame, pose.seat, pose.surface);

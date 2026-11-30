@@ -12,7 +12,8 @@ import { bearWalk, bearFront, bearBack, bearWade, elk, squirrelSit, squirrelRun,
 import { scoutWalking, scoutFront, scoutBack, scoutWatch, scoutPawsUp, scoutSleeping } from './dog.js';
 import { dogWalk } from './townsfolk.js';
 import { dogLooks } from '../trail-visitors.js';
-import { fisher, drawSurfer, drawRaft, castMoment } from '../river-life.js';
+import { fisher, drawSurfer, drawRaft, drawTuber, castMoment } from '../river-life.js';
+import { tuberLooks, tubeColors } from './townsfolk.js';
 import { signText } from './font.js';
 
 // Every model in town, each drawn alone at game size on its own tile, then blown up.
@@ -85,7 +86,10 @@ sheets.push(sheet('river', [
   at('fisher casting', [60, 690, 170, 100], ctx => fisher(ctx, 1500)), at('fisher drifting', [60, 690, 170, 100], ctx => fisher(ctx, 9000)),
   at('fisher watching the bear', [60, 690, 170, 100], ctx => fisher(ctx, 0, true)),
   foot('surfer', 60, 50, (ctx, x, y) => drawSurfer(ctx, x, y - 4, 0)), foot('surfer sway', 60, 50, (ctx, x, y) => drawSurfer(ctx, x, y - 4, 600)),
+  foot('surfer waiting on the bank', 60, 56, (ctx, x, y) => drawSurfer(ctx, x - 6, y, 0, true)),
   ...frames(4, i => foot(`raft ${i}`, 70, 50, (ctx, x, y) => drawRaft(ctx, x, y - 8, i * 420))),
+  ...tuberLooks.map((look, i) => foot(`tuber ${look.name}`, 54, 46, (ctx, x, y) => { ctx.fillStyle = '#106266'; ctx.fillRect(x - 27, y - 8, 54, 12); drawTuber(ctx, x, y - 6, look, tubeColors[i % tubeColors.length], 0); })),
+  ...tubeColors.map((color, i) => foot(`tube ${i + 1} kick`, 54, 46, (ctx, x, y) => { ctx.fillStyle = '#106266'; ctx.fillRect(x - 27, y - 8, 54, 12); drawTuber(ctx, x, y - 6, tuberLooks[(i + 3) % tuberLooks.length], color, 500); })),
 ]));
 
 window.ready = true;
