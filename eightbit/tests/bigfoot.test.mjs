@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { bigfootMoment, bigfootStart, bigfootLength, bigfootPath } from '../bigfoot.js';
-import { bigfoot, bigfootPixels } from '../proof/bigfoot-art.js';
+import { bigfoot } from '../proof/bigfoot-art.js';
 import { townTrees } from '../proof/town.js';
 import { clock, weekLength } from '../clock.js';
 import { dayLength } from '../daylight.js';
@@ -29,9 +29,11 @@ test('he stops once to look at you, and goes the other way every other day', () 
   }
 });
 
+// every rectangle his drawing fills at a moment
+const drawn = m => { const ctx = { boxes: [], fillRect(x, y, w, h) { this.boxes.push([x, y, w, h]); } }; bigfoot(ctx, Math.round(m.x), m.y, m.f, m.frame, m.look); return ctx.boxes; };
 test('the pines hide him coming and going, so he never pops in or out in the open', () => {
   const front = townTrees.filter(tree => tree.area === 'hill' && tree.base > bigfootPath.y);
-  const covered = x => front.some(tree => { const [bx, by, bw] = tree.box; return x >= bx && x < bx + bw && by <= bigfootPath.y - 58; });
+  const covered = x => front.some(tree => { const [bx, by, bw] = tree.box; return x >= bx && x < bx + bw && by <= bigfootPath.y - 64; });
   for (const cycle of [4, 5]) {
     const start = bigfootStart(cycle);
     for (const t of [start, start + bigfootLength - 1]) {
@@ -40,16 +42,13 @@ test('the pines hide him coming and going, so he never pops in or out in the ope
     }
     for (let t = start; t < start + bigfootLength; t += 50) {
       const m = bigfootMoment(t);
-      if (m.alpha < 1) for (const [vx, vy, w] of bigfootPixels(m.frame, m.look)) for (let i = 0; i < w; i++) {
-        const x = Math.round(m.x) + (m.f > 0 ? vx + i : -vx - i);
-        assert.ok(covered(x), `${x} shows at ${m.alpha}`);
-      }
+      if (m.alpha < 1) for (const [x0, , w] of drawn(m)) for (let x = x0; x < x0 + w; x++) assert.ok(covered(x), `${x} shows at ${m.alpha}`);
     }
   }
 });
 
 test('his drawing fits the little canvas he fades on', () => {
   const ctx = { fillStyle: '', boxes: [], fillRect(x, y, w, h) { this.boxes.push([x, y, w, h]); } };
-  for (const f of [-1, 1]) for (let frame = 0; frame < 4; frame++) for (const look of [false, true]) bigfoot(ctx, 24, 62, f, frame, look);
-  for (const [x, y, w, h] of ctx.boxes) assert.ok(x >= 0 && y >= 0 && x + w <= 48 && y + h <= 64, `${x},${y},${w},${h}`);
+  for (const f of [-1, 1]) for (let frame = 0; frame < 4; frame++) for (const look of [false, true]) bigfoot(ctx, 24, 70, f, frame, look);
+  for (const [x, y, w, h] of ctx.boxes) assert.ok(x >= 0 && y >= 0 && x + w <= 48 && y + h <= 72, `${x},${y},${w},${h}`);
 });

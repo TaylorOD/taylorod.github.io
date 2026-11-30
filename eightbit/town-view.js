@@ -41,9 +41,9 @@ let sasquatch;
 function drawBigfoot(ctx,m) {
   const x=Math.round(m.x);
   if(m.alpha>=1) return bigfoot(ctx,x,m.y,m.f,m.frame,m.look);
-  sasquatch||=document.createElement('canvas'); sasquatch.width=48; sasquatch.height=64;
-  bigfoot(sasquatch.getContext('2d'),24,62,m.f,m.frame,m.look);
-  ctx.save();ctx.globalAlpha=m.alpha;ctx.drawImage(sasquatch,x-24,m.y-62);ctx.restore();
+  sasquatch||=document.createElement('canvas'); sasquatch.width=48; sasquatch.height=72;
+  bigfoot(sasquatch.getContext('2d'),24,70,m.f,m.frame,m.look);
+  ctx.save();ctx.globalAlpha=m.alpha;ctx.drawImage(sasquatch,x-24,m.y-70);ctx.restore();
 }
 
 function lampGlow(ctx,x,y,radius,strength) {
