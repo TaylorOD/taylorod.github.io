@@ -200,6 +200,8 @@ Walking up University Avenue toward campus people get smaller with distance, by 
 
 Every couple of minutes a black bear comes along the far bank of the river from the woods to the west, wades in near where the fisherman's fly lands, rears up and pounces at the water until it catches a fish, then wades out and goes back. The fisherman stops casting and holds still while it's there.
 
+Once a day in town, at a different time in the daylight each day, Bigfoot crosses the hill below the cabin. `bigfoot.js` has him step out of the pines at the east edge of town, cross the grass, stop short of the trail to turn and look straight at you like in the old film, then walk on into the pines past the trail and vanish. Every other day he goes the other way. The hill pines sort with him, so they stand in front of him at both ends, and he only fades in or out while they cover him. The elk lift their heads while he's out. `tests/bigfoot.test.mjs` checks he's out once a day and only in the daylight, stops once to look, turns round every other day, never shows up or disappears in the open, and that his drawing fits the little canvas he fades on.
+
 ## known limits
 
 The stairs rise past where the ceiling would really be at the front of the room. The painting does the same and the proof keeps it so the room still reads the same.
