@@ -6,7 +6,7 @@ Find four lilgotchi around town and inside the house and arcade. Some are hiding
 
 Click a place to walk there, or use WASD and the arrow keys. E or Enter interacts. Phone visitors have direction buttons. The project menu opens the portfolio projects without walking.
 
-The arcade has seven project cabinets, pinball and a Poker Seater table. It is drawn with the proof system: Taylor sits on the stool before a project opens, stands at the bar, climbs the spiral stairs, and waits a turn when a regular is on the seat. Sam works the bar and three regulars play all day. The house has books, a desk and Scout. Deliver the pizza from the arcade to unlock the rooftop. Existing optional sound stays off until enabled. No new audio was added.
+The arcade has seven project cabinets, pinball and a Poker Seater table. It is drawn with the proof system: Taylor sits on the stool before a project opens, stands at the bar, climbs the spiral stairs, and waits a turn when a regular is on the seat. Sam works the bar and three regulars play all day. The house is drawn on the same grid, following the painted house piece for piece. Taylor sits at the desk, reaches for the bookshelf and kneels to pet Scout, who sleeps on the bed and heads out the front door on the same schedule as the squirrel chases in town. Deliver the pizza from the arcade to unlock the rooftop. Existing optional sound stays off until enabled. No new audio was added.
 
 ## main files
 
@@ -20,7 +20,9 @@ The arcade has seven project cabinets, pinball and a Poker Seater table. It is d
 | `world.js` | Movement, camera and scene rendering |
 | `scenes.js` | Rooms, collision areas and reachable interactions |
 | `town-view.js` | Painted town, depth and outdoor activity |
-| `interior-view.js` | Approved house and rooftop images and rooftop sky |
+| `interior-view.js` | The rooftop image and rooftop sky |
+| `room-life.js` | Shared base for rooms drawn on the grid: stations, regulars and the player's moves |
+| `house-room.js` | The house drawn from `proof/house.js` |
 | `arcade-room.js` | The arcade drawn from `proof/` at 2x, its regulars and the player's own station moves |
 | `residents.js` | Shared people art and resident schedules |
 | `scout.js` | Long squirrel chases, safe tree endings and occasional elk flight |

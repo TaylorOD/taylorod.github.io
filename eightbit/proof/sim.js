@@ -3,18 +3,21 @@ import { room, stations, obstacles, tread, stair, stairLayers } from './room.js'
 
 // Walking uses the shared game pathfinder on a scene built from the object records.
 export const scene = { bounds: room.bounds, obstacles: obstacles(), grid: 4 };
+// The room people are walking in right now. The arcade by default, other rooms switch it before they step.
+let here = { scene, door: room.door };
+export function useRoom(next) { here = next; }
 export const speed = 32;
 
 const beats = { step: .35, lower: .22, turn: .12, tread: .26 };
-const frameMs = { seatBack: 240, seatSide: 700, pinballBack: 200, counterBack: 320, counterFront: 1300 };
+const frameMs = { seatBack: 240, seatSide: 700, pinballBack: 200, counterBack: 320, counterFront: 1300, reachUp: 600, kneel: 260 };
 
-export function createStations() {
-  return new Map(stations.map(s => [s.id, { ...s, occupant: null }]));
+export function createStations(list = stations) {
+  return new Map(list.map(s => [s.id, { ...s, occupant: null }]));
 }
 
 // Staff start inside and repeat their plan. Visitors come in the door and leave.
 export function createActor(id, look, plan, delay = 0, { start, loop = false } = {}) {
-  const at = start || room.door;
+  const at = start || here.door;
   return { id, look, plan: [...plan], original: plan, loop, x: at.x, y: at.y, direction: 'up', state: start ? 'idle' : 'outside', timer: delay, route: [], walkTime: 0, useTime: 0, log: [] };
 }
 
@@ -37,9 +40,9 @@ function routeTo(actor, target) {
   actor.goal = target; actor.replan = .5;
   const people = crowd.filter(o => o !== actor && isSettled(o) && !hiddenStates.has(o.state) && !inside(o, target) && !inside(o, actor))
     .map(footprint);
-  actor.route = people.length ? findSmoothPath({ ...scene, obstacles: [...scene.obstacles, ...people] }, actor, target) : [];
+  actor.route = people.length ? findSmoothPath({ ...here.scene, obstacles: [...here.scene.obstacles, ...people] }, actor, target) : [];
   // Boxed in by people for a moment, take the plain route and let the yielding sort it out.
-  if (!actor.route.length) actor.route = findSmoothPath(scene, actor, target);
+  if (!actor.route.length) actor.route = findSmoothPath(here.scene, actor, target);
   // The grid search ends on the nearest cell, so finish on the exact spot.
   const end = actor.route.at(-1) || actor;
   if (Math.hypot(target.x - end.x, target.y - end.y) > .01) actor.route.push({ x: target.x, y: target.y });
@@ -69,7 +72,7 @@ function clash(actor, x, y) {
 function stepAside(actor, other) {
   const spots = [[0, -10], [0, 10], [-16, 0], [16, 0], [-14, -9], [14, -9], [-14, 9], [14, 9]]
     .map(([dx, dy]) => ({ x: actor.x + dx, y: actor.y + dy }))
-    .filter(p => isWalkable(scene, p.x, p.y) && !crowd.some(o => o !== actor && touching(o, p.x, p.y)))
+    .filter(p => isWalkable(here.scene, p.x, p.y) && !crowd.some(o => o !== actor && touching(o, p.x, p.y)))
     // the way there has to be clear too, not past someone else
     .filter(p => [.15, .5, 1].every(k => !clash(actor, actor.x + (p.x - actor.x) * k, actor.y + (p.y - actor.y) * k)))
     .sort((a, b) => Math.hypot(b.x - other.x, b.y - other.y) - Math.hypot(a.x - other.x, a.y - other.y));
@@ -149,7 +152,7 @@ export function update(actor, stationsById, delta, time) {
     case 'idle': {
       if (actor.timer > 0) return;
       if (!next) { actor.state = 'gone'; say(actor, 'left the arcade', time); return; }
-      if (next.do === 'exit') { routeTo(actor, room.door); actor.state = 'toExit'; say(actor, 'heading out', time); return; }
+      if (next.do === 'exit') { routeTo(actor, here.door); actor.state = 'toExit'; say(actor, 'heading out', time); return; }
       const s = stationsById.get(next.station);
       if (s.occupant && s.occupant !== actor.id) { routeTo(actor, s.wait); actor.state = 'toWait'; say(actor, `${s.id} is taken, going to wait`, time); return; }
       claim(actor, s, time, `reserved ${s.id}`); return;
@@ -246,7 +249,7 @@ export function poseOf(actor) {
     case 'toWait': case 'toStation': case 'toExit': case 'stepIn': case 'stepOut': case 'climbing':
       return { kind: 'walk', direction: actor.direction, frame: walkFrame };
     case 'lowering': case 'rising':
-      return { kind: 'lower', direction: s.pose === 'seatSide' ? s.facing : 'up' };
+      return { kind: 'lower', direction: ['seatSide', 'kneel'].includes(s.pose) ? s.facing : 'up' };
     case 'using': {
       const frame = Math.floor(actor.useTime * 1000 / (frameMs[s.pose] || 300)) % 4;
       return { kind: s.pose, direction: s.facing, frame, seat: s.seat, surface: s.surface };

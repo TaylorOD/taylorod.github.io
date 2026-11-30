@@ -19,13 +19,13 @@ test('click travel reaches a cabinet, sits on its stool, triggers its action onc
     for (let i = 0; i < 1000; i++) { time += 16; world.tick(time); }
     const stool = world.scene.points.find(point => point.id === 'lilgotchi');
     assert.deepEqual(actions, ['project:lilgotchi']);
-    assert.equal(world.arcade.player.state, 'using', 'the action fires once the player is seated');
+    assert.equal(world.life.player.state, 'using', 'the action fires once the player is seated');
     assert.ok(world.player.y < stool.y, 'seated on the stool, past the approach spot');
     world.walk('arrowdown', true); world.walk('arrowdown', false);
     assert.ok(world.player.y < stool.y, 'no walking off while seated');
     world.pause(true); world.pause(false);
     for (let i = 0; i < 120; i++) { time += 16; world.tick(time); }
-    assert.equal(world.arcade.player, null, 'closing the project gets the player up');
+    assert.equal(world.life.player, null, 'closing the project gets the player up');
     assert.deepEqual(world.player, { x: stool.x, y: stool.y });
     assert.deepEqual(actions, ['project:lilgotchi']);
     world.walk('arrowdown', true); world.walk('arrowdown', false);
