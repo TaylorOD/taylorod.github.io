@@ -14,7 +14,7 @@ export function makeLook(name, { skin, hair, shirt, legs, shoes = '#2a2d36', bea
     name, skin, skinLight: mix(skin, '#ffffff', .16), beard, eye: '#22262e',
     shirt, shirtLight: mix(shirt, '#ffffff', .25), shirtHem: mix(shirt, '#ffffff', .5), shirtMid: mix(shirt, '#ffffff', .12), shirtDark: mix(shirt, '#000000', .22),
     sleeve: mix(shirt, '#ffffff', .08), sleeveSide: mix(shirt, '#ffffff', .18), hood: mix(shirt, '#ffffff', .25), hoodDark: mix(shirt, '#000000', .22),
-    shorts: legs, legs, shoes, bison: false, hair, hairLight: hair && mix(hair, '#ffffff', .15), ...extra,
+    shorts: legs === 'skin' ? mix(shirt, '#000000', .45) : legs, legs, shoes, bison: false, hair, hairLight: hair && mix(hair, '#ffffff', .15), ...extra,
   };
 }
 
@@ -44,6 +44,19 @@ export const riderLooks = [
   makeLook('Fern', { skin: '#e2b18c', hair: '#6a4332', shirt: '#ddaf64', legs: '#344353', helmet: '#5f96ab' }),
   makeLook('Rob', { skin: '#c99573', hair: '#2a2430', shirt: '#9b6584', legs: '#344353', helmet: '#c3d8ca' }),
 ];
+// People floating the river in inner tubes, in swim tops and tees, some in hats or shades.
+export const tuberLooks = [
+  makeLook('Tess', { skin: '#e7bd99', hair: '#6a4332', shirt: '#e2483d', legs: 'skin', long: true, shades: true }),
+  makeLook('Abe', { skin: '#8a5a40', hair: '#1f1a1c', shirt: '#3f8fd0', legs: 'skin', hat: '#e8d7ad' }),
+  makeLook('Kit', { skin: '#efc3a0', hair: '#d9a648', shirt: '#4fb072', legs: 'skin', shades: true }),
+  makeLook('Moe', { skin: '#b78260', hair: '#2a2430', shirt: '#f2c230', legs: 'skin', beard: '#2a2430' }),
+  makeLook('Uma', { skin: '#d3a17d', hair: '#383043', shirt: '#e77fb0', legs: 'skin', curls: true }),
+  makeLook('Hal', { skin: '#e2b38f', hair: '#8c4738', shirt: '#f4f0e2', legs: 'skin', hat: '#c8453d', hatBand: '#8f2f28' }),
+  makeLook('Bea', { skin: '#c99573', hair: '#e8d0a0', shirt: '#8a5fb0', legs: 'skin', long: true }),
+  makeLook('Sol', { skin: '#754b38', hair: '#261f2c', shirt: '#5a9b9e', legs: 'skin', shades: true }),
+];
+export const tubeColors = ['#2b2e33', '#e2483d', '#f2c230', '#3f8fd0', '#e77fb0', '#4fb072'];
+
 export function visitorLook(visitor) {
   return makeLook(visitor.kind, { skin: visitor.skin, hair: visitor.hair, shirt: visitor.shirt, legs: visitor.kind === 'jogger' ? visitor.skin : '#3a4252', shorts: '#33434e', shoes: visitor.kind === 'jogger' ? '#e8ddbd' : '#2a2d36' });
 }
