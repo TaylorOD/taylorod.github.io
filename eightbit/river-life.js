@@ -250,8 +250,12 @@ export function drawWaiting(ctx, w) {
 
 // ---------- the raft ----------
 export const raftScale = 1;
+// Bo and Cy guide trips down through town from nine in the morning until seven. A trip that
+// would start outside those hours just doesn't go, so the raft waits upstream out of sight.
+export const raftTrip = 1750 * 36;
 export function raftPosition(time) {
-  const x = 1630 - (time / 36 % 1750);
+  const start = Math.floor(time / raftTrip) * raftTrip, hour = clock(start).hour;
+  const x = hour >= 9 && hour < 19 ? 1630 - (time / 36 % 1750) : 1700;
   return { x, y: riverCenter(x) + 27 + Math.sin(time / 2700) };
 }
 export function drawRaft(ctx, rx, ry, t) {

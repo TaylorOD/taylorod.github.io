@@ -4,7 +4,6 @@ import { daylight, paintSky, outdoorLight, mountainLight } from './daylight.js';
 import { scoutActors } from './scout.js';
 import { foreground } from './depth.js';
 import { canEnter, hitTest, nearbyPath } from './navigation.js';
-import { createResidents, updateResidents, drawResident } from './residents.js';
 import { followTrail } from './companions.js';
 import { scenes, findSmoothPath as findPath, isWalkable } from './scenes.js';
 import { paintScene, ambience, person, pet, box, text, screen } from './art.js';
@@ -73,7 +72,6 @@ export class World {
       this.companion = { x: this.player.x - 32, y: this.player.y, direction: 'down' };
       this.trail = findPath(this.scene, this.companion, this.player);
     }
-    this.residents ||= createResidents();
     this.nearby = null; this.hovered = null; this.transition = this.reduced.matches ? 0 : 1;
     this.resize(); this.onRoom?.(id, this.scene);
   }
@@ -231,7 +229,6 @@ export class World {
       }
       // The companion waits at the foot of the spiral stairs instead of floating up beside the player.
       if (this.life.player?.station?.enter !== 'climb') followTrail(this.companion, this.trail, this.player, delta);
-      if (!this.reduced.matches) updateResidents(this.residents, this.scene, delta, this.player, this.id, this.lifeTime);
     }
     }
     const nearest = this.scene.points.filter(point => Math.hypot(point.x - this.player.x, point.y - this.player.y) < 53).sort((a, b) => Math.hypot(a.x - this.player.x, a.y - this.player.y) - Math.hypot(b.x - this.player.x, b.y - this.player.y))[0];
@@ -269,7 +266,6 @@ export class World {
       ...scoutActors(ctx, this.id, this.lifeTime, this.reduced.matches),
       { y: this.companion.y, draw: companion },
       { y: this.player.y, person: true, draw: () => person(ctx, this.player.x, this.player.y, this.direction, this.walking && !this.reduced.matches, time, this.progress.pizza === 'carrying') },
-      ...this.residents.filter(resident => resident.room === this.id && !resident.hidden && !resident.home).map(resident => ({ person: true, y: resident.y + (resident.seated ? 16 : 0), draw: () => drawResident(ctx, resident, time, this.reduced.matches) })),
     ];
 
     if (this.rooms[this.id]) {

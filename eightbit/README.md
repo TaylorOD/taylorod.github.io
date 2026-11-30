@@ -6,7 +6,7 @@ Find four lilgotchi around town and inside the house and arcade. Some are hiding
 
 Click a place to walk there, or use WASD and the arrow keys. E or Enter interacts. Phone visitors have direction buttons. The project menu opens the portfolio projects without walking.
 
-The arcade has seven project cabinets, pinball and a Poker Seater table. It is drawn with the proof system: Taylor sits on the stool before a project opens, stands at the bar, climbs the spiral stairs, and waits a turn when a regular is on the seat. Sam works the bar and three regulars play all day. The house is drawn on the same grid, following the painted house piece for piece. Taylor sits at the desk, reaches for the bookshelf and kneels to pet Scout, who sleeps on the bed and heads out the front door on the same schedule as the squirrel chases in town. Main street is drawn on the same pixels too: the mountains and the M, the Wilma, the street up to Main Hall, the four shops, the arcade, the cabin on the hill, the river walk and the carousel park, traced piece by piece from the painted town. Everyone outside is built from the same blocks as Taylor at the same size, and gets smaller walking up the street toward campus. Hot Coco, an orange cat, goes round town every day chasing birds she never catches, and the birds of the Clark Fork go about their day: ospreys fishing from their nest, a heron on the bank, ducks, magpies on the roofs and more. Deliver the pizza from the arcade to unlock the rooftop. Existing optional sound stays off until enabled. No new audio was added.
+The arcade has seven project cabinets, pinball and a Poker Seater table. It is drawn with the proof system: Taylor sits on the stool before a project opens, stands at the bar, climbs the spiral stairs, and waits a turn when a regular is on the seat. Sam opens the bar, Lou takes the late shift, and three regulars play all day. The house is drawn on the same grid, following the painted house piece for piece. Taylor sits at the desk, reaches for the bookshelf and kneels to pet Scout, who sleeps on the bed and heads out the front door on the same schedule as the squirrel chases in town. Main street is drawn on the same pixels too: the mountains and the M, the Wilma, the street up to Main Hall, the four shops, the arcade, the cabin on the hill, the river walk and the carousel park, traced piece by piece from the painted town. Everyone outside is built from the same blocks as Taylor at the same size, and gets smaller walking up the street toward campus. Thirty people live a whole week in town, each with a name, a job, the people they see and a different day every day: Salad Taylor and Julie run Basal, Steve rides out of town on his bike, Shirley shuffles up the river path, Raven and Dex work the Wilma, Leah walks Scout, and the rest. They go into the shops, Basal, the arcade and the Wilma, eat takeout on the benches and watch the surfers. Their stories are in `town-life.md`. Hot Coco, an orange cat, goes round town every day chasing birds she never catches, and the birds of the Clark Fork go about their day: ospreys fishing from their nest, a heron on the bank, ducks, magpies on the roofs and more. Deliver the pizza from the arcade to unlock the rooftop. Existing optional sound stays off until enabled. No new audio was added.
 
 ## main files
 
@@ -24,7 +24,12 @@ The arcade has seven project cabinets, pinball and a Poker Seater table. It is d
 | `room-life.js` | Shared base for rooms drawn on the grid: stations, regulars and the player's moves |
 | `house-room.js` | The house drawn from `proof/house.js` |
 | `arcade-room.js` | The arcade drawn from `proof/` at 2x, its regulars and the player's own station moves |
-| `residents.js` | Resident schedules, drawn with the town people from `proof/townsfolk.js` |
+| `cast.js` | The thirty people in town: who they are, their looks and the clothes they change into |
+| `week-plan.js` | Everyone's week, day by day |
+| `week.js` | Places, activities, walkways and where everyone is at any moment |
+| `week-view.js` | Draws everyone in the pose and clothes for what they're doing |
+| `scout-walks.js` | When Leah walks Scout |
+| `town-life.md` | Everyone's story, the list of activities and the places |
 | `scout.js` | Long squirrel chases, safe tree endings and occasional elk flight |
 | `river-life.js` | Fly casting, surfing, rafting, tubers and the bear |
 | `birds.js` | Hot Coco's rounds and the birds: ospreys, the heron, mallards, magpies, chickadees, robins, swallows, geese and the eagle |
