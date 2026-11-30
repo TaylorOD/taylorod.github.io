@@ -3,19 +3,21 @@ import assert from 'node:assert/strict';
 import { townLayout } from '../town-layout.js';
 import { trailVisitors } from '../trail-visitors.js';
 import { isWalkable, scenes } from '../scenes.js';
+import { lowPathTop } from '../proof/river-shape.js';
 
 test('visitors and their dogs stay on both river paths through full cycles', () => {
   const banks = new Set(), kinds = new Set();
   for (let time = 0; time < 200000; time += 100) {
     for (const visitor of trailVisitors(time, false, townLayout)) {
-      banks.add(visitor.y); kinds.add(visitor.kind);
+      // the north line is straight, the south one follows the lower path round the river's bends
+      banks.add(visitor.y === 656 ? 'north' : Math.round(lowPathTop(visitor.x) + 16) === visitor.y ? 'south' : visitor.y); kinds.add(visitor.kind);
       for (const [x, y] of [[visitor.x, visitor.y], [visitor.dogX, visitor.dogY]]) {
         if (x >= 40 && x <= 1496) assert.ok(isWalkable(scenes.town, x, y), `${x},${y}`);
       }
       assert.ok(Math.hypot(visitor.dogX - visitor.x, visitor.dogY - visitor.y) < 36);
     }
   }
-  assert.deepEqual([...banks].sort(), [656, 800]);
+  assert.deepEqual([...banks].sort(), ['north', 'south']);
   assert.equal(kinds.size, 2);
 });
 
