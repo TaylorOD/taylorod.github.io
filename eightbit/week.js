@@ -258,6 +258,18 @@ function laneAt(r, d, index, bike = false) {
   const fade = Math.max(0, Math.min(1, d / 14, (r.length - d) / 14)), samples = [0, 8, 16, 24, 32].map(k => raw(d - k));
   return samples.reduce((sum, [x, y]) => [sum[0] + x / 5, sum[1] + y / 5], [0, 0]).map(v => Math.round(v * fade));
 }
+// How long someone has been home, and how long until they head out again, when the week has
+// them inside a given door. Rooms use it to show who's in.
+export function homeSpell(id, place, time) {
+  const week = Math.floor(time / weekLength), base = week * weekLength;
+  let line = timeline(id, week), t = time - base, nextWeek = 0;
+  if (t < line[0].start) { t += weekLength; line = timeline(id, week - 1); nextWeek = 1; }
+  let i = line.length - 1; while (i > 0 && line[i].start > t) i--;
+  const s = line[i];
+  if (s.place !== place || t < s.arrive) return null;
+  const next = line[i + 1] ? line[i + 1].start : timeline(id, week + 1 - nextWeek)[0].start + weekLength;
+  return { since: t - s.arrive, until: next - t };
+}
 export const townsfolk = cast.filter(p => !p.river);
 // Who's behind the arcade bar: Sam while he's on, Lou the rest of the time.
 export function barKeeper(time) {
