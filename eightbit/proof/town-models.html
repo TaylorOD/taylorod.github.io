@@ -12,7 +12,9 @@ import { bearWalk, bearFront, bearBack, bearWade, elk, squirrelSit, squirrelRun,
 import { scoutWalking, scoutFront, scoutBack, scoutWatch, scoutPawsUp, scoutSleeping } from './dog.js';
 import { dogWalk } from './townsfolk.js';
 import { dogLooks } from '../trail-visitors.js';
-import { fisher, drawSurfer, drawRaft, drawTuber, castMoment } from '../river-life.js';
+import { fishers, drawFisher, drawRider, drawWaiting, drawPaddler, drawWave, wave, drawRaft, drawTuber, cooler } from '../river-life.js';
+import { surferLook, makeLook } from './townsfolk.js';
+import { riverCenter } from './river-shape.js';
 import { tuberLooks, tubeColors } from './townsfolk.js';
 import { signText } from './font.js';
 
@@ -82,15 +84,22 @@ sheets.push(sheet('animals', [
   ...dogLooks.flatMap((coat, i) => frames(2, k => foot(`dog ${i + 1} ${k}`, 40, 36, (ctx, x, y) => dogWalk(ctx, x, y, 1, k, coat)))),
 ]));
 
+const [gus, dale] = fishers;
+const fisherTile = (label, f, mode, extra = {}) => foot(label, 90, 70, (ctx, x, y) => { ctx.fillStyle = '#106266'; ctx.fillRect(x + 6, y - 40, 40, 20); drawFisher(ctx, f, { x: x - 16, y: y - 4, mode, k: 1, ...extra }, 0); });
 sheets.push(sheet('river', [
-  at('fisher casting', [60, 690, 170, 100], ctx => fisher(ctx, 1500)), at('fisher drifting', [60, 690, 170, 100], ctx => fisher(ctx, 9000)),
-  at('fisher watching the bear', [60, 690, 170, 100], ctx => fisher(ctx, 0, true)),
-  foot('surfer', 60, 50, (ctx, x, y) => drawSurfer(ctx, x, y - 4, 0)), foot('surfer sway', 60, 50, (ctx, x, y) => drawSurfer(ctx, x, y - 4, 600)),
-  foot('surfer waiting on the bank', 60, 56, (ctx, x, y) => drawSurfer(ctx, x - 6, y, 0, true)),
+  fisherTile('gus casting', gus, 'cast'), fisherTile('gus hooked', gus, 'hooked'), fisherTile('gus landing', gus, 'landing'), fisherTile('gus to the cooler', gus, 'cooler'),
+  foot('gus walking in', 60, 60, (ctx, x, y) => drawFisher(ctx, gus, { x, y: y - 4, mode: 'walk', dir: 'right' }, 110)),
+  fisherTile('dale casting', dale, 'cast'), foot('cooler', 24, 24, (ctx, x, y) => cooler(ctx, x, y - 2)), foot('cooler open', 24, 26, (ctx, x, y) => cooler(ctx, x, y - 2, true)),
+  at('brennans wave', [wave.west - 4, Math.round(riverCenter(wave.crest)) - 40, wave.east - wave.west + 12, 80], ctx => { ctx.fillStyle = '#106266'; ctx.fillRect(wave.west - 4, riverCenter(wave.crest) - 40, 200, 80); drawWave(ctx, 0); }),
+  ...['Kai', 'Mia', 'Leo'].map((name, i) => foot(`${name} riding`, 50, 56, (ctx, x, y) => drawRider(ctx, { look: i ? makeLook(name, { skin: ['#c89c76', '#e7bd99', '#bd8d68'][i], hair: ['#38433a', '#2a2430', '#d9a648'][i], shirt: ['#b85e48', '#2f6f8f', '#4a4a52'][i], legs: '#2a2d3a', long: i === 1 }) : surferLook, board: ['#e1ad56', '#7fc0d8', '#e88a98'][i], x, y: y - 6 }, 0))),
+  foot('jess in the kayak', 50, 46, (ctx, x, y) => drawRider(ctx, { kayak: true, look: makeLook('Jess', { skin: '#efc3a0', hair: '#8c4738', shirt: '#e2483d', legs: '#2a2d3a', helmet: '#f2c230' }), x, y: y - 6 }, 0)),
+  foot('paddling in', 44, 22, (ctx, x, y) => drawPaddler(ctx, { look: surferLook, board: '#e1ad56', x, y: y - 6 }, 0)),
+  foot('waiting a turn', 50, 56, (ctx, x, y) => drawWaiting(ctx, { look: surferLook, board: '#e1ad56', x: x - 6, y })),
   ...frames(4, i => foot(`raft ${i}`, 70, 50, (ctx, x, y) => drawRaft(ctx, x, y - 8, i * 420))),
   ...tuberLooks.map((look, i) => foot(`tuber ${look.name}`, 54, 46, (ctx, x, y) => { ctx.fillStyle = '#106266'; ctx.fillRect(x - 27, y - 8, 54, 12); drawTuber(ctx, x, y - 6, look, tubeColors[i % tubeColors.length], 0); })),
   ...tubeColors.map((color, i) => foot(`tube ${i + 1} kick`, 54, 46, (ctx, x, y) => { ctx.fillStyle = '#106266'; ctx.fillRect(x - 27, y - 8, 54, 12); drawTuber(ctx, x, y - 6, tuberLooks[(i + 3) % tuberLooks.length], color, 500); })),
 ]));
+
 
 window.ready = true;
 window.saveSheets = () => Promise.all(sheets.map((c, i) => fetch(`/__save?name=arcade-models-${['buildings', 'trees', 'things', 'animals', 'river'][i]}.png&scratch=1`, { method: 'POST', body: c.toDataURL() }).then(r => r.text())));

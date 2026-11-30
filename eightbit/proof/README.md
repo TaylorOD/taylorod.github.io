@@ -68,13 +68,31 @@ Anything someone can stand behind is a prop. Props are sorted every frame with t
 
 The squirrel on a trunk sorts just in front of its tree. The elk sort by their own feet and graze in a clearing with no pine in front of them. Two hill pines stand a little further up the slope than painted to make that clearing.
 
+### the river
+
+`river-shape.js` is the Clark Fork's shape: a smooth curve that comes in a little high on the west, bends down past the fisherman, eases back toward the middle, runs level under the bridge, and bends once more at the east end. The banks, the stones at the water's edge, the lower path, the edge of the park, the walkable lower path, the joggers' line, the raft, the tubers and the bear all read it.
+
+`clock.js` is the town's week. A day is the six minute light cycle, mapped so sunset is 8 pm, dawn is 6 and daytime runs 7 to 7. The game starts Monday at sunset and the week is 42 minutes long.
+
+### Brennan's Wave
+
+The wave is east of the bridge now. Smooth water rises to a curling white lip with a shadow under it, foam piles up just below, and whitewater trails off downstream to the west. The far end stands up out of the calm water so it reads as a hump. It covers the near two thirds of the river and the far third runs calm.
+
+On a session a few surfers take turns. Kai rides most days, Mia and Leo some. One rides on the face facing upstream, the others wait in a line on the near bank with their boards, and when a ride ends the rider paddles in to the back of the line and the next one paddles out. Jess plays in her kayak some mornings and one Sunday afternoon. Nobody's on it late at night. `waveSessions` in `river-life.js` lists every session of the week.
+
+Tubers float over the lip when nobody is riding, and go round the calm far side when someone is. The raft passes in front of anyone on the wave.
+
+### the fly fishers
+
+Gus is retired and fishes nearly every day, most of the day, at his spot west of the bridge with a blue cooler beside him. He walks in along the lower path in the morning and back out in the evening, a little later or earlier depending on the day. Every half minute or so he gets a strike: the rod bends and the line goes taut, he lifts the trout out, then kneels to lay it in the cooler. Dale comes Tuesday, Thursday and Saturday afternoons and Sunday morning, fishes at the bend, and lets his go.
+
 ### tubers
 
 Now and then a group of one to five floats down the river in inner tubes, and some trips nobody comes. Each tuber sits down in the hole of the tube with their arms out along the rim and their feet over the front, built from the same blocks as everyone else. `tuberLooks` in `townsfolk.js` holds the eight of them, in swim tops and tees, some with hats or shades, and `tubeColors` the six tubes.
 
-They keep to the lane near the far bank, a tube and their arms apart from each other. The raft keeps the lane near the near bank. The wave is in the middle, so while a group floats through, the surfer climbs out onto the near bank and stands there holding the board, then goes back out. The trips are timed so they never pass the fisherman's stretch while the bear is in the water. Everything on the river is drawn back to front by how far out it is.
+They float a tube and their arms apart from each other, clear of the raft's lane by the near bank. The trips are timed so they never pass the fisherman's stretch while the bear is in the water. Everything on the river is drawn back to front by how far out it is.
 
-`tests/river-life.test.mjs` checks the group sizes, that tubers never touch each other, the raft, the surfer or the bear over twenty minutes of river, that they stay in their lane, and that a tuber is drawn on the grid in flat colors.
+`tests/river-life.test.mjs` checks over a whole week: the group sizes, that tubers never touch each other, the raft or the bear, that anyone on the wave is always nearer than a tuber passing it, that tubers both go over and round the wave, that the raft passes in front of riders, the turns and the line on the bank, Jess and nobody at night, and that Gus fishes every day and lands fish while Dale sometimes fishes too.
 
 ### the checks
 
@@ -99,7 +117,7 @@ They keep to the lane near the far bank, a tube and their arms apart from each o
 | `docs/screenshots/town-models-trees.png` | Every tree that isn't in the far forest rows, labeled with its id, whether it's a prop and whether the squirrel can climb it, then the far, middle and near pines at three sizes |
 | `docs/screenshots/town-models-things.png` | The lamps on the river walk and in the park, the street lamps at every size up the street, the benches, the bin, the planter, the flower pot, the umbrella and the carousel with its horses |
 | `docs/screenshots/town-models-animals.png` | The bear walking, coming toward and going away in four frames, and standing, rearing, pouncing and with its fish in the water. The bull and the cow grazing, alert, running and walking. The squirrel eating, alert, running, climbing up and down and perched. Scout walking, toward and away, watching, paws up and asleep. All six dogs on the leash |
-| `docs/screenshots/town-models-river.png` | The fisherman casting, drifting and holding still for the bear, the surfer on the wave and waiting on the bank, the raft with its two paddlers, all eight tubers and all six tube colors |
+| `docs/screenshots/town-models-river.png` | Gus casting, hooked, landing a trout and putting it in his cooler, walking in, Dale casting, the cooler shut and open, Brennan's Wave, Kai, Mia and Leo riding, Jess in her kayak, paddling in, waiting a turn, the raft, all eight tubers and all six tube colors |
 | `docs/screenshots/townsfolk.png` | Every person in town in every pose, from `townsfolk.html` |
 
 `town.html` shows the painting next to the grid town, cropped and zoomed to any area, for checking them side by side.

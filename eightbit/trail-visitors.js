@@ -1,5 +1,6 @@
 import { drawResident } from './residents.js';
 import { visitorLook, dogWalk, drawTownsperson } from './proof/townsfolk.js';
+import { lowPathTop } from './proof/river-shape.js';
 import { box as px } from './proof/people.js';
 
 export const dogLooks = [
@@ -42,10 +43,11 @@ export function trailVisitors(time, reduced = false, layout = null) {
     const x = visitor.direction === 1 ? -70 + distance : width + 70 - distance;
     const sniff = activity === 'sniff' ? Math.sin(pauseProgress * Math.PI) : 0;
     const lead = 24 + Math.sin(moving * 1.4) * 5;
-    const y = layout ? (visitor.y === 576 ? layout.north : layout.south) : visitor.y;
+    // the south line follows the lower path along the river's bends
+    const y = layout ? (visitor.y === 576 ? layout.north : Math.round(lowPathTop(x) + 16)) : visitor.y;
     const trip = Math.floor(((reduced ? 0 : time / 1000) + visitor.offset) / period);
     const look = dogLooks[(trip + index) % dogLooks.length];
-    return [{ ...visitor, ...look, y, id: index, x, activity, sniff, dogX: x + visitor.direction * lead, dogY: y + 3 + sniff * (layout ? 4 : 10) }];
+    return [{ ...visitor, ...look, y, id: index, x, activity, sniff, dogX: x + visitor.direction * lead, dogY: (layout && visitor.y !== 576 ? Math.round(lowPathTop(x + visitor.direction * lead) + 16) : y) + 3 + sniff * (layout ? 4 : 10) }];
   });
 }
 

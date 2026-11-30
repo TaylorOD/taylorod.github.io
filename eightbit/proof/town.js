@@ -1,6 +1,7 @@
 import { box } from './people.js';
 import { fill } from './room.js';
 import { signText } from './font.js';
+import { riverTop, riverBottom, riverCenter, lowPathTop, lowPathBottom } from './river-shape.js';
 
 // Main street on the grid. One native pixel is one world pixel, the same pixel the people,
 // Scout and the wildlife already use outside, so everything in town has the same detail.
@@ -645,7 +646,8 @@ export function umbrella(ctx) {
 }
 
 // ---------- the river walk ----------
-export const riverWalk = { sidewalk: [556, 600], strip: [600, 641], path: [641, 672], bank: [672, 704], river: [704, 772], lowBank: [772, 784], lowPath: [784, 814] };
+// the straight bands north of the water. The river, its far bank and the lower path curve, see river-shape.js
+export const riverWalk = { sidewalk: [556, 600], strip: [600, 641], path: [641, 672], bank: [672, 704] };
 export const bridge = { x0: 818, x1: 978, top: 645, bottom: 806 };
 
 function speckle(ctx, x0, y0, x1, y1, tones, n, seed) {
@@ -664,25 +666,30 @@ function ground(ctx) {
   // grass strip, the path, the bank down to the water
   box(ctx, 0, rw.strip[0], w, rw.strip[1] - rw.strip[0], t.grass[1]); speckle(ctx, 0, 601, w, 640, t.grass, 900, 3);
   box(ctx, 0, rw.path[0], w, rw.path[1] - rw.path[0], t.path[1]); box(ctx, 0, rw.path[0], w, 1, t.path[2]); box(ctx, 0, rw.path[1] - 1, w, 1, t.path[2]); speckle(ctx, 0, 643, w, 670, t.path, 500, 4);
-  box(ctx, 0, rw.bank[0], w, rw.bank[1] - rw.bank[0], t.grass[1]); speckle(ctx, 0, 673, w, 700, t.grass, 700, 5);
-  // the river
-  box(ctx, 0, rw.river[0], w, rw.river[1] - rw.river[0], t.river[1]);
-  box(ctx, 0, rw.river[0], w, 3, t.river[2]);
+  // the bank down to the water, the river itself, the far bank and the lower path all follow the
+  // river's curve, one column at a time
+  for (let x = 0; x < w; x++) {
+    const top = riverTop(x), bottom = riverBottom(x), low = lowPathTop(x);
+    box(ctx, x, rw.bank[0], 1, top - rw.bank[0], t.grass[1]);
+    box(ctx, x, top, 1, bottom - top, t.river[1]); box(ctx, x, top, 1, 3, t.river[2]);
+    box(ctx, x, bottom, 1, low - bottom, t.grass[1]); box(ctx, x, bottom, 1, 1, t.grass[2]);
+    if (x < 1500) { box(ctx, x, low, 1, 30, t.path[1]); box(ctx, x, low, 1, 1, t.path[2]); box(ctx, x, low + 29, 1, 1, t.path[2]); }
+  }
+  speckle(ctx, 0, 673, w, 684, t.grass, 400, 5);
   const rng = rand(9);
-  for (let i = 0; i < 150; i++) box(ctx, Math.round(rng() * w), 708 + Math.round(rng() * 60), 6 + Math.round(rng() * 16), 1, rng() < .5 ? t.ripple[1] : t.ripple[2]);
+  for (let i = 0; i < 150; i++) { const x = Math.round(rng() * w), y = riverTop(x) + 5 + Math.round(rng() * 58); box(ctx, x, y, 6 + Math.round(rng() * 16), 1, rng() < .5 ? t.ripple[1] : t.ripple[2]); }
   // stones along the near edge of the water
   const rr = rand(12);
-  for (let x = 14; x < w; x += 46 + Math.round(rr() * 90)) if (x < bridge.x0 - 18 || x > bridge.x1 + 18) { rock(ctx, x, 707, 20 + Math.round(rr() * 18), 10 + Math.round(rr() * 6)); if (rr() < .5) rock(ctx, x + 18, 707, 14 + Math.round(rr() * 8), 8); }
-  // the far bank and the lower path
-  box(ctx, 0, rw.lowBank[0], w, rw.lowBank[1] - rw.lowBank[0], t.grass[1]); box(ctx, 0, rw.lowBank[0], w, 1, t.grass[2]);
-  box(ctx, 0, rw.lowPath[0], 1500, rw.lowPath[1] - rw.lowPath[0], t.path[1]); box(ctx, 0, rw.lowPath[0], 1500, 1, t.path[2]); box(ctx, 0, rw.lowPath[1] - 1, 1500, 1, t.path[2]);
-  speckle(ctx, 0, 786, 1500, 812, t.path, 400, 6);
+  for (let x = 14; x < w; x += 46 + Math.round(rr() * 90)) if (x < bridge.x0 - 18 || x > bridge.x1 + 18) { rock(ctx, x, riverTop(x) + 3, 20 + Math.round(rr() * 18), 10 + Math.round(rr() * 6)); if (rr() < .5) rock(ctx, x + 18, riverTop(x + 18) + 3, 14 + Math.round(rr() * 8), 8); }
+  for (let x = 0; x < 1500; x += 3) { const low = lowPathTop(x); if (rr() < .5) box(ctx, x, low + 2 + Math.round(rr() * 26), 1 + Math.round(rr()), 1, rr() < .5 ? t.path[0] : t.path[2]); }
   // flowers and tufts on the strips
   for (const [x, y, kind] of [[110, 628, 'f'], [214, 622, 'y'], [330, 628, 'f'], [400, 632, 'y'], [470, 626, 'y'], [612, 628, 'y'], [700, 630, 'y'], [760, 628, 'y'], [1110, 630, 'y'], [1165, 626, 'f'], [1310, 630, 'y'], [1366, 626, 'f'], [1500, 630, 'y'], [920, 628, 'y'],
     [24, 690, 'f'], [80, 694, 'y'], [190, 690, 'y'], [268, 692, 'f'], [420, 694, 'y'], [520, 690, 'f'], [640, 692, 'y'], [760, 690, 'y'], [1040, 692, 'f'], [1130, 694, 'y'], [1250, 690, 'f'], [1420, 692, 'y'], [1520, 690, 'f']]) {
-    if (kind === 'f') flowers(ctx, x, y, t.flower[0], x); else tuft(ctx, x, y, t.flower[2], x);
+    // on the bank, above the stones at the water's edge wherever the river bends
+    const yy = y > 680 ? Math.min(y, riverTop(x) - 2) : y;
+    if (kind === 'f') flowers(ctx, x, yy, t.flower[0], x); else tuft(ctx, x, yy, t.flower[2], x);
   }
-  for (let x = 8; x < w; x += 26 + (x % 23)) tuft(ctx, x, 784, t.flower[2], x + 3);
+  for (let x = 8; x < w; x += 26 + (x % 23)) tuft(ctx, x, lowPathTop(x), t.flower[2], x + 3);
   // stone pavers at the top of the bridge stairs
   box(ctx, 852, 596, 94, 45, t.rock[1]);
   for (let y = 596; y < 641; y += 11) box(ctx, 852, y, 94, 1, t.rock[2]);
@@ -710,7 +717,8 @@ export const parkPaths = {
   plaza: [[80, 913], [126, 887], [437, 880], [620, 886], [632, 935], [564, 991], [80, 991]],
 };
 function park(ctx) {
-  box(ctx, 0, 814, town.width, 210, t.park[1]); speckle(ctx, 0, 815, town.width, 1022, t.park, 2600, 21);
+  for (let x = 0; x < town.width; x++) { const top = x < 1500 ? lowPathBottom(x) : riverBottom(x) + 1; box(ctx, x, top, 1, 1024 - top, t.park[1]); }
+  speckle(ctx, 0, 826, town.width, 1022, t.park, 2600, 21);
   const rng = rand(23);
   for (let i = 0; i < 160; i++) box(ctx, Math.round(rng() * town.width), 820 + Math.round(rng() * 200), 1, 1, t.flower[2]);
   // the paved plaza round the carousel, rounded at the left, and the path that winds down to it
