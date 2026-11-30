@@ -56,6 +56,8 @@ The desk has a chair Taylor sits in from behind with hands on the keyboard. The 
 
 `critters.js` draws the squirrel and the elk on the same grid. The squirrel eats on the ground until Scout bursts out, runs just ahead of her, climbs the trunk, scolds from up there while she has her paws on the tree, comes down head first once she heads home, has a snack at the foot of the tree and darts back up into the branches. The elk graze and look up now and then. On some of Scout's trips they throw their heads up, gallop off until they're behind the arcade building, and later walk back. There's a bull with antlers and a cow.
 
+Every couple of minutes a black bear comes along the far bank of the river from the woods to the west, wades in near where the fisherman's fly lands, rears up and pounces at the water until it catches a fish, then wades out and goes back. The fisherman stops casting and holds still while it's there.
+
 ## known limits
 
 The stairs rise past where the ceiling would really be at the front of the room. The painting does the same and the proof keeps it so the room still reads the same.
