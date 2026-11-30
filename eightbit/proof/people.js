@@ -25,6 +25,17 @@ export const looks = {
     shirt: '#2f5a46', shirtLight: '#43785b', shirtHem: '#f3dfb0', shirtMid: '#3b6a52', shirtDark: '#1f3f33', sleeve: '#356450', sleeveSide: '#43785b',
     hood: '#43785b', hoodDark: '#1f3f33', shorts: '#3a2f2a', legs: '#3a2f2a', shoes: '#1f2632', bison: false, hair: '#8c4738', hairLight: '#a65a48', apron: '#f3dfb0',
   },
+  // Arcade regulars, built from the same blocks with their own colors.
+  jo: {
+    name: 'Jo', skin: '#efc3a0', skinLight: '#f8d6b8', beard: null, eye: '#2a2430',
+    shirt: '#8a5fb0', shirtLight: '#a881c9', shirtHem: '#d9c8ea', shirtMid: '#9a70bd', shirtDark: '#6b4790', sleeve: '#9468b8', sleeveSide: '#a37ac3',
+    hood: '#a881c9', hoodDark: '#6b4790', shorts: '#4a6a8f', legs: '#4a6a8f', shoes: '#f2f0e6', bison: false, hair: '#d9a648', hairLight: '#ecc46c',
+  },
+  ash: {
+    name: 'Ash', skin: '#b78260', skinLight: '#c99573', beard: '#3a2a22', eye: '#1f2228',
+    shirt: '#c8453d', shirtLight: '#de6a5c', shirtHem: '#f0b0a8', shirtMid: '#d45a4e', shirtDark: '#98322c', sleeve: '#d0544a', sleeveSide: '#d96558',
+    hood: '#de6a5c', hoodDark: '#98322c', shorts: '#2a2d3a', legs: '#2a2d3a', shoes: '#e3ac4f', bison: false, hair: '#1f1a1c', hairLight: '#33292c',
+  },
 };
 
 // Body landmarks in native pixels, measured up from the feet. Shared by every pose and by every prop.
@@ -97,24 +108,37 @@ function hoodie(ctx, look, direction, side) {
 function hood(ctx, look) { b(ctx, -9, -29, 19, 6, look.hood); b(ctx, -6, -24, 13, 3, look.hoodDark); }
 function apronTies(ctx, look) { if (look.apron) { b(ctx, -10, -19, 21, 2, look.apron); b(ctx, 0, -18, 2, 4, look.apron); } }
 
-// ac1533b standing and walking frames.
-export function standing(ctx, look, direction = 'down', frame = 0) {
+// The pizza box from ac1533b, with its P drawn on the pixel grid instead of a font.
+const pizzaP = '110101110100100';
+function pizzaBox(ctx, x, y) {
+  b(ctx, x, y, 22, 10, '#80664a'); b(ctx, x + 2, y + 2, 18, 6, '#e2bd85');
+}
+function pizzaFront(ctx, px) {
+  pizzaBox(ctx, px, -24);
+  for (let i = 0; i < 15; i++) if (pizzaP[i] === '1') b(ctx, px + 10 + (i % 3), -21 + Math.floor(i / 3), 1, 1, '#9b5f4b');
+  b(ctx, px + 6, -15, 10, 3, '#d2a282');
+}
+
+// ac1533b standing and walking frames. Carrying holds the pizza box like the original.
+export function standing(ctx, look, direction = 'down', frame = 0, carry = false) {
   const step = [0, 2, 0, -2][frame % 4];
   const side = direction === 'left' || direction === 'right';
   const facing = direction === 'left' ? -1 : 1;
   b(ctx, -7, -14, 6, 13 - step, legColor(look)); b(ctx, 2, -14, 6, 11 + step, legColor(look));
   b(ctx, -8, -16, 8, 8, look.shorts); b(ctx, 1, -16, 8, 8, look.shorts);
   b(ctx, -9, -3 - step, 9, 4, look.shoes); b(ctx, 2, -3 + step, 9, 4, look.shoes);
+  if (carry && direction === 'up') pizzaBox(ctx, 7, -30);
   hoodie(ctx, look, direction, side);
   if (!side) {
-    b(ctx, -14, -27 + step, 5, 15, look.sleeve); b(ctx, 11, -27 - step, 5, 15, look.sleeve);
-    hb(ctx, -14, -13 + step, 5, 4, look); hb(ctx, 11, -13 - step, 5, 4, look);
+    b(ctx, -14, -27 + step, 5, 15, look.sleeve); b(ctx, 11, carry ? -22 : -27 - step, 5, carry ? 8 : 15, look.sleeve);
+    hb(ctx, -14, -13 + step, 5, 4, look); hb(ctx, 11, carry ? -15 : -13 - step, 5, 4, look);
   } else {
     const arm = facing < 0 ? -9 : 6;
-    b(ctx, arm, -27 + step, 5, 15, look.sleeveSide); hb(ctx, arm, -13 + step, 5, 4, look);
+    b(ctx, arm, carry ? -23 : -27 + step, 5, carry ? 9 : 15, look.sleeveSide); hb(ctx, arm, carry ? -15 : -13 + step, 5, 4, look);
   }
   head(ctx, look, direction, side, facing);
   if (direction === 'up') { hood(ctx, look); apronTies(ctx, look); }
+  if (carry && direction !== 'up') pizzaFront(ctx, direction === 'left' ? -29 : direction === 'down' ? -10 : 7);
 }
 
 // Seated with the back to the camera. Only the hips and back show above the stool seat.
@@ -235,7 +259,7 @@ export function drawPose(ctx, look, pose, x, y, part = null) {
   only = part;
   ctx.save(); ctx.translate(Math.round(x), Math.round(y));
   const { kind, direction = 'down', frame = 0 } = pose;
-  if (kind === 'stand' || kind === 'walk') standing(ctx, look, direction, kind === 'walk' ? frame : 0);
+  if (kind === 'stand' || kind === 'walk') standing(ctx, look, direction, kind === 'walk' ? frame : 0, pose.carry);
   else if (kind === 'seatBack') seatedBack(ctx, look, frame);
   else if (kind === 'lower') lowering(ctx, look, direction);
   else if (kind === 'seatSide') seatedSide(ctx, look, direction, frame, pose.seat, pose.surface);
