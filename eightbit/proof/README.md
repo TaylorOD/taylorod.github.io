@@ -56,17 +56,23 @@ Leah is home whenever her week has her in through the cabin door. `leah-home.js`
 
 ## the town
 
-`town.js` is main street on the grid, one native pixel to one world pixel, the same pixel the people, Scout and the wildlife already use outside. It traces the approved town painting piece for piece and keeps every place where it was: the far range, Mount Sentinel with the M and its switchback trail, the L across the valley, the forest band, the Wilma with its blade sign and marquee, the street up to Main Hall in perspective with its lamps and trees, Runner's Edge, Basal, Shakespeare Books and SBG Missoula, the arcade with its roof deck, the A frame on the hill with the gravel path, the sidewalk, the river walk with its benches, bins and lamps, the river, the wooden stairs across it, and the park with the carousel, the plaza and its trees.
+`town.js` is main street on the grid, one native pixel to one world pixel, the same pixel the people, Scout and the wildlife already use outside. It traces the approved town painting piece for piece and keeps every place where it was: the far range, Mount Sentinel with the M and its switchback trail, the L across the valley, the forest band, the Wilma with its blade sign and marquee, University Avenue up to Main Hall with its houses, lamps and trees, Runner's Edge, Basal, Shakespeare Books and SBG Missoula, the arcade with its roof deck, the A frame on the hill with the gravel path, the sidewalk, the river walk with its benches, bins and lamps, the river, the wooden stairs across it, and the park with the carousel, the plaza and its trees.
 
 Everything is flat color on whole pixels, three tones per material picked from the painting. Shop signs use a 5 by 7 letter on the same grid, and the big signs use it at double size. The town is drawn once and kept, so only the sky, the people and the animals redraw.
 
+### university avenue
+
+The street up to Main Hall is University Avenue, drawn in one perspective with its vanishing point just above Main Hall's door. `avenue` in `town.js` holds it, and `avenueScale(y)` is how big anything is at that y, full size at the bottom of the avenue. The lots are all the same real length, so they get closer together toward the top, the way they would.
+
+The middle is paved with no center line, since it's the walk up to campus and not a road. The two sides are mirror images. A lamp stands on each curb at every lot line, in pairs, and a street tree stands in each sidewalk between them, never in the road. Five houses line each side, one to a lot, set back the same distance behind the sidewalk with a front walk out to it and a low hedge along the sidewalk, open at each walk. They face the street like every building in town, each a little smaller and higher than the one before, so the avenue climbs to Main Hall. Big trees stand in the back yards past the houses. At the bottom the avenue is framed by Runner's Edge on the right and a brick building as tall as it on the left, which runs in under the Wilma's blade sign so the sign hangs in front of it, with a shop on the corner. Each corner building runs back along the sidewalk to the first house as a lower wing, two floors with a flat roof, its side facing the avenue and its roof seen from above like the rest of the avenue. So there's no lawn between the corners and the houses, the sidewalk runs right up to the walls, and the two sides match.
+
 ### what stands where
 
-Everything in town that stands up is a record with the box it covers and the y of its foot: every tree in `townTrees`, every building in `townBuildings` and every lamp, bench, bin, planter and umbrella in `townThings`. The flat ground is drawn first, far to near. Then everything that stands up is drawn back to front by its foot, so a tree behind a building is covered by it and a tree in front of one covers it.
+Everything in town that stands up is a record with the box it covers and the y of its foot: every tree in `townTrees`, every building in `townBuildings` and every lamp, bench, bin and planter in `townThings`. The flat ground is drawn first, far to near. Then everything that stands up is drawn back to front by its foot, so a tree behind a building is covered by it and a tree in front of one covers it.
 
 Buildings record their windows, doors, signs, awnings, lamps, planters and furniture as they draw, with the building that owns them.
 
-Anything someone can stand behind is a prop. Props are sorted every frame with the people, Scout, the squirrel and the elk instead of being painted once. That's the trees on the river walk, in the park, up the street and on the hill, and every lamp, bench, bin and planter. A tree fades while someone is behind it, so nobody is lost from view. The shops, the arcade, the cabin and the little shop up the street are drawn again over anything standing behind them, so an elk or a pine behind the arcade is covered by it.
+Anything someone can stand behind is a prop. Props are sorted every frame with the people, Scout, the squirrel and the elk instead of being painted once. That's the trees on the river walk, in the park, along the avenue and on the hill, and every lamp, bench, bin and planter. A tree fades while someone is behind it, so nobody is lost from view. The shops, the arcade and the cabin are drawn again over anything standing behind them, so an elk or a pine behind the arcade is covered by it.
 
 The squirrel on a trunk sorts just in front of its tree. The elk sort by their own feet and graze in a clearing with no pine in front of them. Two hill pines stand a little further up the slope than painted to make that clearing.
 
@@ -126,7 +132,7 @@ Thirty people live in town and every one of them has a set week, a little differ
 
 A day is a few outings. An outing sets off at an hour and is a chain of stops: walk to a place, stay a while, walk to the next. The clock's daytime goes by fast, about 7.5 real seconds an hour, and the evening slowly, 36 seconds an hour, so most of the walking and visiting is in the evening. Doors take people inside: the Wilma, Basal, the shops, the arcade, the cabin and the university. The ends of the paths take them out of town.
 
-People keep to the walkways: the sidewalk, the river path, the lower path, the bridge, the campus street, the cabin trail and the park path, each a line through the middle of the walkway. Each walkway has two lanes, one each way, and everyone has their own place within a lane. On the river path and the lower path both lanes are toward the front, clear of the benches and the surfers waiting their turn. Bikes keep to the front edge. Two people walking the same way close together step a little aside to pass or walk alongside. Places hang off the walkways: the shop windows, out front of Basal and the Wilma, the benches, the grass bank above the river, the bridge rail, the far bank by the wave, the plaza and the cabin door.
+People keep to the walkways: the sidewalk, the river path, the lower path, the bridge, University Avenue, the cabin trail and the park path, each a line through the middle of the walkway. Each walkway has two lanes, one each way, and everyone has their own place within a lane. On the river path and the lower path both lanes are toward the front, clear of the benches and the surfers waiting their turn. Bikes keep to the front edge. Two people walking the same way close together step a little aside to pass or walk alongside. Places hang off the walkways: the shop windows, out front of Basal and the Wilma, the benches, the grass bank above the river, the bridge rail, the far bank by the wave, the plaza and the cabin door.
 
 Walt never leaves his bench. Leah's walks with Scout follow Scout's own cycles, so on those evenings Scout is out with Leah on the leash instead of after the squirrel. Sam is behind the arcade bar while he's on and Lou the rest of the time. The raft only runs from nine to seven.
 
@@ -148,7 +154,7 @@ Sources for where people fly: [Sport Flying in the Big Sky, Distinctly Montana](
 
 * every window, door, sign and awning stays inside its own building
 * nothing on a facade overlaps anything else, and no furniture stands in a doorway
-* no tree, building or thing painted once can stand in front of any spot a person can walk, at their size up the street, or anywhere Scout, the squirrel, the elk or the bear goes
+* no tree, building or thing painted once can stand in front of any spot a person can walk, at their size up the avenue, or anywhere Scout, the squirrel, the elk or the bear goes
 * no prop is ever drawn over something standing in front of it, or over the bear and the river folk
 * no tree grows out of a building
 * the elk graze with no pine in front of them
@@ -161,9 +167,9 @@ Sources for where people fly: [Sport Flying in the Big Sky, Distinctly Montana](
 
 | Sheet | What's on it |
 | --- | --- |
-| `docs/screenshots/town-models-buildings.png` | Main Hall, the four houses and the little shop up the street, the side of the building on the right, Runner's Edge, Basal, Shakespeare Books, SBG Missoula, the arcade, the Wilma and the cabin |
+| `docs/screenshots/town-models-buildings.png` | Main Hall, the ten houses along University Avenue, the corner building by the Wilma with its wing, the side and wing of Runner's Edge along the avenue, Runner's Edge, Basal, Shakespeare Books, SBG Missoula, the arcade, the Wilma and the cabin |
 | `docs/screenshots/town-models-trees.png` | Every tree that isn't in the far forest rows, labeled with its id, whether it's a prop and whether the squirrel can climb it, then the far, middle and near pines at three sizes |
-| `docs/screenshots/town-models-things.png` | The lamps on the river walk and in the park, the street lamps at every size up the street, the benches, the bin, the planter, the flower pot, the umbrella and the carousel with its horses |
+| `docs/screenshots/town-models-things.png` | The lamps on the river walk and in the park, the street lamps at every size up the avenue, the benches, the bin, the planter, the flower pot and the carousel with its horses |
 | `docs/screenshots/town-models-animals.png` | The bear walking, coming toward and going away in four frames, and standing, rearing, pouncing and with its fish in the water. The bull and the cow grazing, alert, running and walking. The squirrel eating, alert, running, climbing up and down and perched. Scout walking, toward and away, watching, paws up and asleep. All six dogs on the leash |
 | `docs/screenshots/town-models-river.png` | Gus casting, hooked, landing a trout and putting it in his cooler, walking in, Dale casting, the cooler shut and open, Brennan's Wave, Kai, Mia and Leo riding, Jess in her kayak, paddling in, waiting a turn, the raft, all eight tubers and all six tube colors |
 | `docs/screenshots/town-models-birds.png` | Hot Coco walking, sitting, washing, watching, stalking, pouncing and asleep, then every bird in every pose and wing beat: the robin, magpie, chickadee, osprey with its fish, heron, goose, mallards, eagle and swallow, and the ospreys' nest pole |
@@ -174,7 +180,7 @@ Sources for where people fly: [Sport Flying in the Big Sky, Distinctly Montana](
 
 `townsfolk.js` builds everyone who lives in town from the same blocks as Taylor: the neighbors, the students, the joggers and dog walkers, the cyclists, the fisherman, the surfer and the rafters. Each look starts from a skin, hair, shirt, legs and shoes. New features are added to the blocks instead of changing the body: long hair, a sun hat, a bike helmet, a cane, shorter legs for kids, glasses, and a bigger or slimmer build. New poses are sitting on a bench, riding a bike, surfing and paddling a raft, jogging, Shirley's shuffle, and a side view holding a rod or a leash. People can hold a coffee, a Basal bag, a book, a sandwich or a broom, and eat on a bench with the takeout box on their lap. Dogs on the leash and the bikes are drawn on the grid too. `townsfolk.html` is the model sheet with every person in every pose.
 
-Walking up the street toward campus people get smaller with distance. They are drawn at full size off screen and copied down with nearest neighbor, so every pixel stays a hard square of color. Nobody outside has a shadow bar anymore, and the companion pet's pixels land one to one on the town grid.
+Walking up University Avenue toward campus people get smaller with distance, by the same `avenueScale` as the lamps and houses beside them. They are drawn at full size off screen and copied down with nearest neighbor, so every pixel stays a hard square of color. Nobody outside has a shadow bar anymore, and the companion pet's pixels land one to one on the town grid.
 
 ## wildlife
 
