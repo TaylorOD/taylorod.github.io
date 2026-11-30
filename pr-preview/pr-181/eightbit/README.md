@@ -35,7 +35,7 @@ The arcade has seven project cabinets, pinball and a Poker Seater table. It is d
 | `scout.js` | Long squirrel chases, safe tree endings and occasional elk flight |
 | `river-life.js` | Fly casting, surfing, rafting, tubers and the bear |
 | `paragliders.js` | Paragliders off the L hill at sunset, Wednesday and Saturday |
-| `bigfoot.js` | Bigfoot crossing the hill through the pines once a day |
+| `bigfoot.js` | Bigfoot crossing the hill through the pines once a day, drawn by `proof/bigfoot-art.js` |
 | `birds.js` | Hot Coco's rounds and the birds: ospreys, the heron, mallards, magpies, chickadees, robins, swallows, geese and the eagle |
 | `daylight.js` | Six minute outdoor clock |
 | `companions.js` | Real lilgotchi sprites and recorded footstep following |

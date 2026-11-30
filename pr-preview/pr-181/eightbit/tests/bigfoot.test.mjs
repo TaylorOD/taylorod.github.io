@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { bigfootMoment, bigfootStart, bigfootLength, bigfootPath } from '../bigfoot.js';
-import { bigfoot } from '../proof/critters.js';
+import { bigfoot, bigfootPixels } from '../proof/bigfoot-art.js';
 import { townTrees } from '../proof/town.js';
 import { clock, weekLength } from '../clock.js';
 import { dayLength } from '../daylight.js';
@@ -40,7 +40,10 @@ test('the pines hide him coming and going, so he never pops in or out in the ope
     }
     for (let t = start; t < start + bigfootLength; t += 50) {
       const m = bigfootMoment(t);
-      if (m.alpha < 1) for (let x = Math.round(m.x) - 10; x <= Math.round(m.x) + 12; x++) assert.ok(covered(x), `${x} shows at ${m.alpha}`);
+      if (m.alpha < 1) for (const [vx, vy, w] of bigfootPixels(m.frame, m.look)) for (let i = 0; i < w; i++) {
+        const x = Math.round(m.x) + (m.f > 0 ? vx + i : -vx - i);
+        assert.ok(covered(x), `${x} shows at ${m.alpha}`);
+      }
     }
   }
 });
