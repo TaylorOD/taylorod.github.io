@@ -249,7 +249,7 @@ export function poseOf(actor) {
     case 'toWait': case 'toStation': case 'toExit': case 'stepIn': case 'stepOut': case 'climbing':
       return { kind: 'walk', direction: actor.direction, frame: walkFrame };
     case 'lowering': case 'rising':
-      return { kind: 'lower', direction: ['seatSide', 'kneel'].includes(s.pose) ? s.facing : 'up' };
+      return { kind: 'lower', direction: ['seatSide', 'kneel', 'stepDown'].includes(s.pose) ? s.facing : 'up' };
     case 'using': {
       const frame = Math.floor(actor.useTime * 1000 / (frameMs[s.pose] || 300)) % 4;
       return { kind: s.pose, direction: s.facing, frame, seat: s.seat, surface: s.surface };
