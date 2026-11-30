@@ -53,7 +53,7 @@ export function drawBear(ctx, b, time) {
 export const fishers = [
   { id: 'gus', look: fisherLook, spot: 83, faces: 1, from: -24, cooler: true,
     hours: [[7, 18.5], [6.5, 19], [7.5, 17.5], [6.5, 18], [7, 19.5], [6, 19], [9, 15]] },
-  { id: 'dale', look: makeLook('Dale', { skin: '#d9a582', hair: '#7a6a5a', shirt: '#5f7a5a', legs: '#4a4a3a', shoes: '#4a3a2e', hat: '#5f6f4a', hatBand: '#3f4a32', beard: '#7a6a5a' }), spot: 470, faces: 1, from: -24,
+  { id: 'dale', look: makeLook('Dale', { skin: '#d9a582', hair: '#7a6a5a', shirt: '#5f7a5a', legs: '#4a4a3a', shoes: '#4a3a2e', hat: '#5f6f4a', hatBand: '#3f4a32', beard: '#7a6a5a' }), spot: 540, faces: 1, from: -24,
     hours: [null, [15, 19.5], null, [15, 19.5], null, [14, 19.5], [7, 11]] },
 ];
 export const castMoment = time => {
@@ -250,8 +250,12 @@ export function drawWaiting(ctx, w) {
 
 // ---------- the raft ----------
 export const raftScale = 1;
+// Bo and Cy guide trips down through town from nine in the morning until seven. A trip that
+// would start outside those hours just doesn't go, so the raft waits upstream out of sight.
+export const raftTrip = 1750 * 36;
 export function raftPosition(time) {
-  const x = 1630 - (time / 36 % 1750);
+  const start = Math.floor(time / raftTrip) * raftTrip, hour = clock(start).hour;
+  const x = hour >= 9 && hour < 19 ? 1630 - (time / 36 % 1750) : 1700;
   return { x, y: riverCenter(x) + 27 + Math.sin(time / 2700) };
 }
 export function drawRaft(ctx, rx, ry, t) {
