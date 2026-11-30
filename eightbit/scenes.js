@@ -1,9 +1,14 @@
 import { townPaths, insidePolygon } from './town-layout.js';
 import { house, houseStations, houseObstacles } from './proof/house.js';
+import { roof, roofStations, roofObstacles } from './proof/roof.js';
 import { room as arcadeRoom, objects as arcadeObjects, stations as arcadeStations, obstacles as arcadeObstacles } from './proof/room.js';
 // Coordinates are world pixels. Every interaction has a clear, reachable approach point.
 const point = (id, label, x, y, action, extra = {}) => ({ id, label, x, y, action, ...extra });
 const arcadeObject = id => arcadeObjects.find(o => o.id === id);
+const roofStation = (id, label, station, action, hit) => {
+  const s = roofStations.find(item => item.id === station);
+  return point(id, label, s.approach.x * 2, s.approach.y * 2, action, { station, hit: hit.map(v => v * 2) });
+};
 const houseStation = (id, label, station, action, hit) => {
   const s = houseStations.find(item => item.id === station);
   return point(id, label, s.approach.x * 2, s.approach.y * 2, action, { station, hit: hit.map(v => v * 2) });
@@ -59,11 +64,17 @@ export const scenes = {
       houseStation('books', 'on the bookshelf', 'bookshelf', 'books', [142, 82, 90, 70]),
       point('exit','back to main street',house.door.x * 2,house.door.y * 2,'room:town',{hit:[324,430,120,82]}),
     ],
-  },  rooftop: {
-    name: 'above it all', subtitle: 'a sunset over missoula', width: 768, height: 512,
-    spawn: { x: 624, y: 368 }, bounds: [64,272,728,388], grid: 8,
-    obstacles: [[132,272,100,32],[488,272,136,48],[648,344,72,44]],
-    points: [point('view','enjoy the view',384,288,'view'), point('photo','take a photo',448,352,'photo'), point('exit','back to the arcade',632,368,'room:arcade',{hit:[648,320,72,80]})],
+  },
+  // The rooftop is drawn on the same grid too, at two world pixels per native pixel.
+  rooftop: {
+    name: 'above it all', subtitle: 'a sunset over missoula', width: 768, height: 512, scale: 2,
+    spawn: { x: roof.door.x * 2 - 16, y: roof.door.y * 2 }, bounds: roof.bounds.map(v => v * 2), grid: 8,
+    obstacles: roofObstacles().map(r => r.map(v => v * 2)),
+    points: [
+      roofStation('view', 'enjoy the view', 'view', 'view', [100, 30, 184, 104]),
+      point('photo','take a photo',448,352,'photo'),
+      roofStation('exit', 'back to the arcade', 'stairs-down', 'room:arcade', [322, 156, 48, 42]),
+    ],
   },
 };
 
