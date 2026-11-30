@@ -141,37 +141,49 @@ export function drawFisher(ctx, f, m, time, watching = false) {
 // East of the bridge the river piles up into a standing wave: smooth water rising to a curling
 // white lip, a churning pile of foam just below it, and whitewater trailing off downstream to
 // the west. It stands across the near two thirds of the river, the far third runs calm.
-export const wave = { crest: 1196, west: 1086, east: 1240, farGap: 16 };
-const waveTop = x => Math.round(riverCenter(x) - wave.farGap), waveBottom = x => riverBottom(x) - 3;
+export const wave = { crest: 1196, west: 1086, east: 1240, farGap: 16, above: 12, below: 14 };
+// the wave sits in the middle of the channel with calm water between it and both banks
+const waveTop = x => Math.round(riverCenter(x) - wave.above), waveBottom = x => Math.round(riverCenter(x) + wave.below);
+export const waveBand = x => ({ top: waveTop(x), bottom: waveBottom(x) });
 const hash = (a, b, c) => { let h = (a * 374761393 + b * 668265263 + c * 2147483647) | 0; h = (h ^ (h >>> 13)) * 1274126177; return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+// Brennan's Wave drawn a pixel at a time: smooth water rising to a white lip with a shadow under
+// the curl, foam piled up and spilling downstream, a dark trough and streaks running off, and the
+// far end standing up out of the calm water. Across the channel it's a rounded hump, longest in
+// the middle and tapering to nothing at both ends, so calm water shows all round it.
 export function drawWave(ctx, time) {
   const frame = Math.floor(time / 140), crest = wave.crest + Math.round(Math.sin(time / 900));
   const crestAt = y => crest + Math.round((y - riverCenter(crest)) * .18);
   for (let x = wave.west; x <= wave.east + 4; x++) {
-    const top = waveTop(x), bottom = waveBottom(x);
-    for (let y = top; y < bottom; y++) {
-      const d = x - crestAt(y), foamEnd = -16 - Math.round(hash(y, frame >> 2, 7) * 12);
+    const top = waveTop(x), bottom = waveBottom(x), mid = (top + bottom) / 2, half = (bottom - top) / 2;
+    for (let y = top; y <= bottom; y++) {
+      const u = (y - mid) / half, w = Math.sqrt(Math.max(0, 1 - u * u));
+      if (w < .15) continue;
+      const d = x - crestAt(y), face = Math.round(44 * w), foamEnd = Math.round((-16 - hash(y, frame >> 2, 7) * 12) * w);
       let color = null;
-      // the smooth face rising to the lip, lit lines running along it
-      if (d > 2 && d <= 44) color = d === 12 || d === 24 ? '#7cc4b8' : d < 8 ? '#69b8ad' : d < 18 ? '#4ea39a' : d < 30 ? '#378f88' : '#257d7a';
+      // the smooth face rising to the lip, lit lines running along it, easing back into the river at its foot
+      if (d > 2 && d <= face) {
+        const k = d / face;
+        if (k > .8 && (x + y) % 2) color = null;
+        else color = d === 12 || d === 24 ? '#7cc4b8' : k < .18 ? '#69b8ad' : k < .4 ? '#4ea39a' : k < .68 ? '#378f88' : '#257d7a';
+      }
       else if (d > 0 && d <= 2) color = '#1d6668';                       // the shadow under the curl
-      else if (d <= 0 && d >= -3) color = d === -3 ? '#d4e8e0' : '#ffffff';  // the lip
+      else if (d <= 0 && d >= -3 && w > .3) color = d === -3 ? '#d4e8e0' : '#ffffff';  // the lip
       else if (d < -3 && d >= foamEnd) { const r = hash(x, y, frame); color = r < .55 ? '#e3efe9' : r < .82 ? '#b9d8d2' : '#7fb8b2'; }
-      else if (d < foamEnd && d > foamEnd - 6) color = '#185f62';           // the trough just below the foam
-      else if (d <= foamEnd - 6) { const run = hash((x + frame * 2) >> 2, y, 3); if (run < .16 * (1 + d / 120) && y % 2 === 0) color = run < .06 ? '#d6ece6' : '#9cc7c2'; }
+      else if (d < foamEnd && d > foamEnd - 6 && w > .5) color = '#185f62';           // the trough just below the foam
+      else if (d <= foamEnd - 6 && w > .4) { const run = hash((x + frame * 2) >> 2, y, 3); if (run < .16 * (1 + d / 120) && y % 2 === 0) color = run < .06 ? '#d6ece6' : '#9cc7c2'; }
       if (color) px(ctx, x, y, 1, 1, color);
     }
     // the far end of the wave stands up out of the calm water, so it reads as a hump: the face
     // swelling up toward the lip and the foam piled on top of it
-    const d = x - crestAt(top), foamEnd = -18;
-    const rise = d > 0 && d <= 44 ? Math.round(7 * Math.pow(1 - d / 44, 1.3)) : d <= 0 && d >= foamEnd ? Math.round(9 * Math.sqrt(1 + d / -foamEnd)) : 0;
+    const d = x - crestAt(top + 2), foamEnd = -14;
+    const rise = d > 0 && d <= 30 ? Math.round(5 * Math.pow(1 - d / 30, 1.3)) : d <= 0 && d >= foamEnd ? Math.round(6 * Math.sqrt(1 + d / -foamEnd)) : 0;
     for (let k = 1; k <= rise; k++) {
       const c = d > 2 ? (k === rise ? '#7cc4b8' : '#4ea39a') : d > 0 ? '#1d6668' : (hash(x, k, frame) < .7 ? '#eef6f2' : '#b9d8d2');
-      px(ctx, x, top - k, 1, 1, c);
+      px(ctx, x, top + 2 - k, 1, 1, c);
     }
   }
   // spray off the lip
-  for (let i = 0; i < 6; i++) { const y = waveTop(crest) - 4 - Math.round(hash(i, frame, 9) * 8), x = crest - 2 - Math.round(hash(frame, i, 4) * 10); px(ctx, x, y, 1, 1, '#ffffff'); }
+  for (let i = 0; i < 6; i++) { const y = waveTop(crest) - 2 - Math.round(hash(i, frame, 9) * 6), x = crest - 2 - Math.round(hash(frame, i, 4) * 10); px(ctx, x, y, 1, 1, '#ffffff'); }
 }
 
 // Turns on the wave. On a session a few surfers take turns: one rides, the others wait on the
@@ -193,7 +205,7 @@ export const waveSessions = [
   [[8, 12, [0, 1]], [14, 18, ['k']], [18, 20.5, [0]]],
 ];
 export const turnLength = 15000;
-export const waitSpots = [1204, 1236, 1268];
+export const waitSpots = [1258, 1286, 1314];
 const spotY = x => Math.round(riverBottom(x) + 11);
 export function waveMoment(time) {
   const c = clock(time), session = waveSessions[c.day].find(([from, to]) => between(c, from, to));
@@ -218,7 +230,7 @@ export function waveMoment(time) {
 // on the face just upstream of the lip, carving across it
 function rideSpot(time) {
   const cy = riverCenter(wave.crest);
-  return { x: Math.round(wave.crest + 14 + Math.sin(time / 700) * 3), y: Math.round(cy + 6 + Math.sin(time / 1300) * 11) };
+  return { x: Math.round(wave.crest + 14 + Math.sin(time / 700) * 3), y: Math.round(cy + 3 + Math.sin(time / 1300) * 7) };
 }
 export function drawRider(ctx, r, time) {
   const x = r.x, y = r.y;
@@ -312,7 +324,7 @@ export function drawRiverLife(ctx, time, reduced = false) {
   ctx.save(); ctx.beginPath(); ctx.rect(0, 660, 820, 160); ctx.rect(979, 660, 557, 160); ctx.clip();
   for (let i = 0; i < 42; i++) {
     const x = (1536 + i * 127 - t / 90 % 1536) % 1536, y = riverTop(x) + 6 + (i * 19) % 56;
-    if (x > wave.west - 20 && x < wave.east && y > waveTop(x) - 2) continue;
+    if (x > wave.west - 20 && x < wave.east && y > waveTop(x) - 2 && y < waveBottom(x) + 2) continue;
     px(ctx, x, y, 8 + i % 4 * 5, 1, i % 3 ? '#75aaa3' : '#b1d0bd');
   }
   drawWave(ctx, t);
