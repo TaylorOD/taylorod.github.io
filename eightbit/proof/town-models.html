@@ -18,6 +18,7 @@ import { riverCenter } from './river-shape.js';
 import { tuberLooks, tubeColors } from './townsfolk.js';
 import { signText } from './font.js';
 import { cocoWalk, cocoSit, cocoStalk, cocoPounce, cocoSleep, birdModels, drawBird, ospreyPole, ospreyNest } from './birds-art.js';
+import { bigfoot } from './bigfoot-art.js';
 
 // Every model in town, each drawn alone at game size on its own tile, then blown up.
 // A tile is { label, w, h, draw(ctx, x, y) } where x, y is the tile's top left corner.
@@ -120,6 +121,13 @@ sheets.push(sheet('hot coco and the birds', [
   lightTile('osprey nest', 40, 120, (ctx, x, y) => { ospreyPole(ctx, x, y - 2, y - 104); ospreyNest(ctx, x, y - 104); drawBird(ctx, 'osprey', 'perch', x - 4, y - 105, -1); drawBird(ctx, 'osprey', 'perch', x + 7, y - 105, -1); drawBird(ctx, 'osprey', 'fish', x + 3, y - 108, -1); }),
 ], 760, 4));
 
+// Bigfoot's whole walk both ways and the look, at four times so the fur and the faces show
+sheets.push(sheet('bigfoot', [
+  ...frames(4, i => foot(`walk ${i}`, 40, 70, (ctx, x, y) => bigfoot(ctx, x, y, 1, i))),
+  ...frames(4, i => foot(`walk left ${i}`, 40, 70, (ctx, x, y) => bigfoot(ctx, x, y, -1, i))),
+  foot('look', 40, 70, (ctx, x, y) => bigfoot(ctx, x, y, 1, 0, true)), foot('look left', 40, 70, (ctx, x, y) => bigfoot(ctx, x, y, -1, 0, true)),
+], 480, 4));
+
 window.ready = true;
-window.saveSheets = () => Promise.all(sheets.map((c, i) => fetch(`/__save?name=arcade-models-${['buildings', 'trees', 'things', 'animals', 'river', 'birds'][i]}.png&scratch=1`, { method: 'POST', body: c.toDataURL() }).then(r => r.text())));
+window.saveSheets = () => Promise.all(sheets.map((c, i) => fetch(`/__save?name=arcade-models-${['buildings', 'trees', 'things', 'animals', 'river', 'birds', 'bigfoot'][i]}.png&scratch=1`, { method: 'POST', body: c.toDataURL() }).then(r => r.text())));
 </script>
