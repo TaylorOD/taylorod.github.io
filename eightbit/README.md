@@ -26,6 +26,7 @@ The arcade has seven project cabinets, pinball and a Poker Seater table. The hou
 | `river-life.js` | Fly casting, surfing and rafting |
 | `daylight.js` | Six minute outdoor clock |
 | `companions.js` | Real lilgotchi sprites and recorded footstep following |
+| `proof/` | Arcade proof area for the next art system, see its README |
 
 The clock moves through sunset, blue hour, night, dawn and daytime. It continues between rooms and pauses with dialogs or hidden tabs. Reduced motion holds a warm sunset and still wildlife poses.
 
