@@ -21,9 +21,9 @@ const hash = (x, y) => {
 
 // The body from the trapezius behind the head to the crotch, as the span of each row.
 const bodyRows = {
-  '-54': [-1, 3], '-53': [-4, 5], '-52': [-6, 6], '-51': [-8, 7], '-50': [-9, 8], '-49': [-9, 9],
-  '-48': [-10, 10], '-47': [-10, 11], '-46': [-11, 11], '-45': [-11, 11], '-44': [-11, 11], '-43': [-11, 11], '-42': [-11, 11],
-  '-41': [-11, 11], '-40': [-11, 11], '-39': [-11, 11], '-38': [-11, 10], '-37': [-11, 10], '-36': [-10, 10], '-35': [-10, 10],
+  '-54': [-1, 3], '-53': [-3, 5], '-52': [-5, 6], '-51': [-7, 7], '-50': [-8, 8], '-49': [-8, 9],
+  '-48': [-9, 10], '-47': [-9, 11], '-46': [-9, 11], '-45': [-10, 11], '-44': [-10, 11], '-43': [-10, 11], '-42': [-10, 11],
+  '-41': [-10, 11], '-40': [-10, 11], '-39': [-10, 11], '-38': [-10, 10], '-37': [-10, 10], '-36': [-10, 10], '-35': [-10, 10],
   '-34': [-10, 10], '-33': [-10, 9], '-32': [-10, 9], '-31': [-10, 9], '-30': [-11, 9], '-29': [-11, 8], '-28': [-11, 8],
   '-27': [-11, 8], '-26': [-11, 7], '-25': [-10, 7], '-24': [-9, 5], '-23': [-7, 3],
 };
@@ -159,7 +159,7 @@ function bigfootPixels(frame = 0, look = false) {
   arm(shaded, farArm, bob); leg(shaded, farLeg, bob);
   body(put, bob);
   leg(put, nearLeg, bob);
-  if (look) head(put, frontHead, 1, bob); else head(put, sideHead, 0, bob);
+  if (look) head(put, frontHead, 0, bob); else head(put, sideHead, -1, bob);
   // the near arm goes over everything and throws a shadow down and to the right of it
   const near = new Set();
   arm((x, y, c) => { near.add(`${x},${y}`); put(x, y, c); }, nearArm, bob, .35);
