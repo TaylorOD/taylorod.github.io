@@ -170,3 +170,40 @@ test('no tree standing in front of a building covers its walls', () => {
     assert.ok(dx <= 3 || dy <= 3 || allowed, `${tree.id} at ${tree.x} covers ${b.id} by ${dx}x${dy}`);
   }
 });
+
+test('University Avenue is symmetric: lamps, trees and houses come in mirrored pairs, none in the road', async () => {
+  const { avenue, avenueScale, lotY, townThings: things, townTrees: trees, townBuildings: buildings } = await import('../proof/town.js');
+  const mirror = x => 2 * avenue.vx - x;
+  const roadEdge = y => avenue.road * avenueScale(y), walkEdge = y => avenue.walk * avenueScale(y);
+  // the lamps stand at the curbs in pairs, the same height, mirror images across the street
+  const lamps = things.filter(t => t.id.startsWith('street-lamp'));
+  assert.ok(lamps.length >= 10 && lamps.length % 2 === 0);
+  for (const l of lamps.filter(l => l.id.endsWith('l'))) {
+    const r = lamps.find(o => o.id === l.id.slice(0, -1) + 'r');
+    assert.equal(r.base, l.base); assert.equal(r.box[3], l.box[3]);
+    assert.ok(Math.abs(mirror(l.box[0] + 8) - (r.box[0] + 8)) <= 1, `${l.id} pair is lopsided`);
+    const off = Math.abs(l.box[0] + 8 - avenue.vx);
+    assert.ok(off > roadEdge(l.base) && off < walkEdge(l.base), 'at the curb, not in the road');
+  }
+  // the street trees are in pairs in the sidewalk, trunks never in the road
+  const street = trees.filter(t => t.area === 'street');
+  assert.ok(street.length >= 8);
+  for (const t of street) {
+    const twin = street.find(o => o !== t && o.base === t.base);
+    assert.ok(twin && Math.abs(mirror(t.x) - twin.x) <= 1 && twin.h === t.h);
+    const off = Math.abs(t.x - avenue.vx);
+    assert.ok(off > roadEdge(t.base) + 2 && off < walkEdge(t.base), `tree at ${t.x} is in the road`);
+  }
+  // the houses line both sides, one on each lot, mirror images, behind the sidewalk
+  const houses = buildings.filter(b => /^house-[lr]\d/.test(b.id));
+  assert.equal(houses.length, 10);
+  for (const h of houses.filter(h => h.id.startsWith('house-l'))) {
+    const r = houses.find(o => o.id === 'house-r' + h.id.slice(7));
+    assert.equal(r.base, h.base);
+    assert.ok(Math.abs(mirror(h.box[0] + h.box[2]) - r.box[0]) <= 2, `${h.id} and its partner sit differently`);
+    assert.ok(avenue.vx - (h.box[0] + h.box[2]) > walkEdge(h.base) - 2, `${h.id} is on the sidewalk`);
+  }
+  // evenly spaced up the street by real distance
+  const feet = [...new Set(houses.map(h => h.base))].sort((a, b) => b - a);
+  feet.forEach((y, i) => assert.ok(Math.abs(y - Math.round(lotY(i + 1.3))) <= 1));
+});
