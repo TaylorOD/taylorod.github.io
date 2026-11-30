@@ -19,7 +19,7 @@ export const weeks = {
     [go(6.3, ['break', 'basalFront', 6], ['work', 'basal']), go(12.6, ['deliver', 'waltSide', 6], ['work', 'basal']), go(20.6, ['games', 'arcade', 40], ['home', 'basal'])],
     [go(6.2, ['break', 'basalFront', 6], ['work', 'basal']), go(20.4, ['show', 'wilma', 45], ['home', 'basal'])],
     [go(6.4, ['break', 'basalFront', 6], ['work', 'basal']), go(12.2, ['deliver', 'waltSide', 6], ['work', 'basal'])],
-    [go(7.5, ['work', 'basal']), go(11.5, ['eat', 'bench2a', 16], ['home', 'basal']), go(18, ['watchSurf', 'low1310', 26], ['home', 'basal'])],
+    [go(7.5, ['work', 'basal']), go(11.5, ['eat', 'bench2a', 16], ['home', 'basal']), go(18, ['watchSurf', 'low1346', 26], ['home', 'basal'])],
   ],
   julie: [
     [as('salad', 1000, go(7.4, ['cup', 'bridge2', 14], ['home', 'basal'])), as('salad', 1000, go(17.4, ['watchSurf', 'bank1180', 26], ['home', 'basal'])), as('salad', 1000, go(21, ['show', 'wilma', 45], ['home', 'basal']))],
@@ -28,7 +28,7 @@ export const weeks = {
     [go(6.6, ['sweep', 'basalSweep', 8], ['work', 'basal']), as('salad', 1000, go(20.6, ['games', 'arcade', 40], ['home', 'basal']))],
     [go(6.7, ['sweep', 'basalSweep', 8], ['work', 'basal']), go(14.2, ['break', 'basalFront', 8], ['work', 'basal']), as('salad', 1000, go(20.4, ['show', 'wilma', 45], ['home', 'basal']))],
     [go(6.6, ['sweep', 'basalSweep', 8], ['work', 'basal'])],
-    [go(7.5, ['work', 'basal']), as('salad', 1000, go(11.5, ['eat', 'bench2b', 16], ['home', 'basal'])), as('salad', 1000, go(18, ['watchSurf', 'low1340', 26], ['home', 'basal']))],
+    [go(7.5, ['work', 'basal']), as('salad', 1000, go(11.5, ['eat', 'bench2b', 16], ['home', 'basal'])), as('salad', 1000, go(18, ['watchSurf', 'low1374', 26], ['home', 'basal']))],
   ],
   // Leah, by the door with Scout most mornings, into town most days, Scout's walk most evenings
   // (those come from scout-walks.js), and a movie on Fridays.
@@ -72,7 +72,7 @@ export const weeks = {
     [go(6.6, ['work', 'runners']), go(15.6, ['stand', 'wilma']), as('shirley', 900, go(17.6, ['jog', 'turnEast2', 4], ['jog', 'wilmaFront2', 6], ['home', 'eastLow']))],
     [go(6.3, ['jog', 'turnEastLow', 2], ['work', 'runners', 0, 'jog']), go(18.2, ['home', 'eastLow'])],
     [go(8, ['jog', 'westLow', 8], ['work', 'runners', 0, 'jog']), go(17, ['home', 'eastLow'])],
-    [go(9, ['watchSurf', 'low1340', 16], ['home', 'eastLow'])],
+    [go(9, ['watchSurf', 'low1374', 16], ['home', 'eastLow'])],
   ],
   // Raven takes classes up the hill in the day and works the Wilma box office at night, with a
   // break out front with Dex.
@@ -93,7 +93,7 @@ export const weeks = {
     [go(15, ['work', 'wilma']), go(21.6, ['break', 'wilmaFront2', 10], ['work', 'wilma']), go(24.2, ['home', 'east'])],
     [go(14.5, ['work', 'wilma']), go(21.3, ['break', 'wilmaFront2', 10], ['work', 'wilma']), go(24.4, ['games', 'arcade', 20], ['home', 'east'])],
     [go(14, ['work', 'wilma']), go(21.5, ['break', 'wilmaFront2', 10], ['work', 'wilma']), go(25.2, ['home', 'east'])],
-    [go(16.6, ['watchSurf', 'low1370', 18], ['home', 'east'])],
+    [go(16.6, ['watchSurf', 'low1402', 18], ['home', 'east'])],
   ],
   // Sam opens the arcade and works the bar into the evening, Lou takes the late shift and
   // closes. Sam's day off is Wednesday, Lou's is Sunday, when Sam closes early.
@@ -140,7 +140,7 @@ export const weeks = {
   ray: [
     [go(6.2, ['away', 'east']), go(18.6, ['home', 'eastRiver'])],
     [go(6.1, ['away', 'east']), go(18.4, ['home', 'eastRiver']), go(20.4, ['games', 'arcade', 40], ['home', 'eastRiver'])],
-    [go(6.2, ['away', 'east']), go(18.6, ['watchSurf', 'low1340', 24], ['home', 'eastRiver'])],
+    [go(6.2, ['away', 'east']), go(18.6, ['watchSurf', 'low1374', 24], ['home', 'eastRiver'])],
     [go(6.3, ['away', 'east']), go(18.8, ['home', 'eastRiver'])],
     [go(6.2, ['away', 'east']), go(17, ['home', 'eastRiver']), as('mina', 1000, go(20.4, ['show', 'wilma', 40], ['home', 'eastRiver']))],
     [as('mina', 1000, go(9, ['stand', 'plaza1', 24], ['eat', 'bench3a', 16], ['home', 'eastRiver']))],
@@ -196,12 +196,12 @@ export const weeks = {
     [go(13, ['games', 'arcade', 30], ['class', 'campus'])],
   ],
   nora: [
-    [go(7, ['watchRiver', 'bridge2', 12], ['class', 'campus']), go(16.4, ['watchSurf', 'low1340', 18], ['class', 'campus'])],
+    [go(7, ['watchRiver', 'bridge2', 12], ['class', 'campus']), go(16.4, ['watchSurf', 'low1374', 18], ['class', 'campus'])],
     [go(17, ['watchSurf', 'bank1020', 24], ['class', 'campus'])],
     [go(7.2, ['watchRiver', 'bridge1', 12], ['class', 'campus']), go(16.8, ['watchSurf', 'bank1390', 20], ['class', 'campus'])],
-    [go(16.4, ['watchSurf', 'low1310', 18], ['class', 'campus'])],
+    [go(16.4, ['watchSurf', 'low1346', 18], ['class', 'campus'])],
     [go(16.2, ['watchSurf', 'bank1150', 22], ['show', 'wilma', 40], ['class', 'campus'])],
-    [go(9.8, ['watchSurf', 'low1310', 22], ['eat', 'bench2b', 14], ['class', 'campus'])],
+    [go(9.8, ['watchSurf', 'low1346', 22], ['eat', 'bench2b', 14], ['class', 'campus'])],
     [go(8.2, ['watchRiver', 'bridge2', 10], ['watchSurf', 'bank1150', 20], ['class', 'campus'])],
   ],
   // Fern rides in along the lower path and over the bridge to the university side of town and

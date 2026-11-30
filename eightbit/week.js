@@ -44,7 +44,7 @@ export const places = {
   waltSide: spot(506, 650, 'right', ['river', 506]),
   // at the west rail of the bridge, and on the far bank watching the surfers from the south side
   bridge1: spot(856, 690, 'left', ['bridge', [912, 690]]), bridge2: spot(856, 744, 'left', ['bridge', [912, 744]]),
-  low1310: spot(1310, 818, 'up', ['lower', 1310]), low1340: spot(1340, 818, 'up', ['lower', 1340]), low1370: spot(1370, 818, 'up', ['lower', 1370]), low640: spot(640, 820, 'up', ['lower', 640]),
+  low1346: spot(1346, 818, 'up', ['lower', 1346]), low1374: spot(1374, 818, 'up', ['lower', 1374]), low1402: spot(1402, 818, 'up', ['lower', 1402]), low640: spot(640, 820, 'up', ['lower', 640]),
   // the plaza by the carousel
   plaza1: spot(470, 935, 'up', ['park', [470, 952]]), plaza2: spot(416, 940, 'right', ['park', [430, 966]]), plaza3: spot(452, 966, 'left', ['park', [430, 966]]), plaza4: spot(396, 964, 'right', ['park', [430, 966]]),
   // by the cabin door, watching Scout
@@ -257,6 +257,18 @@ function laneAt(r, d, index, bike = false) {
   };
   const fade = Math.max(0, Math.min(1, d / 14, (r.length - d) / 14)), samples = [0, 8, 16, 24, 32].map(k => raw(d - k));
   return samples.reduce((sum, [x, y]) => [sum[0] + x / 5, sum[1] + y / 5], [0, 0]).map(v => Math.round(v * fade));
+}
+// How long someone has been home, and how long until they head out again, when the week has
+// them inside a given door. Rooms use it to show who's in.
+export function homeSpell(id, place, time) {
+  const week = Math.floor(time / weekLength), base = week * weekLength;
+  let line = timeline(id, week), t = time - base, nextWeek = 0;
+  if (t < line[0].start) { t += weekLength; line = timeline(id, week - 1); nextWeek = 1; }
+  let i = line.length - 1; while (i > 0 && line[i].start > t) i--;
+  const s = line[i];
+  if (s.place !== place || t < s.arrive) return null;
+  const next = line[i + 1] ? line[i + 1].start : timeline(id, week + 1 - nextWeek)[0].start + weekLength;
+  return { since: t - s.arrive, until: next - t };
 }
 export const townsfolk = cast.filter(p => !p.river);
 // Who's behind the arcade bar: Sam while he's on, Lou the rest of the time.

@@ -11,6 +11,7 @@ Where everything lives in the code:
 | `week.js` | The places, the list of activities, the walkways and the engine that works out where everyone is at any moment |
 | `week-view.js` | Draws each person in the pose and clothes for what they're doing |
 | `scout-walks.js` | When Leah takes Scout out on the leash |
+| `leah-home.js` | Leah inside the cabin whenever she's home |
 | `river-life.js` | The river folk: Gus, Dale, the surfers, Jess, Bo and Cy |
 | `proof/cast.html` | The model sheet: everyone in every activity they do |
 
@@ -26,6 +27,7 @@ Sees every day: Salad Taylor, Leah, Walt, the regulars.
 
 ### Leah
 Taylor's wife. Curly red hair, really nice to everybody. She lives in the cabin on the hill with Taylor and Scout. Most mornings she's out by the door with Scout while Scout goes after her squirrel. Five evenings a week she takes Scout out on the leash, down the trail and off east toward the trailhead and back. Into town most days: coffee at Basal with Julie, the bookshop, SBG, lunch next to Walt on Wednesday, watching the surfers on Saturday and Sunday, a movie at the Wilma on Friday.
+Whenever she's home she's inside the cabin: in through the front door, then by the fire with a coffee, in the green armchair with a book, or on the sofa, a while in each, and out the door in time for wherever she's going next. She goes up to bed at midnight and comes down at half past five.
 Sees every day: Taylor, Scout, Julie. Often: Walt, Mina, Raven at the box office.
 
 ### Steve
@@ -101,6 +103,9 @@ Nurse at the hospital, Fern's partner. Rides out to his shifts, nights on Tuesda
 Their weeks are in `river-life.js`.
 
 **Gus** is retired and fly fishes nearly every day for most of the day at his spot west of the bridge, with a cooler for his trout. **Dale** is a mail carrier who fishes at the bend some afternoons and Sunday mornings and lets his go. **Kai** surfs Brennan's Wave most days and works mornings at Runner's Edge. **Mia**, a nursing student, and **Leo**, who bartends across the river, surf some evenings. **Jess** plays the wave in her kayak some mornings. **Bo** and **Cy** are brother and sister raft guides who float a trip down through town from nine to seven every day.
+
+### Up on the L
+Wednesday and Saturday evenings three pilots from the paragliding club hike up above the L, launch one after another around sunset, work the ridge and glide out west over town. Their evenings are in `paragliders.js`.
 
 ### Inside the arcade
 Rae, Jo and Ash are the arcade regulars. They're at the cabinets and the pinball whenever you go in.

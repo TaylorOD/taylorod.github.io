@@ -52,6 +52,8 @@ The real arcade uses this room through `../arcade-room.js`. Points in `../scenes
 
 The desk has a chair Taylor sits in from behind with hands on the keyboard. The bookshelf has a reaching pose with the hand sliding along the spines. The dog bed has a kneeling pose with the hand on Scout's head. `dog.js` draws Scout asleep, awake, walking side on, toward and away from the camera, and watching a tree. The town chase uses the same drawings, so Scout looks the same at home and outside. Scout keeps the town's day, so Scout is on the bed exactly when the town says Scout is home, and walks to and from the front door in between.
 
+Leah is home whenever her week has her in through the cabin door. `leah-home.js` walks her in the front door, then gives her a while in each of her places: standing at the fire with a coffee, reading in the green armchair, and on the sofa seen from behind. She starts somewhere different depending on when she got home, and walks out the door in time to be wherever the week has her next. Her places are clear of the desk, the bookshelf and Scout's bed, so Taylor can still use all three. She's upstairs asleep from midnight to half past five. `tests/leah-home.test.mjs` checks she's only in when the week has her home, that she only comes and goes at the door or at bedtime, never jumps, uses all three places, and stays out of Taylor's way.
+
 ## the town
 
 `town.js` is main street on the grid, one native pixel to one world pixel, the same pixel the people, Scout and the wildlife already use outside. It traces the approved town painting piece for piece and keeps every place where it was: the far range, Mount Sentinel with the M and its switchback trail, the L across the valley, the forest band, the Wilma with its blade sign and marquee, the street up to Main Hall in perspective with its lamps and trees, Runner's Edge, Basal, Shakespeare Books and SBG Missoula, the arcade with its roof deck, the A frame on the hill with the gravel path, the sidewalk, the river walk with its benches, bins and lamps, the river, the wooden stairs across it, and the park with the carousel, the plaza and its trees.
@@ -76,9 +78,9 @@ The squirrel on a trunk sorts just in front of its tree. The elk sort by their o
 
 ### Brennan's Wave
 
-The wave is east of the bridge now. Smooth water rises to a curling white lip with a shadow under it, foam piles up just below, and whitewater trails off downstream to the west. The far end stands up out of the calm water so it reads as a hump. It covers the near two thirds of the river and the far third runs calm.
+The wave is east of the bridge now. Smooth water rises to a curling white lip with a shadow under it, foam piles up just below, and whitewater trails off downstream to the west. The far end stands up out of the calm water so it reads as a hump. It sits in the middle of the channel, longest across the middle and tapering at both ends, with calm water between it and both banks.
 
-On a session a few surfers take turns. Kai rides most days, Mia and Leo some. One rides on the face facing upstream, the others wait in a line on the near bank with their boards, and when a ride ends the rider paddles in to the back of the line and the next one paddles out. Jess plays in her kayak some mornings and one Sunday afternoon. Nobody's on it late at night. `waveSessions` in `river-life.js` lists every session of the week.
+On a session a few surfers take turns. Kai rides most days, Mia and Leo some. One rides on the face facing upstream, the others wait in a line on the far bank just downstream of it with their boards, and when a ride ends the rider paddles in to the back of the line and the next one paddles out. Jess plays in her kayak some mornings and one Sunday afternoon. Nobody's on it late at night. `waveSessions` in `river-life.js` lists every session of the week.
 
 Tubers float over the lip when nobody is riding, and go round the calm far side when someone is. The raft passes in front of anyone on the wave.
 
@@ -129,6 +131,16 @@ People keep to the walkways: the sidewalk, the river path, the lower path, the b
 Walt never leaves his bench. Leah's walks with Scout follow Scout's own cycles, so on those evenings Scout is out with Leah on the leash instead of after the squirrel. Sam is behind the arcade bar while he's on and Lou the rest of the time. The raft only runs from nine to seven.
 
 `tests/week.test.mjs` checks over the whole week, and several weeks for Leah: thirty people each with a job and a look, Steve, Shirley and Leah as asked for, every week with at least three different days and no two days of the town alike, every walk over before the next thing starts, nobody standing where someone else is and nobody on top of anyone for more than a moment, everyone on the walkways and only vanishing at a door or the edge of town, no jumps, visitors in every shop, Basal and the Wilma, takeout eaten in at least five places, surf watchers on both banks while someone's riding, Steve and Shirley out every day, the run club at Shirley's pace, Scout with Leah on her walks and nowhere else, the bartenders' shifts, and the clothes for each activity.
+
+### the paragliders
+
+Missoula's free flyers use both hills. Mount Sentinel, behind the M, is the old hang gliding site, and in season hang gliders can drive up. Mount Jumbo, the L hill, has a launch you can only hike to, so it's mainly paragliders up there. So the gliders around the L are paragliders.
+
+`paragliders.js` has them. Wednesday and Saturday evenings, just before sunset, three pilots launch one after another from the slope above the L. Each lays out the wing and pulls it up overhead, takes off, and works the ridge in front of the L back and forth in their own height band, so nobody flies through anybody. Then they glide out west across the valley over town in the last light, slowly losing height but always above the rooftops, and off the edge. Each wing is a curved row of cells in two colors with a dark leading edge, the lines run down to the pilot in the harness, and banking drops one wing tip. They're drawn over everything, under the evening light.
+
+`tests/paragliders.test.mjs` checks the two evenings and the hours, that every pilot launches standing above the L and leaves off the west edge, that wings never come within a wing of each other, that they stay over the rooftops and the cabin roof and never jump, and that they're on the pixel grid in flat colors.
+
+Sources for where people fly: [Sport Flying in the Big Sky, Distinctly Montana](https://www.distinctlymontana.com/sport-flying-big-sky), [Hang Gliders Offer Chance to Fly Off Mt. Sentinel](https://kyssfm.com/hang-gliders-offer-chance-to-fly-off-mt-sentinel/), [Paragliders fly over Missoula, KPAX](https://www.kpax.com/news/missoula-county/2019/06/09/paragliders-fly-over-missoula/).
 
 ### the checks
 
