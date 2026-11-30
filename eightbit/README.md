@@ -26,7 +26,7 @@ The arcade has seven project cabinets, pinball and a Poker Seater table. It is d
 | `arcade-room.js` | The arcade drawn from `proof/` at 2x, its regulars and the player's own station moves |
 | `residents.js` | Resident schedules, drawn with the town people from `proof/townsfolk.js` |
 | `scout.js` | Long squirrel chases, safe tree endings and occasional elk flight |
-| `river-life.js` | Fly casting, surfing and rafting |
+| `river-life.js` | Fly casting, surfing, rafting, tubers and the bear |
 | `daylight.js` | Six minute outdoor clock |
 | `companions.js` | Real lilgotchi sprites and recorded footstep following |
 | `proof/` | The art system: people, props, the arcade room and the people sim, see its README |
