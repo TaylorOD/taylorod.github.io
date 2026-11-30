@@ -13,11 +13,11 @@ test('raft travels downstream and wraps beyond both visible edges',()=>{
   assert.ok(raftPosition(62990).x < -38);
 });
 
-test('raft clears the surfboard throughout its crossing',()=>{
-  for(let time=0;time<63000;time+=100) {
-    const raft=raftPosition(time);
-    const surfBottom=735+Math.sin(time/750)*3+3;
-    assert.ok(raft.y-24*raftScale>surfBottom);
+test('the raft passes in front of anyone on the wave, never at the same depth', async () => {
+  const { waveMoment } = await import('../river-life.js');
+  for (let time = 0; time < 2520000; time += 500) {
+    const raft = raftPosition(time), r = waveMoment(time).rider;
+    if (r && Math.abs(raft.x - r.x) < 50) assert.ok(raft.y - r.y >= 8, `raft at ${time}`);
   }
 });
 
@@ -50,25 +50,61 @@ test('tubers float by now and then in groups of one to five, and some trips nobo
   assert.ok(sizes.has(0) && sizes.has(1) && sizes.has(5), [...sizes].join());
 });
 
-test('tubers never touch each other, the raft, the surfer or the bear', async () => {
-  const { tubers, raftPosition, bearMoment, surferMoment } = await import('../river-life.js');
+test('tubers never touch each other, the raft, a rider or the bear, and go round the wave when it is taken', async () => {
+  const { tubers, raftPosition, bearMoment, waveMoment, wave } = await import('../river-life.js');
+  const { riverCenter, riverTop, riverBottom } = await import('../proof/river-shape.js');
   const overlap = ([ax, ay, aw, ah], [bx, by, bw, bh]) => ax < bx + bw && bx < ax + aw && ay < by + bh && by < ay + ah;
   const tubeBox = tb => [tb.x - 24, tb.y - 41, 48, 48];
-  for (let time = 0; time < 1200000; time += 250) {
+  let through = 0, around = 0;
+  for (let time = 0; time < 2520000; time += 250) {
     const group = tubers(time);
     for (const [i, a] of group.entries()) for (const b of group.slice(i + 1)) assert.ok(!overlap(tubeBox(a), tubeBox(b)), `tubers at ${time}`);
     const raft = raftPosition(time), raftBox = [raft.x - 31, raft.y - 24, 60, 30];
     const bear = bearMoment(time), bearBox = bear && [bear.x - 34, bear.y - 60, 70, 62];
-    const surfer = surferMoment(time), surferBox = surfer.waiting ? [surfer.x - 14, surfer.y - 48, 38, 48] : [surfer.x - 20, surfer.y - 46, 40, 50];
-    // waiting on the near bank the surfer stands in front of the river, never out in it
-    if (surfer.waiting) assert.ok(surfer.y > 772, `surfer at ${time}`);
+    const w = waveMoment(time), riders = [...(w.rider ? [w.rider] : []), ...w.paddlers];
     for (const tb of group) {
       assert.ok(!overlap(tubeBox(tb), raftBox), `raft at ${time}`);
-      assert.ok(!overlap(tubeBox(tb), surferBox), `surfer at ${time}`);
       if (bearBox) assert.ok(!overlap(tubeBox(tb), bearBox), `bear at ${time}`);
-      assert.ok(tb.y < 735 - 3 && tb.y > 704 + 12, `lane at ${time}`);
+      // anyone on the wave is always a good step nearer than a tuber passing it
+      for (const r of riders) if (Math.abs(r.x - tb.x) < 44) assert.ok(r.y - tb.y >= 8, `rider and tuber at ${time}`);
+      // the tube itself stays in the water
+      assert.ok(tb.y - 11 > riverTop(tb.x) && tb.y + 3 < riverBottom(tb.x), `lane at ${time}`);
+      if (Math.abs(tb.x - wave.crest) < 6) riders.length ? around++ : through++;
     }
   }
+  assert.ok(through > 0 && around > 0, `${through} through, ${around} around`);
+});
+
+test('the wave has its regulars: turns, a line on the bank, the kayaker some mornings, nobody at night', async () => {
+  const { waveMoment } = await import('../river-life.js');
+  const { timeAt } = await import('../clock.js');
+  const waits = new Set(), riders = new Set();
+  for (let time = 0; time < 2520000; time += 1000) {
+    const w = waveMoment(time); waits.add(w.waiting.length);
+    if (w.rider) riders.add(w.rider.who);
+    assert.ok(w.waiting.length <= 2);
+    for (const [i, a] of w.waiting.entries()) for (const b of w.waiting.slice(i + 1)) assert.ok(Math.abs(a.x - b.x) >= 24);
+  }
+  assert.deepEqual([...waits].sort(), [0, 1, 2]);
+  for (const who of ['Kai', 'Mia', 'Leo', 'Jess']) assert.ok(riders.has(who), who);
+  assert.equal(waveMoment(timeAt(2, 2)).rider, null);
+});
+
+test('Gus fishes most of every day and lands a fish for his cooler now and then, Dale some afternoons', async () => {
+  const { fishers, fisherMoment } = await import('../river-life.js');
+  const { timeAt } = await import('../clock.js');
+  const [gus, dale] = fishers;
+  for (let day = 0; day < 7; day++) {
+    assert.ok(fisherMoment(gus, timeAt(day, 12)), `gus on day ${day}`);
+    assert.equal(fisherMoment(gus, timeAt(day, 23)), null);
+  }
+  const modes = new Set(); let together = 0;
+  for (let time = 0; time < 2520000; time += 200) {
+    const g = fisherMoment(gus, time); if (g) modes.add(g.mode);
+    if (g && fisherMoment(dale, time)) together++;
+  }
+  for (const mode of ['walk', 'cast', 'hooked', 'landing', 'cooler']) assert.ok(modes.has(mode), mode);
+  assert.ok(together > 0);
 });
 
 test('a tuber is drawn on the grid in flat colors', async () => {
