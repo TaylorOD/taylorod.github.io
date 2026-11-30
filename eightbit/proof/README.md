@@ -66,7 +66,11 @@ While Scout is home she does one of three things each visit: naps on her bed, ho
 
 `town.js` is main street on the grid, one native pixel to one world pixel, the same pixel the people, Scout and the wildlife already use outside. It traces the approved town painting piece for piece and keeps every place where it was: the far range, Mount Sentinel with the M and its switchback trail, the L across the valley, the forest band, the Wilma with its blade sign and marquee, University Avenue up to Main Hall with its houses, lamps and trees, Runner's Edge, Basal, Shakespeare Books and SBG Missoula, the arcade with its roof deck, the A frame on the hill with the gravel path, the sidewalk, the river walk with its benches, bins and lamps, the river, the wooden stairs across it, and the park with the carousel, the plaza and its trees.
 
-Everything is flat color on whole pixels, three tones per material picked from the painting. Shop signs use a 5 by 7 letter on the same grid, and the big signs use it at double size. The town is drawn once and kept, so only the sky, the people and the animals redraw.
+Everything is flat color on whole pixels, three tones per material picked from the painting. Shop signs use a 5 by 7 letter on the same grid, and the big signs use it at double size. The town is drawn once and kept, so only the sky, the people and the animals redraw, and the Wilma's marquee when the day changes.
+
+### the Wilma's marquee
+
+The marquee over the Wilma's doors has a band up every day instead of the name. `wilma-bands.js` lists the bands that played the Wilma over the last five years, newest first, from the shows people logged on setlist.fm and a few Logjam Presents announced there. It's one headliner a show and each band once, spelled with the letters the sign font has. Each day in town the next band goes up, down the whole list and round again, and it changes at midnight. A name goes on one line when it fits and on two when it doesn't, split between words where the longer line comes out shortest. Nothing in the backdrop stands in front of the marquee, so the town just repaints it on the kept backdrop when the band changes. `tests/wilma.test.mjs` checks every name fits in letters the font has, a new band goes up each day and only at midnight, and repainting never draws outside the marquee.
 
 ### university avenue
 
