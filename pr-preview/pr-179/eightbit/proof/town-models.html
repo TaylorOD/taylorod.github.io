@@ -1,0 +1,122 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>town model sheets</title>
+<style>
+  body { margin: 0; background: #22302c; color: #e8dcc0; font: 13px system-ui; }
+  canvas { image-rendering: pixelated; display: block; margin: 10px 0; }
+</style>
+<div id="sheets"></div>
+<script type="module">
+import { townBuildings, townTrees, townThings, drawTree, lamp, streetLamp, bench, trashCan, planter, flowerPot, carouselBack, carouselFront, carouselHorse } from './town.js';
+import { bearWalk, bearFront, bearBack, bearWade, elk, squirrelSit, squirrelRun, squirrelClimbUp, squirrelClimbDown, squirrelPerch } from './critters.js';
+import { scoutWalking, scoutFront, scoutBack, scoutWatch, scoutPawsUp, scoutSleeping } from './dog.js';
+import { dogWalk } from './townsfolk.js';
+import { dogLooks } from '../trail-visitors.js';
+import { fishers, drawFisher, drawRider, drawWaiting, drawPaddler, drawWave, wave, drawRaft, drawTuber, cooler } from '../river-life.js';
+import { surferLook, makeLook } from './townsfolk.js';
+import { riverCenter } from './river-shape.js';
+import { tuberLooks, tubeColors } from './townsfolk.js';
+import { signText } from './font.js';
+import { cocoWalk, cocoSit, cocoStalk, cocoPounce, cocoSleep, birdModels, drawBird, ospreyPole, ospreyNest } from './birds-art.js';
+
+// Every model in town, each drawn alone at game size on its own tile, then blown up.
+// A tile is { label, w, h, draw(ctx, x, y) } where x, y is the tile's top left corner.
+const Z = 2;
+function sheet(title, tiles, width = 1180, zoom = Z) {
+  let x = 0, y = 22, rowH = 0; const placed = [];
+  for (const tile of tiles) {
+    // every tile is at least as wide as its label, the model centered in it
+    const tw = Math.max(tile.w, tile.label.length * 6 + 2);
+    if (x + tw > width) { x = 0; y += rowH + 18; rowH = 0; }
+    placed.push({ ...tile, x, y, tw }); x += tw + 8; rowH = Math.max(rowH, tile.h);
+  }
+  const c = document.createElement('canvas'); c.width = width * zoom; c.height = (y + rowH + 20) * zoom;
+  const ctx = c.getContext('2d'); ctx.imageSmoothingEnabled = false; ctx.scale(zoom, zoom);
+  ctx.fillStyle = '#22302c'; ctx.fillRect(0, 0, width, y + rowH + 20);
+  signText(ctx, title.toUpperCase(), 4, 6, '#e8dcc0', { align: 'left' });
+  for (const p of placed) {
+    const mx = p.x + Math.floor((p.tw - p.w) / 2);
+    ctx.fillStyle = '#2c3d38'; ctx.fillRect(p.x, p.y, p.tw, p.h);
+    ctx.save(); ctx.beginPath(); ctx.rect(mx, p.y, p.w, p.h); ctx.clip(); p.draw(ctx, mx, p.y); ctx.restore();
+    signText(ctx, p.label.toUpperCase(), p.x + 1, p.y + p.h + 3, '#b8c8b0', { align: 'left', gap: 1 });
+  }
+  document.getElementById('sheets').append(c);
+  return c;
+}
+// a tile that draws something at its own world position, shifted onto the tile
+const at = (label, [bx, by, bw, bh], draw) => ({ label, w: bw, h: bh, draw: (ctx, x, y) => { ctx.translate(x - bx, y - by); draw(ctx); } });
+// a tile that draws something standing on its feet at the bottom middle
+const foot = (label, w, h, draw) => ({ label, w, h, draw: (ctx, x, y) => draw(ctx, x + Math.round(w / 2), y + h - 4) });
+
+const sheets = [];
+sheets.push(sheet('buildings', townBuildings.map(b => at(b.id, b.box, ctx => b.draw(ctx)))));
+
+const treeTiles = townTrees.filter(t => t.area !== 'forest').map(t => at(`${t.id}${t.prop ? ' prop' : ''}${t.chase ? ' chase' : ''}`, t.box, ctx => drawTree(ctx, t)));
+const forestSamples = ['pineFar', 'pineMid', 'pine'].flatMap(tones => [34, 50, 70].map(h => foot(`${tones} ${h}`, Math.round(h * .5) + 12, h + 8, (ctx, x, y) => drawTree(ctx, { shape: 'pine', x, base: y, h, w: Math.round(h * .48), tones, seed: h }))));
+sheets.push(sheet('trees', [...treeTiles, ...forestSamples]));
+
+sheets.push(sheet('street things', [
+  ...[96, 108, 90].map(h => foot(`lamp ${h}`, 24, h + 10, (ctx, x, y) => lamp(ctx, x, y, h))),
+  // the avenue's lamps at the height each pair stands
+  ...townThings.filter(item => /^street-lamp-\d+l$/.test(item.id)).map(item => item.box[3] - 4).map(h => foot(`street lamp ${h}`, 24, h + 10, (ctx, x, y) => streetLamp(ctx, x, y, h))),
+  ...[56, 64, 68, 72, 80].map(w => foot(`bench ${w}`, w + 12, 36, (ctx, x, y) => bench(ctx, x - w / 2, y, w))),
+  foot('bin', 34, 40, (ctx, x, y) => trashCan(ctx, x - 12, y)),
+  foot('planter', 40, 32, (ctx, x, y) => planter(ctx, x - 14, y, 28)), foot('flower pot', 36, 30, (ctx, x, y) => flowerPot(ctx, x, y, 24, '#f4f0e2')),
+  at('carousel', [160, 780, 250, 190], ctx => { carouselBack(ctx); [[-1, 0], [1, 1], [-1, 2], [1, 3]].forEach(([f, i]) => carouselHorse(ctx, 230 + i * 34, 934, f, ['#e8d7ad', '#aa7351', '#d7d4bd', '#795a47'][i], ['#ac5e58', '#668e86', '#bd9551', '#8b7895'][i])); carouselFront(ctx, 0); }),
+]));
+
+const frames = (n, make) => Array.from({ length: n }, (_, i) => make(i));
+sheets.push(sheet('animals', [
+  ...frames(4, i => foot(`bear walk ${i}`, 70, 46, (ctx, x, y) => bearWalk(ctx, x, y, 1, i))), foot('bear walk left', 70, 46, (ctx, x, y) => bearWalk(ctx, x, y, -1, 1)),
+  ...frames(4, i => foot(`bear front ${i}`, 44, 50, (ctx, x, y) => bearFront(ctx, x, y, i))),
+  ...frames(4, i => foot(`bear back ${i}`, 44, 50, (ctx, x, y) => bearBack(ctx, x, y, i))),
+  ...['stand', 'raise', 'slam', 'fish'].map(m => foot(`bear ${m}`, 84, 64, (ctx, x, y) => { ctx.fillStyle = '#106266'; ctx.fillRect(x - 42, y - 12, 84, 16); bearWade(ctx, x - 4, y, 1, m, 1); })),
+  ...[true, false].flatMap(bull => ['graze', 'alert'].map(m => foot(`${bull ? 'bull' : 'cow'} ${m}`, 64, 64, (ctx, x, y) => elk(ctx, x, y, 1, m, 0, bull)))),
+  ...[true, false].flatMap(bull => frames(4, i => foot(`${bull ? 'bull' : 'cow'} run ${i}`, 64, 64, (ctx, x, y) => elk(ctx, x, y, -1, 'run', i, bull)))),
+  ...[true, false].flatMap(bull => frames(4, i => foot(`${bull ? 'bull' : 'cow'} walk ${i}`, 64, 64, (ctx, x, y) => elk(ctx, x, y, 1, 'walk', i, bull)))),
+  foot('squirrel eat', 24, 20, (ctx, x, y) => squirrelSit(ctx, x, y, -1, 0)), foot('squirrel alert', 24, 20, (ctx, x, y) => squirrelSit(ctx, x, y, -1, 0, true)),
+  ...frames(4, i => foot(`squirrel run ${i}`, 28, 18, (ctx, x, y) => squirrelRun(ctx, x, y, 1, i))),
+  ...frames(2, i => foot(`up ${i}`, 20, 26, (ctx, x, y) => squirrelClimbUp(ctx, x, y - 6, i))), ...frames(2, i => foot(`down ${i}`, 20, 26, (ctx, x, y) => squirrelClimbDown(ctx, x, y - 6, i))),
+  ...frames(2, i => foot(`perch ${i}`, 24, 22, (ctx, x, y) => squirrelPerch(ctx, x, y, -1, i))),
+  ...frames(4, i => foot(`scout walk ${i}`, 44, 30, (ctx, x, y) => scoutWalking(ctx, x, y, 1, i))), foot('scout left', 44, 30, (ctx, x, y) => scoutWalking(ctx, x, y, -1, 1)),
+  ...frames(4, i => foot(`scout front ${i}`, 28, 30, (ctx, x, y) => scoutFront(ctx, x, y, i))), ...frames(4, i => foot(`scout back ${i}`, 28, 30, (ctx, x, y) => scoutBack(ctx, x, y, i))),
+  ...frames(2, i => foot(`watch ${i}`, 44, 40, (ctx, x, y) => scoutWatch(ctx, x, y, 1, i))), ...frames(2, i => foot(`paws ${i}`, 40, 44, (ctx, x, y) => scoutPawsUp(ctx, x, y, 1, i))),
+  foot('scout asleep', 36, 18, (ctx, x, y) => scoutSleeping(ctx, x, y, 1)),
+  ...dogLooks.flatMap((coat, i) => frames(2, k => foot(`dog ${i + 1} ${k}`, 40, 36, (ctx, x, y) => dogWalk(ctx, x, y, 1, k, coat)))),
+]));
+
+const [gus, dale] = fishers;
+const fisherTile = (label, f, mode, extra = {}) => foot(label, 90, 70, (ctx, x, y) => { ctx.fillStyle = '#106266'; ctx.fillRect(x + 6, y - 40, 40, 20); drawFisher(ctx, f, { x: x - 16, y: y - 4, mode, k: 1, ...extra }, 0); });
+sheets.push(sheet('river', [
+  fisherTile('gus casting', gus, 'cast'), fisherTile('gus hooked', gus, 'hooked'), fisherTile('gus landing', gus, 'landing'), fisherTile('gus to the cooler', gus, 'cooler'),
+  foot('gus walking in', 60, 60, (ctx, x, y) => drawFisher(ctx, gus, { x, y: y - 4, mode: 'walk', dir: 'right' }, 110)),
+  fisherTile('dale casting', dale, 'cast'), foot('cooler', 24, 24, (ctx, x, y) => cooler(ctx, x, y - 2)), foot('cooler open', 24, 26, (ctx, x, y) => cooler(ctx, x, y - 2, true)),
+  at('brennans wave', [wave.west - 4, Math.round(riverCenter(wave.crest)) - 40, wave.east - wave.west + 12, 80], ctx => { ctx.fillStyle = '#106266'; ctx.fillRect(wave.west - 4, riverCenter(wave.crest) - 40, 200, 80); drawWave(ctx, 0); }),
+  ...['Kai', 'Mia', 'Leo'].map((name, i) => foot(`${name} riding`, 50, 56, (ctx, x, y) => drawRider(ctx, { look: i ? makeLook(name, { skin: ['#c89c76', '#e7bd99', '#bd8d68'][i], hair: ['#38433a', '#2a2430', '#d9a648'][i], shirt: ['#b85e48', '#2f6f8f', '#4a4a52'][i], legs: '#2a2d3a', long: i === 1 }) : surferLook, board: ['#e1ad56', '#7fc0d8', '#e88a98'][i], x, y: y - 6 }, 0))),
+  foot('jess in the kayak', 50, 46, (ctx, x, y) => drawRider(ctx, { kayak: true, look: makeLook('Jess', { skin: '#efc3a0', hair: '#8c4738', shirt: '#e2483d', legs: '#2a2d3a', helmet: '#f2c230' }), x, y: y - 6 }, 0)),
+  foot('paddling in', 44, 22, (ctx, x, y) => drawPaddler(ctx, { look: surferLook, board: '#e1ad56', x, y: y - 6 }, 0)),
+  foot('waiting a turn', 50, 56, (ctx, x, y) => drawWaiting(ctx, { look: surferLook, board: '#e1ad56', x: x - 6, y })),
+  ...frames(4, i => foot(`raft ${i}`, 70, 50, (ctx, x, y) => drawRaft(ctx, x, y - 8, i * 420))),
+  ...tuberLooks.map((look, i) => foot(`tuber ${look.name}`, 54, 46, (ctx, x, y) => { ctx.fillStyle = '#106266'; ctx.fillRect(x - 27, y - 8, 54, 12); drawTuber(ctx, x, y - 6, look, tubeColors[i % tubeColors.length], 0); })),
+  ...tubeColors.map((color, i) => foot(`tube ${i + 1} kick`, 54, 46, (ctx, x, y) => { ctx.fillStyle = '#106266'; ctx.fillRect(x - 27, y - 8, 54, 12); drawTuber(ctx, x, y - 6, tuberLooks[(i + 3) % tuberLooks.length], color, 500); })),
+]));
+
+// Hot Coco in every pose, then every bird in every pose and wing beat, on a light ground so the
+// magpies and the swallows show, and the ospreys' nest pole
+const lightTile = (label, w, h, draw) => foot(label, w, h, (ctx, x, y) => { ctx.fillStyle = '#9fbf9a'; ctx.fillRect(x - Math.ceil(w / 2), y - h + 4, w, h); draw(ctx, x, y); });
+const birdTiles = Object.entries(birdModels).flatMap(([species, poses]) => Object.entries(poses).flatMap(([pose, model]) => {
+  const n = Array.isArray(model[0]) ? model.length : 1, rows = Array.isArray(model[0]) ? model[0] : model, w = Math.max(...rows.map(r => r.length)) + 6, h = rows.length + 8;
+  return frames(n, i => lightTile(`${species} ${pose}${n > 1 ? ' ' + i : ''}`, w, h, (ctx, x, y) => drawBird(ctx, species, pose, x, y - 2, 1, i)));
+}));
+sheets.push(sheet('hot coco and the birds', [
+  ...frames(4, i => lightTile(`coco walk ${i}`, 34, 24, (ctx, x, y) => cocoWalk(ctx, x, y - 2, 1, i))), lightTile('coco walk left', 34, 24, (ctx, x, y) => cocoWalk(ctx, x, y - 2, -1, 1)),
+  ...['sit', 'groom', 'watch'].map(m => lightTile(`coco ${m}`, 30, 30, (ctx, x, y) => cocoSit(ctx, x, y - 2, 1, m))),
+  ...frames(2, i => lightTile(`coco stalk ${i}`, 36, 20, (ctx, x, y) => cocoStalk(ctx, x, y - 2, 1, i))), lightTile('coco pounce', 36, 32, (ctx, x, y) => cocoPounce(ctx, x, y - 2, 1)),
+  ...frames(2, i => lightTile(`coco asleep ${i}`, 28, 16, (ctx, x, y) => cocoSleep(ctx, x, y - 2, 1, i))),
+  ...birdTiles,
+  lightTile('osprey nest', 40, 120, (ctx, x, y) => { ospreyPole(ctx, x, y - 2, y - 104); ospreyNest(ctx, x, y - 104); drawBird(ctx, 'osprey', 'perch', x - 4, y - 105, -1); drawBird(ctx, 'osprey', 'perch', x + 7, y - 105, -1); drawBird(ctx, 'osprey', 'fish', x + 3, y - 108, -1); }),
+], 760, 4));
+
+window.ready = true;
+window.saveSheets = () => Promise.all(sheets.map((c, i) => fetch(`/__save?name=arcade-models-${['buildings', 'trees', 'things', 'animals', 'river', 'birds'][i]}.png&scratch=1`, { method: 'POST', body: c.toDataURL() }).then(r => r.text())));
+</script>
