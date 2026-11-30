@@ -9,7 +9,7 @@
 <script type="module">
 import { townBuildings, townTrees, townThings, drawTree, lamp, streetLamp, bench, trashCan, planter, flowerPot, carouselBack, carouselFront, carouselHorse } from './town.js';
 import { bearWalk, bearFront, bearBack, bearWade, elk, squirrelSit, squirrelRun, squirrelClimbUp, squirrelClimbDown, squirrelPerch } from './critters.js';
-import { scoutWalking, scoutFront, scoutBack, scoutWatch, scoutPawsUp, scoutSleeping } from './dog.js';
+import { scoutWalking, scoutFront, scoutBack, scoutWatch, scoutPawsUp, scoutSleeping, scoutAwake, scoutPlayBow, scoutBall } from './dog.js';
 import { dogWalk } from './townsfolk.js';
 import { dogLooks } from '../trail-visitors.js';
 import { fishers, drawFisher, drawRider, drawWaiting, drawPaddler, drawWave, wave, drawRaft, drawTuber, cooler } from '../river-life.js';
@@ -83,6 +83,9 @@ sheets.push(sheet('animals', [
   ...frames(4, i => foot(`scout front ${i}`, 28, 30, (ctx, x, y) => scoutFront(ctx, x, y, i))), ...frames(4, i => foot(`scout back ${i}`, 28, 30, (ctx, x, y) => scoutBack(ctx, x, y, i))),
   ...frames(2, i => foot(`watch ${i}`, 44, 40, (ctx, x, y) => scoutWatch(ctx, x, y, 1, i))), ...frames(2, i => foot(`paws ${i}`, 40, 44, (ctx, x, y) => scoutPawsUp(ctx, x, y, 1, i))),
   foot('scout asleep', 36, 18, (ctx, x, y) => scoutSleeping(ctx, x, y, 1)),
+  ...frames(4, i => foot(`scout awake ${i}`, 36, 26, (ctx, x, y) => scoutAwake(ctx, x, y, 1, i))),
+  ...frames(4, i => foot(`play bow ${i}`, 44, 30, (ctx, x, y) => scoutPlayBow(ctx, x, y, 1, i))),
+  ...frames(2, i => foot(`ball ${i}`, 16, 14, (ctx, x, y) => scoutBall(ctx, x, y, i))),
   ...dogLooks.flatMap((coat, i) => frames(2, k => foot(`dog ${i + 1} ${k}`, 40, 36, (ctx, x, y) => dogWalk(ctx, x, y, 1, k, coat)))),
 ]));
 
