@@ -1,6 +1,13 @@
 import { townPaths, insidePolygon } from './town-layout.js';
+import { room as arcadeRoom, objects as arcadeObjects, stations as arcadeStations, obstacles as arcadeObstacles } from './proof/room.js';
 // Coordinates are world pixels. Every interaction has a clear, reachable approach point.
 const point = (id, label, x, y, action, extra = {}) => ({ id, label, x, y, action, ...extra });
+const arcadeObject = id => arcadeObjects.find(o => o.id === id);
+// A point that hands the visitor to a station: walk to its approach, then the station takes over.
+const stationPoint = (id, label, station, action, hit) => {
+  const s = arcadeStations.find(item => item.id === station);
+  return point(id, label, s.approach.x * 2, s.approach.y * 2, action, { station, hit: hit.map(v => v * 2) });
+};
 export const scenes = {
   town: {
     name: 'main street', subtitle: 'missoula, montana · sunset', width: 1536, height: 1024,
@@ -20,18 +27,21 @@ export const scenes = {
       point('roof', 'the rooftop', 1424, 576, 'roof', { hit: [1408,468,24,88] }),
     ],
   },
+  // The arcade is the proof room at two world pixels per native pixel. Every point comes
+  // from the object that owns it, so the walk target, the seat and the art cannot disagree.
   arcade: {
-    name: 'last best arcade', subtitle: 'quarters in. real world out.', width: 768, height: 512,
-    spawn: { x: 408, y: 456 }, bounds: [16, 256, 752, 504], grid: 8,
-    obstacles: [[60,230,90,52], [30,260,90,62], [5,300,90,62], [490,300,215,62], [630,30,120,450], [145,360,223,72], [335,400,34,92]],
+    name: 'last best arcade', subtitle: 'quarters in. real world out.', width: 768, height: 512, scale: 2,
+    spawn: { x: arcadeRoom.door.x * 2, y: arcadeRoom.door.y * 2 - 20 }, bounds: arcadeRoom.bounds.map(v => v * 2), grid: 8,
+    obstacles: arcadeObstacles().map(r => r.map(v => v * 2)),
     points: [
-      ...[['lilgotchi','meet lilgotchi',240],['snowcrust','play snowcrust',288],['relay','try relay',336],['fight','fight terminal',384],['sweat','mr game and sweat',432],['moonbean','moonbean coffee',480],['reachoutt','reachoutt',528]].map(([id,label,x]) => point(id,label,x === 528 ? 504 : x,280,`project:${id}`,{hit:[x-22,132,44,128]})),
-      point('hidden-cypunk','look beside the pinball',224,328,'find:cypunk',{hit:[213,315,24,32]}),
-      point('poker','poker seater',472,384,'project:poker',{hit:[490,274,138,88]}),
-      point('pizza','coins and beer',408,440,'coins',{hit:[145,360,224,132]}),
-      point('photo','take a photo',480,392,'photo'),
-      point('roof','stairs to the rooftop',608,456,'roof',{hit:[628,344,120,136]}),
-      point('exit','back to main street',400,488,'room:town',{hit:[336,480,96,32]}),
+      ...[['lilgotchi','meet lilgotchi'],['snowcrust','play snowcrust'],['relay','try relay'],['fight','fight terminal'],['sweat','mr game and sweat'],['moonbean','moonbean coffee'],['reachoutt','reachoutt']]
+        .map(([id,label]) => { const o = arcadeObject(`cabinet-${id}`); return stationPoint(id, label, `stool-${id}`, `project:${id}`, [o.x - 17, 56, 34, 76]); }),
+      point('hidden-cypunk','look beside the pinball',72,472,'find:cypunk',{hit:[22,444,40,32]}),
+      stationPoint('poker', 'poker seater', 'poker-seat', 'project:poker', [228, 150, 82, 40]),
+      stationPoint('pizza', 'coins and beer', 'bar-front', 'coins', [72, 170, 114, 46]),
+      point('photo','take a photo',480,452,'photo'),
+      stationPoint('roof', 'stairs to the rooftop', 'stairs-up', 'roof', [324, 8, 56, 240]),
+      point('exit','back to main street',arcadeRoom.door.x * 2,arcadeRoom.door.y * 2,'room:town',{hit:[376,480,80,32]}),
     ],
   },
   cabin: {
@@ -53,7 +63,7 @@ export const scenes = {
   },
 };
 
-export function isWalkable(scene, x, y, radius = scene === scenes.arcade ? 16 : 7) {
+export function isWalkable(scene, x, y, radius = 7 * (scene.scale || 1)) {
   const [left, top, right, bottom] = scene.bounds;
   if (x < left + radius || y < top + radius || x > right - radius || y > bottom - radius) return false;
   if (scene.paths && ![[0,0],[radius,0],[-radius,0],[0,radius],[0,-radius]].every(([dx,dy]) => scene.paths.some(p => insidePolygon(x+dx,y+dy,p)))) return false;
@@ -76,6 +86,9 @@ export function findPath(scene, from, to) {
       const path = [];
       let node = current;
       while (parents.get(key(node))) { path.unshift({ x: node[0] * cell, y: node[1] * cell }); node = parents.get(key(node)); }
+      // The search ends on the nearest cell. Finish on the exact spot, which is clear by now.
+      const last = path.at(-1) || from;
+      if ((last.x !== to.x || last.y !== to.y) && isWalkable(scene, to.x, to.y)) path.push({ x: to.x, y: to.y });
       return path;
     }
     for (const [dx, dy] of [[0, -1], [1, 0], [0, 1], [-1, 0]]) {
@@ -100,7 +113,7 @@ export function findSmoothPath(scene, from, to) {
       const target = route[i], steps = Math.ceil(Math.hypot(target.x-anchor.x,target.y-anchor.y) / .5);
       let clear = true;
       for (let n = 0; n <= steps; n++) {
-        if (!isWalkable(scene, anchor.x+(target.x-anchor.x)*n/steps, anchor.y+(target.y-anchor.y)*n/steps, scene === scenes.arcade ? 16.5 : 7.5)) { clear = false; break; }
+        if (!isWalkable(scene, anchor.x+(target.x-anchor.x)*n/steps, anchor.y+(target.y-anchor.y)*n/steps, 7.5 * (scene.scale || 1))) { clear = false; break; }
       }
       if (!clear) break;
       end = i;

@@ -105,8 +105,6 @@ export function updateResidents(residents, _scene, delta, player, playerRoom = '
   }
 }
 
-export const arcadePersonScale = 1.85;
-
 export function drawResident(ctx, resident, time, reduced, roomScale = 1) {
   const { look, direction } = resident;
   const stride = resident.walking && !reduced ? Math.sin(time / 140) * 3 : 0;
@@ -143,42 +141,5 @@ export function drawResident(ctx, resident, time, reduced, roomScale = 1) {
   if (resident.chatting && !reduced) box(ctx, w / 2, -24 + Math.sin(time / 420) * 2, 7, 4, look.skin);
   if (look.cane) { box(ctx, w / 2 + 3, -16, 3, 20, '#b99c74'); box(ctx, w / 2, -17, 6, 3, '#b99c74'); }
   if (seated) box(ctx, -10, -12, 24, 7, '#38424d');
-  ctx.restore();
-}
-
-// Regulars and visitors never block the player or project interactions.
-export const arcadeRegulars = [
-  [168, 272, 0, 'pinball'], [137, 310, 4, 'pinball'], [546, 320, 5, 'poker'],
-  [288, 260, 2, 'cabinet'], [432, 260, 6, 'cabinet'],
-  [230, 400, 0, 'bar'],
-].map(([x, y, look, playing]) => ({ x, y, look: { ...looks[look], scale: arcadePersonScale }, direction: ['poker', 'bar'].includes(playing) ? 'down' : 'up', playing }));
-
-export function drawArcadeRegular(ctx, resident, time, reduced) {
-  ctx.save();
-  // The far chair is behind the table. Only the seated upper body is visible.
-  if (resident.playing === 'bar') {
-    ctx.beginPath(); ctx.rect(resident.x - 48, resident.y - 100, 96, 60); ctx.clip();
-  } else if (resident.playing === 'poker') {
-    ctx.beginPath(); ctx.rect(resident.x - 24 * arcadePersonScale, resident.y - 50 * arcadePersonScale, 48 * arcadePersonScale, 30 * arcadePersonScale); ctx.clip();
-  }
-  drawResident(ctx, resident, time, true);
-  ctx.restore();
-  const tap = reduced ? 0 : Math.floor(time / (resident.playing === 'bar' ? 550 : 230) + resident.x) % 2 * 2;
-  const { x, y, look } = resident;
-  ctx.save(); ctx.translate(x, y); ctx.scale(look.scale, look.scale);
-  if (resident.playing === 'bar') {
-    box(ctx, -9, -29, 18, 7, '#244e45');
-    box(ctx, -13 + tap, -24, 26, 4, look.skin);
-    box(ctx, 8 + tap, -27, 6, 7, '#ead9b4');
-    ctx.restore(); return;
-  }
-  // Elbows stay below the shoulders, with hands resting at control height.
-  for (const side of [-1, 1]) {
-    const arm = side < 0 ? -look.width / 2 - 3 : look.width / 2 - 1;
-    box(ctx, arm, -28, 5, 9, look.shirt);
-    box(ctx, arm, -21, 5, 5, look.skin);
-    const hand = side < 0 ? arm - 3 : arm + 2;
-    box(ctx, hand, -24 + (side > 0 ? tap : 0), 6, 4, look.skin);
-  }
   ctx.restore();
 }
