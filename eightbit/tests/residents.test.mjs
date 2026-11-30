@@ -66,3 +66,20 @@ test('arcade visitors play every cabinet and stop playing when they leave', () =
   }
   assert.deepEqual([...games].sort(), ['lilgotchi', 'snowcrust', 'relay', 'fight', 'sweat', 'moonbean', 'reachoutt'].sort());
 });
+
+test('neighbors never stop on top of each other, and passers by keep a step apart in depth', () => {
+  const residents = createResidents(), player = { x: 896, y: 576 };
+  let close = 0, checks = 0;
+  for (let tick = 0; tick < 30000; tick++) {
+    updateResidents(residents, scenes.town, 1 / 60, player, 'town', 60000 + tick * 1000 / 60);
+    if (tick % 20) continue;
+    const here = residents.filter(r => r.room === 'town' && !r.home && !r.hidden).map(r => ({ ...r, y: r.seated || r.resting === 'sit' ? 648 : r.y }));
+    for (const [i, a] of here.entries()) for (const b of here.slice(i + 1)) {
+      const stacked = Math.abs(a.x - b.x) < 24 && Math.abs(a.y - b.y) < 3;
+      if (!a.walking && !b.walking) assert.ok(!stacked, `${a.townLook?.name} and ${b.townLook?.name} at ${Math.round(a.x)},${Math.round(a.y)}`);
+      checks++; if (stacked) close++;
+    }
+  }
+  // only a brief brush now and then, like two neighbors going in the arcade door together
+  assert.ok(close / checks < .001, `${close} of ${checks}`);
+});

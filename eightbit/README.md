@@ -6,7 +6,7 @@ Find four lilgotchi around town and inside the house and arcade. Some are hiding
 
 Click a place to walk there, or use WASD and the arrow keys. E or Enter interacts. Phone visitors have direction buttons. The project menu opens the portfolio projects without walking.
 
-The arcade has seven project cabinets, pinball and a Poker Seater table. It is drawn with the proof system: Taylor sits on the stool before a project opens, stands at the bar, climbs the spiral stairs, and waits a turn when a regular is on the seat. Sam works the bar and three regulars play all day. The house is drawn on the same grid, following the painted house piece for piece. Taylor sits at the desk, reaches for the bookshelf and kneels to pet Scout, who sleeps on the bed and heads out the front door on the same schedule as the squirrel chases in town. Deliver the pizza from the arcade to unlock the rooftop. Existing optional sound stays off until enabled. No new audio was added.
+The arcade has seven project cabinets, pinball and a Poker Seater table. It is drawn with the proof system: Taylor sits on the stool before a project opens, stands at the bar, climbs the spiral stairs, and waits a turn when a regular is on the seat. Sam works the bar and three regulars play all day. The house is drawn on the same grid, following the painted house piece for piece. Taylor sits at the desk, reaches for the bookshelf and kneels to pet Scout, who sleeps on the bed and heads out the front door on the same schedule as the squirrel chases in town. Main street is drawn on the same pixels too: the mountains and the M, the Wilma, the street up to Main Hall, the four shops, the arcade, the cabin on the hill, the river walk and the carousel park, traced piece by piece from the painted town. Everyone outside is built from the same blocks as Taylor at the same size, and gets smaller walking up the street toward campus. Deliver the pizza from the arcade to unlock the rooftop. Existing optional sound stays off until enabled. No new audio was added.
 
 ## main files
 
@@ -19,12 +19,12 @@ The arcade has seven project cabinets, pinball and a Poker Seater table. It is d
 | `hunt-art.js` | Hidden friends drawn separately from backgrounds |
 | `world.js` | Movement, camera and scene rendering |
 | `scenes.js` | Rooms, collision areas and reachable interactions |
-| `town-view.js` | Painted town, depth and outdoor activity |
+| `town-view.js` | The town drawn from `proof/town.js`, depth and outdoor activity |
 | `interior-view.js` | The rooftop image and rooftop sky |
 | `room-life.js` | Shared base for rooms drawn on the grid: stations, regulars and the player's moves |
 | `house-room.js` | The house drawn from `proof/house.js` |
 | `arcade-room.js` | The arcade drawn from `proof/` at 2x, its regulars and the player's own station moves |
-| `residents.js` | Shared people art and resident schedules |
+| `residents.js` | Resident schedules, drawn with the town people from `proof/townsfolk.js` |
 | `scout.js` | Long squirrel chases, safe tree endings and occasional elk flight |
 | `river-life.js` | Fly casting, surfing and rafting |
 | `daylight.js` | Six minute outdoor clock |
