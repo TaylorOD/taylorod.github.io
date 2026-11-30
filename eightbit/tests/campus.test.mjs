@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { campusWalker, campusScale } from '../campus-life.js';
+import { campusScale } from '../campus-life.js';
 import { scenes, findPath } from '../scenes.js';
+import { route } from '../week.js';
 
 test('the campus trail reaches the entrance from main street', () => {
   const path = findPath(scenes.town, scenes.town.spawn, { x: 432, y: 304 });
@@ -10,12 +11,11 @@ test('the campus trail reaches the entrance from main street', () => {
   assert.equal(findPath(scenes.town, scenes.town.spawn, { x: 432, y: 240 }).length, 0);
 });
 
-test('campus walkers recede toward the door and return at street size', () => {
-  const street = campusWalker(0), door = campusWalker(33000), home = campusWalker(66000);
-  assert.ok(door.y < street.y && door.look.scale < street.look.scale);
-  assert.equal(door.y, 303);
-  assert.deepEqual(home, street);
-  assert.equal(campusWalker(50000).direction, 'down');
+test('people walking up to campus get smaller toward the door and are full size on the street', () => {
+  const up = route('basal', 'campus').points;
+  assert.deepEqual([up.at(-1).x, up.at(-1).y], [436, 304]);
+  assert.ok(campusScale(436, 304) < .3);
   assert.ok(campusScale(432, 304) < campusScale(412, 560));
+  assert.equal(campusScale(432, 579), 1);
   assert.equal(campusScale(512, 488), 1);
 });
