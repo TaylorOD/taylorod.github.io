@@ -1,8 +1,9 @@
 import { box } from './people.js';
 import { fill } from './room.js';
-import { signText } from './font.js';
+import { signText, signWidth } from './font.js';
 import { riverTop, riverBottom, riverCenter, lowPathTop, lowPathBottom } from './river-shape.js';
 import { ospreyPole, ospreyNest } from './birds-art.js';
+import { wilmaBands } from '../wilma-bands.js';
 
 // Main street on the grid. One native pixel is one world pixel, the same pixel the people,
 // Scout and the wildlife already use outside, so everything in town has the same detail.
@@ -550,12 +551,9 @@ function wilma(ctx) {
       box(ctx, cx - 8, top + 26, 16, 2, t.stone[0]);
     }
   }
-  // marquee with bulbs
+  // marquee with bulbs and the band playing
   part('sign', 62, 480, 174, 31);
-  box(ctx, 62, 480, 174, 31, '#3a2a22'); box(ctx, 66, 484, 166, 23, t.white[0]); box(ctx, 66, 484, 166, 2, '#fff8e6');
-  for (let x = 64; x < 236; x += 5) { box(ctx, x, 481, 2, 2, '#ffd36a'); box(ctx, x, 508, 2, 2, '#ffd36a'); }
-  signText(ctx, 'THE WILMA', 149, 492, '#2a1e18', { gap: 3 });
-  box(ctx, 60, 511, 178, 3, t.stone[2]);
+  wilmaMarquee(ctx);
   // ground floor: doors in the middle, a lit window each side
   box(ctx, x0, 514, x1 - x0, 42, t.stone[1]);
   for (const px of [x0, 112, 186, x1 - 6]) box(ctx, px, 514, 6, 42, t.stone[0]);
@@ -568,6 +566,36 @@ function wilma(ctx) {
   box(ctx, 230, 272, 34, 166, '#5a2a20'); box(ctx, 233, 275, 28, 160, t.red[1]); box(ctx, 233, 275, 2, 160, t.red[0]);
   for (let y = 276; y < 434; y += 5) { box(ctx, 231, y, 2, 2, '#ffd36a'); box(ctx, 261, y, 2, 2, '#ffd36a'); }
   [...'WILMA'].forEach((ch, i) => { signText(ctx, ch, 248, 284 + i * 31, '#8a3a2a', { size: 3 }); signText(ctx, ch, 247, 283 + i * 31, '#fbe6b8', { size: 3 }); });
+}
+
+// The letter board on the Wilma's marquee, inside its bulbs. A band name goes on one line when it
+// fits, otherwise on two, split between words where the longer line comes out shortest. Letters
+// sit two apart, or one apart when a name is too long for that.
+export const marquee = { x: 66, y: 484, w: 166, h: 23, room: 160 };
+export function marqueeLines(name) {
+  const words = name.toUpperCase().split(' ');
+  for (const gap of [2, 1]) {
+    const width = line => signWidth(line, { gap });
+    if (width(words.join(' ')) <= marquee.room) return { lines: [words.join(' ')], gap };
+    let best = null;
+    for (let i = 1; i < words.length; i++) {
+      const lines = [words.slice(0, i).join(' '), words.slice(i).join(' ')], widest = Math.max(...lines.map(width));
+      if (!best || widest < best.widest) best = { lines, widest };
+    }
+    if (best && best.widest <= marquee.room) return { lines: best.lines, gap };
+  }
+  return null;
+}
+// The whole marquee: frame, bulbs, the lit board and the band. The town repaints just this when
+// the day changes, since nothing in the backdrop stands in front of it.
+export function wilmaMarquee(ctx, band = wilmaBands[0]) {
+  const { x, y, w, h } = marquee;
+  box(ctx, 62, 480, 174, 31, '#3a2a22'); box(ctx, x, y, w, h, t.white[0]); box(ctx, x, y, w, 2, '#fff8e6');
+  for (let bx = 64; bx < 236; bx += 5) { box(ctx, bx, 481, 2, 2, '#ffd36a'); box(ctx, bx, 508, 2, 2, '#ffd36a'); }
+  const { lines, gap } = marqueeLines(band) || { lines: ['THE WILMA'], gap: 3 };
+  const top = y + Math.round((h - (lines.length * 10 - 3)) / 2);
+  lines.forEach((line, i) => signText(ctx, line, x + w / 2, top + i * 10, '#2a1e18', { gap }));
+  box(ctx, 60, 511, 178, 3, t.stone[2]);
 }
 
 // ---------- the street up to campus ----------
