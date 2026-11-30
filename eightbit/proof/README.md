@@ -68,6 +68,14 @@ Anything someone can stand behind is a prop. Props are sorted every frame with t
 
 The squirrel on a trunk sorts just in front of its tree. The elk sort by their own feet and graze in a clearing with no pine in front of them. Two hill pines stand a little further up the slope than painted to make that clearing.
 
+### tubers
+
+Now and then a group of one to five floats down the river in inner tubes, and some trips nobody comes. Each tuber sits down in the hole of the tube with their arms out along the rim and their feet over the front, built from the same blocks as everyone else. `tuberLooks` in `townsfolk.js` holds the eight of them, in swim tops and tees, some with hats or shades, and `tubeColors` the six tubes.
+
+They keep to the lane near the far bank, a tube and their arms apart from each other. The raft keeps the lane near the near bank. The wave is in the middle, so while a group floats through, the surfer climbs out onto the near bank and stands there holding the board, then goes back out. The trips are timed so they never pass the fisherman's stretch while the bear is in the water. Everything on the river is drawn back to front by how far out it is.
+
+`tests/river-life.test.mjs` checks the group sizes, that tubers never touch each other, the raft, the surfer or the bear over twenty minutes of river, that they stay in their lane, and that a tuber is drawn on the grid in flat colors.
+
 ### the checks
 
 `tests/town.test.mjs` proves these rules against the real drawing:
@@ -91,7 +99,7 @@ The squirrel on a trunk sorts just in front of its tree. The elk sort by their o
 | `docs/screenshots/town-models-trees.png` | Every tree that isn't in the far forest rows, labeled with its id, whether it's a prop and whether the squirrel can climb it, then the far, middle and near pines at three sizes |
 | `docs/screenshots/town-models-things.png` | The lamps on the river walk and in the park, the street lamps at every size up the street, the benches, the bin, the planter, the flower pot, the umbrella and the carousel with its horses |
 | `docs/screenshots/town-models-animals.png` | The bear walking, coming toward and going away in four frames, and standing, rearing, pouncing and with its fish in the water. The bull and the cow grazing, alert, running and walking. The squirrel eating, alert, running, climbing up and down and perched. Scout walking, toward and away, watching, paws up and asleep. All six dogs on the leash |
-| `docs/screenshots/town-models-river.png` | The fisherman casting, drifting and holding still for the bear, the surfer, and the raft with its two paddlers |
+| `docs/screenshots/town-models-river.png` | The fisherman casting, drifting and holding still for the bear, the surfer on the wave and waiting on the bank, the raft with its two paddlers, all eight tubers and all six tube colors |
 | `docs/screenshots/townsfolk.png` | Every person in town in every pose, from `townsfolk.html` |
 
 `town.html` shows the painting next to the grid town, cropped and zoomed to any area, for checking them side by side.

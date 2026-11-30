@@ -1,7 +1,9 @@
 import { box } from './art.js';
 import { drawPose, box as px } from './proof/people.js';
 import { fill } from './proof/room.js';
-import { fisherLook, surferLook, rafterLooks } from './proof/townsfolk.js';
+import { fisherLook, surferLook, rafterLooks, tuberLooks, tubeColors, mix } from './proof/townsfolk.js';
+import { tubeFeet } from './proof/people.js';
+import { disc } from './proof/town.js';
 import { bearWalk, bearFront, bearBack, bearWade } from './proof/critters.js';
 
 // Once in a while a black bear comes along the far bank from the woods to the west, wades in
@@ -82,8 +84,62 @@ export function fisher(ctx, time, watching = false) {
   }
 }
 
+// Now and then a group of one to five floats down in inner tubes. They keep to the lane near the
+// far bank, a tube width and their arms apart, behind the surfer on the wave and clear of the
+// raft's lane. The trips are timed so they never pass the fisherman's stretch while the bear is in.
+export const tubeTrips = { start: 20000, every: 75000, speed: 24 / 1000, lane: 724, spacing: 50 };
+const groupSizes = [3, 1, 5, 2, 4, 2, 5, 1, 3, 4];
+export function tubers(time) {
+  const { start, every, speed, lane, spacing } = tubeTrips;
+  if (!Number.isFinite(time) || time < start) return [];
+  const trip = Math.floor((time - start) / every), t = (time - start) % every;
+  if (trip % 4 === 3) return [];
+  const size = groupSizes[trip % groupSizes.length], lead = 1580 - t * speed;
+  return Array.from({ length: size }, (_, i) => ({
+    x: lead + i * spacing, y: lane + [0, 3, -2, 4, 1][i] + Math.round(Math.sin(time / 650 + i * 1.7)),
+    look: tuberLooks[(trip * 3 + i) % tuberLooks.length], color: tubeColors[(trip + i * 2) % tubeColors.length], i, trip,
+  })).filter(tuber => tuber.x > -40 && tuber.x < 1580);
+}
+// One tuber: the far side of the tube, the person sunk in the hole, the near rim over their hips,
+// their feet over the front, and a ripple each side.
+export function drawTuber(ctx, x, y, look, color, time = 0) {
+  const light = mix(color, '#ffffff', .35), dark = mix(color, '#000000', .3), frame = Math.floor(time / 500);
+  const cy = y - 4, rx = 20, ry = 7, hy = y - 6, hx = 11, hry = 4;
+  const ringRow = (row, front) => {
+    const dy = row - cy, half = Math.round(rx * Math.sqrt(Math.max(0, 1 - (dy / (ry + .5)) ** 2)));
+    const hd = row - hy, hole = Math.abs(hd) <= hry ? Math.round(hx * Math.sqrt(Math.max(0, 1 - (hd / (hry + .5)) ** 2))) : 0;
+    const c = front ? (row <= cy - 2 ? light : row > cy + 3 ? dark : color) : dark;
+    if (hole) { px(ctx, x - half, row, half - hole, 1, c); px(ctx, x + hole, row, half - hole, 1, c); if (!front) px(ctx, x - hole, row, hole * 2, 1, '#0b4a50'); }
+    else px(ctx, x - half, row, half * 2, 1, c);
+  };
+  // the far side of the tube and the dark water in its hole
+  for (let row = cy - ry; row <= cy + ry; row++) ringRow(row, false);
+  // the person sits down in the hole, then the near half of the tube comes over their hips
+  drawPose(ctx, look, { kind: 'tube', frame }, x, y);
+  for (let row = hy; row <= cy + ry; row++) ringRow(row, true);
+  ctx.save(); ctx.translate(Math.round(x), Math.round(y)); tubeFeet(ctx, look, frame); ctx.restore();
+  px(ctx, x - 26 - frame % 2, y + 3, 5, 1, '#4d8f8c'); px(ctx, x + 22 + frame % 2, y + 3, 5, 1, '#4d8f8c');
+}
+
+// The surfer rides the wave, but climbs out onto the near bank while tubers float through and
+// stands there with the board, then goes back out once they've passed. The river only has room
+// for the tubers, the wave and the raft, so the bank is the one place clear of all of them.
+export const surfBank = { x: 604, y: 785 };
+export function surferMoment(time, reduced = false) {
+  const t = reduced ? 5200 : time;
+  const near = reduced ? Infinity : Math.min(Infinity, ...tubers(time).map(tb => Math.abs(tb.x - 579)));
+  if (near < 230) return { ...surfBank, waiting: true };
+  return { x: Math.round(579 + Math.sin(t / 1400) * 23), y: Math.round(735 + Math.sin(t / 750) * 3), waiting: false };
+}
+
 // The surfer on Brennan's Wave, crouched on the board.
-export function drawSurfer(ctx, surfX, surfY, t) {
+export function drawSurfer(ctx, surfX, surfY, t, waiting = false) {
+  if (waiting) {
+    // standing on the bank, the board upright beside them
+    drawPose(ctx,surferLook,{kind:'stand',direction:'down'},surfX,surfY);
+    px(ctx,surfX+15,surfY-44,8,44,'#e1ad56'); px(ctx,surfX+16,surfY-46,6,2,'#e1ad56'); px(ctx,surfX+15,surfY-44,2,44,'#f2cf86'); px(ctx,surfX+21,surfY-44,2,44,'#b8843a');
+    return;
+  }
   fill(ctx,[[surfX-18,surfY],[surfX-12,surfY-3],[surfX+16,surfY-3],[surfX+20,surfY],[surfX+14,surfY+2],[surfX-14,surfY+2]],'#e1ad56');
   px(ctx,surfX-12,surfY-3,28,1,'#f2cf86'); px(ctx,surfX-14,surfY+1,28,1,'#b8843a');
   drawPose(ctx,surferLook,{kind:'surf',direction:'right',frame:Math.floor(t/600)},surfX,surfY-2);
@@ -109,9 +165,14 @@ export function drawRiverLife(ctx,time,reduced=false) {
     box(ctx,x,y,7,2,row%2?'#cbdcd0':'#8fbdb4');
     box(ctx,x-9-(t/100%9),y+3,4,1,'#b0cec1');
   }
-  drawSurfer(ctx,Math.round(579+Math.sin(t/1400)*23),Math.round(735+Math.sin(t/750)*3),t);
-  const raft=raftPosition(t); drawRaft(ctx,Math.round(raft.x),Math.round(raft.y),t);
+  // everything on the water, back to front by how far out it is
+  const surfer=surferMoment(time,reduced), raft=raftPosition(t);
+  const afloat=[...(surfer.waiting?[]:[{y:surfer.y,draw:()=>drawSurfer(ctx,surfer.x,surfer.y,t)}]), {y:raft.y,draw:()=>drawRaft(ctx,Math.round(raft.x),Math.round(raft.y),t)},
+    ...(reduced?[]:tubers(time)).map(tb=>({y:tb.y,draw:()=>drawTuber(ctx,Math.round(tb.x),tb.y,tb.look,tb.color,t+tb.i*230)}))];
+  afloat.sort((a,b)=>a.y-b.y).forEach(item=>item.draw());
   ctx.restore();
+  // out of the water on the near bank, in front of everything on the river
+  if (surfer.waiting) drawSurfer(ctx,surfer.x,surfer.y,t,true);
 
   const b = reduced ? null : bearMoment(time);
   if (b) drawBear(ctx, b, t);
