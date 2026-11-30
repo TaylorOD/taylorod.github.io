@@ -7,6 +7,8 @@ import { campusScale } from './campus-life.js';
 import { weekActors, weekVisible } from './week-view.js';
 import { scoutActors, scoutMoment, elkMoment } from './scout.js';
 import { elk } from './proof/critters.js';
+import { bigfoot } from './proof/bigfoot-art.js';
+import { bigfootMoment } from './bigfoot.js';
 import { paintTown, townProps, townOccluders, carouselFront, carouselHorse, carouselBox, wilmaMarquee } from './proof/town.js';
 import { wilmaBands, bandOn } from './wilma-bands.js';
 import { signText } from './proof/font.js';
@@ -32,6 +34,17 @@ function marqueeFor(art, time) {
   return band;
 }
 export const loadTownArt = townBackdrop;
+
+// Bigfoot draws whole onto his own little canvas first when he's fading, so his fur doesn't show
+// seams where the blocks overlap.
+let sasquatch;
+function drawBigfoot(ctx,m) {
+  const x=Math.round(m.x);
+  if(m.alpha>=1) return bigfoot(ctx,x,m.y,m.f,m.frame,m.look);
+  sasquatch||=document.createElement('canvas'); sasquatch.width=48; sasquatch.height=72;
+  bigfoot(sasquatch.getContext('2d'),24,70,m.f,m.frame,m.look);
+  ctx.save();ctx.globalAlpha=m.alpha;ctx.drawImage(sasquatch,x-24,m.y-70);ctx.restore();
+}
 
 function lampGlow(ctx,x,y,radius,strength) {
   const opacity=ctx.globalAlpha;
@@ -80,6 +93,9 @@ export function drawTown(world,time) {
   const elkNow=elkMoment(reduced?0:moment), cowNow=elkMoment(reduced?0:moment+9000);
   // the cow keeps her own head-up moments while grazing, but runs and walks with the bull
   const herd=[{x:1238,y:376,m:elkNow,bull:true},{x:1308,y:362,m:{...elkNow,mode:['graze','alert'].includes(elkNow.mode)?cowNow.mode:elkNow.mode},bull:false}];
+  // the elk lift their heads from the grass while Bigfoot is out on the hill
+  const sas=reduced?null:bigfootMoment(moment);
+  if(sas) for(const one of herd) if(one.m.mode==='graze') one.m={...one.m,mode:'alert'};
 
   drawRiverLife(ctx,moment,reduced);carousel(ctx,moment,reduced);
 
@@ -90,6 +106,9 @@ export function drawTown(world,time) {
   actors.push(...herd.map(({x,y,m,bull})=>({y,draw:()=>elk(ctx,Math.round(x-m.offset),y,m.offset||m.mode==='run'?m.facing:bull?1:-1,m.mode,
     reduced?0:Math.floor(moment/(m.mode==='run'?85:m.mode==='walk'?170:420)),bull)})));
   actors.push(...hiddenFriends(ctx,'town',progress,reduced?0:moment));
+  // now and then Bigfoot crosses the hill, and the pines there hide him coming and going
+  canvas.dataset.bigfoot=sas?(sas.look?'looking':'walking'):'';
+  if(sas) actors.push({y:sas.y,draw:()=>drawBigfoot(ctx,sas)});
   actors.push(...scoutActors(ctx,'town',moment,reduced,townLayout));
   // The pet's sprite pixels land one to one on the town grid, half the size they are indoors,
   // the same as Taylor, so the two keep their size together everywhere.
