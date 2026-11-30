@@ -1,5 +1,40 @@
 import { box, polygon } from './art.js';
 import { drawResident } from './residents.js';
+import { bearWalk, bearFront, bearBack, bearWade } from './proof/critters.js';
+
+// Once in a while a black bear comes along the far bank from the woods to the west, wades in
+// right where the fisherman's fly lands, swats at the water until it catches a fish, then wades
+// out and goes back the way it came. The fisherman stops casting and watches while it's there.
+export const bearVisit = { every: 150000, start: 30000, length: 39000 };
+const bank = { y: 702 }, spot = { x: 200, y: 742 }, gate = { x: 192, y: 702 };
+export function bearMoment(time) {
+  if (!Number.isFinite(time)) return null;
+  const t = ((time - bearVisit.start) % bearVisit.every + bearVisit.every) % bearVisit.every;
+  if (time < bearVisit.start || t >= bearVisit.length) return null;
+  const lerp = (a, b, k) => a + (b - a) * Math.max(0, Math.min(1, k));
+  if (t < 7000) return { x: lerp(-34, gate.x, t / 7000), y: bank.y, pose: 'walk', f: 1, t };
+  if (t < 9000) return { x: lerp(gate.x, spot.x, (t - 7000) / 2000), y: lerp(bank.y, spot.y, (t - 7000) / 2000), pose: 'front', t };
+  if (t < 29000) {
+    const w = t - 9000, cycle = w % 4000, catchAt = 10600;
+    if (w >= catchAt + 800) return { ...spot, pose: 'wade', mode: 'fish', f: 1, t, inWater: true };
+    const mode = cycle < 2400 ? 'stand' : cycle < 3100 ? 'raise' : cycle < 3700 ? 'slam' : 'stand';
+    return { ...spot, pose: 'wade', mode, f: 1, t, inWater: true };
+  }
+  if (t < 31000) return { x: lerp(spot.x, gate.x, (t - 29000) / 2000), y: lerp(spot.y, bank.y, (t - 29000) / 2000), pose: 'back', t };
+  return { x: lerp(gate.x, -40, (t - 31000) / 8000), y: bank.y, pose: 'walk', f: -1, t };
+}
+
+function drawBear(ctx, b, time) {
+  const x = Math.round(b.x), y = Math.round(b.y), k = Math.floor(time / 150);
+  if (b.pose === 'walk') bearWalk(ctx, x, y, b.f, k);
+  else if (b.pose === 'front' || b.pose === 'back') {
+    (b.pose === 'front' ? bearFront : bearBack)(ctx, x, y, k);
+    // the water comes up its legs as it wades in, and drops away as it climbs out
+    const depth = Math.max(0, Math.min(9, Math.round((y - 706) / 4)));
+    if (depth) { box(ctx, x - 16, y - depth, 32, depth, '#106363'); box(ctx, x - 18 - (k % 2), y - depth, 6, 1, '#3f8c88'); box(ctx, x + 12 + (k % 2), y - depth, 6, 1, '#3f8c88'); }
+  }
+  else bearWade(ctx, x, y, b.f, b.mode, Math.floor(time / 220));
+}
 
 export function castMoment(time) {
   const phase = (time % 12000) / 12000;
@@ -19,10 +54,11 @@ function stroke(ctx, points, color, width = 1) {
   points.forEach(([x,y], i) => i ? ctx.lineTo(x,y) : ctx.moveTo(x,y)); ctx.stroke();
 }
 
-function fisher(ctx, time) {
+function fisher(ctx, time, watching = false) {
   drawResident(ctx, { x:83, y:779, direction:'right', walking:false,
     look:{skin:'#b58261',hair:'#dad4bd',shirt:'#b46f44',width:23,hat:true} },0,true);
-  const cast = castMoment(time), hand = [95,752];
+  // with the bear in his spot he stops casting and holds the rod still, line slack on the water
+  const cast = watching ? { casting: false, angle: -.5, drift: .9, phase: .9 } : castMoment(time), hand = [95,752];
   const tip = [hand[0] + Math.cos(cast.angle) * 54, hand[1] + Math.sin(cast.angle) * 54 - 27];
   stroke(ctx, [hand, [hand[0]+(tip[0]-hand[0])*.6, hand[1]+(tip[1]-hand[1])*.6-4], tip], '#54573c', 2);
   stroke(ctx, [[91,757],[99,746]], '#bc9562', 3);
@@ -31,6 +67,8 @@ function fisher(ctx, time) {
   if(cast.casting) {
     const reach = Math.sin(cast.phase/.4*Math.PI*4)*62;
     ctx.bezierCurveTo(tip[0]+reach,tip[1]-28,tip[0]+reach+22,tip[1]-20,tip[0]+reach-12,tip[1]+10);
+  } else if (watching) {
+    ctx.quadraticCurveTo(tip[0]+4,tip[1]+30,tip[0]-6,758);
   } else {
     const flyX=188-cast.drift*31, flyY=734+cast.drift*14;
     ctx.quadraticCurveTo(169,712,flyX,flyY);
@@ -69,6 +107,8 @@ export function drawRiverLife(ctx,time,reduced=false) {
     stroke(ctx,[[x+offset-16,y+12+paddle],[x+offset-22,y+18+paddle]],'#dfb367',4);
   }
   ctx.restore();ctx.restore();
-  fisher(ctx,t);
+  const b = reduced ? null : bearMoment(time);
+  if (b) drawBear(ctx, b, t);
+  fisher(ctx, t, !!b && b.t > 6000);
 }
 

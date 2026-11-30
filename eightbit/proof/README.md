@@ -52,6 +52,12 @@ The real arcade uses this room through `../arcade-room.js`. Points in `../scenes
 
 The desk has a chair Taylor sits in from behind with hands on the keyboard. The bookshelf has a reaching pose with the hand sliding along the spines. The dog bed has a kneeling pose with the hand on Scout's head. `dog.js` draws Scout asleep, awake, walking side on, toward and away from the camera, and watching a tree. The town chase uses the same drawings, so Scout looks the same at home and outside. Scout keeps the town's day, so Scout is on the bed exactly when the town says Scout is home, and walks to and from the front door in between.
 
+## wildlife
+
+`critters.js` draws the squirrel and the elk on the same grid. The squirrel eats on the ground until Scout bursts out, runs just ahead of her, climbs the trunk, scolds from up there while she has her paws on the tree, comes down head first once she heads home, has a snack at the foot of the tree and darts back up into the branches. The elk graze and look up now and then. On some of Scout's trips they throw their heads up, gallop off until they're behind the arcade building, and later walk back. There's a bull with antlers and a cow.
+
+Every couple of minutes a black bear comes along the far bank of the river from the woods to the west, wades in near where the fisherman's fly lands, rears up and pounces at the water until it catches a fish, then wades out and goes back. The fisherman stops casting and holds still while it's there.
+
 ## known limits
 
 The stairs rise past where the ceiling would really be at the front of the room. The painting does the same and the proof keeps it so the room still reads the same.

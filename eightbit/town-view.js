@@ -10,7 +10,7 @@ import { drawBike } from './bikes.js';
 import { horse, carouselHorses } from './carousel.js';
 import { campusActors, campusScale } from './campus-life.js';
 import { scoutActors, elkMoment } from './scout.js';
-import { grazer } from './wildlife.js';
+import { elk } from './proof/critters.js';
 import { riverTree } from './town-trees.js';
 import { riverTrees, treeOpacity } from './depth.js';
 import { townLayout } from './town-layout.js';
@@ -85,7 +85,9 @@ export function drawTown(world,time) {
   sky(ctx,light);
   box(ctx,704,439,94,15,'#244a42');text(ctx,'BASAL',751,447,13,'#efd197');
   box(ctx,1007,430,136,18,'#244a42');text(ctx,'SBG MISSOULA',1075,439,11,'#efd197');
-  const elk=elkMoment(reduced?0:moment), bounce=elk.running?Math.sin(moment/80)*3:0;
+  const elkNow=elkMoment(reduced?0:moment), cowNow=elkMoment(reduced?0:moment+9000);
+  // the cow keeps her own head-up moments while grazing, but runs and walks with the bull
+  const herd=[{x:1238,y:376,m:elkNow,bull:true},{x:1308,y:362,m:{...elkNow,mode:['graze','alert'].includes(elkNow.mode)?cowNow.mode:elkNow.mode},bull:false}];
 
   drawRiverLife(ctx,moment,reduced);carousel(ctx,moment,reduced);
 
@@ -93,8 +95,9 @@ export function drawTown(world,time) {
   for(let y=486;y<554;y+=10) box(ctx,1413,y,15,2,'#b2b79a');
   const actors=trailActors(ctx,moment,reduced,townLayout);
   actors.push(
-    {y:374+bounce,draw:()=>behindWoodlandBuildings(ctx,()=>grazer(ctx,1260-elk.offset,374+bounce,.65,true,elk.running?-1:1,reduced?0:moment,0))},
-    {y:362-bounce,draw:()=>behindWoodlandBuildings(ctx,()=>grazer(ctx,1304-elk.offset,362-bounce,.48,true,-1,reduced?0:moment,2))},
+    // the elk stand in the clearing in front of the pines whose roots sit just below them
+    ...herd.map(({x,y,m,bull})=>({y:415,draw:()=>behindWoodlandBuildings(ctx,()=>elk(ctx,Math.round(x-m.offset),y,m.offset||m.mode==='run'?m.facing:bull?1:-1,m.mode,
+      reduced?0:Math.floor(moment/(m.mode==='run'?85:m.mode==='walk'?170:420)),bull))})),
     ...woodlandTrees.map(tree=>({y:tree.y,draw:()=>woodlandForeground(ctx,painting,tree)})),
   );
   actors.push(...hiddenFriends(ctx,'town',progress,reduced?0:moment));
