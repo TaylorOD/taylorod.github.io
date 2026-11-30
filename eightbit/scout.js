@@ -45,6 +45,7 @@ export function scoutMoment(time) {
     else if(phase<60) squirrel={x:tree.x+7,y:tree.y+1,mode:'eat',direction:-1};
     else squirrel={...trunk((phase-60)/2*110),mode:'up'};
     squirrel.climbing=['up','perch','down'].includes(squirrel.mode);
+    squirrel.treeBase=tree.y;
   }
   // At the tree Scout goes up on her hind legs with her paws on the trunk, drops down to bark,
   // then goes back up. She steps in to reach the bark and back out to bark.
@@ -94,6 +95,7 @@ export function scoutActors(ctx, room, time, reduced = false, layout = null) {
   const scout = scoutMoment(reduced ? 45000 : time);
   if (room !== 'town' || scout.indoors) return [];
   const actors = [{ y: scout.y, draw: () => drawScout(ctx,scout,reduced ? 0 : time * 1.6) }];
-  if (scout.squirrel) actors.push({ y: scout.squirrel.y, draw: () => drawSquirrel(ctx,scout.squirrel,time) });
+  // on the trunk the squirrel is on the near side of its tree, so it sorts just in front of it
+  if (scout.squirrel) actors.push({ y: scout.squirrel.climbing ? scout.squirrel.treeBase + 1 : scout.squirrel.y, draw: () => drawSquirrel(ctx,scout.squirrel,time) });
   return actors;
 }
