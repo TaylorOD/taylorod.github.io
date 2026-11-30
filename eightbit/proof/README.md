@@ -54,6 +54,10 @@ The desk has a chair Taylor sits in from behind with hands on the keyboard. The 
 
 Leah is home whenever her week has her in through the cabin door. `leah-home.js` walks her in the front door, then gives her a while in each of her places: standing at the fire with a coffee, reading in the green armchair, and on the sofa seen from behind. She starts somewhere different depending on when she got home, and walks out the door in time to be wherever the week has her next. Her places are clear of the desk, the bookshelf and Scout's bed, so Taylor can still use all three. She's upstairs asleep from midnight to half past five. `tests/leah-home.test.mjs` checks she's only in when the week has her home, that she only comes and goes at the door or at bedtime, never jumps, uses all three places, and stays out of Taylor's way.
 
+## Scout at home
+
+While Scout is home she does one of three things each visit: naps on her bed, hops up and naps on the big green chair, or plays with her yellow and red ball first. Playing is a play bow, a nudge that sends the ball rolling, a chase, and again, then she carries it back by her bed and lies down. Heading for her bed calls her over, so she's there with her head up when Taylor kneels. `house-room.js` runs her, on the same day as the town chase. When Leah is home the green chair is hers, so Scout naps on her bed instead, and the ball only rolls where it can't reach Leah by the fire.
+
 ## the rooftop
 
 `roof.js` follows the painted rooftop: the Wilma, Mount Sentinel with the M, the university clock tower at the end of the lit street, the forest, then the deck with its brick parapet, rail, planters, bench, pizza table and the spiral stair hatch. The sky is left clear in the backdrop and the town clock paints it, so the roof goes through sunset, night and dawn with the town. Taylor leans on the wall with both hands on the coping for the view, and steps down into the hatch to leave. Coming up from the arcade, Taylor rises out of the hatch onto the deck. The postcard draws this same roof.

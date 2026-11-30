@@ -135,3 +135,26 @@ export function scoutPawsUp(ctx, x, y, f = 1, frame = 0) {
     r(1, -23 - stretch, 7, 1, c.collar);
   });
 }
+// Play bow: chest down on the front legs, rump and nub up, ready to chase.
+export function scoutPlayBow(ctx, x, y, f = 1, frame = 0) {
+  const wag = [0, 1, 2, 1][frame % 4];
+  mirror(ctx, x, y, f, r => {
+    r(-9, -8, 2, 7, c.white); r(-5, -8, 2, 7, c.white); r(-10, -1, 3, 1, c.white); r(-6, -1, 3, 1, c.white);   // hind legs straight
+    r(-13, -18 - (wag > 1 ? 1 : 0), 2, 2, c.black);                                                        // nub up high
+    r(-11, -17, 9, 7, c.black); r(-3, -14, 8, 6, c.black); r(4, -11, 6, 6, c.black);                    // back sloping down
+    r(-10, -17, 6, 1, '#34424c');
+    r(5, -9, 5, 5, c.white);                                                                               // chest near the floor
+    r(6, -3, 9, 2, c.white); r(7, -1, 9, 1, c.shade);                                                      // front legs flat out
+    r(9, -16, 8, 8, c.black); r(9, -18, 3, 3, c.black); r(14, -18, 3, 2, c.dark);                          // head low, ears up
+    r(12, -16, 2, 7, c.white); r(15, -12, 4, 3, c.white); r(18, -12, 1, 1, c.nose);
+    r(14, -14, 1, 1, c.eye); r(16, -9, 2, 2, c.tongue); r(9, -9, 6, 1, c.collar);
+  });
+}
+
+// Scout's ball: yellow and red halves that swap as it rolls.
+export function scoutBall(ctx, x, y, frame = 0) {
+  const [a, b] = frame % 2 ? ['#f2c230', '#d8402f'] : ['#d8402f', '#f2c230'];
+  box(ctx, x - 2, y - 5, 4, 1, a); box(ctx, x - 3, y - 4, 6, 2, a);
+  box(ctx, x - 3, y - 2, 6, 1, b); box(ctx, x - 2, y - 1, 4, 1, b);
+  box(ctx, x - 1, y - 4, 1, 1, '#fff3c0');
+}
