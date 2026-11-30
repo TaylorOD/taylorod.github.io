@@ -124,3 +124,21 @@ test('a tuber is drawn on the grid in flat colors', async () => {
   for (const look of tuberLooks) for (const color of tubeColors) drawTuber(ctx, 100, 100, look, color, 500);
   assert.deepEqual(problems, []);
 });
+
+test('the wave is a hump in the middle of the channel, with water between it and both banks', async () => {
+  const { drawWave, wave } = await import('../river-life.js');
+  const { riverTop, riverBottom } = await import('../proof/river-shape.js');
+  for (const time of [0, 3000, 7777, 40000]) {
+    const cols = new Map(), problems = [];
+    const ctx = { fillStyle: '#000', fillRect(x, y, w, h) { if (![x, y, w, h].every(Number.isInteger)) problems.push('fraction'); for (let i = 0; i < w; i++) for (let j = 0; j < h; j++) { const c = cols.get(x + i) || [Infinity, -Infinity]; cols.set(x + i, [Math.min(c[0], y + j), Math.max(c[1], y + j)]); } } };
+    drawWave(ctx, time);
+    assert.deepEqual(problems, []);
+    for (const [x, [top, bottom]] of cols) {
+      // clear of the near bank by a good margin, and of the far bank even where it stands up
+      assert.ok(bottom <= riverBottom(x) - 14, `wave reaches the far bank at ${x}`);
+      assert.ok(top >= riverTop(x) + 8, `wave reaches the near bank at ${x}`);
+    }
+    // it's longest across the middle and tapers to its ends
+    assert.ok(cols.size > 100 && [...cols.keys()].every(x => x >= wave.west - 2 && x <= wave.east + 6));
+  }
+});

@@ -78,9 +78,9 @@ The squirrel on a trunk sorts just in front of its tree. The elk sort by their o
 
 ### Brennan's Wave
 
-The wave is east of the bridge now. Smooth water rises to a curling white lip with a shadow under it, foam piles up just below, and whitewater trails off downstream to the west. The far end stands up out of the calm water so it reads as a hump. It covers the near two thirds of the river and the far third runs calm.
+The wave is east of the bridge now. Smooth water rises to a curling white lip with a shadow under it, foam piles up just below, and whitewater trails off downstream to the west. The far end stands up out of the calm water so it reads as a hump. It sits in the middle of the channel, longest across the middle and tapering at both ends, with calm water between it and both banks.
 
-On a session a few surfers take turns. Kai rides most days, Mia and Leo some. One rides on the face facing upstream, the others wait in a line on the near bank with their boards, and when a ride ends the rider paddles in to the back of the line and the next one paddles out. Jess plays in her kayak some mornings and one Sunday afternoon. Nobody's on it late at night. `waveSessions` in `river-life.js` lists every session of the week.
+On a session a few surfers take turns. Kai rides most days, Mia and Leo some. One rides on the face facing upstream, the others wait in a line on the far bank just downstream of it with their boards, and when a ride ends the rider paddles in to the back of the line and the next one paddles out. Jess plays in her kayak some mornings and one Sunday afternoon. Nobody's on it late at night. `waveSessions` in `river-life.js` lists every session of the week.
 
 Tubers float over the lip when nobody is riding, and go round the calm far side when someone is. The raft passes in front of anyone on the wave.
 
