@@ -82,16 +82,56 @@ export function scoutBack(ctx, x, y, frame = 0) {
   r(-1 + wag, -12, 2, 1, '#55606a'); r(-1 + wag, -11, 2, 1, '#3c4b56');
 }
 
-// Standing at the foot of a tree, head up at the squirrel, the nub going.
+// Looking up uses Scout's own side-view head from the walking pose, tipped back pixel by
+// pixel round the back of the skull, so it is the same head she always has: same ears,
+// blaze, eye and muzzle. Barking adds the open mouth under the muzzle before tipping.
+// The blaze is one pixel here so tipping it doesn't spread it into a wedge.
+const sideHead = [[7, -20, 8, 8, 'black'], [10, -20, 1, 6, 'white'], [11, -15, 2, 1, 'white'], [13, -16, 4, 3, 'white'], [16, -16, 1, 1, 'nose'],
+  [7, -22, 3, 3, 'black'], [11, -22, 3, 2, 'dark'], [12, -18, 1, 1, 'eye']];
+const tipped = new Map();
+function tippedHead(angle, bark) {
+  const key = `${angle},${bark}`;
+  if (tipped.has(key)) return tipped.get(key);
+  const grid = new Map(), px = 9, py = -14;
+  for (const [x, y, w, h, k] of sideHead) for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) grid.set(`${x + i},${y + j}`, c[k]);
+  if (bark) { grid.set('13,-13', c.tongue); grid.set('14,-13', c.tongue); grid.set('15,-13', c.white); }
+  const cos = Math.cos(angle), sin = Math.sin(angle), out = [];
+  for (let y = -16; y <= 6; y++) for (let x = -8; x <= 12; x++) {
+    const color = grid.get(`${Math.round(px + x * cos - y * sin)},${Math.round(py + x * sin + y * cos)}`);
+    if (color) out.push([x, y, color]);
+  }
+  tipped.set(key, out);
+  return out;
+}
+function lookUp(r, nx, ny, angle, bark) { for (const [x, y, color] of tippedHead(angle, bark)) r(nx + x, ny + y, 1, 1, color); }
+
+// At the foot of a tree on all fours, head tipped back at the squirrel. Odd frames bark.
 export function scoutWatch(ctx, x, y, f = 1, frame = 0) {
-  const wag = [0, 1, 2, 1][frame % 4];
+  const wag = [0, 1, 2, 1][frame % 4], bark = frame % 2;
   mirror(ctx, x, y, f, r => {
     for (const lx of [-9, -5, 5, 9]) { r(lx, -7, 2, 6, c.white); r(lx, -1, 3, 1, c.white); }
     r(-13, -16 - (wag > 1 ? 1 : 0), 2, 2, c.black);                           // nub wagging
-    r(-11, -14, 21, 7, c.black); r(-9, -15, 15, 1, c.black);
-    r(5, -14, 6, 8, c.white);
-    r(8, -25, 8, 9, c.black); r(13, -27, 4, 4, c.white); r(16, -28, 1, 1, c.nose);   // head tipped up
-    r(10, -25, 2, 7, c.white); r(7, -27, 3, 3, c.black); r(11, -27, 2, 2, c.dark);
-    r(13, -23, 1, 1, c.eye); r(8, -16, 6, 1, c.collar);
+    r(-11, -14, 21, 7, c.black); r(-9, -15, 15, 1, c.black); r(-9, -14, 8, 1, '#34424c');
+    r(5, -12, 6, 6, c.white);                                                 // chest
+    r(6, -16, 6, 4, c.black);                                                 // neck
+    lookUp(r, 9, -15, .75, bark);
+    r(6, -12, 6, 1, c.collar);
+  });
+}
+
+// Up on the hind legs with both front paws on the trunk, head tipped back looking up the tree.
+// The trunk is just past the paws, so draw Scout about 16 pixels short of the trunk.
+export function scoutPawsUp(ctx, x, y, f = 1, frame = 0) {
+  const wag = [0, 1, 2, 1][frame % 4], stretch = frame % 4 === 2 ? 1 : 0;
+  mirror(ctx, x, y, f, r => {
+    r(-4, -6, 2, 6, c.white); r(-1, -6, 2, 6, c.white); r(-5, -1, 4, 1, c.white); r(-1, -1, 4, 1, c.white);   // hind legs
+    r(-8, -12 - (wag > 1 ? 1 : 0), 2, 2, c.black);                                                           // nub
+    r(-6, -12, 8, 7, c.black); r(-4, -17, 8, 6, c.black); r(-1, -22 - stretch, 8, 6, c.black);              // body angled up the trunk
+    r(-5, -12, 1, 5, '#34424c'); r(-3, -17, 1, 4, '#34424c');
+    r(4, -22 - stretch, 4, 9, c.white);                                                                       // chest
+    r(7, -21 - stretch, 6, 2, c.white); r(12, -22 - stretch, 2, 3, c.white);                                 // near paw on the bark
+    r(7, -17, 5, 2, c.white); r(11, -18, 2, 2, c.shade);                                                      // far paw lower down
+    lookUp(r, 2, -24 - stretch, .9, false);
+    r(1, -23 - stretch, 7, 1, c.collar);
   });
 }
