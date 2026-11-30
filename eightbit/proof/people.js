@@ -253,7 +253,43 @@ export function seatedSide(ctx, look, direction = 'right', frame = 0, seat = 7, 
   ctx.save(); ctx.translate(0, top + 29); head(ctx, look, direction, true, f); ctx.restore();
 }
 
-export const poseKinds = ['stand', 'walk', 'lower', 'seatBack', 'seatSide', 'pinballBack', 'counterBack', 'counterFront'];
+// Back to the camera at a bookshelf. One hand hangs, the other reaches a shelf above the head
+// and slides along the spines from frame to frame.
+export function reachUp(ctx, look, frame = 0) {
+  const slide = [0, 2, 4, 2][frame % 4];
+  b(ctx, -7, -14, 6, 13, legColor(look)); b(ctx, 2, -14, 6, 13, legColor(look));
+  b(ctx, -8, -16, 8, 8, look.shorts); b(ctx, 1, -16, 8, 8, look.shorts);
+  b(ctx, -9, -3, 9, 4, look.shoes); b(ctx, 2, -3, 9, 4, look.shoes);
+  hoodie(ctx, look, 'up', false);
+  b(ctx, -14, -27, 5, 15, look.sleeve); hb(ctx, -14, -13, 5, 4, look);
+  head(ctx, look, 'up', false, 1); hood(ctx, look);
+  // the raised arm rises past the ear, the elbow a little out from the shoulder
+  b(ctx, 11, -30, 5, 7, look.sleeve); b(ctx, 12 + slide / 2, -37, 4, 7, look.sleeve);
+  hb(ctx, 12 + slide, -41, 4, 4, look);
+}
+
+// Down on one knee in profile, reaching forward low to pet a dog. The near knee is up,
+// the far knee rests on the floor, and the whole body sits six pixels lower than standing.
+export function kneel(ctx, look, direction = 'right', frame = 0) {
+  const f = direction === 'left' ? -1 : 1;
+  const x = (vx, w) => f > 0 ? vx : -vx - w;
+  const r = (vx, y, w, h, c) => b(ctx, x(vx, w), y, w, h, c);
+  const stroke = [0, 1, 2, 1][frame % 4];
+  r(-11, -3, 9, 3, legColor(look)); r(-14, -3, 4, 3, look.shoes);   // far shin flat on the floor
+  r(-6, -9, 9, 6, look.shorts);                                       // seat of the shorts over the far knee
+  r(1, -9, 8, 4, look.shorts);                                        // near thigh forward
+  r(6, -6, 4, 4, legColor(look)); r(5, -3, 9, 3, look.shoes);         // near shin down to a flat foot
+  const top = -23;
+  r(-6, top, 14, 17, look.shirt);
+  r(-6, top + 2, 7, 5, look.shirtLight); r(1, top + 7, 6, 6, look.shirtMid); r(-3, top + 1, 5, 4, look.shirtDark);
+  // the arm reaches forward and down from the shoulder to the dog's head
+  r(1, top + 2, 5, 6, look.sleeveSide);
+  r(4, top + 7, 6, 4, look.sleeveSide);
+  hb(ctx, x(9, 5), top + 9 + stroke, 5, 3, look);
+  ctx.save(); ctx.translate(0, 6); head(ctx, look, direction, true, f); ctx.restore();
+}
+
+export const poseKinds = ['stand', 'walk', 'lower', 'seatBack', 'seatSide', 'pinballBack', 'counterBack', 'counterFront', 'reachUp', 'kneel'];
 
 export function drawPose(ctx, look, pose, x, y, part = null) {
   only = part;
@@ -266,6 +302,8 @@ export function drawPose(ctx, look, pose, x, y, part = null) {
   else if (kind === 'pinballBack') pinballBack(ctx, look, frame);
   else if (kind === 'counterBack') counterBack(ctx, look, frame);
   else if (kind === 'counterFront') counterFront(ctx, look, frame);
+  else if (kind === 'reachUp') reachUp(ctx, look, frame);
+  else if (kind === 'kneel') kneel(ctx, look, direction, frame);
   ctx.restore();
   only = null;
 }
