@@ -2,6 +2,7 @@ import { woodlandTrees } from './woodland.js';
 import { box } from './art.js';
 import { scoutSleeping, scoutWalking, scoutFront, scoutBack, scoutWatch, scoutPawsUp } from './proof/dog.js';
 import { squirrelSit, squirrelRun, squirrelClimbUp, squirrelClimbDown, squirrelPerch } from './proof/critters.js';
+import { scoutWalk } from './scout-walks.js';
 
 const door = { x: 1416, y: 264 };
 const porch = { x: 1382, y: 336 };
@@ -27,6 +28,10 @@ export function scoutMoment(time) {
   const route=[porch,...turns.map(([x,y])=>({x,y})),watch];
   const positionAt=p=>p<8||p>=66?door:p<11?mix(door,porch,(p-8)/3):p<41?along(route,(p-11)/30):p<53?watch:p<63?mix(watch,porch,(p-53)/10):mix(porch,door,(p-63)/3);
   const position=positionAt(phase), next=positionAt(Math.min(65.999,phase+.03));
+  // when Leah has her out on the leash, she's off with Leah instead of on the hill, and the
+  // squirrel stays up its tree this time round
+  const withLeah=!!scoutWalk(time)&&phase>=8&&phase<66;
+  if(withLeah) return {...door,direction:1,walking:false,indoors:false,withLeah:true,squirrel:null,vertical:false,entering:false,watching:false,pose:null,jump:0};
   const indoors=phase<8||phase>=66, watching=phase>=41&&phase<53;
   // The squirrel's day: eating on the ground until Scout bursts out, a run just ahead of her,
   // up the trunk, perched and scolding while she stands at the tree, down head first once she
@@ -45,6 +50,7 @@ export function scoutMoment(time) {
     else if(phase<60) squirrel={x:tree.x+7,y:tree.y+1,mode:'eat',direction:-1};
     else squirrel={...trunk((phase-60)/2*110),mode:'up'};
     squirrel.climbing=['up','perch','down'].includes(squirrel.mode);
+    squirrel.treeBase=tree.y;
   }
   // At the tree Scout goes up on her hind legs with her paws on the trunk, drops down to bark,
   // then goes back up. She steps in to reach the bark and back out to bark.
@@ -62,7 +68,7 @@ export function scoutMoment(time) {
 export function elkMoment(time) {
   const phase=time*scoutSpeed/1000%90, cycle=Math.floor(time*scoutSpeed/90000);
   const look=Math.sin(time/5200)>.82 ? 'alert' : 'graze';
-  if(cycle%3!==1||phase<9||phase>=62) return {offset:0,running:false,mode:look,facing:1};
+  if(cycle%3!==1||phase<9||phase>=62||scoutWalk(time)) return {offset:0,running:false,mode:look,facing:1};
   if(phase<10) return {offset:0,running:false,mode:'alert',facing:1};
   // far enough that both are fully behind the building, never left half showing at its edge
   if(phase<16) return {offset:(phase-10)/6*200,running:true,mode:'run',facing:-1};
@@ -92,8 +98,9 @@ function drawSquirrel(ctx, squirrel, time) {
 }
 export function scoutActors(ctx, room, time, reduced = false, layout = null) {
   const scout = scoutMoment(reduced ? 45000 : time);
-  if (room !== 'town' || scout.indoors) return [];
+  if (room !== 'town' || scout.indoors || scout.withLeah) return [];
   const actors = [{ y: scout.y, draw: () => drawScout(ctx,scout,reduced ? 0 : time * 1.6) }];
-  if (scout.squirrel) actors.push({ y: scout.squirrel.y, draw: () => drawSquirrel(ctx,scout.squirrel,time) });
+  // on the trunk the squirrel is on the near side of its tree, so it sorts just in front of it
+  if (scout.squirrel) actors.push({ y: scout.squirrel.climbing ? scout.squirrel.treeBase + 1 : scout.squirrel.y, draw: () => drawSquirrel(ctx,scout.squirrel,time) });
   return actors;
 }

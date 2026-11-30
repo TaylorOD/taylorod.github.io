@@ -1,10 +1,13 @@
 import { house, houseStations, houseObstacles, paintHouse, houseLayers, scoutAt } from './proof/house.js';
 import { RoomLife } from './room-life.js';
+import { leahLayers, leahAtHome, leahSpots } from './leah-home.js';
 
 export const houseRoom = {
   width: house.width, height: house.height, door: house.door, stations: houseStations, cast: [],
   scene: { bounds: house.bounds, obstacles: houseObstacles(), grid: 4 },
-  paint: paintHouse, layers: houseLayers,
+  paint: paintHouse,
+  // the house itself and Scout, and Leah whenever her week has her home
+  layers: (frame, time, life) => [...houseLayers(frame, time, life), ...leahLayers(life, time, !time)],
 };
 
 // Spots Scout uses in the house, in native pixels. She walks between them along clear lines
@@ -16,6 +19,8 @@ export const spots = {
 };
 // Where the ball rolls to while she plays, out on the open floor between the rug and the fireplace.
 export const playSpots = [{ x: 206, y: 184 }, { x: 262, y: 172 }, { x: 240, y: 204 }, { x: 196, y: 170 }, { x: 270, y: 196 }];
+// While Leah's home the ball only goes where it can't roll into her by the fire.
+export const playSpotsFor = lifeTime => leahAtHome(lifeTime) ? playSpots.filter(p => leahSpots.every(l => Math.hypot(p.x - l.x, p.y - l.y) > 30)) : playSpots;
 const trot = 44, chase = 62;
 
 // What Scout means to be doing at a moment of the town clock. She's home exactly when the town
@@ -27,11 +32,13 @@ export function scoutPlan(lifeTime, speed = 1.55) {
   const homeT = (secs - 66 + 90) % 90, visit = Math.floor((secs + 24) / 90), kind = visit % 3;
   if (homeT >= 28.4) return { activity: 'leave', homeT, kind };
   if (kind === 2 && homeT >= 1.5 && homeT < 16) return { activity: 'play', homeT, kind };
-  return { activity: kind === 1 ? 'napChair' : 'napBed', homeT, kind };
+  // the green chair is Leah's while she's home, so then Scout naps on her bed
+  return { activity: kind === 1 && !leahAtHome(lifeTime) ? 'napChair' : 'napBed', homeT, kind };
 }
 
-// Nobody else lives here but Scout. The world hands over its clock each step so she keeps the
-// same day as the town.
+// Leah and Scout live here, and both keep the same day as the town. The world hands over its
+// clock each step so Scout is home exactly when the town says so, and Leah is in exactly when
+// her week has her in through the cabin door.
 export class HouseLife extends RoomLife {
   constructor() {
     super(houseRoom);
@@ -124,7 +131,7 @@ export class HouseLife extends RoomLife {
     if (p.stage === 'bow') {
       s.mode = 'bow';
       if (p.t > .7) {
-        const to = playSpots[p.next++ % playSpots.length];
+        const spots = playSpotsFor(this.lifeTime), to = spots[p.next++ % spots.length];
         b.roll = { from: { x: b.x, y: b.y }, to, t: 0, d: .9 };
         p.stage = 'chase'; p.t = 0;
       }

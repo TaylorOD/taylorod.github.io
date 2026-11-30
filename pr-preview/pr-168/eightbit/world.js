@@ -4,7 +4,6 @@ import { daylight, paintSky, outdoorLight, mountainLight } from './daylight.js';
 import { scoutActors } from './scout.js';
 import { foreground } from './depth.js';
 import { canEnter, hitTest, nearbyPath } from './navigation.js';
-import { createResidents, updateResidents, drawResident } from './residents.js';
 import { followTrail } from './companions.js';
 import { scenes, findSmoothPath as findPath, isWalkable } from './scenes.js';
 import { paintScene, ambience, person, pet, box, text, screen } from './art.js';
@@ -12,6 +11,7 @@ import { drawTown } from './town-view.js';
 import { projects } from './content.js';
 import { ArcadeLife } from './arcade-room.js';
 import { HouseLife } from './house-room.js';
+import { RoofLife } from './roof-room.js';
 
 // Rooms drawn on the native grid keep their own people. Other scenes have none.
 const noLife = { busy: false, player: null, cancel() {}, release() {}, obstaclesFor: () => [] };
@@ -34,7 +34,7 @@ export class World {
     this.paused = false;
     this.lifeTime = 0;
     this.lastMove = 0;
-    this.rooms = { arcade: new ArcadeLife(), cabin: new HouseLife() };
+    this.rooms = { arcade: new ArcadeLife(), cabin: new HouseLife(), rooftop: new RoofLife() };
     this.enter('town');
     this.resizeObserver = new ResizeObserver(() => this.resize());
     this.resizeObserver.observe(canvas);
@@ -65,7 +65,9 @@ export class World {
     this.life.cancel(); this.queued = null;
     // Coming down from the roof, the player climbs down the spiral stairs into the room.
     if (id === 'arcade' && previous === 'rooftop') { this.life.arriveFromRoof(); this.player = this.life.worldPosition(); }
-    const foot = id === 'arcade' && previous === 'rooftop' ? this.scene.points.find(point => point.id === 'roof') : this.player;
+    // Coming up from the arcade, the player climbs out of the hatch onto the roof.
+    if (id === 'rooftop' && previous === 'arcade') { this.life.arriveFromStairs(); this.player = this.life.worldPosition(); }
+    const foot = id === 'arcade' && previous === 'rooftop' ? this.scene.points.find(point => point.id === 'roof') : id === 'rooftop' && previous === 'arcade' ? this.scene.spawn : this.player;
     this.companion = { x: foot.x, y: foot.y, direction: 'down' };
     if (isWalkable(this.scene, this.player.x - 28, this.player.y)) this.companion.x -= 28;
     this.trail = [];
@@ -73,7 +75,6 @@ export class World {
       this.companion = { x: this.player.x - 32, y: this.player.y, direction: 'down' };
       this.trail = findPath(this.scene, this.companion, this.player);
     }
-    this.residents ||= createResidents();
     this.nearby = null; this.hovered = null; this.transition = this.reduced.matches ? 0 : 1;
     this.resize(); this.onRoom?.(id, this.scene);
   }
@@ -231,8 +232,7 @@ export class World {
         if (this.queued && !this.life.busy) { const queued = this.queued; this.queued = null; if (queued.id) this.goTo(queued.id); else this.tap(queued); }
       }
       // The companion waits at the foot of the spiral stairs instead of floating up beside the player.
-      if (this.life.player?.station?.enter !== 'climb') followTrail(this.companion, this.trail, this.player, delta);
-      if (!this.reduced.matches) updateResidents(this.residents, this.scene, delta, this.player, this.id, this.lifeTime);
+      const stairs = this.life.player?.station; if (stairs?.enter !== 'climb' && stairs?.pose !== 'stepDown') followTrail(this.companion, this.trail, this.player, delta);
     }
     }
     const nearest = this.scene.points.filter(point => Math.hypot(point.x - this.player.x, point.y - this.player.y) < 53).sort((a, b) => Math.hypot(a.x - this.player.x, a.y - this.player.y) - Math.hypot(b.x - this.player.x, b.y - this.player.y))[0];
@@ -254,7 +254,7 @@ export class World {
     box(ctx, 0, 0, this.canvas.width, this.canvas.height, '#182b32');
     ctx.save(); ctx.translate(-Math.round(this.camera.x), -Math.round(this.camera.y));
     if (!this.rooms[this.id]) drawInterior(ctx, this.id);
-    if (outdoors) roofSky(ctx, light);
+    if (outdoors && !this.rooms[this.id]) roofSky(ctx, light);
     if (this.target && this.path.length) { const { x, y } = this.target; box(ctx, x - 7, y - 1, 14, 2, '#e7cf9a'); box(ctx, x - 1, y - 7, 2, 14, '#e7cf9a'); }
     const greeting = time - this.enteredAt < 2200;
     const curious = !this.walking && ['pizza', 'snowcrust', 'lilgotchi', 'relay'].includes(this.nearby?.id);
@@ -270,12 +270,12 @@ export class World {
       ...scoutActors(ctx, this.id, this.lifeTime, this.reduced.matches),
       { y: this.companion.y, draw: companion },
       { y: this.player.y, person: true, draw: () => person(ctx, this.player.x, this.player.y, this.direction, this.walking && !this.reduced.matches, time, this.progress.pizza === 'carrying') },
-      ...this.residents.filter(resident => resident.room === this.id && !resident.hidden && !resident.home).map(resident => ({ person: true, y: resident.y + (resident.seated ? 16 : 0), draw: () => drawResident(ctx, resident, time, this.reduced.matches) })),
     ];
 
     if (this.rooms[this.id]) {
       // Town visitors who wander in are counted inside, the room shows its own regulars.
       const extra = actors.filter(actor => !actor.person);
+      this.life.light = light;
       this.life.draw(ctx, { ...this.player, direction: this.direction, walking: this.walking, carry: this.progress.pizza === 'carrying' }, time, this.reduced.matches || this.paused, extra);
     } else actors.sort((a, b) => a.y - b.y).forEach(actor => actor.draw());
     if (outdoors) { ctx.save(); ctx.globalAlpha = light.night; box(ctx,0,0,768,512,'#07162f'); ctx.restore(); }
@@ -294,9 +294,16 @@ export class World {
 
   postcard(pose = 'hello') {
     const image = document.createElement('canvas'); image.width = 960; image.height = 640;
-    const ctx = image.getContext('2d'); ctx.save();ctx.scale(1,594/512);drawInterior(ctx, 'rooftop');ctx.restore();
+    const ctx = image.getContext('2d'); ctx.imageSmoothingEnabled = false;
+    // The postcard is the game's own rooftop: the town clock's sunset across the top, then the
+    // roof at 2x with Taylor drawn the same way as in the game.
+    ctx.save(); ctx.scale(.5, .5); paintSky(ctx, 1536, 500, daylight(0, true)); ctx.restore();
+    const roof = this.rooms.rooftop, light = roof.light; roof.light = null;
+    ctx.save(); ctx.translate(0, 82);
+    roof.draw(ctx, { x: 364, y: 360, direction: pose === 'view' ? 'up' : 'down', walking: pose === 'dance', carry: pose === 'pizza' }, 120, pose !== 'dance');
+    ctx.restore(); roof.light = light;
     box(ctx, 768, 0, 192, 640, '#f0dfba'); box(ctx, 0, 594, 768, 46, '#f0dfba');
-    person(ctx, 364, 440, pose === 'view' ? 'up' : 'down', pose === 'dance', 120, pose === 'pizza'); pet(ctx, 410, 440, this.progress.pet, 0, false, 1.4, pose === 'view' ? 'up' : 'down', true);
+    pet(ctx, 410, 442, this.progress.pet, 0, false, 1.4, pose === 'view' ? 'up' : 'down', true);
     box(ctx, 150, 544, 468, 40, '#3e6057');
     text(ctx, pose === 'pizza' ? 'PIZZA BREAK' : pose === 'view' ? 'MOUNTAIN TIME' : 'HELLO FROM MISSOULA', 384, 565, 13, '#e5d7b0');
     text(ctx, '8 BIT', 864, 91, 23, '#3d5c56'); text(ctx, 'MISSOULA', 864, 123, 19, '#3d5c56');

@@ -79,9 +79,11 @@ test('Scout naps on her bed, naps on the green chair, or plays with her ball, an
   const kinds = new Set();
   for (let t = 0; t < 600000; t += 500) { const p = scoutPlan(t); if (p.activity !== 'away') kinds.add(p.activity); }
   assert.deepEqual([...kinds].sort(), ['leave', 'napBed', 'napChair', 'play']);
+  // the start of a chair visit with Leah out the whole time
+  const chairAt = (() => { for (let t = 50; t < 2520000; t += 50) if (scoutPlan(t).activity === 'napChair' && scoutPlan(t - 50).activity !== 'napChair' && scoutPlan(t + 9000).activity === 'napChair') return t; })();
   const sim = (start, seconds, each) => { const life = new HouseLife(); life.lifeTime = start; for (let t = 0; t < seconds; t += 1 / 60) { life.lifeTime += 1000 / 60; life.step(1 / 60); each?.(life); } return life; };
   // a chair visit ends up asleep on the seat
-  const chair = sim(42581 - 400, 8);
+  const chair = sim(chairAt - 400, 8);
   assert.equal(chair.scout.where, 'seat'); assert.equal(chair.scout.mode, 'nap');
   // a ball visit: the ball rolls to several spots, she bows, and it ends back by her bed
   const seen = new Set(), modes = new Set();
@@ -91,9 +93,23 @@ test('Scout naps on her bed, naps on the green chair, or plays with her ball, an
   assert.equal(play.scout.where, 'bed'); assert.ok(!play.ball.held);
   assert.ok(Math.hypot(play.ball.x - spots.ballRest.x, play.ball.y - spots.ballRest.y) < 14);
   // petting while she naps on the chair brings her over to the bed, awake
-  const pet = sim(42581 - 400, 8);
+  const pet = sim(chairAt - 400, 8);
   const point = scenes.cabin.points.find(p => p.id === 'pets');
   pet.use({ x: point.x, y: point.y }, point, () => {});
   for (let t = 0; t < 6; t += 1 / 60) { pet.lifeTime += 1000 / 60; pet.step(1 / 60); }
   assert.equal(pet.scout.where, 'bed'); assert.equal(pet.scout.mode, 'awake');
+});
+
+test('when Leah is home the green chair is hers and the ball stays clear of her', async () => {
+  const { scoutPlan, playSpotsFor } = await import('../house-room.js');
+  const { leahAtHome, leahSpots } = await import('../leah-home.js');
+  let together = 0;
+  for (let t = 0; t < 2520000; t += 1000) {
+    if (!leahAtHome(t)) continue;
+    const plan = scoutPlan(t);
+    assert.notEqual(plan.activity, 'napChair', `Scout on Leah's chair at ${t}`);
+    if (plan.activity !== 'away') together++;
+    for (const s of playSpotsFor(t)) for (const l of leahSpots) assert.ok(Math.hypot(s.x - l.x, s.y - l.y) > 30, `ball spot ${s.x},${s.y} by Leah`);
+  }
+  assert.ok(together > 0, 'they are home together sometimes');
 });
