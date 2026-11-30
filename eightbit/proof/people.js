@@ -54,6 +54,12 @@ const hb = (ctx, x, y, w, h, look) => { if (only !== 'body') box(ctx, x, y, w, h
 function hair(ctx, look, direction) {
   if (!look.hair) return;
   const c = look.hair;
+  // Long hair falls past the shoulders, behind the head from the front and down the back.
+  if (look.long) {
+    if (direction === 'up') b(ctx, -9, -44, 19, 22, c);
+    else if (direction === 'left' || direction === 'right') { const m = (x, w) => direction === 'left' ? x : -x - w + 1; b(ctx, m(3, 7), -43, 7, 20, c); }
+    else { b(ctx, -11, -43, 4, 19, c); b(ctx, 8, -43, 4, 19, c); }
+  }
   if (direction === 'up') {
     // Rounded at the crown, cut short so the nape shows above the collar.
     b(ctx, -8, -45, 17, 11, c); b(ctx, -7, -47, 15, 2, c); b(ctx, -5, -48, 11, 1, c);
@@ -90,6 +96,22 @@ function head(ctx, look, direction, side, facing) {
     if (side) b(ctx, facing < 0 ? -11 : 8, -35, 3, 4, look.skin);
   }
   hair(ctx, look, direction);
+  if (look.hat) hat(ctx, look);
+  if (look.helmet) { b(ctx, -9, -51, 19, 6, look.helmet); b(ctx, -7, -52, 15, 1, look.helmet); b(ctx, -10, -46, 21, 2, mixDark(look.helmet)); b(ctx, -5, -50, 6, 1, '#ffffff'); }
+}
+const mixDark = c => '#' + [1, 3, 5].map(i => Math.round(parseInt(c.slice(i, i + 2), 16) * .75).toString(16).padStart(2, '0')).join('');
+
+// A wide brimmed sun hat with a band, the same from every side.
+function hat(ctx, look) {
+  const c = look.hat === true ? '#daa34d' : look.hat;
+  b(ctx, -8, -53, 17, 7, c); b(ctx, -6, -54, 13, 1, c); b(ctx, -8, -48, 17, 2, look.hatBand || '#8a5a32');
+  b(ctx, -14, -46, 29, 3, c); b(ctx, -14, -44, 29, 1, '#b8873a');
+}
+
+// A cane in the near hand, its crook under the palm.
+function cane(ctx, look, x) {
+  if (only === 'hands') return;
+  box(ctx, x + 1, -11, 2, 11, '#b99c74'); box(ctx, x - 1, -12, 5, 2, '#b99c74'); box(ctx, x + 1, -1, 2, 1, '#7c6648');
 }
 
 function hoodie(ctx, look, direction, side) {
@@ -120,25 +142,105 @@ function pizzaFront(ctx, px) {
 }
 
 // ac1533b standing and walking frames. Carrying holds the pizza box like the original.
-export function standing(ctx, look, direction = 'down', frame = 0, carry = false) {
+export function standing(ctx, look, direction = 'down', frame = 0, carry = false, hold = null) {
   const step = [0, 2, 0, -2][frame % 4];
   const side = direction === 'left' || direction === 'right';
   const facing = direction === 'left' ? -1 : 1;
-  b(ctx, -7, -14, 6, 13 - step, legColor(look)); b(ctx, 2, -14, 6, 11 + step, legColor(look));
-  b(ctx, -8, -16, 8, 8, look.shorts); b(ctx, 1, -16, 8, 8, look.shorts);
+  // A child is the same blocks on shorter legs, so the body and head ride five pixels lower.
+  const lift = look.kid ? 5 : 0;
+  b(ctx, -7, -14 + lift, 6, 13 - step - lift, legColor(look)); b(ctx, 2, -14 + lift, 6, 11 + step - lift, legColor(look));
+  b(ctx, -8, -16 + lift, 8, 8 - lift / 5 * 2, look.shorts); b(ctx, 1, -16 + lift, 8, 8 - lift / 5 * 2, look.shorts);
   b(ctx, -9, -3 - step, 9, 4, look.shoes); b(ctx, 2, -3 + step, 9, 4, look.shoes);
+  if (lift) { ctx.save(); ctx.translate(0, lift); }
   if (carry && direction === 'up') pizzaBox(ctx, 7, -30);
   hoodie(ctx, look, direction, side);
   if (!side) {
     b(ctx, -14, -27 + step, 5, 15, look.sleeve); b(ctx, 11, carry ? -22 : -27 - step, 5, carry ? 8 : 15, look.sleeve);
     hb(ctx, -14, -13 + step, 5, 4, look); hb(ctx, 11, carry ? -15 : -13 - step, 5, 4, look);
+    if (look.cane && direction === 'down') cane(ctx, look, 12);
+  } else if (hold) {
+    // the near arm bends at the elbow and holds something out in front: a rod up high, a leash low
+    const m = (vx, w) => facing > 0 ? vx : -vx - w;
+    const high = hold === 'rod';
+    b(ctx, m(5, 5), -27, 5, 8, look.sleeveSide);
+    b(ctx, m(8, 6), high ? -24 : -20, 6, 4, look.sleeveSide);
+    hb(ctx, m(13, 4), high ? -25 : -20, 4, 4, look);
   } else {
     const arm = facing < 0 ? -9 : 6;
     b(ctx, arm, carry ? -23 : -27 + step, 5, carry ? 9 : 15, look.sleeveSide); hb(ctx, arm, carry ? -15 : -13 + step, 5, 4, look);
+    if (look.cane) cane(ctx, look, arm + 1);
   }
   head(ctx, look, direction, side, facing);
   if (direction === 'up') { hood(ctx, look); apronTies(ctx, look); }
   if (carry && direction !== 'up') pizzaFront(ctx, direction === 'left' ? -29 : direction === 'down' ? -10 : 7);
+  if (lift) ctx.restore();
+}
+
+// Sitting on a bench facing the camera. The compact legs barely fold, so the body drops only
+// two pixels: the thighs come toward us as a wide block, the shins hang to the ground and
+// the hands rest on the knees.
+export function seatFront(ctx, look, frame = 0) {
+  const tap = frame % 2;
+  b(ctx, -7, -9, 6, 8, legColor(look)); b(ctx, 2, -9, 6, 8, legColor(look));
+  b(ctx, -9, -16, 19, 8, look.shorts); b(ctx, -9, -10, 19, 1, look.shorts);
+  b(ctx, -8, -3, 8, 4, look.shoes); b(ctx, 2, -3 - tap, 8, 4, look.shoes);
+  ctx.save(); ctx.translate(0, 2);
+  hoodie(ctx, look, 'down', false);
+  b(ctx, -14, -27, 5, 12, look.sleeve); b(ctx, 11, -27, 5, 12, look.sleeve);
+  b(ctx, -12, -17, 5, 3, look.sleeve); b(ctx, 8, -17, 5, 3, look.sleeve);
+  hb(ctx, -9, -16, 5, 3, look); hb(ctx, 5, -16, 5, 3, look);
+  head(ctx, look, 'down', false, 1);
+  if (look.cane) { box(ctx, 14, -18, 2, 18, '#b99c74'); box(ctx, 12, -19, 5, 2, '#b99c74'); }
+  ctx.restore();
+}
+
+// The body from the hips up, side on, for poses where the legs do something of their own.
+function upperSide(ctx, look, direction, arms) {
+  const facing = direction === 'left' ? -1 : 1;
+  hoodie(ctx, look, direction, true);
+  arms?.(facing);
+  head(ctx, look, direction, true, facing);
+}
+
+// On a bike, side on. The saddle is at 19, the pedals go round below it and the hands reach
+// forward and down to the bars. bikes.js draws the bike around the rider.
+export function ride(ctx, look, direction = 'right', frame = 0) {
+  const f = direction === 'left' ? -1 : 1, m = (vx, w) => f > 0 ? vx : -vx - w;
+  const r = (vx, y, w, h, c) => b(ctx, m(vx, w), y, w, h, c);
+  const pedal = [[1, -12], [4, -9], [1, -6], [-2, -9]];
+  const [nx, ny] = pedal[frame % 4], [fx, fy] = pedal[(frame + 2) % 4];
+  const far = look.shortsDark || look.shorts;
+  r(-2, -22, 9, 5, far); r(fx + 2, -18, 4, fy + 18, legColor(look)); r(fx, fy, 7, 3, look.shoes);
+  r(-4, -23, 10, 6, look.shorts); r(3, -21, 6, 5, look.shorts);
+  r(nx + 2, -17, 4, ny + 17, legColor(look)); r(nx, ny, 7, 3, look.shoes);
+  ctx.save(); ctx.translate(f, -8);
+  upperSide(ctx, look, direction, () => { r(4, -27, 5, 8, look.sleeveSide); r(7, -20, 5, 3, look.sleeveSide); hb(ctx, m(10, 4), -18, 4, 3, look); });
+  ctx.restore();
+}
+
+// Crouched on a surfboard, side on, knees bent and arms out for balance.
+export function surf(ctx, look, direction = 'right', frame = 0) {
+  const f = direction === 'left' ? -1 : 1, m = (vx, w) => f > 0 ? vx : -vx - w;
+  const r = (vx, y, w, h, c) => b(ctx, m(vx, w), y, w, h, c);
+  const sway = frame % 2;
+  r(-8, -9, 5, 7, legColor(look)); r(4, -9, 5, 7, legColor(look));
+  r(-9, -3, 8, 3, look.shoes); r(3, -3, 8, 3, look.shoes);
+  r(-7, -13, 15, 6, look.shorts);
+  ctx.save(); ctx.translate(0, 5);
+  upperSide(ctx, look, direction, () => { r(-15, -27 + sway, 10, 3, look.sleeveSide); hb(ctx, m(-18, 3), -27 + sway, 3, 3, look); r(6, -28 - sway, 10, 3, look.sleeveSide); hb(ctx, m(16, 3), -28 - sway, 3, 3, look); });
+  ctx.restore();
+}
+
+// Sitting low in a raft, facing the camera from the waist up, paddle across the body.
+export function paddle(ctx, look, frame = 0) {
+  const stroke = [0, 2, 0, -2][frame % 4];
+  ctx.save(); ctx.translate(0, 24);
+  hoodie(ctx, look, 'down', false);
+  b(ctx, -13, -27, 5, 9, look.sleeve); b(ctx, 10, -27, 5, 9, look.sleeve);
+  if (only !== 'hands') { box(ctx, -16, -26 + stroke, 2, 2, '#d7c39a'); for (let i = 0; i < 12; i++) box(ctx, -14 + i * 2, -24 + stroke - i + (i * stroke) / 6, 2, 2, '#d7c39a'); box(ctx, 9, -38 + stroke, 4, 6, '#dfb367'); }
+  hb(ctx, -11, -21 + stroke, 4, 3, look); hb(ctx, 7, -27 - stroke, 4, 3, look);
+  head(ctx, look, 'down', false, 1);
+  ctx.restore();
 }
 
 // Seated with the back to the camera. Only the hips and back show above the stool seat.
@@ -289,13 +391,17 @@ export function kneel(ctx, look, direction = 'right', frame = 0) {
   ctx.save(); ctx.translate(0, 6); head(ctx, look, direction, true, f); ctx.restore();
 }
 
-export const poseKinds = ['stand', 'walk', 'lower', 'seatBack', 'seatSide', 'pinballBack', 'counterBack', 'counterFront', 'reachUp', 'kneel'];
+export const poseKinds = ['stand', 'walk', 'lower', 'seatBack', 'seatSide', 'pinballBack', 'counterBack', 'counterFront', 'reachUp', 'kneel', 'seatFront', 'ride', 'surf', 'paddle'];
 
 export function drawPose(ctx, look, pose, x, y, part = null) {
   only = part;
   ctx.save(); ctx.translate(Math.round(x), Math.round(y));
   const { kind, direction = 'down', frame = 0 } = pose;
-  if (kind === 'stand' || kind === 'walk') standing(ctx, look, direction, kind === 'walk' ? frame : 0, pose.carry);
+  if (kind === 'stand' || kind === 'walk') standing(ctx, look, direction, kind === 'walk' ? frame : 0, pose.carry, pose.hold);
+  else if (kind === 'seatFront') seatFront(ctx, look, frame);
+  else if (kind === 'ride') ride(ctx, look, direction, frame);
+  else if (kind === 'surf') surf(ctx, look, direction, frame);
+  else if (kind === 'paddle') paddle(ctx, look, frame);
   else if (kind === 'seatBack') seatedBack(ctx, look, frame);
   else if (kind === 'lower') lowering(ctx, look, direction);
   else if (kind === 'seatSide') seatedSide(ctx, look, direction, frame, pose.seat, pose.surface);

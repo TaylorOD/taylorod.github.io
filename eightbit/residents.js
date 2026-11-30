@@ -1,5 +1,5 @@
-import { findSmoothPath as findPath, scenes } from './scenes.js';
-import { box, polygon } from './art.js';
+import { findSmoothPath as findPath, scenes, isWalkable } from './scenes.js';
+import { neighborLooks, drawTownsperson, makeLook } from './proof/townsfolk.js';
 
 // Fictional neighbors with different ages, builds, clothing and mobility.
 const looks = [
@@ -12,7 +12,10 @@ const looks = [
   { skin: '#d3a17d', hair: '#cbb695', shirt: '#5a9b9e', width: 23, long: true },
   { skin: '#e7bd9e', hair: '#392f2d', shirt: '#b8ba74', width: 18, scale: .85 },
 ];
-const destinations = [{ x: 424, y: 576 }, { x: 1304, y: 576, door: 'arcade' }, { x: 1200, y: 656 }, { x: 896, y: 800 }, { x: 584, y: 656, activity: 'sit' }, { x: 640, y: 656, activity: 'talk' }, { x: 672, y: 656, activity: 'talk' }];
+// Spots to stop at. Only one neighbor holds a spot at a time, the talking spots stand a body
+// width apart below the joggers' line, and the bench seat leaves room beside the neighbor
+// who sits there all day.
+const destinations = [{ x: 424, y: 576 }, { x: 1304, y: 576, door: 'arcade' }, { x: 1200, y: 664 }, { x: 896, y: 800 }, { x: 584, y: 656, activity: 'sit' }, { x: 636, y: 664, activity: 'talk' }, { x: 670, y: 664, activity: 'talk' }];
 const indoorStops = {
   arcade: ['lilgotchi', 'snowcrust', 'relay', 'fight', 'sweat', 'moonbean', 'reachoutt'].map(id => scenes.arcade.points.find(point => point.id === id)),
 };
@@ -22,10 +25,20 @@ export function createResidents() {
     ...looks.map((look, index) => ({
       ...(index === 7 ? { x: 1440, y: 576 } : destinations[index % destinations.length]), index, look, room: 'town', direction: 'down', route: [],
       stop: index * .7, next: (index + 2) % destinations.length, speed: 27 + index % 3 * 8,
-      phase: 'street', hidden: 0,
+      phase: 'street', hidden: 0, townLook: neighborLooks[index],
     })),
-    { x: 552, y: 640, room: 'town', direction: 'down', look: looks[1], seated: true, walking: false },
+    { x: 552, y: 648, room: 'town', direction: 'down', look: looks[1], townLook: neighborLooks[1], seated: true, walking: false },
   ];
+}
+
+// Neighbors plan their walks round anyone standing still in town, so nobody walks through a
+// person who has stopped, the same way the regulars indoors go round each other.
+function aroundStanding(residents, walker, player, playerRoom) {
+  const still = residents.filter(o => o !== walker && o.room === 'town' && !o.home && !o.hidden && !o.walking && !o.route?.length)
+    .map(o => ({ x: o.x, y: o.seated ? 648 : o.y }));
+  if (playerRoom === 'town' && player) still.push(player);
+  const free = still.filter(o => Math.hypot(o.x - walker.x, o.y - walker.y) > 20 && Math.hypot(o.x - walker.destination.x, o.y - walker.destination.y) > 20);
+  return free.length ? { ...scenes.town, obstacles: [...scenes.town.obstacles, ...free.map(o => [o.x - 12, o.y - 4, 24, 8])] } : scenes.town;
 }
 
 export function updateResidents(residents, _scene, delta, player, playerRoom = 'town', time = 0) {
@@ -36,7 +49,8 @@ export function updateResidents(residents, _scene, delta, player, playerRoom = '
     const bedtime = phase > .25 + resident.index * .008 && phase < .64;
     if (resident.home) {
       if (bedtime) continue;
-      resident.home = false; resident.hidden = .7; resident.stop = resident.index * .8;
+      // out of the Wilma one at a time in the morning, never in a heap at the door
+      resident.home = false; resident.hidden = .7 + resident.index * 1.4; resident.stop = 0;
     }
     if (bedtime && resident.room === 'town' && !resident.headingHome) {
       resident.headingHome = true; resident.resting = null; resident.stop = 0;
@@ -82,11 +96,18 @@ export function updateResidents(residents, _scene, delta, player, playerRoom = '
         resident.room = 'town'; resident.x = door.x; resident.y = door.y;
         resident.phase = 'street'; resident.hidden = .7;
       }
-      resident.destination = destinations[resident.next];
-      resident.route = findPath(scenes.town, resident, resident.destination);
+      // skip a spot another neighbor is already heading to or standing at
+      const held = point => residents.some(other => other !== resident && other.room === 'town' && !other.home && ((other.phase === 'street' && other.destination === point) || Math.hypot(other.x - point.x, (other.seated ? 648 : other.y) - point.y) < 26));
+      for (let tries = 0; tries < destinations.length; tries++) {
+        const point = destinations[resident.next];
+        resident.next = (resident.next + 1) % destinations.length;
+        if (point.door || !held(point)) { resident.destination = point; break; }
+      }
+      resident.route = findPath(aroundStanding(residents, resident, player, playerRoom), resident, resident.destination);
       resident.phase = resident.destination.door ? 'enter' : 'street';
-      resident.next = (resident.next + 1) % destinations.length;
-      resident.stop = 1 + resident.index % 3;
+      // a short pause before setting off, unless someone else is standing right there
+      const crowded = residents.some(o => o !== resident && o.room === resident.room && !o.home && !o.hidden && Math.abs(o.x - resident.x) < 26 && Math.abs(o.y - resident.y) < 8);
+      resident.stop = crowded ? 0 : 1 + resident.index % 3;
       continue;
     }
     const target = resident.route[0], dx = target.x - resident.x, dy = target.y - resident.y;
@@ -99,47 +120,35 @@ export function updateResidents(residents, _scene, delta, player, playerRoom = '
         if (resident.resting === 'sit') resident.direction = 'down';
       }
     }
-    else { resident.x += dx / distance * step; resident.y += dy / distance * step; }
+    else {
+      // Two neighbors walking the same line: catching up, the one behind keeps pace; meeting head
+      // on, the one walking left steps nearer the camera to pass in front. Only on open stretches,
+      // never near the end of a walk, and only onto ground that is clear all the way on.
+      const nx = resident.x + dx / distance * step, ny = resident.y + dy / distance * step;
+      const facing = o => Math.sign((o.route?.[0]?.x ?? o.x) - o.x);
+      const other = resident.room === 'town' && residents.find(o => o !== resident && o.room === 'town' && o.walking && !o.home && !o.hidden && Math.abs(o.y - ny) < 7 &&
+        (Math.abs(o.x - nx) < 26 || (facing(o) === -Math.sign(dx) && (o.x - nx) * dx > 0 && Math.abs(o.x - nx) < 70)));
+      const clear = y => [0, .25, .5, .75, 1].every(k => isWalkable(scenes.town, nx + (target.x - nx) * k, y + (target.y - y) * k));
+      if (other && (resident.route.length > 1 || distance > 30)) {
+        const ahead = (other.x - resident.x) * dx > 0, sameWay = facing(other) === Math.sign(dx);
+        if (sameWay && ahead && Math.abs(other.x - nx) < 26) { resident.direction = dx > 0 ? 'right' : 'left'; resident.walking = true; continue; }
+        const sy = ny + (dx < 0 ? 1 : -1) * Math.max(step, 1);
+        if (!sameWay && clear(sy)) { resident.x = nx; resident.y = sy; }
+        else { resident.x = nx; resident.y = ny; }
+      } else { resident.x = nx; resident.y = ny; }
+    }
     resident.direction = Math.abs(dx) > Math.abs(dy) ? dx > 0 ? 'right' : 'left' : dy > 0 ? 'down' : 'up';
     resident.walking = true;
   }
 }
 
-export function drawResident(ctx, resident, time, reduced, roomScale = 1) {
-  const { look, direction } = resident;
-  const stride = resident.walking && !reduced ? Math.sin(time / 140) * 3 : 0;
-  ctx.save(); ctx.translate(Math.round(resident.x), Math.round(resident.y - (resident.resting === 'sit' ? 16 : 0))); ctx.scale((look.scale || 1) * roomScale, (look.scale || 1) * roomScale);
-  const w = look.width, seated = resident.seated || resident.resting === 'sit';
-  box(ctx, -w / 2 - 2, 0, w + 4, 4, '#17292f55');
-  box(ctx, -8, -14, 6, 14 - stride, '#324354'); box(ctx, 3, -14, 6, 14 + stride, '#324354');
-  box(ctx,-8,-13,2,10-stride,'#465966');box(ctx,3,-13,2,10+stride,'#465966');
-  box(ctx, -10, -2 - stride, 10, 4, '#1f2632'); box(ctx, 2, -2 + stride, 10, 4, '#1f2632');
-  polygon(ctx,[[-w/2,-25],[-w/2+3,-30],[w/2-3,-30],[w/2,-25],[w/2,-11],[-w/2,-11]],look.shirt);
-  ctx.save();ctx.globalAlpha=.18;
-  box(ctx,w/2-4,-25,4,14,'#152b33');box(ctx,-w/2+3,-29,w-7,2,'#fff4d8');
-  box(ctx,-3,-16,9,2,'#152b33');ctx.restore();
-  if (!resident.playing) {
-  box(ctx, -w / 2 - 3, -25 + stride, 4, 13, look.skin); box(ctx, w / 2, -25 - stride, 4, 13, look.skin);
-  box(ctx,-w/2-3,-28+stride,5,8,look.shirt);box(ctx,w/2-1,-28-stride,5,8,look.shirt);
-  box(ctx,-w/2-2,-13+stride,3,2,'#e4bc93');box(ctx,w/2,-13-stride,3,2,'#e4bc93');
-  }
-  box(ctx,-3,-31,6,4,look.skin);
-  polygon(ctx,[[-8,-41],[-5,-44],[5,-44],[8,-40],[8,-33],[4,-29],[-4,-29],[-8,-33]],look.skin);
-  polygon(ctx,[[-9,-40],[-9,-44],[-5,-47],[5,-47],[9,-43],[9,-38],[6,-40],[4,-43],[-4,-42],[-6,-38]],look.hair);
-  ctx.save();ctx.globalAlpha=.2;box(ctx,5,-39,3,8,'#5a3b35');box(ctx,-5,-41,5,2,'#fff0c8');ctx.restore();
-  if (look.curls) for (let i = 0; i < 4; i++) box(ctx, -11 + i * 6, -48 + i % 2 * 2, 7, 9, look.hair);
-  if (look.long) { box(ctx, -10, -42, 4, 20, look.hair); box(ctx, 7, -42, 4, 20, look.hair); }
-  // Hair covers the crown and the back of the head in each facing direction.
-  if (direction === 'up') {
-    polygon(ctx,[[-8,-43],[-5,-46],[5,-46],[8,-42],[8,-32],[4,-29],[-4,-29],[-8,-32]],look.hair);
-    if (look.long) box(ctx,-9,-40,19,18,look.hair);
-  } else if (direction === 'right') box(ctx,-8,-42,8,12,look.hair);
-  else if (direction === 'left') box(ctx,1,-42,7,12,look.hair);
-  if (look.hat) { box(ctx, -10, -48, 20, 8, '#daa34d'); box(ctx, -14, -42, 28, 3, '#daa34d'); }
-  if (direction !== 'up') { box(ctx, direction === 'right' ? 5 : -5, -35, 2, 2, '#242936'); if (direction === 'down') box(ctx, 4, -35, 2, 2, '#242936'); }
-  if (direction !== 'up') { box(ctx,-1,-31,4,1,'#a77561'); if(direction==='right')box(ctx,8,-36,2,3,look.skin); if(direction==='left')box(ctx,-10,-36,2,3,look.skin); }
-  if (resident.chatting && !reduced) box(ctx, w / 2, -24 + Math.sin(time / 420) * 2, 7, 4, look.skin);
-  if (look.cane) { box(ctx, w / 2 + 3, -16, 3, 20, '#b99c74'); box(ctx, w / 2, -17, 6, 3, '#b99c74'); }
-  if (seated) box(ctx, -10, -12, 24, 7, '#38424d');
-  ctx.restore();
+// Neighbors are drawn with the same blocks as Taylor at the same pixel size. Sitting on a bench
+// is drawn at the bench, the foot of the seat, so the person sits on it, not in front of it.
+export function drawResident(ctx, resident, time, reduced, scale = 1) {
+  const look = resident.townLook || makeLook('neighbor', { skin: resident.look.skin, hair: resident.look.hair, shirt: resident.look.shirt, legs: '#324354', ...resident.look });
+  const seated = resident.seated || resident.resting === 'sit';
+  const frame = reduced ? 0 : Math.floor(time / 110) % 4;
+  const pose = seated ? { kind: 'seatFront', frame: resident.chatting ? Math.floor(time / 420) % 2 : 0 }
+    : { kind: resident.walking && !reduced ? 'walk' : 'stand', direction: resident.direction, frame, hold: resident.hold };
+  drawTownsperson(ctx, look, pose, resident.x, seated && resident.resting === 'sit' ? 648 : resident.y, scale * (resident.look?.depth ?? 1));
 }
