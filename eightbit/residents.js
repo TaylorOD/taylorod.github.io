@@ -15,7 +15,7 @@ const looks = [
 // Spots to stop at. Only one neighbor holds a spot at a time, the talking spots stand a body
 // width apart below the joggers' line, and the bench seat leaves room beside the neighbor
 // who sits there all day.
-const destinations = [{ x: 424, y: 576 }, { x: 1304, y: 576, door: 'arcade' }, { x: 1200, y: 664 }, { x: 896, y: 800 }, { x: 584, y: 656, activity: 'sit' }, { x: 636, y: 664, activity: 'talk' }, { x: 670, y: 664, activity: 'talk' }];
+export const destinations = [{ x: 424, y: 576 }, { x: 1304, y: 576, door: 'arcade' }, { x: 1200, y: 664 }, { x: 896, y: 800 }, { x: 584, y: 656, activity: 'sit' }, { x: 636, y: 664, activity: 'talk' }, { x: 670, y: 664, activity: 'talk' }];
 const indoorStops = {
   arcade: ['lilgotchi', 'snowcrust', 'relay', 'fight', 'sweat', 'moonbean', 'reachoutt'].map(id => scenes.arcade.points.find(point => point.id === id)),
 };

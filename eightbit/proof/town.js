@@ -2,6 +2,7 @@ import { box } from './people.js';
 import { fill } from './room.js';
 import { signText } from './font.js';
 import { riverTop, riverBottom, riverCenter, lowPathTop, lowPathBottom } from './river-shape.js';
+import { ospreyPole, ospreyNest } from './birds-art.js';
 
 // Main street on the grid. One native pixel is one world pixel, the same pixel the people,
 // Scout and the wildlife already use outside, so everything in town has the same detail.
@@ -874,6 +875,8 @@ export const townThings = [
     thing(`bench-${i}`, 'bench', [x - 2, base - 27, w + 4, 27], base, ctx => bench(ctx, x, base, w))),
   ...[[252, 648], [997, 648]].map(([x, base], i) => thing(`bin-${i}`, 'bin', [x - 1, base - 32, 26, 32], base, ctx => trashCan(ctx, x, base))),
   thing('plaza-planter', 'planter', [447, 883, 32, 22], 905, ctx => planter(ctx, 447, 905, 32, t.white[0], 31)),
+  // the ospreys' nest pole on the north bank, west of the bridge
+  thing('osprey-pole', 'pole', [437, 601, 32, 108], 708, ctx => { ospreyPole(ctx, 452, 708, 608); ospreyNest(ctx, 452, 608); }),
 ];
 
 // Which of them sort with the people and the animals instead of being painted once. The tests
