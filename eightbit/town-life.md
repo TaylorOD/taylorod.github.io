@@ -11,6 +11,7 @@ Where everything lives in the code:
 | `week.js` | The places, the list of activities, the walkways and the engine that works out where everyone is at any moment |
 | `week-view.js` | Draws each person in the pose and clothes for what they're doing |
 | `scout-walks.js` | When Leah takes Scout out on the leash |
+| `leah-home.js` | Leah inside the cabin whenever she's home |
 | `river-life.js` | The river folk: Gus, Dale, the surfers, Jess, Bo and Cy |
 | `proof/cast.html` | The model sheet: everyone in every activity they do |
 
@@ -26,6 +27,7 @@ Sees every day: Salad Taylor, Leah, Walt, the regulars.
 
 ### Leah
 Taylor's wife. Curly red hair, really nice to everybody. She lives in the cabin on the hill with Taylor and Scout. Most mornings she's out by the door with Scout while Scout goes after her squirrel. Five evenings a week she takes Scout out on the leash, down the trail and off east toward the trailhead and back. Into town most days: coffee at Basal with Julie, the bookshop, SBG, lunch next to Walt on Wednesday, watching the surfers on Saturday and Sunday, a movie at the Wilma on Friday.
+Whenever she's home she's inside the cabin: in through the front door, then by the fire with a coffee, in the green armchair with a book, or on the sofa, a while in each, and out the door in time for wherever she's going next. She goes up to bed at midnight and comes down at half past five.
 Sees every day: Taylor, Scout, Julie. Often: Walt, Mina, Raven at the box office.
 
 ### Steve
