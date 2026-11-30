@@ -15,6 +15,7 @@ import { looks } from './proof/people.js';
 import { drawTownsperson } from './proof/townsfolk.js';
 import { fadeBehind } from './depth.js';
 import { townLayout } from './town-layout.js';
+import { birdMoments, drawBirdMoment, cocoMoment, drawCoco, cocoHome } from './birds.js';
 
 // The town is drawn on the grid once and kept. Only the sky, the people and the animals redraw.
 let backdrop;
@@ -90,6 +91,12 @@ export function drawTown(world,time) {
   // the same as Taylor, so the two keep their size together everywhere.
   if(progress.adopted) actors.push({y:companion.y,draw:()=>pet(ctx,Math.round(companion.x),Math.round(companion.y),progress.pet,reduced?0:moment,false,.5*Math.round(campusScale(companion.x,companion.y)*4)/4,companion.direction)});
   actors.push({y:player.y,draw:()=>drawTownsperson(ctx,looks.taylor,{kind:world.walking&&!reduced?'walk':'stand',direction:world.direction,frame:Math.floor(moment/110)%4,carry:progress.pizza==='carrying'},player.x,player.y,campusScale(player.x,player.y))});
+  // Hot Coco on her rounds, and the birds: on the ground, in the river and perched they sort with
+  // everyone by their feet, in the air they go over the top
+  const coco = reduced ? { ...cocoHome, mode: 'sleep', f: 1 } : cocoMoment(moment);
+  actors.push({ y: coco.sortY ?? coco.y, draw: () => drawCoco(ctx, coco, moment) });
+  const birds = birdMoments(reduced ? 45000 : moment).filter(b => !reduced || b.layer === 'perch');
+  for (const b of birds.filter(b => b.layer !== 'sky' && b.layer !== 'high')) actors.push({ y: b.sortY, draw: () => drawBirdMoment(ctx, b, moment) });
   // Everyone a tree can hide: people full height, Scout and the companion low to the ground.
   const scout=scoutMoment(reduced?45000:moment);
   const visible=[
@@ -97,7 +104,7 @@ export function drawTown(world,time) {
     ...trailVisitors(moment,reduced,townLayout).flatMap(v=>[{x:v.x,y:v.y,h:50},...(v.kind==='dog'?[{x:v.dogX,y:v.dogY,h:24}]:[])]),
     ...world.residents.filter(r=>r.room==='town'&&!r.home&&!r.hidden).map(r=>({x:r.x,y:r.seated||r.resting==='sit'?649:r.y,h:50})),
     ...bikes.map(b=>({x:b.x,y:b.y,h:56,w:60})),
-    ...(scout.indoors?[]:[{x:scout.x,y:scout.y,h:24,w:34}]),
+    ...(scout.indoors?[]:[{x:scout.x,y:scout.y,h:24,w:34}]), {x:coco.x,y:coco.sortY??coco.y,h:20,w:30},
   ];
   // lamps, benches, bins and every tree someone can stand behind sort with everyone else.
   // A tree fades while someone is behind it, so nobody is lost from view.
@@ -110,6 +117,7 @@ export function drawTown(world,time) {
   // the shops, the arcade and the cabin go back over anything standing behind them
   for (const b of townOccluders()) actors.push({ y: b.y, draw: () => ctx.drawImage(b.canvas, b.x, b.top) });
   actors.sort((a,b)=>a.y-b.y).forEach(a=>a.draw());
+  for (const b of birds.filter(b => b.layer === 'sky' || b.layer === 'high')) drawBirdMoment(ctx, b, moment);
   // after the delivery the empty pizza box sits on the bench beside the neighbor
   if(progress.pizza==='delivered') { box(ctx,522,628,14,7,'#80664a');box(ctx,523,629,12,5,'#e2bd85');box(ctx,522,628,14,1,'#9a7c58');signText(ctx,'THANKS!',552,590,'#f1d8a7'); }
   if(world.target&&world.path.length) {const {x,y}=world.target;box(ctx,x-5,y,10,2,'#efdbab');box(ctx,x,y-5,2,10,'#efdbab');}

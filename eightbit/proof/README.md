@@ -94,6 +94,30 @@ They float a tube and their arms apart from each other, clear of the raft's lane
 
 `tests/river-life.test.mjs` checks over a whole week: the group sizes, that tubers never touch each other, the raft or the bear, that anyone on the wave is always nearer than a tuber passing it, that tubers both go over and round the wave, that the raft passes in front of riders, the turns and the line on the bank, Jess and nobody at night, and that Gus fishes every day and lands fish while Dale sometimes fishes too.
 
+### Hot Coco
+
+Hot Coco is an orange tabby with a white chest and socks who goes round the whole town once a day. She washes on the arcade step, sits outside the shops, stalks a magpie on the sidewalk, sits at the end of the bridge, goes down to the park after a robin, naps by the carousel or out on the park lawn, stalks another magpie in the grass between the pines, sits up on the Wilma bench watching the street, and comes back. Each day of the week has its own round in `rounds` in `birds.js`, so her chases come at different times of day. She's up from six in the morning to half past nine at night and sleeps on the arcade step, which is where every round starts and ends, so she never jumps from one place to another.
+
+Every chase goes the same way. The bird flies down and feeds while she's coming along. She creeps up low for three seconds, and half a second before she springs the bird takes off. She lands where it was, sits up and watches it on a roof, the lamp by the arcade or a treetop, and after a while it flies off over town. She never catches one. Her walks keep to the bottom edge of the sidewalk, the east side of the bridge and the grass edge of the lower path, clear of the spots where people stop and stand, and wherever she stops no tree in front of her covers her.
+
+### the birds
+
+Everything here lives around Missoula and the Clark Fork.
+
+* Ospreys: a pair nest on a pole on the near bank west of the bridge, like the nests on poles along the river in town. One sits the nest. The other flies out east, hovers past the bridge, dives, comes up with a fish and brings it home.
+* Great blue heron: stands at the water's edge by the rocks, still as a post, striking now and then. When the bear comes down to the river it flies off over town and comes back once the bear has gone.
+* Mallards: a drake and a hen paddle along the near edge west of the bridge, the hen a couple of seconds behind, easing in toward the bank as tubers float by.
+* Black billed magpies: two go round the rooftops, one along the Wilma, Main Hall, Runner's Edge and Basal, one along the shops and the arcade, sitting a while on each.
+* Black capped chickadees: two work along the trees on the river walk.
+* American robins: two feed on the grass strip and fly up into a tree now and then, and straight away whenever Coco comes close.
+* Northern rough winged swallows: come down out of the sky in the evening to skim the water and climb away at dark.
+* Canada geese: a skein crosses high over town a couple of times a day, heading west.
+* Bald eagle: once a day turns slow circles high over the river and drifts off.
+
+The birds keep daylight hours, six in the morning to nine at night. Their own clock in `birdTime` only runs in those hours, and their rounds are whole fractions of the day, so at nightfall each one is sitting still where it was at dawn and roosts there until morning. Everything is worked out from the time alone, so the same moment always looks the same. On the ground and in the river birds sort with people by their feet, perched birds sort just after what they sit on, and anything in the air is drawn over the town.
+
+`tests/birds.test.mjs` checks over a whole week: Coco and every bird on whole pixels in flat colors, every round fitting the day, Coco never jumping, never in the river, a building, a trunk or a prop, never in someone standing at a stopping spot and never under a tree in front of her when she stops, every chased bird off the ground before she springs and never touched, chased birds arriving and leaving through the sky and never two in one spot, no bird ever popping from place to place, the birds sitting still all night, perches on real crowns, roofs, the lamp and the nest, robins up before Coco gets close, the ospreys diving over open water clear of the bridge and the wave and always bringing the fish home, the heron away for the bear, the ducks easing aside for tubers, and the swallows only in the evening.
+
 ### the checks
 
 `tests/town.test.mjs` proves these rules against the real drawing:
@@ -118,6 +142,7 @@ They float a tube and their arms apart from each other, clear of the raft's lane
 | `docs/screenshots/town-models-things.png` | The lamps on the river walk and in the park, the street lamps at every size up the street, the benches, the bin, the planter, the flower pot, the umbrella and the carousel with its horses |
 | `docs/screenshots/town-models-animals.png` | The bear walking, coming toward and going away in four frames, and standing, rearing, pouncing and with its fish in the water. The bull and the cow grazing, alert, running and walking. The squirrel eating, alert, running, climbing up and down and perched. Scout walking, toward and away, watching, paws up and asleep. All six dogs on the leash |
 | `docs/screenshots/town-models-river.png` | Gus casting, hooked, landing a trout and putting it in his cooler, walking in, Dale casting, the cooler shut and open, Brennan's Wave, Kai, Mia and Leo riding, Jess in her kayak, paddling in, waiting a turn, the raft, all eight tubers and all six tube colors |
+| `docs/screenshots/town-models-birds.png` | Hot Coco walking, sitting, washing, watching, stalking, pouncing and asleep, then every bird in every pose and wing beat: the robin, magpie, chickadee, osprey with its fish, heron, goose, mallards, eagle and swallow, and the ospreys' nest pole |
 | `docs/screenshots/townsfolk.png` | Every person in town in every pose, from `townsfolk.html` |
 
 `town.html` shows the painting next to the grid town, cropped and zoomed to any area, for checking them side by side.
