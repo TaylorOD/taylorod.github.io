@@ -31,7 +31,7 @@ Rae is a second person built from the exact same blocks with different colors, c
 11. Occupancy. A station is reserved when someone heads for it. Anyone else goes to its wait spot and faces it until it frees up. Nobody is hidden to make room. Staff stations are only for staff. A freed station stays clear for a moment so the next person never walks through the last one. Anyone standing still counts as an obstacle when someone else plans a route, and walkers re-plan twice a second.
 12. Variety. Every cabinet in `props.js` has its own top, side art, control layout, coin door lights and animated screen, so the row reads as seven different machines.
 13. Text. Signs use a 3 by 5 pixel font on the same grid. I is one pixel wide and M, W and & are wider, so full names fit and read.
-14. Models. Anything new that gets drawn gets a model in the same change, every pose and every frame of it on a model sheet: animals, birds and things in town on `town-models.html`, people on `townsfolk.html` and `cast.html`. The sheet is saved to `docs/screenshots`, listed in the models table below and shown in the PR. `tests/models.test.mjs` fails if a drawing exported from the town's art files isn't on a sheet.
+14. Models. Anything new that gets drawn gets a model in the same change, every pose, every frame and every way it can face on a model sheet: animals, birds and things in town on `town-models.html`, people on `townsfolk.html` and `cast.html`. The sheet is saved to `docs/screenshots`, listed in the models table below and shown in the PR. `tests/models.test.mjs` fails if a drawing exported from the town's art files isn't on a sheet, or if one that can face either way only has models facing one way.
 
 ## what the proof shows
 
@@ -176,16 +176,16 @@ Sources for where people fly: [Sport Flying in the Big Sky, Distinctly Montana](
 
 ### the models
 
-`town-models.html` draws every model in town on its own tile, and anything new goes on it in the same change (scene rule 14). It's saved as these sheets:
+`town-models.html` draws every model in town on its own tile, and anything new goes on it in the same change (scene rule 14). Anything that can turn round is drawn both ways, every tile facing right and then every tile facing left. It's saved as these sheets:
 
 | Sheet | What's on it |
 | --- | --- |
 | `docs/screenshots/town-models-buildings.png` | Main Hall, the ten houses along University Avenue, the corner building by the Wilma with its wing, the side and wing of Runner's Edge along the avenue, Runner's Edge, Basal, Shakespeare Books, SBG Missoula, the arcade, the Wilma and the cabin |
 | `docs/screenshots/town-models-trees.png` | Every tree that isn't in the far forest rows, labeled with its id, whether it's a prop and whether the squirrel can climb it, then the far, middle and near pines at three sizes |
 | `docs/screenshots/town-models-things.png` | The lamps on the river walk and in the park, the street lamps at every size up the avenue, the benches, the bin, the planter, the flower pot and the carousel with its horses |
-| `docs/screenshots/town-models-animals.png` | The bear walking, coming toward and going away in four frames, and standing, rearing, pouncing and with its fish in the water. The bull and the cow grazing, alert, running and walking. The squirrel eating, alert, running, climbing up and down and perched. Scout walking, toward and away, watching, paws up, asleep, awake on her bed, in a play bow and her ball. All six dogs on the leash |
+| `docs/screenshots/town-models-animals.png` | Everything that can turn round is here facing right and then facing left. The bear walking, coming toward and going away in four frames, and standing, rearing, pouncing and with its fish in the water. The bull and the cow grazing, alert, running and walking. The squirrel eating, alert, running, climbing up and down and perched. Scout walking, toward and away, watching, paws up, asleep, awake on her bed, in a play bow and her ball. All six dogs on the leash |
 | `docs/screenshots/town-models-river.png` | Gus casting, hooked, landing a trout and putting it in his cooler, walking in, Dale casting, the cooler shut and open, Brennan's Wave, Kai, Mia and Leo riding, Jess in her kayak, paddling in, waiting a turn, the raft, all eight tubers and all six tube colors |
-| `docs/screenshots/town-models-birds.png` | Hot Coco walking, sitting, washing, watching, stalking, pouncing and asleep, then every bird in every pose and wing beat: the robin, magpie, chickadee, osprey with its fish, heron, goose, mallards, eagle and swallow, and the ospreys' nest pole |
+| `docs/screenshots/town-models-birds.png` | Everything here faces right and then left. Hot Coco walking, sitting, washing, watching, stalking, pouncing and asleep, then every bird in every pose and wing beat: the robin, magpie, chickadee, osprey with its fish, heron, goose, mallards, eagle and swallow, and the ospreys' nest pole |
 | `docs/screenshots/town-models-bigfoot.png` | Bigfoot walking right and left in all four frames and stopped to look at you both ways, at four times so the fur and the faces show |
 | `docs/screenshots/town-models-cast.png` | Everyone in town, from `cast.html`: standing, walking both ways and from behind, then every activity they do in their week in the clothes they wear for it |
 | `docs/screenshots/townsfolk.png` | Every person in town in every pose, from `townsfolk.html` |

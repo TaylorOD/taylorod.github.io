@@ -48,6 +48,9 @@ function sheet(title, tiles, width = 1180, zoom = Z) {
 const at = (label, [bx, by, bw, bh], draw) => ({ label, w: bw, h: bh, draw: (ctx, x, y) => { ctx.translate(x - bx, y - by); draw(ctx); } });
 // a tile that draws something standing on its feet at the bottom middle
 const foot = (label, w, h, draw) => ({ label, w, h, draw: (ctx, x, y) => draw(ctx, x + Math.round(w / 2), y + h - 4) });
+// Anything that can face either way gets its tiles both ways: all of them facing right, then all
+// of them facing left. tiles(f) makes the tiles for one facing.
+const bothWays = tiles => [1, -1].flatMap(f => tiles(f).map(tile => f < 0 ? { ...tile, label: `${tile.label} left` } : tile));
 
 const sheets = [];
 sheets.push(sheet('buildings', townBuildings.map(b => at(b.id, b.box, ctx => b.draw(ctx)))));
@@ -68,25 +71,30 @@ sheets.push(sheet('street things', [
 
 const frames = (n, make) => Array.from({ length: n }, (_, i) => make(i));
 sheets.push(sheet('animals', [
-  ...frames(4, i => foot(`bear walk ${i}`, 70, 46, (ctx, x, y) => bearWalk(ctx, x, y, 1, i))), foot('bear walk left', 70, 46, (ctx, x, y) => bearWalk(ctx, x, y, -1, 1)),
+  ...bothWays(f => frames(4, i => foot(`bear walk ${i}`, 70, 46, (ctx, x, y) => bearWalk(ctx, x, y, f, i)))),
   ...frames(4, i => foot(`bear front ${i}`, 44, 50, (ctx, x, y) => bearFront(ctx, x, y, i))),
   ...frames(4, i => foot(`bear back ${i}`, 44, 50, (ctx, x, y) => bearBack(ctx, x, y, i))),
-  ...['stand', 'raise', 'slam', 'fish'].map(m => foot(`bear ${m}`, 84, 64, (ctx, x, y) => { ctx.fillStyle = '#106266'; ctx.fillRect(x - 42, y - 12, 84, 16); bearWade(ctx, x - 4, y, 1, m, 1); })),
-  ...[true, false].flatMap(bull => ['graze', 'alert'].map(m => foot(`${bull ? 'bull' : 'cow'} ${m}`, 64, 64, (ctx, x, y) => elk(ctx, x, y, 1, m, 0, bull)))),
-  ...[true, false].flatMap(bull => frames(4, i => foot(`${bull ? 'bull' : 'cow'} run ${i}`, 64, 64, (ctx, x, y) => elk(ctx, x, y, -1, 'run', i, bull)))),
-  ...[true, false].flatMap(bull => frames(4, i => foot(`${bull ? 'bull' : 'cow'} walk ${i}`, 64, 64, (ctx, x, y) => elk(ctx, x, y, 1, 'walk', i, bull)))),
-  foot('squirrel eat', 24, 20, (ctx, x, y) => squirrelSit(ctx, x, y, -1, 0)), foot('squirrel alert', 24, 20, (ctx, x, y) => squirrelSit(ctx, x, y, -1, 0, true)),
-  ...frames(4, i => foot(`squirrel run ${i}`, 28, 18, (ctx, x, y) => squirrelRun(ctx, x, y, 1, i))),
+  ...bothWays(f => ['stand', 'raise', 'slam', 'fish'].map(m => foot(`bear ${m}`, 84, 64, (ctx, x, y) => { ctx.fillStyle = '#106266'; ctx.fillRect(x - 42, y - 12, 84, 16); bearWade(ctx, x - 4 * f, y, f, m, 1); }))),
+  ...[true, false].flatMap(bull => bothWays(f => [
+    ...['graze', 'alert'].map(m => foot(`${bull ? 'bull' : 'cow'} ${m}`, 64, 64, (ctx, x, y) => elk(ctx, x, y, f, m, 0, bull))),
+    ...['run', 'walk'].flatMap(m => frames(4, i => foot(`${bull ? 'bull' : 'cow'} ${m} ${i}`, 64, 64, (ctx, x, y) => elk(ctx, x, y, f, m, i, bull)))),
+  ])),
+  ...bothWays(f => [
+    foot('squirrel eat', 24, 20, (ctx, x, y) => squirrelSit(ctx, x, y, f, 0)), foot('squirrel alert', 24, 20, (ctx, x, y) => squirrelSit(ctx, x, y, f, 0, true)),
+    ...frames(4, i => foot(`squirrel run ${i}`, 28, 18, (ctx, x, y) => squirrelRun(ctx, x, y, f, i))),
+    ...frames(2, i => foot(`perch ${i}`, 24, 22, (ctx, x, y) => squirrelPerch(ctx, x, y, f, i))),
+  ]),
   ...frames(2, i => foot(`up ${i}`, 20, 26, (ctx, x, y) => squirrelClimbUp(ctx, x, y - 6, i))), ...frames(2, i => foot(`down ${i}`, 20, 26, (ctx, x, y) => squirrelClimbDown(ctx, x, y - 6, i))),
-  ...frames(2, i => foot(`perch ${i}`, 24, 22, (ctx, x, y) => squirrelPerch(ctx, x, y, -1, i))),
-  ...frames(4, i => foot(`scout walk ${i}`, 44, 30, (ctx, x, y) => scoutWalking(ctx, x, y, 1, i))), foot('scout left', 44, 30, (ctx, x, y) => scoutWalking(ctx, x, y, -1, 1)),
+  ...bothWays(f => frames(4, i => foot(`scout walk ${i}`, 44, 30, (ctx, x, y) => scoutWalking(ctx, x, y, f, i)))),
   ...frames(4, i => foot(`scout front ${i}`, 28, 30, (ctx, x, y) => scoutFront(ctx, x, y, i))), ...frames(4, i => foot(`scout back ${i}`, 28, 30, (ctx, x, y) => scoutBack(ctx, x, y, i))),
-  ...frames(2, i => foot(`watch ${i}`, 44, 40, (ctx, x, y) => scoutWatch(ctx, x, y, 1, i))), ...frames(2, i => foot(`paws ${i}`, 40, 44, (ctx, x, y) => scoutPawsUp(ctx, x, y, 1, i))),
-  foot('scout asleep', 36, 18, (ctx, x, y) => scoutSleeping(ctx, x, y, 1)),
-  ...frames(4, i => foot(`scout awake ${i}`, 36, 26, (ctx, x, y) => scoutAwake(ctx, x, y, 1, i))),
-  ...frames(4, i => foot(`play bow ${i}`, 44, 30, (ctx, x, y) => scoutPlayBow(ctx, x, y, 1, i))),
+  ...bothWays(f => [
+    ...frames(2, i => foot(`watch ${i}`, 44, 40, (ctx, x, y) => scoutWatch(ctx, x, y, f, i))), ...frames(2, i => foot(`paws ${i}`, 40, 44, (ctx, x, y) => scoutPawsUp(ctx, x, y, f, i))),
+    foot('scout asleep', 36, 18, (ctx, x, y) => scoutSleeping(ctx, x, y, f)),
+    ...frames(4, i => foot(`scout awake ${i}`, 36, 26, (ctx, x, y) => scoutAwake(ctx, x, y, f, i))),
+    ...frames(4, i => foot(`play bow ${i}`, 44, 30, (ctx, x, y) => scoutPlayBow(ctx, x, y, f, i))),
+  ]),
   ...frames(2, i => foot(`ball ${i}`, 16, 14, (ctx, x, y) => scoutBall(ctx, x, y, i))),
-  ...dogLooks.flatMap((coat, i) => frames(2, k => foot(`dog ${i + 1} ${k}`, 40, 36, (ctx, x, y) => dogWalk(ctx, x, y, 1, k, coat)))),
+  ...dogLooks.flatMap((coat, i) => bothWays(f => frames(2, k => foot(`dog ${i + 1} ${k}`, 40, 36, (ctx, x, y) => dogWalk(ctx, x, y, f, k, coat))))),
 ]));
 
 const [gus, dale] = fishers;
@@ -110,22 +118,22 @@ sheets.push(sheet('river', [
 const lightTile = (label, w, h, draw) => foot(label, w, h, (ctx, x, y) => { ctx.fillStyle = '#9fbf9a'; ctx.fillRect(x - Math.ceil(w / 2), y - h + 4, w, h); draw(ctx, x, y); });
 const birdTiles = Object.entries(birdModels).flatMap(([species, poses]) => Object.entries(poses).flatMap(([pose, model]) => {
   const n = Array.isArray(model[0]) ? model.length : 1, rows = Array.isArray(model[0]) ? model[0] : model, w = Math.max(...rows.map(r => r.length)) + 6, h = rows.length + 8;
-  return frames(n, i => lightTile(`${species} ${pose}${n > 1 ? ' ' + i : ''}`, w, h, (ctx, x, y) => drawBird(ctx, species, pose, x, y - 2, 1, i)));
+  return bothWays(f => frames(n, i => lightTile(`${species} ${pose}${n > 1 ? ' ' + i : ''}`, w, h, (ctx, x, y) => drawBird(ctx, species, pose, x, y - 2, f, i))));
 }));
 sheets.push(sheet('hot coco and the birds', [
-  ...frames(4, i => lightTile(`coco walk ${i}`, 34, 24, (ctx, x, y) => cocoWalk(ctx, x, y - 2, 1, i))), lightTile('coco walk left', 34, 24, (ctx, x, y) => cocoWalk(ctx, x, y - 2, -1, 1)),
-  ...['sit', 'groom', 'watch'].map(m => lightTile(`coco ${m}`, 30, 30, (ctx, x, y) => cocoSit(ctx, x, y - 2, 1, m))),
-  ...frames(2, i => lightTile(`coco stalk ${i}`, 36, 20, (ctx, x, y) => cocoStalk(ctx, x, y - 2, 1, i))), lightTile('coco pounce', 36, 32, (ctx, x, y) => cocoPounce(ctx, x, y - 2, 1)),
-  ...frames(2, i => lightTile(`coco asleep ${i}`, 28, 16, (ctx, x, y) => cocoSleep(ctx, x, y - 2, 1, i))),
+  ...bothWays(f => [
+    ...frames(4, i => lightTile(`coco walk ${i}`, 34, 24, (ctx, x, y) => cocoWalk(ctx, x, y - 2, f, i))),
+    ...['sit', 'groom', 'watch'].map(m => lightTile(`coco ${m}`, 30, 30, (ctx, x, y) => cocoSit(ctx, x, y - 2, f, m))),
+    ...frames(2, i => lightTile(`coco stalk ${i}`, 36, 20, (ctx, x, y) => cocoStalk(ctx, x, y - 2, f, i))), lightTile('coco pounce', 36, 32, (ctx, x, y) => cocoPounce(ctx, x, y - 2, f)),
+    ...frames(2, i => lightTile(`coco asleep ${i}`, 28, 16, (ctx, x, y) => cocoSleep(ctx, x, y - 2, f, i))),
+  ]),
   ...birdTiles,
   lightTile('osprey nest', 40, 120, (ctx, x, y) => { ospreyPole(ctx, x, y - 2, y - 104); ospreyNest(ctx, x, y - 104); drawBird(ctx, 'osprey', 'perch', x - 4, y - 105, -1); drawBird(ctx, 'osprey', 'perch', x + 7, y - 105, -1); drawBird(ctx, 'osprey', 'fish', x + 3, y - 108, -1); }),
 ], 760, 4));
 
 // Bigfoot's whole walk both ways and the look, at four times so the fur and the faces show
 sheets.push(sheet('bigfoot', [
-  ...frames(4, i => foot(`walk ${i}`, 40, 70, (ctx, x, y) => bigfoot(ctx, x, y, 1, i))),
-  ...frames(4, i => foot(`walk left ${i}`, 40, 70, (ctx, x, y) => bigfoot(ctx, x, y, -1, i))),
-  foot('look', 40, 70, (ctx, x, y) => bigfoot(ctx, x, y, 1, 0, true)), foot('look left', 40, 70, (ctx, x, y) => bigfoot(ctx, x, y, -1, 0, true)),
+  ...bothWays(f => [...frames(4, i => foot(`walk ${i}`, 40, 70, (ctx, x, y) => bigfoot(ctx, x, y, f, i))), foot('look', 40, 70, (ctx, x, y) => bigfoot(ctx, x, y, f, 0, true))]),
 ], 480, 4));
 
 window.ready = true;
