@@ -53,7 +53,7 @@ export function drawBear(ctx, b, time) {
 export const fishers = [
   { id: 'gus', look: fisherLook, spot: 83, faces: 1, from: -24, cooler: true,
     hours: [[7, 18.5], [6.5, 19], [7.5, 17.5], [6.5, 18], [7, 19.5], [6, 19], [9, 15]] },
-  { id: 'dale', look: makeLook('Dale', { skin: '#d9a582', hair: '#7a6a5a', shirt: '#5f7a5a', legs: '#4a4a3a', shoes: '#4a3a2e', hat: '#5f6f4a', hatBand: '#3f4a32', beard: '#7a6a5a' }), spot: 470, faces: 1, from: -24,
+  { id: 'dale', look: makeLook('Dale', { skin: '#d9a582', hair: '#7a6a5a', shirt: '#5f7a5a', legs: '#4a4a3a', shoes: '#4a3a2e', hat: '#5f6f4a', hatBand: '#3f4a32', beard: '#7a6a5a' }), spot: 540, faces: 1, from: -24,
     hours: [null, [15, 19.5], null, [15, 19.5], null, [14, 19.5], [7, 11]] },
 ];
 export const castMoment = time => {
