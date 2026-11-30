@@ -96,6 +96,8 @@ export class RoomLife {
     ctx.save();
     ctx.imageSmoothingEnabled = false;
     ctx.scale(roomScale, roomScale);
+    // Outdoor rooms leave the sky clear in the backdrop so the town clock can paint it.
+    this.room.sky?.(ctx, this.light);
     ctx.drawImage(this.backdrop(), 0, 0);
     const frame = still ? 0 : Math.floor(time / 240);
     const layers = this.room.layers(frame, still ? 0 : time, this);

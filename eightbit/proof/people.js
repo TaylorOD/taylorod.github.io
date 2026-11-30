@@ -456,7 +456,7 @@ export function tubeFeet(ctx, look, frame = 0) {
   b(ctx, -9, 2 + kick, 6, 3, look.feet || look.skin); b(ctx, 4, 2 - kick, 6, 3, look.feet || look.skin);
 }
 
-export const poseKinds = ['stand', 'walk', 'lower', 'seatBack', 'seatSide', 'pinballBack', 'counterBack', 'counterFront', 'reachUp', 'kneel', 'seatFront', 'ride', 'surf', 'paddle', 'tube'];
+export const poseKinds = ['stand', 'walk', 'lower', 'seatBack', 'seatSide', 'pinballBack', 'counterBack', 'counterFront', 'reachUp', 'kneel', 'seatFront', 'ride', 'surf', 'paddle', 'tube', 'stepDown'];
 
 export function drawPose(ctx, look, pose, x, y, part = null) {
   only = part;
@@ -477,6 +477,8 @@ export function drawPose(ctx, look, pose, x, y, part = null) {
   else if (kind === 'counterFront') counterFront(ctx, look, frame);
   else if (kind === 'reachUp') reachUp(ctx, look, frame);
   else if (kind === 'kneel') kneel(ctx, look, direction, frame);
+  // a step down into a stair opening: the standing frame, lower, so the opening's wall hides the legs
+  else if (kind === 'stepDown') { ctx.translate(0, 16); standing(ctx, look, direction, 0); }
   ctx.restore();
   only = null;
 }
