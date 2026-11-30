@@ -55,3 +55,18 @@ test('Scout stops only at trees in the open, never behind a building', async () 
       assert.ok(!woodlandBuildings.some(p => inside(s.x + dx, s.y + dy, p)), `Scout hidden at ${Math.round(s.x)},${Math.round(s.y)}`);
   }
 });
+
+test('the elk end up fully behind the building when they run off, never half showing', async () => {
+  const { woodlandBuildings } = await import('../woodland.js');
+  const inside = (x, y, poly) => { let c = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const [xi, yi] = poly[i], [xj, yj] = poly[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c; } return c; };
+  const away = elkMoment(120000);
+  assert.ok(away.offset > 0);
+  for (const [x, y] of [[1238, 376], [1308, 362]]) for (let dx = -22; dx <= 26; dx += 2) for (let dy = -40; dy <= 0; dy += 4)
+    assert.ok(woodlandBuildings.some(p => inside(x - away.offset + dx, y + dy, p)), `elk showing at ${x - away.offset + dx},${y + dy}`);
+});
+
+test('the squirrel forages, runs, climbs, scolds, comes down, eats and darts back up', () => {
+  const modes = new Set();
+  for (let t = 0; t < 90000; t += 100) { const s = scoutMoment(t).squirrel; if (s) modes.add(s.mode); }
+  assert.deepEqual([...modes].sort(), ['alert', 'down', 'eat', 'perch', 'run', 'up']);
+});
