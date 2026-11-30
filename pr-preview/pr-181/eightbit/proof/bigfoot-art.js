@@ -6,7 +6,7 @@ import { box } from './people.js';
 // by hand. Everything faces right and mirrors for left. Each frame is worked out once and kept.
 
 // fur from highlight to deep shadow, then the bare skin of the face, hands and feet
-export const sasquatchColors = {
+const sasquatchColors = {
   H: '#7d5534', L: '#5e3f26', M: '#45301f', D: '#302117', K: '#1d140e',
   s: '#54402f', S: '#2c2019', E: '#0b0706', e: '#d9b77a',
 };
@@ -21,7 +21,7 @@ const hash = (x, y) => {
 
 // The body from the trapezius behind the head to the crotch, as the span of each row.
 const bodyRows = {
-  '-56': [-1, 4], '-55': [-3, 5], '-54': [-4, 6], '-53': [-6, 7], '-52': [-7, 8], '-51': [-8, 8], '-50': [-9, 9], '-49': [-9, 10],
+  '-54': [-1, 3], '-53': [-4, 5], '-52': [-6, 6], '-51': [-8, 7], '-50': [-9, 8], '-49': [-9, 9],
   '-48': [-10, 10], '-47': [-10, 11], '-46': [-11, 11], '-45': [-11, 11], '-44': [-11, 11], '-43': [-11, 11], '-42': [-11, 11],
   '-41': [-11, 11], '-40': [-11, 11], '-39': [-11, 11], '-38': [-11, 10], '-37': [-11, 10], '-36': [-10, 10], '-35': [-10, 10],
   '-34': [-10, 10], '-33': [-10, 9], '-32': [-10, 9], '-31': [-10, 9], '-30': [-11, 9], '-29': [-11, 8], '-28': [-11, 8],
@@ -100,52 +100,57 @@ function leg(put, pose, bob) {
   segment(put, [heel[0], heel[1], 1.7], [toe[0], toe[1], 1.5], true, false);
 }
 
-// The heads, drawn by hand. Side on: a pointed crown, a heavy brow over a deep set eye, a flat
-// nose and a big jaw. To the camera: the same crown, both eyes under the brow and a glint in them.
+// The heads, drawn by hand, tall and narrow with the crown coming to a point at the back the way
+// he looks in the old film. Side on: a sloping forehead, a heavy brow over a deep set eye, a flat
+// nose and a long jaw. To the camera: the same peak, both eyes under the brow with a glint in them.
 const sideHead = [
-  '.....HHL........',
-  '....HLLLMM......',
-  '...HLLLMMMM.....',
-  '..HLLLMMMMMD....',
-  '.HLLMLMMMMMLL...',
-  'LLLMLMMMMMLLLL..',
-  'LLMLMMMMMDDDDDK.',
-  'LMLMMMMMMDSKKSD.',
-  'LMMMMMMMDSsEsSS.',
-  'MLMMMMMMDSsssss.',
-  'MMMMMMMDDSsssSSs',
-  'MMMMMMMDDSssssSK',
-  'MMMMMMDDDSKKKK..',
-  'MMMMMMDDDSsssS..',
-  'MMMMMDDDDDSSD...',
-  'MMMMDDDDDDD.....',
+  '....HL........',
+  '...HLLM.......',
+  '...HLLMM......',
+  '..HLLMMMM.....',
+  '..HLMLMMMD....',
+  '.HLLMMMMMDD...',
+  '.LLMLMMMLLLL..',
+  '.LMLMMMDDDDDK.',
+  '.LMMMMMDSKEKs.',
+  '.MLMMMMDSssssS',
+  '.MMMMMMDSssssS',
+  '.MMLMMMDSsssSK',
+  '..MMMMMDDSsssS',
+  '..MMMMMDDSKKK.',
+  '..MMMMDDDSssS.',
+  '...MMMDDSSD...',
+  '...MMDDDDD....',
+  '....DDDDD.....',
 ];
 const frontHead = [
-  '......HHL......',
-  '.....HLLLM.....',
-  '....HLLLMMM....',
-  '...HLLLMMMMD...',
-  '..HLLMLMMMMDD..',
-  '.LLLLLLLLLMMDD.',
-  'LLDDDDDDDDDDDMD',
-  'LMDKKSsssSKKDMD',
-  'LMDSeEsssEeSDMD',
-  'LMDSssSsSssSDMD',
-  'LMMDsssSsssDDMD',
-  'MMMDSsSSSsSDDDD',
-  'MMMDSKKKKKSDDD.',
-  '.MMDDSsssSDDDD.',
-  '..MDDDSSSDDDD..',
-  '...MDDDDDDDD...',
+  '.....H.....',
+  '....HLL....',
+  '....HLLM...',
+  '...HLLMMD..',
+  '...HLMMMD..',
+  '..HLLMMMMD.',
+  '..LLMLMMMD.',
+  '.LLMMMMMMDD',
+  'LDDDDDDDDDD',
+  'LDKKSsSKKDD',
+  'LDeESsSeEDD',
+  'MDSssSssSDD',
+  'MDSsSSSsSDD',
+  'MDSsKSKsSDD',
+  'MDDSsssSDDD',
+  'MDDSKKKSDDD',
+  '.MDDSssSDD.',
+  '..MDDDDDDD.',
 ];
 function head(put, rows, x0, bob) {
-  rows.forEach((row, i) => [...row].forEach((c, j) => { if (c !== '.') put(x0 + j, -61 + i + bob, c); }));
+  rows.forEach((row, i) => [...row].forEach((c, j) => { if (c !== '.') put(x0 + j, -63 + i + bob, c); }));
 }
 
 // frame: near leg, far leg, near arm, far arm, and the bob on the passing steps
 const steps = [['fwd', 'back', 'back', 'fwd', 0], ['support', 'lift', 'down', 'down', -1], ['back', 'fwd', 'fwd', 'back', 0], ['lift', 'support', 'down', 'down', -1]];
 const cache = new Map();
-export function bigfootPixels(frame = 0, look = false) {
+function bigfootPixels(frame = 0, look = false) {
   const key = `${frame % 4}${look ? 'l' : ''}`;
   if (cache.has(key)) return cache.get(key);
   const grid = new Map(), [nearLeg, farLeg, nearArm, farArm, bob] = steps[look ? 0 : frame % 4];
@@ -154,7 +159,7 @@ export function bigfootPixels(frame = 0, look = false) {
   arm(shaded, farArm, bob); leg(shaded, farLeg, bob);
   body(put, bob);
   leg(put, nearLeg, bob);
-  if (look) head(put, frontHead, 0, bob); else head(put, sideHead, 0, bob);
+  if (look) head(put, frontHead, 1, bob); else head(put, sideHead, 0, bob);
   // the near arm goes over everything and throws a shadow down and to the right of it
   const near = new Set();
   arm((x, y, c) => { near.add(`${x},${y}`); put(x, y, c); }, nearArm, bob, .35);
