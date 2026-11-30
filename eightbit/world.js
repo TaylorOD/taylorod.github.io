@@ -2,15 +2,15 @@ import { hiddenFriends } from './hunt-art.js';
 import { drawInterior, roofSky } from './interior-view.js';
 import { daylight, paintSky, outdoorLight, mountainLight } from './daylight.js';
 import { scoutActors } from './scout.js';
-import { animateArcade } from './arcade-art.js';
 import { foreground } from './depth.js';
 import { canEnter, hitTest, nearbyPath } from './navigation.js';
-import { createResidents, updateResidents, drawResident, arcadePersonScale, arcadeRegulars, drawArcadeRegular } from './residents.js';
+import { createResidents, updateResidents, drawResident } from './residents.js';
 import { followTrail } from './companions.js';
 import { scenes, findSmoothPath as findPath, isWalkable } from './scenes.js';
 import { paintScene, ambience, person, pet, box, text, screen } from './art.js';
 import { drawTown } from './town-view.js';
 import { projects } from './content.js';
+import { ArcadeLife, drawArcade } from './arcade-room.js';
 
 export class World {
   constructor(canvas, { progress, onAction, onRoom, onNearby, onMove, onPosition, onDaylight }) {
@@ -30,6 +30,7 @@ export class World {
     this.paused = false;
     this.lifeTime = 0;
     this.lastMove = 0;
+    this.arcade = new ArcadeLife();
     this.enter('town');
     this.resizeObserver = new ResizeObserver(() => this.resize());
     this.resizeObserver.observe(canvas);
@@ -53,9 +54,14 @@ export class World {
     if (!scenes[id] || !canEnter(id, this.progress)) id = 'town';
     this.enteredAt = performance.now();
     this.lastMove = this.enteredAt;
+    const previous = this.id;
     this.stop(); this.id = id; this.scene = scenes[id];
     this.player = { ...(returnPoint || this.scene.spawn) };
-    this.companion = { ...this.player, direction: 'down' };
+    this.arcade.cancel(); this.queued = null;
+    // Coming down from the roof, the player climbs down the spiral stairs into the room.
+    if (id === 'arcade' && previous === 'rooftop') { this.arcade.arriveFromRoof(); this.player = this.arcade.worldPosition(); }
+    const foot = id === 'arcade' && previous === 'rooftop' ? this.scene.points.find(point => point.id === 'roof') : this.player;
+    this.companion = { x: foot.x, y: foot.y, direction: 'down' };
     if (isWalkable(this.scene, this.player.x - 28, this.player.y)) this.companion.x -= 28;
     this.trail = [];
     if (id === 'town' && !this.progress.visited && !this.reduced.matches) {
@@ -88,12 +94,24 @@ export class World {
   }
 
   stop() { this.keys?.clear(); this.path = []; this.destination = null; }
-  pause(value) { this.paused = value; this.stop(); }
+  pause(value) { this.paused = value; this.stop(); if (!value) this.arcade.release(); }
+
+  // In the arcade a station point hands the player to the station: they sit, stand at the
+  // counter or climb, and the action fires once they are in place. A locked roof just says so.
+  arrive(point) {
+    if (this.id === 'arcade' && point.station && !(point.id === 'roof' && !canEnter('rooftop', this.progress))) {
+      this.arcade.use(this.player, point, () => this.onAction(point.action));
+      return;
+    }
+    this.onAction(point.action);
+  }
 
   key(event, down) {
     const key = event.key.toLowerCase();
     if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'w', 'a', 's', 'd'].includes(key)) {
       event.preventDefault();
+      if (down && this.arcade.busy) return;
+      if (down) this.arcade.cancel();
       if (down) { this.path = []; this.destination = null; this.keys.add(key); } else this.keys.delete(key);
     }
     if (down && !event.repeat && ['e', 'enter', ' '].includes(key)) { event.preventDefault(); this.interact(); }
@@ -102,7 +120,8 @@ export class World {
   walk(direction, down) {
     this.path = []; this.destination = null;
     if (!down) { this.keys.delete(direction); return; }
-    if (this.paused) return;
+    if (this.paused || this.arcade.busy) return;
+    this.arcade.cancel();
     // A short tap takes a small step too, even between animation frames.
     const offsets = { arrowup: [0, -8], arrowdown: [0, 8], arrowleft: [-8, 0], arrowright: [8, 0] };
     const [dx, dy] = offsets[direction] || [0, 0];
@@ -121,21 +140,40 @@ export class World {
     if (this.paused || event.button !== 0) return;
     this.canvas.focus({ preventScroll: true });
     const point = this.pointerPosition(event);
+    // Getting up takes a moment. A tap made meanwhile runs as soon as the player is standing.
+    if (this.arcade.busy) { this.queued = point; return; }
+    this.arcade.cancel();
+    this.tap(point);
+  }
+
+  tap(point) {
     const hit = hitTest(this.scene, point);
     this.canvas.dataset.destination = hit?.id || 'ground';
     if (hit) this.goTo(hit.id);
-    else { this.destination = null; this.path = nearbyPath(this.scene, this.player, point); this.target = this.path.at(-1); }
+    else { this.destination = null; this.path = nearbyPath(this.routeScene(point), this.player, point); this.target = this.path.at(-1); }
   }
 
   goTo(id) {
     const point = this.scene.points.find(item => item.id === id);
     if (!point) return;
     this.keys.clear();
-    if (Math.hypot(point.x - this.player.x, point.y - this.player.y) < 22) { this.onAction(point.action); return; }
-    this.path = findPath(this.scene, this.player, point); this.destination = this.path.length ? point : null; this.target = this.path.at(-1);
+    if (this.arcade.busy) { this.queued = point; return; }
+    this.arcade.cancel();
+    if (Math.hypot(point.x - this.player.x, point.y - this.player.y) < 22) { this.arrive(point); return; }
+    this.path = findPath(this.routeScene(point), this.player, point); this.destination = this.path.length ? point : null; this.target = this.path.at(-1);
   }
 
-  interact() { if (!this.paused && this.nearby) this.onAction(this.nearby.action); }
+  // In the arcade, regulars standing still are in the way like furniture, so routes go round them.
+  routeScene(to) {
+    if (this.id !== 'arcade') return this.scene;
+    const people = this.arcade.obstaclesFor(this.player, to);
+    return people.length ? { ...this.scene, obstacles: [...this.scene.obstacles, ...people] } : this.scene;
+  }
+
+  interact() {
+    if (this.paused || !this.nearby || this.arcade.busy) return;
+    if (this.nearby.station) this.goTo(this.nearby.id); else this.onAction(this.nearby.action);
+  }
 
   // UI panels grow from the object the visitor actually approached.
   interactionOrigin() {
@@ -159,7 +197,7 @@ export class World {
         const next = this.path[0], distance = Math.hypot(next.x - this.player.x, next.y - this.player.y);
         if (distance < 3) {
           this.player = { ...next }; this.path.shift();
-          if (!this.path.length && this.destination) { const action = this.destination.action; this.destination = null; this.onAction(action); }
+          if (!this.path.length && this.destination) { const point = this.destination; this.destination = null; this.arrive(point); }
         } else { dx = (next.x - this.player.x) / distance; dy = (next.y - this.player.y) / distance; }
       }
       const length = Math.hypot(dx, dy);
@@ -172,7 +210,19 @@ export class World {
         this.direction = Math.abs(dx) > Math.abs(dy) ? dx > 0 ? 'right' : 'left' : dy > 0 ? 'down' : 'up';
         if (this.walking) { this.lastMove = time; this.onMove?.(time, this.id); }
       }
-      followTrail(this.companion, this.trail, this.player, delta);
+      if (this.id === 'arcade') {
+        this.arcade.step(delta, !this.reduced.matches, { ...this.player, walking: this.path.length > 0 || this.keys.size > 0 });
+        const held = this.arcade.player || this.arcade.finished;
+        if (held) {
+          const before = { ...this.player };
+          this.player = { x: held.x * 2, y: held.y * 2 }; this.direction = held.direction;
+          this.walking = Math.hypot(before.x - this.player.x, before.y - this.player.y) > .01;
+          this.arcade.finished = null;
+        }
+        if (this.queued && !this.arcade.busy) { const queued = this.queued; this.queued = null; if (queued.id) this.goTo(queued.id); else this.tap(queued); }
+      }
+      // The companion waits at the foot of the spiral stairs instead of floating up beside the player.
+      if (this.arcade.player?.station?.enter !== 'climb') followTrail(this.companion, this.trail, this.player, delta);
       if (!this.reduced.matches) updateResidents(this.residents, this.scene, delta, this.player, this.id, this.lifeTime);
     }
     }
@@ -194,7 +244,7 @@ export class World {
     this.canvas.dataset.daylight = light.label;
     box(ctx, 0, 0, this.canvas.width, this.canvas.height, '#182b32');
     ctx.save(); ctx.translate(-Math.round(this.camera.x), -Math.round(this.camera.y));
-    drawInterior(ctx, this.id);
+    if (this.id !== 'arcade') drawInterior(ctx, this.id);
     if (outdoors) roofSky(ctx, light);
     if (this.target && this.path.length) { const { x, y } = this.target; box(ctx, x - 7, y - 1, 14, 2, '#e7cf9a'); box(ctx, x - 1, y - 7, 2, 14, '#e7cf9a'); }
     const greeting = time - this.enteredAt < 2200;
@@ -209,13 +259,16 @@ export class World {
     const actors = [
       ...hiddenFriends(ctx,this.id,this.progress,this.reduced.matches?0:time),
       ...scoutActors(ctx, this.id, this.lifeTime, this.reduced.matches),
-      ...(this.id === 'arcade' ? arcadeRegulars.map(resident => ({ y: resident.y, draw: () => drawArcadeRegular(ctx, resident, time, this.reduced.matches || this.paused) })) : []),
       { y: this.companion.y, draw: companion },
-      { y: this.player.y, draw: () => person(ctx, this.player.x, this.player.y, this.direction, this.walking && !this.reduced.matches, time, this.progress.pizza === 'carrying', this.id === 'arcade' ? arcadePersonScale : 1) },
-      ...this.residents.filter(resident => resident.room === this.id && !resident.hidden && !resident.home).map(resident => ({ y: resident.y + (resident.seated ? 16 : 0), draw: () => resident.playing && this.id === 'arcade' ? drawArcadeRegular(ctx, { ...resident, y: resident.y - 20, look: { ...resident.look, scale: arcadePersonScale } }, time, this.reduced.matches || this.paused) : drawResident(ctx, resident, time, this.reduced.matches, this.id === 'arcade' ? arcadePersonScale : 1) })),
+      { y: this.player.y, person: true, draw: () => person(ctx, this.player.x, this.player.y, this.direction, this.walking && !this.reduced.matches, time, this.progress.pizza === 'carrying') },
+      ...this.residents.filter(resident => resident.room === this.id && !resident.hidden && !resident.home).map(resident => ({ person: true, y: resident.y + (resident.seated ? 16 : 0), draw: () => drawResident(ctx, resident, time, this.reduced.matches) })),
     ];
 
-    actors.sort((a, b) => a.y - b.y).forEach(actor => actor.draw());
+    if (this.id === 'arcade') {
+      // Town visitors who wander in are counted inside, the room shows its own regulars.
+      const extra = actors.filter(actor => !actor.person);
+      drawArcade(ctx, this.arcade, { ...this.player, direction: this.direction, walking: this.walking, carry: this.progress.pizza === 'carrying' }, time, this.reduced.matches || this.paused, extra);
+    } else actors.sort((a, b) => a.y - b.y).forEach(actor => actor.draw());
     if (outdoors) { ctx.save(); ctx.globalAlpha = light.night; box(ctx,0,0,768,512,'#07162f'); ctx.restore(); }
     for (const point of this.scene.points) {
       if (point.id !== 'arcade' && point.id === this.hovered?.id) {

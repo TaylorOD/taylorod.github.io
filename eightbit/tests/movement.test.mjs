@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { World } from '../world.js';
 
-test('click travel reaches a cabinet and triggers its action once', () => {
+test('click travel reaches a cabinet, sits on its stool, triggers its action once and gets up after', () => {
   const previous = Object.fromEntries(['matchMedia', 'ResizeObserver', 'document', 'window', 'requestAnimationFrame'].map(key => [key, globalThis[key]]));
   globalThis.matchMedia = () => ({ matches: false });
   globalThis.ResizeObserver = class { observe() {} };
@@ -17,14 +17,23 @@ test('click travel reaches a cabinet and triggers its action once', () => {
     world.enter('arcade'); world.goTo('lilgotchi');
     let time = world.last;
     for (let i = 0; i < 1000; i++) { time += 16; world.tick(time); }
+    const stool = world.scene.points.find(point => point.id === 'lilgotchi');
     assert.deepEqual(actions, ['project:lilgotchi']);
-    assert.deepEqual(world.player, { x: 240, y: 280 });
+    assert.equal(world.arcade.player.state, 'using', 'the action fires once the player is seated');
+    assert.ok(world.player.y < stool.y, 'seated on the stool, past the approach spot');
     world.walk('arrowdown', true); world.walk('arrowdown', false);
-    assert.equal(world.player.y, 288, 'a quick direction tap moves between frames');
-    world.player.y = 280;
+    assert.ok(world.player.y < stool.y, 'no walking off while seated');
+    world.pause(true); world.pause(false);
+    for (let i = 0; i < 120; i++) { time += 16; world.tick(time); }
+    assert.equal(world.arcade.player, null, 'closing the project gets the player up');
+    assert.deepEqual(world.player, { x: stool.x, y: stool.y });
+    assert.deepEqual(actions, ['project:lilgotchi']);
+    world.walk('arrowdown', true); world.walk('arrowdown', false);
+    assert.equal(world.player.y, stool.y + 8, 'a quick direction tap moves between frames');
+    world.player.y = stool.y;
     const outdoorTime = world.lifeTime;
     world.pause(true); world.walk('arrowdown', true); world.tick(time + 16);
-    assert.deepEqual(world.player, { x: 240, y: 280 }, 'dialogs pause movement');
+    assert.deepEqual(world.player, { x: stool.x, y: stool.y }, 'dialogs pause movement');
     assert.equal(world.lifeTime, outdoorTime, 'dialogs pause the outdoor clock');
     world.enter('town');
     assert.equal(world.lifeTime, outdoorTime, 'room changes preserve the clock');
