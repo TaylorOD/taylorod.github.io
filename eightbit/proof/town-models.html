@@ -17,11 +17,12 @@ import { surferLook, makeLook } from './townsfolk.js';
 import { riverCenter } from './river-shape.js';
 import { tuberLooks, tubeColors } from './townsfolk.js';
 import { signText } from './font.js';
+import { cocoWalk, cocoSit, cocoStalk, cocoPounce, cocoSleep, birdModels, drawBird, ospreyPole, ospreyNest } from './birds-art.js';
 
 // Every model in town, each drawn alone at game size on its own tile, then blown up.
 // A tile is { label, w, h, draw(ctx, x, y) } where x, y is the tile's top left corner.
 const Z = 2;
-function sheet(title, tiles, width = 1180) {
+function sheet(title, tiles, width = 1180, zoom = Z) {
   let x = 0, y = 22, rowH = 0; const placed = [];
   for (const tile of tiles) {
     // every tile is at least as wide as its label, the model centered in it
@@ -29,8 +30,8 @@ function sheet(title, tiles, width = 1180) {
     if (x + tw > width) { x = 0; y += rowH + 18; rowH = 0; }
     placed.push({ ...tile, x, y, tw }); x += tw + 8; rowH = Math.max(rowH, tile.h);
   }
-  const c = document.createElement('canvas'); c.width = width * Z; c.height = (y + rowH + 20) * Z;
-  const ctx = c.getContext('2d'); ctx.imageSmoothingEnabled = false; ctx.scale(Z, Z);
+  const c = document.createElement('canvas'); c.width = width * zoom; c.height = (y + rowH + 20) * zoom;
+  const ctx = c.getContext('2d'); ctx.imageSmoothingEnabled = false; ctx.scale(zoom, zoom);
   ctx.fillStyle = '#22302c'; ctx.fillRect(0, 0, width, y + rowH + 20);
   signText(ctx, title.toUpperCase(), 4, 6, '#e8dcc0', { align: 'left' });
   for (const p of placed) {
@@ -100,7 +101,22 @@ sheets.push(sheet('river', [
   ...tubeColors.map((color, i) => foot(`tube ${i + 1} kick`, 54, 46, (ctx, x, y) => { ctx.fillStyle = '#106266'; ctx.fillRect(x - 27, y - 8, 54, 12); drawTuber(ctx, x, y - 6, tuberLooks[(i + 3) % tuberLooks.length], color, 500); })),
 ]));
 
+// Hot Coco in every pose, then every bird in every pose and wing beat, on a light ground so the
+// magpies and the swallows show, and the ospreys' nest pole
+const lightTile = (label, w, h, draw) => foot(label, w, h, (ctx, x, y) => { ctx.fillStyle = '#9fbf9a'; ctx.fillRect(x - Math.ceil(w / 2), y - h + 4, w, h); draw(ctx, x, y); });
+const birdTiles = Object.entries(birdModels).flatMap(([species, poses]) => Object.entries(poses).flatMap(([pose, model]) => {
+  const n = Array.isArray(model[0]) ? model.length : 1, rows = Array.isArray(model[0]) ? model[0] : model, w = Math.max(...rows.map(r => r.length)) + 6, h = rows.length + 8;
+  return frames(n, i => lightTile(`${species} ${pose}${n > 1 ? ' ' + i : ''}`, w, h, (ctx, x, y) => drawBird(ctx, species, pose, x, y - 2, 1, i)));
+}));
+sheets.push(sheet('hot coco and the birds', [
+  ...frames(4, i => lightTile(`coco walk ${i}`, 34, 24, (ctx, x, y) => cocoWalk(ctx, x, y - 2, 1, i))), lightTile('coco walk left', 34, 24, (ctx, x, y) => cocoWalk(ctx, x, y - 2, -1, 1)),
+  ...['sit', 'groom', 'watch'].map(m => lightTile(`coco ${m}`, 30, 30, (ctx, x, y) => cocoSit(ctx, x, y - 2, 1, m))),
+  ...frames(2, i => lightTile(`coco stalk ${i}`, 36, 20, (ctx, x, y) => cocoStalk(ctx, x, y - 2, 1, i))), lightTile('coco pounce', 36, 32, (ctx, x, y) => cocoPounce(ctx, x, y - 2, 1)),
+  ...frames(2, i => lightTile(`coco asleep ${i}`, 28, 16, (ctx, x, y) => cocoSleep(ctx, x, y - 2, 1, i))),
+  ...birdTiles,
+  lightTile('osprey nest', 40, 120, (ctx, x, y) => { ospreyPole(ctx, x, y - 2, y - 104); ospreyNest(ctx, x, y - 104); drawBird(ctx, 'osprey', 'perch', x - 4, y - 105, -1); drawBird(ctx, 'osprey', 'perch', x + 7, y - 105, -1); drawBird(ctx, 'osprey', 'fish', x + 3, y - 108, -1); }),
+], 760, 4));
 
 window.ready = true;
-window.saveSheets = () => Promise.all(sheets.map((c, i) => fetch(`/__save?name=arcade-models-${['buildings', 'trees', 'things', 'animals', 'river'][i]}.png&scratch=1`, { method: 'POST', body: c.toDataURL() }).then(r => r.text())));
+window.saveSheets = () => Promise.all(sheets.map((c, i) => fetch(`/__save?name=arcade-models-${['buildings', 'trees', 'things', 'animals', 'river', 'birds'][i]}.png&scratch=1`, { method: 'POST', body: c.toDataURL() }).then(r => r.text())));
 </script>
