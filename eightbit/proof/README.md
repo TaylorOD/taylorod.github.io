@@ -38,10 +38,20 @@ Taylor and Rae walk in and both want the relay stool, so Rae waits beside it unt
 
 The page has play, step, speed and scale controls, an anchors overlay, the painted arcade for comparison, the reference check and a model sheet with every pose for all three people.
 
+## people sharing the room
+
+People never walk through each other. Someone standing, waiting or playing is an obstacle when anyone else plans a route, but only their footprint, so others can pass just in front of or behind them. Two walkers who meet sort it out: one stops for a moment and the other goes round. If they are stuck face to face, the one with less right of way steps aside. A player always has the right of way. Nobody gets up onto a spot someone is standing on, and a regular who cannot reach a station for a few seconds skips it and does the next thing.
+
+## in the game
+
+The real arcade uses this room through `../arcade-room.js`. Points in `../scenes.js` come from the station records at two world pixels per native pixel. Clicking a cabinet walks Taylor to its stool. Taylor sits down, then the project opens. Closing it gets Taylor up again. The bar and the stairs work the same way. If a regular has the seat they wrap up and Taylor waits beside it.
+
 ## known limits
 
 The stairs rise past where the ceiling would really be at the front of the room. The painting does the same and the proof keeps it so the room still reads the same.
 
 Seated from behind on a stool, the short legs mean the head stays about where it is when standing. That is the honest result of the compact body.
+
+Town visitors who walk into the arcade still count as inside, but the room shows its own regulars instead of drawing them.
 
 This has been checked in a desktop and phone sized Chrome viewport. Not on a real phone.
