@@ -621,6 +621,8 @@ function campusGround(ctx) {
   // lawns on both sides, the houses' yards, out to the woods behind them
   band(-avenue.yard, -avenue.walk, t.grass[1]); band(avenue.walk, avenue.yard, t.grass[1]);
   band(-avenue.walk, -avenue.road, t.sidewalk[1]); band(avenue.road, avenue.walk, t.sidewalk[1]); band(-avenue.road, avenue.road, t.street[1]);
+  // along the corner buildings and their wings the sidewalk runs right up to the wall
+  for (const side of [-1, 1]) fill(ctx, [ap(side * (avenue.walk - 3), avenue.near), ap(side * (avenue.walk - 3), lotY(avenueWing.to)), ap(side * (avenueWing.X + 1), lotY(avenueWing.to)), ap(side * (avenueWing.X + 1), avenue.near)], t.sidewalk[1]);
   // a low hedge along the back of each sidewalk, open at every front walk
   for (const side of [-1, 1]) for (let k = 0; lotY(k + .05) > avenue.top + 6; k += .05) {
     const gate = avenueLooks[side < 0 ? 'left' : 'right'].some((_, i) => Math.abs(k - (i + 1 + houseLot.front)) < .1);
@@ -681,35 +683,57 @@ export function avenueHouseBox(side, k, look) {
   const top = g.y - g.h - g.r - px(6) - 1;
   return [g.x0 - px(2), top, g.w + px(4) + 1, g.y - top + px(4)];
 }
+// Each corner building runs back along the sidewalk to the first house as a lower wing, two floors
+// with a flat roof, so there's no lawn left between the corner and the houses. Seen from the
+// street the wing's side faces the avenue and its roof shows from above, like the rest of the
+// avenue. side is -1 on the left and 1 on the right, tones the brick of its side.
+export const avenueWing = { X: 93, from: .25, to: .96, Z: 60, D: 60 };
+function avenueWing_(ctx, side, tones) {
+  const { X, from, to, Z, D } = avenueWing, sx = side * X, yF = lotY(from), yB = lotY(to);
+  const at = (k, z, x = sx) => ap(x, lotY(k), z);
+  // the flat roof first, with a parapet along its edges
+  fill(ctx, [at(from, Z), at(to, Z), at(to, Z, sx + side * D), at(from, Z, sx + side * D)], '#8c857c');
+  line(ctx, ...at(from, Z), ...at(to, Z), tones[0]); line(ctx, ...at(to, Z), ...at(to, Z, sx + side * D), '#a39b90');
+  // the side facing the avenue, its floor line and its windows in perspective
+  fill(ctx, [ap(sx, yF), ap(sx, yB), at(to, Z), at(from, Z)], tones[1]);
+  line(ctx, ...at(from, Z - 2), ...at(to, Z - 2), tones[2]);
+  line(ctx, ...at(from, 31), ...at(to, 31), tones[2]);
+  for (const k of [.36, .58, .8]) for (const [z0, z1] of [[8, 24], [38, 52]]) {
+    fill(ctx, [at(k, z0), at(k + .1, z0), at(k + .1, z1), at(k, z1)], t.trim[2]);
+    fill(ctx, [at(k + .025, z0 + 2), at(k + .075, z0 + 2), at(k + .075, z1 - 2), at(k + .025, z1 - 2)], t.dimGlass[1]);
+  }
+}
 // The corner building on the left, by the Wilma, the mirror of Runner's Edge across the avenue:
-// brick up to the same cornice, with the thickness of its corner along the sidewalk in shade, two
-// arched windows up top, two floors of plain windows and a shop on the corner with an orange
-// awning and a warm window.
+// brick up to the same cornice, running in under the Wilma's blade sign so the sign hangs in
+// front of it, with the thickness of its corner along the sidewalk in shade, two arched windows
+// up top, two floors of plain windows and a shop on the corner with an orange awning.
 function avenueCorner(ctx) {
-  const x0 = 266, x1 = 342, top = 297;
+  const x0 = 242, x1 = 342, top = 297;
+  avenueWing_(ctx, -1, t.brickDark.slice().reverse());
   // its side along the avenue, back to the same depth as Runner's Edge's
-  const [nx, ny] = ap(-93, 556), [fx, fy] = ap(-93, lotY(.25));
+  const [nx, ny] = ap(-93, 556), [fx, fy] = ap(-93, lotY(avenueWing.from));
   fill(ctx, [[nx, ny], [fx, fy], [fx, top], [nx, top]], t.brickDark[2]);
   box(ctx, nx, top, fx - nx, 4, t.brickDark[1]); box(ctx, nx, top + 22, fx - nx, 2, t.brickDark[1]);
   for (let y = top + 30; y < fy - 6; y += 12) box(ctx, nx + 1, y, fx - nx - 2, 1, t.brickDark[1]);
   bricks(ctx, x0, top, x1, 556, t.brick, 31);
   cornice(ctx, x0, x1, top, 24, t.brickDark);
   box(ctx, x0, 345, x1 - x0, 2, t.brickDark[0]);
-  for (const cx of [285, 323]) archWindow(ctx, cx, 358, 20, 52, t.stone);
+  for (const cx of [285, 321]) archWindow(ctx, cx, 358, 20, 52, t.stone);
   box(ctx, x0, 424, x1 - x0, 3, t.brickDark[0]);
-  for (const wy of [438, 488]) for (const wx of [276, 298, 320]) { part('window', wx, wy, 12, 20); box(ctx, wx, wy, 12, 20, t.trim[2]); box(ctx, wx + 2, wy + 2, 8, 16, t.dimGlass[1]); }
-  box(ctx, x0, 470, x1 - x0, 6, t.stone[1]); box(ctx, x0, 470, x1 - x0, 1, t.stone[0]);
+  for (const wy of [442, 488]) for (const wx of [253, 275, 297, 319]) { part('window', wx, wy, 12, 20); box(ctx, wx, wy, 12, 20, t.trim[2]); box(ctx, wx + 2, wy + 2, 8, 16, t.dimGlass[1]); }
+  box(ctx, x0, 472, x1 - x0, 6, t.stone[1]); box(ctx, x0, 472, x1 - x0, 1, t.stone[0]);
   // the shop front on the corner, facing the main street
-  part('awning', 268, 514, 74, 12); fill(ctx, [[268, 514], [342, 514], [346, 526], [264, 526]], '#d88848'); for (let x = 270; x < 342; x += 8) box(ctx, x, 520, 4, 6, '#b86a34');
-  part('window', 272, 528, 44, 24); box(ctx, 272, 528, 44, 24, t.trim[2]); box(ctx, 274, 530, 40, 20, '#e8a85a'); box(ctx, 274, 530, 40, 7, '#f3c47a');
-  part('door', 322, 526, 14, 26); box(ctx, 322, 526, 14, 26, t.trim[1]); box(ctx, 324, 528, 10, 10, t.glass[1]);
+  part('awning', 246, 514, 94, 12); fill(ctx, [[246, 514], [340, 514], [344, 526], [242, 526]], '#d88848'); for (let x = 248; x < 340; x += 8) box(ctx, x, 520, 4, 6, '#b86a34');
+  part('window', 252, 528, 56, 24); box(ctx, 252, 528, 56, 24, t.trim[2]); box(ctx, 254, 530, 52, 20, '#e8a85a'); box(ctx, 254, 530, 52, 7, '#f3c47a'); box(ctx, 279, 530, 2, 20, t.trim[2]);
+  part('door', 318, 526, 14, 26); box(ctx, 318, 526, 14, 26, t.trim[1]); box(ctx, 320, 528, 10, 10, t.glass[1]);
   box(ctx, x0, 552, x1 - x0, 4, t.stone[2]);
 }
-// The arcade side of the corner: Runner's Edge's west wall runs back up the avenue to the end of
-// its lot, its upper windows and the big side window with the green awning in perspective.
+// The arcade side of the corner: Runner's Edge's west wall, the thickness of its corner along
+// the avenue, and its wing back to the first house.
 function runnersSide(ctx) {
+  avenueWing_(ctx, 1, t.brickDark);
   // the thickness of its corner along the avenue, level on top with the roof in front
-  const [nx, ny] = ap(93, 556), [fx, fy] = ap(93, lotY(.25)), top = 297;
+  const [nx, ny] = ap(93, 556), [fx, fy] = ap(93, lotY(avenueWing.from)), top = 297;
   fill(ctx, [[nx, ny], [fx, fy], [fx, top], [nx, top]], t.brickDark[1]);
   box(ctx, fx, top, nx - fx, 4, t.brickDark[0]); box(ctx, fx, top + 22, nx - fx, 2, t.brickDark[2]);
   for (let y = top + 30; y < fy - 6; y += 12) box(ctx, fx + 1, y, nx - fx - 2, 1, t.brickDark[2]);
@@ -941,9 +965,9 @@ export const townBuildings = [
     const side = name === 'left' ? -1 : 1, k = i + 1;
     return building(`house-${name[0]}${k}`, avenueHouseBox(side, k, look), Math.round(lotY(k + houseLot.front)), ctx => avenueHouse(ctx, side, k, look));
   })),
-  building('avenue-corner', [264, 296, 92, 260], 556, avenueCorner),
+  building('avenue-corner', [240, 296, 132, 260], 555, avenueCorner),
   // Runner's Edge's west wall up the avenue, just behind its front so the front's edge is clean
-  building('runners-side', [516, 296, 11, 260], 555, runnersSide),
+  building('runners-side', [494, 296, 80, 260], 555, runnersSide),
   building('runners-edge', [522, 295, 160, 261], 556, runnersEdge),
   building('basal', [679, 290, 141, 266], 556, basal),
   building('shakespeare', [817, 278, 179, 278], 556, shakespeare),
@@ -981,7 +1005,7 @@ export const townProps = [...townTrees.filter(tree => tree.prop), ...townThings.
 
 // Buildings something can walk behind are drawn again over whatever is behind them, so a pine,
 // Scout or an elk behind the arcade is hidden by it and never painted on top of it.
-export const occluderIds = ['runners-edge', 'runners-side', 'basal', 'shakespeare', 'sbg', 'arcade', 'cabin', 'avenue-corner'];
+export const occluderIds = ['runners-edge', 'runners-side', 'basal', 'shakespeare', 'sbg', 'arcade', 'cabin'];
 let sprites = null;
 export function townOccluders() {
   if (!sprites && typeof document !== 'undefined') {
