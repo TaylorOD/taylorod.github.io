@@ -2,11 +2,9 @@ import { hiddenFriends } from './hunt-art.js';
 import { drawRiverLife } from './river-life.js';
 import { box, polygon, pet, text } from './art.js';
 import { daylight, paintSky } from './daylight.js';
-import { drawResident } from './residents.js';
-import { trailActors, trailVisitors } from './trail-visitors.js';
-import { drawBike } from './bikes.js';
 import { carouselHorses } from './carousel.js';
-import { campusActors, campusScale } from './campus-life.js';
+import { campusScale } from './campus-life.js';
+import { weekActors, weekVisible } from './week-view.js';
 import { scoutActors, scoutMoment, elkMoment } from './scout.js';
 import { elk } from './proof/critters.js';
 import { paintTown, townProps, townOccluders, carouselFront, carouselHorse, carouselBox } from './proof/town.js';
@@ -76,17 +74,14 @@ export function drawTown(world,time) {
 
   drawRiverLife(ctx,moment,reduced);carousel(ctx,moment,reduced);
 
-  const actors=trailActors(ctx,moment,reduced,townLayout);
+  // everyone in town, where their week has them right now
+  const actors=weekActors(ctx,moment,reduced);
   // the elk graze in a clearing and sort by their own feet, so Scout passing in front of them
   // is drawn in front, and pines in front of them while they run are drawn over them
   actors.push(...herd.map(({x,y,m,bull})=>({y,draw:()=>elk(ctx,Math.round(x-m.offset),y,m.offset||m.mode==='run'?m.facing:bull?1:-1,m.mode,
     reduced?0:Math.floor(moment/(m.mode==='run'?85:m.mode==='walk'?170:420)),bull)})));
   actors.push(...hiddenFriends(ctx,'town',progress,reduced?0:moment));
-  const bikes=[0,1].map(i=>{ const travel=((reduced?6000:moment)/1000*(i?48:58)+i*730)%1664; return {x:i?1600-travel:travel-64,y:i?586:579,facing:i?-1:1}; });
-  bikes.forEach((bike,i)=>actors.push({y:bike.y,draw:()=>drawBike(ctx,bike,reduced?0:moment,i)}));
-  actors.push(...campusActors(ctx,moment,reduced), ...scoutActors(ctx,'town',moment,reduced,townLayout));
-  // someone sitting on a bench sorts just in front of it
-  for(const resident of world.residents.filter(r=>r.room==='town'&&!r.hidden&&!r.home)) actors.push({y:resident.seated||resident.resting==='sit'?649:resident.y,draw:()=>drawResident(ctx,resident,moment,reduced,campusScale(resident.x,resident.y))});
+  actors.push(...scoutActors(ctx,'town',moment,reduced,townLayout));
   // The pet's sprite pixels land one to one on the town grid, half the size they are indoors,
   // the same as Taylor, so the two keep their size together everywhere.
   if(progress.adopted) actors.push({y:companion.y,draw:()=>pet(ctx,Math.round(companion.x),Math.round(companion.y),progress.pet,reduced?0:moment,false,.5*Math.round(campusScale(companion.x,companion.y)*4)/4,companion.direction)});
@@ -101,10 +96,8 @@ export function drawTown(world,time) {
   const scout=scoutMoment(reduced?45000:moment);
   const visible=[
     {x:player.x,y:player.y,h:50*campusScale(player.x,player.y)}, ...(progress.adopted?[{x:companion.x,y:companion.y,h:20}]:[]),
-    ...trailVisitors(moment,reduced,townLayout).flatMap(v=>[{x:v.x,y:v.y,h:50},...(v.kind==='dog'?[{x:v.dogX,y:v.dogY,h:24}]:[])]),
-    ...world.residents.filter(r=>r.room==='town'&&!r.home&&!r.hidden).map(r=>({x:r.x,y:r.seated||r.resting==='sit'?649:r.y,h:50})),
-    ...bikes.map(b=>({x:b.x,y:b.y,h:56,w:60})),
-    ...(scout.indoors?[]:[{x:scout.x,y:scout.y,h:24,w:34}]), {x:coco.x,y:coco.sortY??coco.y,h:20,w:30},
+    ...weekVisible(moment,reduced),
+    ...(scout.indoors||scout.withLeah?[]:[{x:scout.x,y:scout.y,h:24,w:34}]), {x:coco.x,y:coco.sortY??coco.y,h:20,w:30},
   ];
   // lamps, benches, bins and every tree someone can stand behind sort with everyone else.
   // A tree fades while someone is behind it, so nobody is lost from view.

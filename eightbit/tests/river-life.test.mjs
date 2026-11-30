@@ -1,16 +1,24 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { castMoment, raftPosition, raftScale } from '../river-life.js';
+import { castMoment, raftPosition, raftScale, raftTrip } from '../river-life.js';
+import { clock, weekLength } from '../clock.js';
 test('fly casting alternates with a longer downstream drift',()=>{
   assert.ok(castMoment(1000).casting);
   assert.notEqual(castMoment(1000).angle,castMoment(3000).angle);
   assert.equal(castMoment(6000).casting,false);
   assert.ok(castMoment(11000).drift>castMoment(6000).drift);
 });
-test('raft travels downstream and wraps beyond both visible edges',()=>{
-  assert.ok(raftPosition(10000).x>raftPosition(20000).x);
-  assert.ok(raftPosition(0).x>1536+38);
-  assert.ok(raftPosition(62990).x < -38);
+test('raft travels downstream and wraps beyond both visible edges, in the daytime only',()=>{
+  let day = 0; while (clock(day).hour < 9 || clock(day).hour > 18) day += raftTrip;
+  assert.ok(raftPosition(day + 10000).x>raftPosition(day + 20000).x);
+  assert.ok(raftPosition(day).x>1536+38);
+  assert.ok(raftPosition(day + raftTrip - 10).x < -38);
+  // no trips at night, and the raft never jumps on or off the river
+  for (let t = 0; t < weekLength; t += 1000) {
+    const h = clock(t).hour, x = raftPosition(t).x;
+    if (h >= 21 || h < 7) assert.ok(x > 1536 + 38);
+    if (t) { const before = raftPosition(t - 1000).x; assert.ok(Math.abs(x - before) < 40 || (before < -38 && x > 1574) || (before > 1574 && x > 1574)); }
+  }
 });
 
 test('the raft passes in front of anyone on the wave, never at the same depth', async () => {

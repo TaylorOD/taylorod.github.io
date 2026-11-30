@@ -118,6 +118,18 @@ The birds keep daylight hours, six in the morning to nine at night. Their own cl
 
 `tests/birds.test.mjs` checks over a whole week: Coco and every bird on whole pixels in flat colors, every round fitting the day, Coco never jumping, never in the river, a building, a trunk or a prop, never in someone standing at a stopping spot and never under a tree in front of her when she stops, every chased bird off the ground before she springs and never touched, chased birds arriving and leaving through the sky and never two in one spot, no bird ever popping from place to place, the birds sitting still all night, perches on real crowns, roofs, the lamp and the nest, robins up before Coco gets close, the ospreys diving over open water clear of the bridge and the wave and always bringing the fish home, the heron away for the bear, the ducks easing aside for tubers, and the swallows only in the evening.
 
+### the town's week
+
+Thirty people live in town and every one of them has a set week, a little different every day. `cast.js` has who they are, `week-plan.js` their week, and `week.js` the places, the list of activities and the engine that works out where each of them is at any moment from the time alone. `town-life.md` tells each of their stories, who they see every day, and lists every activity with what it looks like and what they wear for it.
+
+A day is a few outings. An outing sets off at an hour and is a chain of stops: walk to a place, stay a while, walk to the next. The clock's daytime goes by fast, about 7.5 real seconds an hour, and the evening slowly, 36 seconds an hour, so most of the walking and visiting is in the evening. Doors take people inside: the Wilma, Basal, the shops, the arcade, the cabin and the university. The ends of the paths take them out of town.
+
+People keep to the walkways: the sidewalk, the river path, the lower path, the bridge, the campus street, the cabin trail and the park path, each a line through the middle of the walkway. Each walkway has two lanes, one each way, and everyone has their own place within a lane. On the river path and the lower path both lanes are toward the front, clear of the benches and the surfers waiting their turn. Bikes keep to the front edge. Two people walking the same way close together step a little aside to pass or walk alongside. Places hang off the walkways: the shop windows, out front of Basal and the Wilma, the benches, the grass bank above the river, the bridge rail, the far bank by the wave, the plaza and the cabin door.
+
+Walt never leaves his bench. Leah's walks with Scout follow Scout's own cycles, so on those evenings Scout is out with Leah on the leash instead of after the squirrel. Sam is behind the arcade bar while he's on and Lou the rest of the time. The raft only runs from nine to seven.
+
+`tests/week.test.mjs` checks over the whole week, and several weeks for Leah: thirty people each with a job and a look, Steve, Shirley and Leah as asked for, every week with at least three different days and no two days of the town alike, every walk over before the next thing starts, nobody standing where someone else is and nobody on top of anyone for more than a moment, everyone on the walkways and only vanishing at a door or the edge of town, no jumps, visitors in every shop, Basal and the Wilma, takeout eaten in at least five places, surf watchers on both banks while someone's riding, Steve and Shirley out every day, the run club at Shirley's pace, Scout with Leah on her walks and nowhere else, the bartenders' shifts, and the clothes for each activity.
+
 ### the checks
 
 `tests/town.test.mjs` proves these rules against the real drawing:
@@ -129,7 +141,7 @@ The birds keep daylight hours, six in the morning to nine at night. Their own cl
 * no tree grows out of a building
 * the elk graze with no pine in front of them
 
-`tests/depth.test.mjs` checks every tree someone can walk behind fades for them, and only then. `tests/residents.test.mjs` checks neighbors never stop on top of each other: each one holds the spot they walk to, they plan round anyone standing still, the one behind keeps pace, and when two meet head on the one walking left passes in front. They come out of the Wilma one at a time in the morning.
+`tests/depth.test.mjs` checks every tree someone can walk behind fades for them, and only then. `tests/week.test.mjs` checks the town's week, below.
 
 ### the models
 
@@ -143,11 +155,12 @@ The birds keep daylight hours, six in the morning to nine at night. Their own cl
 | `docs/screenshots/town-models-animals.png` | The bear walking, coming toward and going away in four frames, and standing, rearing, pouncing and with its fish in the water. The bull and the cow grazing, alert, running and walking. The squirrel eating, alert, running, climbing up and down and perched. Scout walking, toward and away, watching, paws up and asleep. All six dogs on the leash |
 | `docs/screenshots/town-models-river.png` | Gus casting, hooked, landing a trout and putting it in his cooler, walking in, Dale casting, the cooler shut and open, Brennan's Wave, Kai, Mia and Leo riding, Jess in her kayak, paddling in, waiting a turn, the raft, all eight tubers and all six tube colors |
 | `docs/screenshots/town-models-birds.png` | Hot Coco walking, sitting, washing, watching, stalking, pouncing and asleep, then every bird in every pose and wing beat: the robin, magpie, chickadee, osprey with its fish, heron, goose, mallards, eagle and swallow, and the ospreys' nest pole |
+| `docs/screenshots/town-models-cast.png` | Everyone in town, from `cast.html`: standing, walking both ways and from behind, then every activity they do in their week in the clothes they wear for it |
 | `docs/screenshots/townsfolk.png` | Every person in town in every pose, from `townsfolk.html` |
 
 `town.html` shows the painting next to the grid town, cropped and zoomed to any area, for checking them side by side.
 
-`townsfolk.js` builds everyone who lives in town from the same blocks as Taylor: the neighbors, the students, the joggers and dog walkers, the cyclists, the fisherman, the surfer and the rafters. Each look starts from a skin, hair, shirt, legs and shoes. New features are added to the blocks instead of changing the body: long hair, a sun hat, a bike helmet, a cane and shorter legs for kids. New poses are sitting on a bench, riding a bike, surfing and paddling a raft, and a side view holding a rod or a leash. Dogs on the leash and the bikes are drawn on the grid too. `townsfolk.html` is the model sheet with every person in every pose.
+`townsfolk.js` builds everyone who lives in town from the same blocks as Taylor: the neighbors, the students, the joggers and dog walkers, the cyclists, the fisherman, the surfer and the rafters. Each look starts from a skin, hair, shirt, legs and shoes. New features are added to the blocks instead of changing the body: long hair, a sun hat, a bike helmet, a cane, shorter legs for kids, glasses, and a bigger or slimmer build. New poses are sitting on a bench, riding a bike, surfing and paddling a raft, jogging, Shirley's shuffle, and a side view holding a rod or a leash. People can hold a coffee, a Basal bag, a book, a sandwich or a broom, and eat on a bench with the takeout box on their lap. Dogs on the leash and the bikes are drawn on the grid too. `townsfolk.html` is the model sheet with every person in every pose.
 
 Walking up the street toward campus people get smaller with distance. They are drawn at full size off screen and copied down with nearest neighbor, so every pixel stays a hard square of color. Nobody outside has a shadow bar anymore, and the companion pet's pixels land one to one on the town grid.
 
