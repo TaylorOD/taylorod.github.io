@@ -10,12 +10,12 @@ import { campusScale } from './campus-life.js';
 // doing: walking, jogging, riding, with a dog on the leash, sitting on a bench, eating, reading,
 // sweeping, watching the river. Anyone inside a door or out of town isn't drawn.
 const bikePaint = { steve: '#8a6a4a', fern: '#ddaf64', rob: '#9b6584' };
-// what they're wearing: the activity's outfit, a jog or dog walking outfit on the way, or a
-// jacket in the evening if they have one
-function outfitFor(m, hour) {
+// what they're wearing for what they're doing: running clothes on a run, the dog walking jacket on
+// a walk, work clothes at work, or the day's outfit
+export function outfitFor(m) {
   const a = activities[m.act];
   const how = m.moving === 'jog' ? 'jog' : m.moving === 'dog' || m.moving === 'scout' ? 'dog' : null;
-  return how || a.outfit || (hour >= 20 || hour < 5 ? 'night' : null);
+  return how || a.outfit || null;
 }
 // The leash runs from the walker's hand to the collar in whole pixel steps.
 export function leash(ctx, x0, y0, x1, y1) {
@@ -27,7 +27,7 @@ export function leash(ctx, x0, y0, x1, y1) {
 }
 const side = d => d === 'left' ? -1 : 1;
 export function drawPerson(ctx, m, time, hour) {
-  const look = dressed(m.person, outfitFor(m, hour)), x = Math.round(m.x), y = Math.round(m.y), frame = Math.floor(time / 110) % 4;
+  const look = dressed(m.person, outfitFor(m), time), x = Math.round(m.x), y = Math.round(m.y), frame = Math.floor(time / 110) % 4;
   const scale = m.scale ?? campusScale(x, y);
   if (m.moving === 'bike') {
     const f = side(m.direction), k = Math.floor(time / 120) % 4;

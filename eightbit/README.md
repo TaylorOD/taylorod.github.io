@@ -25,7 +25,8 @@ The arcade has seven project cabinets, pinball and a Poker Seater table. It is d
 | `house-room.js` | The house drawn from `proof/house.js` |
 | `roof-room.js` | The rooftop drawn from `proof/roof.js`, with the town clock's sky |
 | `arcade-room.js` | The arcade drawn from `proof/` at 2x, its regulars and the player's own station moves |
-| `cast.js` | The thirty people in town: who they are, their looks and the clothes they change into |
+| `cast.js` | The thirty people in town: who they are and their looks |
+| `wardrobe.js` | Everyone's two or three outfits and which one they wear each day |
 | `week-plan.js` | Everyone's week, day by day |
 | `week.js` | Places, activities, walkways and where everyone is at any moment |
 | `week-view.js` | Draws everyone in the pose and clothes for what they're doing |
@@ -52,6 +53,8 @@ The source photos used for the house and Scout are private and are not published
 Serve the repository with a static server. Run `node --test eightbit/tests/*.test.mjs` and `git diff --check`.
 
 Every person in town has a week mapped out day by day and doesn't do the same thing every day. Anyone new gets a week in the same change, in `week-plan.js`, `river-life.js` or `arcade-room.js`, and `tests/weeks.test.mjs` checks everyone has one.
+
+Everyone wears two or three outfits a week, from their own wardrobe in `wardrobe.js`, and hardly anyone wears blue since that's Taylor's color. Anyone new gets a wardrobe in the same change, and `tests/wardrobe.test.mjs` checks it.
 
 Anything new that gets drawn gets a model in the same change, every pose, frame and direction on a model sheet: animals, birds and things in town on `proof/town-models.html`, people on `proof/townsfolk.html` and `proof/cast.html`. Save the sheet to `docs/screenshots`, list it in the models table in `proof/README.md` and put it in the PR. `tests/models.test.mjs` fails if a drawing from the town's art files isn't on a sheet, or only faces one way there when it can turn round.
 
