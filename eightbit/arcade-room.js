@@ -3,6 +3,7 @@ import { looks } from './proof/people.js';
 import { createActor } from './proof/sim.js';
 import { RoomLife, roomScale } from './room-life.js';
 import { barKeeper } from './week.js';
+import { wearing } from './wardrobe.js';
 
 export const arcadeScale = roomScale;
 
@@ -28,6 +29,8 @@ export class ArcadeLife extends RoomLife {
   draw(ctx, player, time, still, extra = []) {
     const bar = this.regulars.find(r => r.id === 'sam');
     if (bar) bar.look = barKeeper(this.lifeTime ?? 0);
+    // the regulars in the day's clothes
+    for (const r of this.regulars) if (r !== bar) r.look = wearing(r.id, looks[r.id], this.lifeTime ?? 0);
     return super.draw(ctx, player, time, still, extra);
   }
 

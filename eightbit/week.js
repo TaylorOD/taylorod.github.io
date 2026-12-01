@@ -64,7 +64,7 @@ export const activities = {
   shop: { label: 'in a shop', inside: true },
   coffee: { label: 'coffee at Basal', inside: true },
   class: { label: 'in class at the university', inside: true },
-  show: { label: 'a show or a movie at the Wilma', inside: true, outfit: 'night' },
+  show: { label: 'a show or a movie at the Wilma', inside: true },
   games: { label: 'playing at the arcade', inside: true },
   away: { label: 'out of town', inside: true },
   stand: { label: 'standing about', pose: 'stand' },
@@ -274,7 +274,7 @@ export const townsfolk = cast.filter(p => !p.river);
 // Who's behind the arcade bar: Sam while he's on, Lou the rest of the time.
 export function barKeeper(time) {
   const sam = personMoment('sam', time), on = sam.inside && sam.act === 'work' && sam.place === 'arcade';
-  return dressed(on ? castById.sam : castById.lou, 'work');
+  return dressed(on ? castById.sam : castById.lou, 'work', time);
 }
 // Two people walking the same way close together: the one further down the cast list eases a
 // few pixels toward the front to pass or walk alongside, and back once they're apart. People

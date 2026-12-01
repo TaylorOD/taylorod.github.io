@@ -1,5 +1,5 @@
 import { homeSpell } from './week.js';
-import { castById } from './cast.js';
+import { castById, dressed } from './cast.js';
 import { drawPose } from './proof/people.js';
 import { clock } from './clock.js';
 
@@ -60,6 +60,6 @@ export function leahAtHome(time) {
 export function leahLayers(life, time, still) {
   const leah = leahAtHome(life?.lifeTime ?? 0);
   if (!leah) return [];
-  const frame = still ? 0 : Math.floor(time / 110) % 4, look = castById.leah.look;
+  const frame = still ? 0 : Math.floor(time / 110) % 4, look = dressed(castById.leah, null, life?.lifeTime ?? 0);
   return [{ y: leah.sortY, actor: true, draw: ctx => drawPose(ctx, look, { ...leah.pose, frame: leah.walking ? frame : Math.floor(time / 700) % 2 }, Math.round(leah.x), Math.round(leah.y)) }];
 }

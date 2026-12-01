@@ -1,6 +1,7 @@
 import { drawPose, box as px, tubeFeet } from './proof/people.js';
 import { fill } from './proof/room.js';
 import { fisherLook, makeLook, surferLook, rafterLooks, tuberLooks, tubeColors, mix } from './proof/townsfolk.js';
+import { wearing } from './wardrobe.js';
 import { disc } from './proof/town.js';
 import { bearWalk, bearFront, bearBack, bearWade } from './proof/critters.js';
 import { riverCenter, riverTop, riverBottom, lowPathTop } from './proof/river-shape.js';
@@ -99,7 +100,7 @@ function trout(ctx, x, y) { px(ctx, x - 1, y, 3, 9, '#c9d6d8'); px(ctx, x, y + 2
 export function drawFisher(ctx, f, m, time, watching = false) {
   const x = Math.round(m.x), y = Math.round(m.y);
   if (m.mode === 'walk') {
-    drawPose(ctx, f.look, { kind: 'walk', direction: m.dir, frame: Math.floor(time / 110) % 4 }, x, y);
+    drawPose(ctx, wearing(f.id, f.look, time), { kind: 'walk', direction: m.dir, frame: Math.floor(time / 110) % 4 }, x, y);
     if (f.cooler) cooler(ctx, x + (m.dir === 'right' ? -12 : 12), y - 4);
     plot(ctx, k => [x + (m.dir === 'right' ? -6 : 6) + (m.dir === 'right' ? 30 : -30) * k, y - 30 - 18 * k], '#54573c', 1, 30);
     return;
@@ -107,11 +108,11 @@ export function drawFisher(ctx, f, m, time, watching = false) {
   if (f.cooler) cooler(ctx, x - 22, y + 1, m.mode === 'cooler');
   if (m.mode === 'cooler' || m.mode === 'release') {
     // kneels to lay it in the cooler, or for Dale, to let it go back in the river
-    drawPose(ctx, f.look, { kind: 'kneel', direction: m.mode === 'cooler' ? 'left' : 'right', frame: 0 }, x - (m.mode === 'cooler' ? 6 : -6), y);
+    drawPose(ctx, wearing(f.id, f.look, time), { kind: 'kneel', direction: m.mode === 'cooler' ? 'left' : 'right', frame: 0 }, x - (m.mode === 'cooler' ? 6 : -6), y);
     trout(ctx, m.mode === 'cooler' ? x - 20 : x + 20, y - 18);
     return;
   }
-  drawPose(ctx, f.look, { kind: 'stand', direction: 'right', hold: 'rod' }, x, y);
+  drawPose(ctx, wearing(f.id, f.look, time), { kind: 'stand', direction: 'right', hold: 'rod' }, x, y);
   const hand = [x + 14, y - 24], c = watching ? { casting: false, angle: -.5, drift: .9, phase: .9 } : castMoment(time + f.spot * 37);
   const angle = m.mode === 'hooked' ? -1.25 + Math.sin(time / 120) * .08 : m.mode === 'landing' ? -1.45 : c.angle;
   const tip = [hand[0] + Math.cos(angle) * 54, hand[1] + Math.sin(angle) * 54 - 27];
@@ -189,10 +190,10 @@ export function drawWave(ctx, time) {
 // Turns on the wave. On a session a few surfers take turns: one rides, the others wait on the
 // near bank with their boards, and when a ride ends the rider paddles back in and the next one
 // paddles out. Some mornings a kayaker plays on the wave instead. Late at night nobody's there.
-const surfers = [surferLook,
+export const crewLooks = [surferLook,
   makeLook('Mia', { skin: '#e7bd99', hair: '#2a2430', shirt: '#2f6f8f', legs: '#2a2d3a', long: true }),
   makeLook('Leo', { skin: '#bd8d68', hair: '#d9a648', shirt: '#4a4a52', legs: '#2a2d3a' })];
-const kayaker = makeLook('Jess', { skin: '#efc3a0', hair: '#8c4738', shirt: '#e2483d', legs: '#2a2d3a', helmet: '#f2c230' });
+export const kayakerLook = makeLook('Jess', { skin: '#efc3a0', hair: '#8c4738', shirt: '#e2483d', legs: '#2a2d3a', helmet: '#f2c230' });
 const boards = ['#e1ad56', '#7fc0d8', '#e88a98'];
 // sessions per day, Monday first: [from, to, who]. 0 Kai, 1 Mia, 2 Leo, 'k' Jess in the kayak
 export const waveSessions = [
@@ -207,8 +208,10 @@ export const waveSessions = [
 export const turnLength = 15000;
 export const waitSpots = [1258, 1286, 1314];
 const spotY = x => Math.round(riverBottom(x) + 11);
+const surferIds = ['kai', 'mia', 'leo'];
 export function waveMoment(time) {
   const c = clock(time), session = waveSessions[c.day].find(([from, to]) => between(c, from, to));
+  const surfers = surferIds.map((id, i) => wearing(id, crewLooks[i], time)), kayaker = wearing('jess', kayakerLook, time);
   if (!session) return { rider: null, waiting: [], paddlers: [] };
   const crew = session[2];
   if (crew[0] === 'k') return { rider: { who: kayaker.name, look: kayaker, kayak: true, ...rideSpot(time) }, waiting: [], paddlers: [] };
@@ -221,7 +224,7 @@ export function waveMoment(time) {
   if (n > 1 && into > .86) {
     const k = (into - .86) / .14, ride = rideSpot(time), home = waitSpots[n - 2];
     paddlers.push({ look: surfers[riderIndex], board: boards[riderIndex], x: lerp(ride.x, home, k), y: lerp(ride.y, riverBottom(home) - 6, k) });
-    const out = waiting.findIndex(w => w.look === surfers[next]);
+    const out = waiting.findIndex(w => w.who === surfers[next].name);
     if (out >= 0) { const w = waiting.splice(out, 1)[0]; paddlers.push({ look: w.look, board: w.board, x: lerp(waitSpots[0], ride.x, k), y: lerp(riverBottom(waitSpots[0]) - 6, ride.y, k) }); }
     return { rider: null, waiting, paddlers };
   }
@@ -273,7 +276,7 @@ export function raftPosition(time) {
 export function drawRaft(ctx, rx, ry, t) {
   fill(ctx, [[rx - 31, ry], [rx - 26, ry - 6], [rx + 22, ry - 6], [rx + 28, ry], [rx + 22, ry + 5], [rx - 26, ry + 5]], '#ba6749');
   fill(ctx, [[rx - 26, ry - 3], [rx + 21, ry - 3], [rx + 24, ry + 1], [rx - 28, ry + 1]], '#344e4d');
-  for (const [offset, look] of [[-12, rafterLooks[0]], [10, rafterLooks[1]]]) drawPose(ctx, look, { kind: 'paddle', frame: Math.floor(t / 420 + offset) }, rx + offset, ry + 1);
+  for (const [offset, look] of [[-12, wearing('bo', rafterLooks[0], t)], [10, wearing('cy', rafterLooks[1], t)]]) drawPose(ctx, look, { kind: 'paddle', frame: Math.floor(t / 420 + offset) }, rx + offset, ry + 1);
   px(ctx, rx - 29, ry + 1, 55, 4, '#ba6749'); px(ctx, rx - 29, ry + 1, 55, 1, '#d0805e'); px(ctx, rx - 27, ry + 4, 51, 1, '#8f4a34');
 }
 

@@ -32,6 +32,7 @@ Rae is a second person built from the exact same blocks with different colors, c
 12. Variety. Every cabinet in `props.js` has its own top, side art, control layout, coin door lights and animated screen, so the row reads as seven different machines.
 13. Text. Signs use a 3 by 5 pixel font on the same grid. I is one pixel wide and M, W and & are wider, so full names fit and read.
 14. Models. Anything new that gets drawn gets a model in the same change, every pose, every frame and every way it can face on a model sheet: animals, birds and things in town on `town-models.html`, people on `townsfolk.html` and `cast.html`. The sheet is saved to `docs/screenshots`, listed in the models table below and shown in the PR. `tests/models.test.mjs` fails if a drawing exported from the town's art files isn't on a sheet, or if one that can face either way only has models facing one way.
+16. Clothes. Everyone has two or three outfits in `wardrobe.js` and the week says which one they wear each day. Running clothes and a dog walking jacket are one of those outfits, and an apron at work goes over whatever they wore in. Nobody changes for the evening. Tops come as a hoodie, a tee, a flannel, stripes, a quilted vest over the shirt, an open jacket over it or a button up with a collar, drawn over the torso so they read the same in every pose. Taylor is the one in the light blue hoodie, so hardly anyone else wears blue and nobody wears his blue. `tests/wardrobe.test.mjs` checks everyone is seen in two or three outfits a week, the variety of tops, styles and legs, and the blue.
 
 ## what the proof shows
 
@@ -187,6 +188,8 @@ Sources for where people fly: [Sport Flying in the Big Sky, Distinctly Montana](
 | `docs/screenshots/town-models-river.png` | Gus casting, hooked, landing a trout and putting it in his cooler, walking in, Dale casting, the cooler shut and open, Brennan's Wave, Kai, Mia and Leo riding, Jess in her kayak, paddling in, waiting a turn, the raft, all eight tubers and all six tube colors |
 | `docs/screenshots/town-models-birds.png` | Everything here faces right and then left. Hot Coco walking, sitting, washing, watching, stalking, pouncing and asleep, then every bird in every pose and wing beat: the robin, magpie, chickadee, osprey with its fish, heron, goose, mallards, eagle and swallow, and the ospreys' nest pole |
 | `docs/screenshots/town-models-bigfoot.png` | Bigfoot walking right and left in all four frames and stopped to look at you both ways, at four times so the fur and the faces show |
+| `docs/screenshots/wardrobe-styles.png` | Every style of top in every pose, from `wardrobe.html`: the flannel, tee, button up, stripes, Leah's fitted top, the vest, the jacket and the hoodie, standing, walking, from behind, both sides, on a bench and a chair, kneeling, at the pinball and the bar, reaching a shelf, jogging, riding, surfing and paddling |
+| `docs/screenshots/wardrobe-outfits.png` | Everyone in each of their outfits from the front, both sides and the back |
 | `docs/screenshots/town-models-cast.png` | Everyone in town, from `cast.html`: standing, walking both ways and from behind, then every activity they do in their week in the clothes they wear for it |
 | `docs/screenshots/townsfolk.png` | Every person in town in every pose, from `townsfolk.html` |
 
