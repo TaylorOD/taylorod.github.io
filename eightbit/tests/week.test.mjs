@@ -149,16 +149,17 @@ test('Sam opens the arcade and Lou takes the late shift', () => {
   assert.ok(dressed(castById.lou, 'work').apron);
 });
 
-test('everyone dresses for what they\'re doing', () => {
+test('everyone dresses for what they\'re doing', async () => {
+  const { wardrobes } = await import('../wardrobe.js');
   const june = dressed(castById.june, 'jog');
   assert.equal(june.legs, 'skin');
-  assert.notEqual(june.shirtLight, castById.june.look.shirtLight);
+  assert.notEqual(june.shirt, dressed(castById.june, null).shirt);
   assert.ok(dressed(castById.salad, 'work').apron);
-  assert.equal(dressed(castById.walt, 'work'), castById.walt.look);
+  assert.deepEqual(dressed(castById.walt, 'work'), dressed(castById.walt, null));
   // Sam's apron is for behind the bar
-  assert.ok(!castById.sam.look.apron && dressed(castById.sam, 'work').apron === looks.sam.apron);
+  assert.ok(!dressed(castById.sam, null).apron && dressed(castById.sam, 'work').apron === looks.sam.apron);
   // every activity with an outfit has someone who changes for it
-  for (const [id, a] of Object.entries(activities)) if (a.outfit) assert.ok(cast.some(p => p.outfits?.[a.outfit]), id);
+  for (const [id, a] of Object.entries(activities)) if (a.outfit) assert.ok(cast.some(p => p.outfits?.[a.outfit] || wardrobes[p.id]?.[a.outfit] !== undefined), id);
 });
 
 test('the walkways join up: everywhere can be reached from everywhere', () => {
