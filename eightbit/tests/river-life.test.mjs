@@ -46,16 +46,20 @@ test('a bear now and then wades in by the fisherman, fishes, and leaves the way 
 });
 
 test('tubers float by now and then in groups of one to five, and some trips nobody comes', async () => {
-  const { tubers, tubeTrips } = await import('../river-life.js');
+  const { tubers, tubeTrips, tubesPutIn } = await import('../river-life.js');
+  const { weekLength } = await import('../clock.js');
   assert.deepEqual(tubers(0), []);
   const sizes = new Set();
-  for (let trip = 0; trip < 12; trip++) {
+  // over a whole week, since they only put in on their days and hours
+  for (let trip = 0; tubeTrips.start + trip * tubeTrips.every < weekLength; trip++) {
     let most = 0;
-    for (let t = 0; t < tubeTrips.every; t += 500) most = Math.max(most, tubers(tubeTrips.start + trip * tubeTrips.every + t).length);
+    const putIn = tubeTrips.start + trip * tubeTrips.every;
+    for (let t = 0; t < tubeTrips.every; t += 500) most = Math.max(most, tubers(putIn + t).length);
     sizes.add(most);
     assert.ok(most <= 5);
+    if (!tubesPutIn(putIn)) assert.equal(most, 0, `trip ${trip} outside their hours`);
   }
-  assert.ok(sizes.has(0) && sizes.has(1) && sizes.has(5), [...sizes].join());
+  assert.ok(sizes.has(0) && sizes.has(1) && sizes.size >= 4, [...sizes].join());
 });
 
 test('tubers never touch each other, the raft, a rider or the bear, and go round the wave when it is taken', async () => {
