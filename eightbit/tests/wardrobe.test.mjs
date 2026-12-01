@@ -6,13 +6,10 @@ import { townsfolk, personMoment } from '../week.js';
 import { outfitFor } from '../week-view.js';
 import { clock, weekLength } from '../clock.js';
 import { looks } from '../proof/people.js';
-import * as river from '../river-life.js';
-import * as arcade from '../arcade-room.js';
+import { fishers, waveSessions, raftDays } from '../river-life.js';
+import { regularWeeks } from '../arcade-room.js';
 
-// the raft and the arcade regulars out every day unless their weeks say otherwise
-const { fishers, waveSessions } = river, raftDays = river.raftDays || Array(7).fill([9, 19]);
-const regulars = arcade.arcadeRoom.cast.map(([id]) => id).filter(id => id !== 'sam');
-const regularWeeks = arcade.regularWeeks || Object.fromEntries(regulars.map(id => [id, Array(7).fill([0, 24])]));
+const regulars = Object.keys(regularWeeks);
 
 // Everyone wears two or three outfits a week, everyone's clothes are their own, and hardly anyone
 // wears blue, since that's Taylor's color (scene rule 16).

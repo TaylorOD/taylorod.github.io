@@ -265,12 +265,15 @@ export function drawWaiting(ctx, w) {
 
 // ---------- the raft ----------
 export const raftScale = 1;
-// Bo and Cy guide trips down through town from nine in the morning until seven. A trip that
-// would start outside those hours just doesn't go, so the raft waits upstream out of sight.
+// Bo and Cy guide trips down through town, with their own hours each day and Wednesday off,
+// Monday first. A trip that would start outside those hours just doesn't go, so the raft waits
+// upstream out of sight.
 export const raftTrip = 1750 * 36;
+export const raftDays = [[9, 19], [10, 17], null, [9, 19], [9, 19.5], [8, 20], [9, 18]];
+export const raftRuns = time => { const c = clock(time), hours = raftDays[c.day]; return !!hours && between(c, hours[0], hours[1]); };
 export function raftPosition(time) {
-  const start = Math.floor(time / raftTrip) * raftTrip, hour = clock(start).hour;
-  const x = hour >= 9 && hour < 19 ? 1630 - (time / 36 % 1750) : 1700;
+  const start = Math.floor(time / raftTrip) * raftTrip;
+  const x = raftRuns(start) ? 1630 - (time / 36 % 1750) : 1700;
   return { x, y: riverCenter(x) + 27 + Math.sin(time / 2700) };
 }
 export function drawRaft(ctx, rx, ry, t) {
@@ -284,15 +287,18 @@ export function drawRaft(ctx, rx, ry, t) {
 // Now and then a group of one to five floats down in inner tubes, a tube width and their arms
 // apart. They float through the wave when nobody is riding it, rising over the lip, and go round
 // its calm far side when someone is. The trips are timed so they never pass the fisherman's
-// stretch while the bear is in.
+// stretch while the bear is in. They only put in on their days and hours, Monday first, more of them
+// at the weekend, none on Tuesday and never in the middle of the night.
 export const tubeTrips = { start: 20000, every: 75000, speed: 24 / 1000, spacing: 50 };
+export const tubeDays = [[11, 21], null, [12, 21.5], [14, 20], [11, 22], [9, 22], [9, 21.5]];
+export const tubesPutIn = time => { const c = clock(time), hours = tubeDays[c.day]; return !!hours && between(c, hours[0], hours[1]); };
 const groupSizes = [3, 1, 5, 2, 4, 2, 5, 1, 3, 4];
 export function tubers(time) {
   const { start, every, speed, spacing } = tubeTrips;
   if (!Number.isFinite(time) || time < start) return [];
   const trip = Math.floor((time - start) / every), t = (time - start) % every;
-  if (trip % 4 === 3) return [];
-  const size = groupSizes[trip % groupSizes.length], lead = 1580 - t * speed, w = waveMoment(time), busy = !!w.rider || w.paddlers.length > 0;
+  if (trip % 4 === 3 || !tubesPutIn(start + trip * every)) return [];
+  const size = groupSizes[trip * 3 % groupSizes.length], lead = 1580 - t * speed, w = waveMoment(time), busy = !!w.rider || w.paddlers.length > 0;
   return Array.from({ length: size }, (_, i) => {
     // fully over to the far side well before reaching whoever is riding, easing back after
     const x = lead + i * spacing, near = clamp(1 - (Math.abs(x - (wave.crest + 14)) - 60) / 100, 0, 1);

@@ -54,6 +54,18 @@ export const weeks = {
   ],
   // Shirley does her shuffle up the river path and back every morning, and stops to talk to Walt
   // some days. Thursday evening she leads the run club, and everyone goes at her pace.
+  // Walt never leaves his bench on the river path. Everyone stops by, and he's the one waiting on
+  // the pizza from the arcade. His days are still his own: a coffee most mornings, a book some
+  // afternoons, and the lunch Salad Taylor brings him on Tuesday, Thursday and Saturday.
+  walt: [
+    [go(7, ['benchCup', 'bench1a', 30], ['sit', 'bench1a']), go(14, ['read', 'bench1a', 40], ['sit', 'bench1a'])],
+    [go(7.5, ['sit', 'bench1a']), go(12.8, ['eat', 'bench1a', 25], ['sit', 'bench1a'])],
+    [go(6.5, ['benchCup', 'bench1a', 20], ['sit', 'bench1a']), go(16, ['read', 'bench1a', 30], ['sit', 'bench1a'])],
+    [go(7, ['sit', 'bench1a']), go(13, ['eat', 'bench1a', 25], ['read', 'bench1a', 30], ['sit', 'bench1a'])],
+    [go(8, ['benchCup', 'bench1a', 30], ['sit', 'bench1a']), go(21, ['read', 'bench1a', 60], ['sit', 'bench1a'])],
+    [go(9, ['read', 'bench1a', 18], ['sit', 'bench1a']), go(12.6, ['eat', 'bench1a', 25], ['sit', 'bench1a'])],
+    [go(7.6, ['benchCup', 'bench1a', 25], ['read', 'bench1a', 50], ['sit', 'bench1a'])],
+  ],
   shirley: [
     [go(6.6, ['jog', 'turnEast', 2], ['talk', 'waltSide', 10, 'jog'], ['home', 'wilma'])],
     [go(6.4, ['jog', 'turnEast', 2], ['home', 'wilma', 0, 'jog']), go(20.4, ['jog', 'turnEast', 2], ['home', 'wilma', 0, 'jog'])],

@@ -39,7 +39,7 @@ Retired math teacher, older and skinny, white hair, pink windbreaker. Lives in t
 Sees every day: Walt. Thursdays: June and Ivy.
 
 ### Walt
-Retired, a widower, white beard and a cane. He sits on the river bench all day and most of the night, and he's the one who ordered the pizza. Everybody stops by.
+Retired, a widower, white beard and a cane. He sits on the river bench all day and most of the night, and he's the one who ordered the pizza. Everybody stops by. His days are his own though: a coffee most mornings, a book some afternoons, and the lunch Salad Taylor brings him on Tuesday, Thursday and Saturday.
 Sees every day: Shirley, Salad Taylor with his lunch, Leah, anyone walking the river path.
 
 ### Raven
@@ -108,7 +108,7 @@ Their weeks are in `river-life.js`.
 Wednesday and Saturday evenings three pilots from the paragliding club hike up above the L, launch one after another around sunset, work the ridge and glide out west over town. Their evenings are in `paragliders.js`.
 
 ### Inside the arcade
-Rae, Jo and Ash are the arcade regulars. They're at the cabinets and the pinball whenever you go in.
+Rae, Jo and Ash are the arcade regulars, at the cabinets and the pinball on their own hours. Rae comes after work most evenings and stays late Fridays, and has Tuesdays and Sundays off. Jo, a student, comes in the afternoons after class, late on Fridays, and skips Wednesdays and Saturdays. Ash plays evenings, all day Saturday and Sunday afternoon, and never Thursday or Friday. They're all in on Monday nights. When their hours are up they finish their game and walk out the door.
 
 ## the activities
 
