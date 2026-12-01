@@ -185,14 +185,51 @@ const girth = look => look.build === 'big' ? 2 : look.build === 'slim' ? -1 : 0;
 function hoodie(ctx, look, direction, side) {
   const g = girth(look), left = side ? -7 - Math.max(0, g) : -10 - g, width = side ? 15 + Math.max(0, g) * 2 + Math.min(0, g) : 21 + g * 2;
   if (look.fitted) return fitted(ctx, look, direction, left, width);
-  b(ctx, left, -29, width, 18, look.shirt);
-  b(ctx, left, -27, 8, 5, look.shirtLight); b(ctx, 1, -22, side ? 6 : 9, 7, look.shirtMid);
-  b(ctx, -6, -17, 8, 4, look.shirtHem); b(ctx, -2, -28, 5, 4, look.shirtDark);
+  if (look.style) {
+    // a plain top, then whatever goes over it
+    b(ctx, left, -29, width, 18, look.shirt);
+    b(ctx, left + 1, -27, 6, 4, look.shirtLight); b(ctx, left + width - 2, -26, 2, 14, look.shirtDark);
+    garment(ctx, look, left, -29, width, 18, direction);
+  } else {
+    b(ctx, left, -29, width, 18, look.shirt);
+    b(ctx, left, -27, 8, 5, look.shirtLight); b(ctx, 1, -22, side ? 6 : 9, 7, look.shirtMid);
+    b(ctx, -6, -17, 8, 4, look.shirtHem); b(ctx, -2, -28, 5, 4, look.shirtDark);
+  }
   if (direction === 'down' && look.bison) {
     b(ctx, -4, -23, 8, 4, '#edf0e8'); b(ctx, 3, -24, 3, 4, '#edf0e8');
     b(ctx, -4, -19, 2, 2, '#edf0e8'); b(ctx, 2, -19, 2, 2, '#edf0e8');
   }
   if (direction === 'down' && look.apron) { b(ctx, -6, -22, 13, 11, look.apron); b(ctx, -6, -22, 13, 1, '#fbf0d0'); }
+}
+
+// What goes over a plain top, on the torso's own rectangle so it reads the same in every pose: a
+// flannel's check, stripes, a quilted vest with the shirt's sleeves showing, an open jacket over the
+// shirt, or a button up's collar. Fronts, zips and collars only show from the front.
+const mixLight = (c, k = .25) => '#' + [1, 3, 5].map(i => { const v = parseInt(c.slice(i, i + 2), 16); return Math.round(v + (255 - v) * k).toString(16).padStart(2, '0'); }).join('');
+function garment(ctx, look, left, top, width, height, direction) {
+  const front = direction === 'down', right = left + width, style = look.style;
+  if (style === 'plaid') {
+    const line = look.check || mixDark(look.shirt);
+    for (let x = left + 2; x < right; x += 4) b(ctx, x, top, 1, height, line);
+    for (let y = top + 2; y < top + height; y += 4) b(ctx, left, y, width, 1, line);
+    for (let x = left + 2; x < right; x += 4) for (let y = top + 2; y < top + height; y += 4) b(ctx, x, y, 1, 1, mixDark(line));
+  } else if (style === 'stripes') {
+    for (let y = top + 2; y < top + height; y += 3) b(ctx, left, y, width, 1, look.stripe || mixLight(look.shirt, .55));
+  } else if (style === 'vest') {
+    const v = look.vest, dark = mixDark(v);
+    b(ctx, left, top + 1, width, height - 1, v); b(ctx, left + 1, top + 2, 5, 3, mixLight(v, .2));
+    for (let y = top + 5; y < top + height - 1; y += 4) b(ctx, left, y, width, 1, dark);
+    b(ctx, right - 2, top + 3, 2, height - 4, dark);
+    if (front) { b(ctx, 0, top + 2, 1, height - 2, dark); b(ctx, -3, top + 1, 7, 2, look.shirt); }
+  } else if (style === 'jacket') {
+    const j = look.jacket, dark = mixDark(j);
+    b(ctx, left, top, width, height, j); b(ctx, left + 1, top + 2, 5, 4, mixLight(j, .2)); b(ctx, right - 2, top + 3, 2, height - 3, dark);
+    if (front) { b(ctx, -3, top, 7, height, look.shirt); b(ctx, -4, top + 2, 1, height - 2, dark); b(ctx, 4, top + 2, 1, height - 2, dark); }
+  } else if (style === 'collar' && front) {
+    const collar = look.collar || mixLight(look.shirt, .45);
+    b(ctx, -4, top + 2, 3, 2, collar); b(ctx, 2, top + 2, 3, 2, collar); b(ctx, 0, top + 3, 1, height - 4, look.shirtDark);
+    for (let y = top + 6; y < top + height - 1; y += 4) b(ctx, 0, y, 1, 1, collar);
+  }
 }
 
 // A fitted top tucked into the jeans with a belt, so the legs look longer than under a hoodie,
@@ -208,7 +245,7 @@ function fitted(ctx, look, direction, left, width) {
 }
 
 // The hood sits over the back of the neck, so it draws after the head. A fitted top has none.
-function hood(ctx, look) { if (look.fitted) return; b(ctx, -9, -29, 19, 6, look.hood); b(ctx, -6, -24, 13, 3, look.hoodDark); }
+function hood(ctx, look) { if (look.fitted || look.style) return; b(ctx, -9, -29, 19, 6, look.hood); b(ctx, -6, -24, 13, 3, look.hoodDark); }
 function apronTies(ctx, look) { if (look.apron) { b(ctx, -10, -19, 21, 2, look.apron); b(ctx, 0, -18, 2, 4, look.apron); } }
 
 // The pizza box from ac1533b, with its P drawn on the pixel grid instead of a font.
@@ -413,6 +450,7 @@ export function pinballBack(ctx, look, frame = 0) {
   b(ctx, -9, -3, 9, 4, look.shoes); b(ctx, 2, -3, 9, 4, look.shoes);
   b(ctx, 10, -27, 4, 8, look.sleeve);
   b(ctx, -9, -29, 19, 18, look.shirt); b(ctx, 3, -27, 7, 5, look.shirtLight); b(ctx, -9, -22, 8, 7, look.shirtMid); b(ctx, -2, -17, 8, 4, look.shirtHem);
+  garment(ctx, look, -9, -29, 19, 18, 'up');
   b(ctx, -13, -27, 5, 7, look.sleeve); b(ctx, -16, -23, 5, 4, look.sleeveSide);
   hb(ctx, -19, -22 - flip, 4, 3, look);
   head(ctx, look, 'up', false, 1);
@@ -456,6 +494,7 @@ export function seatedSide(ctx, look, direction = 'right', frame = 0, seat = 7, 
   r(6, -3, 9, 3, look.shoes);                    // foot flat on the floor
   const top = hip - 4 - 18;
   r(-7, top, 15, 18, look.shirt);
+  garment(ctx, look, x(-7, 15), top, 15, 18, direction);
   r(-7, top + 2, 8, 5, look.shirtLight); r(1, top + 7, 6, 7, look.shirtMid); r(-2, top + 1, 5, 4, look.shirtDark);
   const lift = frame % 2;
   // Upper arm hangs from the shoulder to an elbow at table height, forearm lies on the felt.
@@ -495,6 +534,7 @@ export function kneel(ctx, look, direction = 'right', frame = 0) {
   r(6, -6, 4, 4, legColor(look)); r(5, -3, 9, 3, look.shoes);         // near shin down to a flat foot
   const top = -23;
   r(-6, top, 14, 17, look.shirt);
+  garment(ctx, look, x(-6, 14), top, 14, 17, direction);
   r(-6, top + 2, 7, 5, look.shirtLight); r(1, top + 7, 6, 6, look.shirtMid); r(-3, top + 1, 5, 4, look.shirtDark);
   // the arm reaches forward and down from the shoulder to the dog's head
   r(1, top + 2, 5, 6, look.sleeveSide);
