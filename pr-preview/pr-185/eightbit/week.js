@@ -94,7 +94,8 @@ export const activities = {
 // Everyone's outings are in week-plan.js.
 export { weeks };
 // Walt is on his bench all day and all night: the neighbor who ordered the pizza.
-export const fixed = { walt: 'bench1a' };
+// Nobody's pinned to one spot by the engine any more. Walt's week keeps him on his bench.
+export const fixed = {};
 
 // ---------- the walkways ----------
 // People keep to the town's walkways: the sidewalk along the shops, the river path, the lower
@@ -146,6 +147,8 @@ const routes = new Map();
 export function route(a, b) {
   const key = `${a}>${b}`;
   if (routes.has(key)) return routes.get(key);
+  // staying put, like Walt going from his coffee to his book, is no walk at all
+  if (a === b) { const p = { x: places[a].x, y: places[a].y }, still = { points: [p], lengths: [], length: 0 }; routes.set(key, still); return still; }
   const A = places[a], B = places[b], path = shortest(anchor(A), anchor(B));
   const points = [{ x: A.x, y: A.y }, ...path.map(n => ({ x: n.x, y: n.y })), { x: B.x, y: B.y }]
     .filter((p, i, all) => i === 0 || Math.hypot(p.x - all[i - 1].x, p.y - all[i - 1].y) > .5);
