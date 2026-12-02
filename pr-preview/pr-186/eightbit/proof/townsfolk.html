@@ -1,0 +1,41 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>townsfolk model sheet</title>
+<style>body { margin: 0; background: #2a3a36; } canvas { image-rendering: pixelated; display: block; }</style>
+<canvas id="sheet"></canvas>
+<script type="module">
+import { looks, drawPose } from './people.js';
+import { neighborLooks, studentLooks, fisherLook, surferLook, rafterLooks, riderLooks, visitorLook, dogWalk, bike } from './townsfolk.js';
+import { dogLooks } from '../trail-visitors.js';
+import { signText } from './font.js';
+
+// Every town person in every pose they use, at game size, then blown up four times.
+const cell = 52, rowH = 70, Z = 3;
+const people = [looks.taylor, ...neighborLooks, ...studentLooks, fisherLook, ...riderLooks,
+  visitorLook({ kind: 'jogger', skin: '#c58f68', hair: '#302d32', shirt: '#d77b65' }), visitorLook({ kind: 'dog', skin: '#e3b99a', hair: '#695248', shirt: '#8c93b6' })];
+const poses = [
+  ['down', { kind: 'stand', direction: 'down' }], ['walk', { kind: 'walk', direction: 'down', frame: 1 }],
+  ['up', { kind: 'stand', direction: 'up' }], ['left', { kind: 'walk', direction: 'left', frame: 1 }],
+  ['right', { kind: 'walk', direction: 'right', frame: 3 }], ['bench', { kind: 'seatFront' }],
+  ['leash', { kind: 'stand', direction: 'right', hold: 'leash' }], ['rod', { kind: 'stand', direction: 'right', hold: 'rod' }],
+];
+const extra = 4;
+const canvas = document.getElementById('sheet'), W = (poses.length + extra) * cell + 90, H = people.length * rowH + 20;
+canvas.width = W * Z; canvas.height = H * Z;
+const ctx = canvas.getContext('2d'); ctx.scale(Z, Z); ctx.fillStyle = '#2a3a36'; ctx.fillRect(0, 0, W, H);
+poses.forEach(([label], i) => signText(ctx, label, 90 + i * cell + cell / 2, 4, '#e8dcc0'));
+['ride', 'surf', 'raft', 'dog'].forEach((label, i) => signText(ctx, label, 90 + (poses.length + i) * cell + cell / 2, 4, '#e8dcc0'));
+people.forEach((look, r) => {
+  const y = 20 + r * rowH + 56;
+  signText(ctx, look.name.toUpperCase().slice(0, 9), 4, y - 30, '#e8dcc0', { align: 'left' });
+  ctx.fillStyle = '#3a4f48'; ctx.fillRect(0, y, W, 1);
+  poses.forEach(([, pose], i) => drawPose(ctx, look, pose, 90 + i * cell + cell / 2, y));
+  let x = 90 + poses.length * cell + cell / 2;
+  bike(ctx, x, y, 1, 1, '#d39364'); drawPose(ctx, look, { kind: 'ride', direction: 'right', frame: 1 }, x - 2, y);
+  x += cell; ctx.fillStyle = '#e1ad56'; ctx.fillRect(x - 16, y - 2, 34, 3); drawPose(ctx, look, { kind: 'surf', direction: 'right' }, x, y - 2);
+  x += cell; ctx.fillStyle = '#ba6749'; drawPose(ctx, look, { kind: 'paddle' }, x, y - 6); ctx.fillRect(x - 20, y - 6, 40, 5);
+  x += cell; dogWalk(ctx, x, y, 1, r, dogLooks[r % dogLooks.length]);
+});
+window.ready = true;
+window.saveSheet = name => fetch(`/__save?name=arcade-${name}.png&scratch=1`, { method: 'POST', body: canvas.toDataURL() }).then(r => r.text());
+</script>
