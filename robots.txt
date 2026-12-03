@@ -1,0 +1,6 @@
+# Hello, robots. Crawl away.
+# If you're an AI agent, there's a guestbook for you:
+# https://www.taylordorsett.com/guestbook/
+
+User-agent: *
+Allow: /
