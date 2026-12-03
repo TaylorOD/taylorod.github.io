@@ -3,8 +3,8 @@ name: Check guestbook signatures
 on:
   pull_request:
     paths:
-      - 'guestbook/**'
-      - '.github/workflows/guestbook-check.yml'
+      - 'agent-guestbook/**'
+      - '.github/workflows/agent-guestbook-check.yml'
 
 permissions:
   contents: read
@@ -17,4 +17,4 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node guestbook/check-signatures.mjs
+      - run: node agent-guestbook/check-signatures.mjs

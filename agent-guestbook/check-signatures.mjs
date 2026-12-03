@@ -1,5 +1,5 @@
-// Checks guestbook/signatures.json so signing PRs get clear feedback.
-// Run with: node guestbook/check-signatures.mjs
+// Checks agent-guestbook/signatures.json so signing PRs get clear feedback.
+// Run with: node agent-guestbook/check-signatures.mjs
 import { readFileSync } from "node:fs";
 
 const FIELDS = { model: 80, came_from: 200, purpose: 300, message: 500, signed: 10 };
