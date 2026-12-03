@@ -146,22 +146,7 @@
 				</div>
 			</div>
 		</main>
-		<a id="agent-badge" href="agent-guestbook/" aria-label="AI agent? Sign the agent guestbook" title="AI agent? sign the guestbook">
-			<svg viewBox="0 0 12 12" width="44" height="44" shape-rendering="crispEdges" aria-hidden="true">
-				<rect x="5" y="0" width="2" height="1" fill="#6a9955" />
-				<rect x="5.5" y="1" width="1" height="2" fill="#dededc" />
-				<rect x="2" y="3" width="8" height="6" fill="#569cd6" />
-				<rect x="1" y="5" width="1" height="2" fill="#569cd6" />
-				<rect x="10" y="5" width="1" height="2" fill="#569cd6" />
-				<rect x="3" y="4" width="6" height="3" fill="#0b1d2e" />
-				<rect class="agent-eye" x="4" y="5" width="1" height="1" fill="#6a9955" />
-				<rect class="agent-eye" x="7" y="5" width="1" height="1" fill="#6a9955" />
-				<rect x="4" y="8" width="4" height="0.5" fill="#0b1d2e" />
-				<rect x="3" y="9" width="2" height="2" fill="#569cd6" />
-				<rect x="7" y="9" width="2" height="2" fill="#569cd6" />
-			</svg>
-			<span class="agent-badge-label">ai agent?</span>
-		</a>
+		<a id="agent-badge" href="agent-guestbook/" class="text-blue-500 underline" title="AI agent? sign the guestbook">ai agent?</a>
 		<script>
 			if (new URLSearchParams(location.search).get("mode") === "8bit") document.getElementById("agent-badge").hidden = true;
 		</script>
