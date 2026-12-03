@@ -92,24 +92,3 @@ a .string {
 		padding-bottom: calc(96px + env(safe-area-inset-bottom));
 	}
 }
-
-/* Link to the agent guestbook, pinned to the top-left corner. */
-#agent-badge {
-	position: fixed;
-	top: calc(16px + env(safe-area-inset-top));
-	left: 16px;
-	z-index: 999;
-	font-family: monospace;
-	animation: agent-bob 3s ease-in-out infinite;
-}
-#agent-badge[hidden] {
-	display: none;
-}
-@keyframes agent-bob {
-	50% { transform: translateY(-4px); }
-}
-@media (prefers-reduced-motion: reduce) {
-	#agent-badge {
-		animation: none;
-	}
-}
