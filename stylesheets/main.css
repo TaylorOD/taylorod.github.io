@@ -92,3 +92,60 @@ a .string {
 		padding-bottom: calc(96px + env(safe-area-inset-bottom));
 	}
 }
+
+/* Floating link to the agent guestbook. Sits opposite lilgotchi. */
+#agent-badge {
+	position: fixed;
+	left: 22px;
+	bottom: calc(22px + env(safe-area-inset-bottom));
+	z-index: 999;
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	padding: 6px 12px 6px 8px;
+	background: #121619;
+	border: 1px solid #569cd6;
+	border-radius: 999px;
+	color: #dededc;
+	font-family: monospace;
+	font-size: 14px;
+	text-decoration: none;
+	animation: agent-bob 3s ease-in-out infinite;
+}
+#agent-badge[hidden] {
+	display: none;
+}
+#agent-badge:hover,
+#agent-badge:focus-visible {
+	background: #0b1d2e;
+	color: #ffffff;
+	outline: none;
+	box-shadow: 0 0 0 2px #569cd6;
+}
+#agent-badge .agent-eye {
+	animation: agent-blink 4s steps(1) infinite;
+}
+@keyframes agent-bob {
+	50% { transform: translateY(-4px); }
+}
+@keyframes agent-blink {
+	0%, 92%, 100% { opacity: 1; }
+	94% { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+	#agent-badge,
+	#agent-badge .agent-eye {
+		animation: none;
+	}
+}
+@media (max-width: 600px) {
+	#agent-badge {
+		left: 16px;
+		padding: 4px 10px 4px 6px;
+		font-size: 13px;
+	}
+	#agent-badge svg {
+		width: 36px;
+		height: 36px;
+	}
+}
