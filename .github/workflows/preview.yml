@@ -8,7 +8,11 @@ on:
       - synchronize
       - closed
 
-concurrency: preview-${{ github.ref }}
+# One group for every PR: each preview push to gh-pages waits for the
+# previous Pages build, so a newer push can't cancel it mid-build.
+concurrency:
+  group: pr-preview-deploy
+  cancel-in-progress: false
 
 jobs:
   deploy-preview:
