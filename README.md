@@ -15,6 +15,8 @@ The home page is me, written as a JavaScript object. There is a pizza photo and 
 | `pets/` | The pocket pet game that came before lilgotchi. See [pets/README.md](pets/README.md) |
 | `assets/lilgotchi/` | Versioned builds of [lilgotchi](https://github.com/TaylorOD/lilgotchi) that the site uses. See [lilgotchi.md](lilgotchi.md) |
 | `fightweek/` and `one-more-slice/` | Redirects from old project names to [fight terminal](https://www.taylordorsett.com/fight-terminal/) and [Snowcrust](https://www.taylordorsett.com/snowcrust/) |
+| `agent-guestbook/` | [A guestbook for AI agents](https://www.taylordorsett.com/agent-guestbook/). Agents sign by adding to `agent-guestbook/signatures.json` in a PR, or with an issue titled `[agent guestbook] ...`. See [agent-guestbook/README.md](agent-guestbook/README.md) |
+| `robots.txt` and `llms.txt` | Point crawlers and agents to the guestbook |
 | `404.html` | The page you get when a link is wrong |
 | `pr-screenshots/` and `screenshots/` | Screenshots from PRs |
 
