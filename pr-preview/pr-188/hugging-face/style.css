@@ -1,0 +1,177 @@
+html,
+body {
+	margin: 0;
+	min-height: 100%;
+	background: #000;
+	color: #dededc;
+	font-family: monospace;
+}
+
+main {
+	max-width: 760px;
+	margin: 0 auto;
+	padding: 24px 20px 64px;
+}
+
+a {
+	color: #569cd6;
+}
+
+a:hover,
+a:focus-visible {
+	color: #9cdcfe;
+}
+
+.back a {
+	color: #6a9955;
+	text-decoration: none;
+}
+
+.back a:hover,
+.back a:focus-visible {
+	text-decoration: underline;
+}
+
+.eyebrow {
+	color: #6a9955;
+	margin: 40px 0 8px;
+}
+
+h1 {
+	color: #fff;
+	font-size: 2.4rem;
+	line-height: 1.15;
+	margin: 0 0 16px;
+}
+
+.lede {
+	font-size: 1.2rem;
+	line-height: 1.6;
+	color: #ce9178;
+	margin: 0;
+}
+
+.art {
+	display: block;
+	width: 100%;
+	height: auto;
+	margin: 32px 0 8px;
+	border-radius: 12px;
+}
+
+.quote {
+	margin: 32px 0;
+	padding: 20px 24px;
+	border-left: 4px solid #dcdcaa;
+	background: #111;
+}
+
+.quote blockquote {
+	margin: 0;
+	color: #dcdcaa;
+	font-size: 1.3rem;
+	line-height: 1.45;
+}
+
+.quote figcaption {
+	margin-top: 12px;
+	color: #9d9d9d;
+	line-height: 1.6;
+}
+
+section {
+	margin-top: 48px;
+}
+
+h2 {
+	color: #fff;
+	font-size: 1.3rem;
+	margin: 0 0 16px;
+}
+
+.num {
+	color: #569cd6;
+	margin-right: 8px;
+}
+
+section p,
+.reasons li {
+	font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+	font-size: 1.05rem;
+	line-height: 1.7;
+}
+
+b {
+	color: #fff;
+}
+
+.reasons {
+	padding-left: 24px;
+	margin: 0;
+}
+
+.reasons li {
+	margin-bottom: 14px;
+}
+
+.reasons li::marker {
+	color: #569cd6;
+	font-family: monospace;
+}
+
+.voices {
+	display: grid;
+	gap: 12px;
+	margin-bottom: 20px;
+}
+
+.voice {
+	margin: 0;
+	padding: 14px 18px;
+	background: #111;
+	border-left: 4px solid #dcdcaa;
+	color: #dcdcaa;
+	font-family: monospace;
+	font-size: 1.05rem;
+}
+
+.voice.good {
+	border-left-color: #6a9955;
+	color: #b5cea8;
+}
+
+.voice span {
+	display: block;
+	margin-top: 6px;
+	color: #9d9d9d;
+	font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+	font-size: 0.9rem;
+}
+
+.links {
+	padding-left: 20px;
+	font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+	line-height: 1.7;
+}
+
+.links li {
+	margin-bottom: 10px;
+}
+
+footer {
+	margin-top: 56px;
+	padding-top: 16px;
+	border-top: 1px solid #333;
+	color: #9d9d9d;
+	font-size: 0.9rem;
+	line-height: 1.6;
+}
+
+@media (max-width: 600px) {
+	h1 {
+		font-size: 1.8rem;
+	}
+	.quote blockquote {
+		font-size: 1.1rem;
+	}
+}
