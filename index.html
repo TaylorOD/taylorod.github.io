@@ -51,11 +51,11 @@
 					<div class="photo-wrap">
 					<img
 						id="photo"
-						src="images/me.png"
-						alt="Taylor Dorsett in a tie dye shirt eating pizza"
+						src="images/headshot.jpg"
+						alt="Professional headshot of Taylor Dorsett"
 						class="main-image"
 					/>
-					<a id="pizza-entrance" href="/snowcrust/" aria-label="Play Snowcrust, a 3d pizza game" title="play snowcrust()"></a>
+					<a id="pizza-entrance" href="/snowcrust/" aria-label="Play Snowcrust, a 3d pizza game" title="play snowcrust()" hidden></a>
 					</div>
 					<button type="button" id="photo-toggle" class="comment underline text-center mt-4" hidden></button>
 					<script>
@@ -65,15 +65,15 @@
 							fun: {
 								src: "images/me.png",
 								alt: "Taylor Dorsett in a tie dye shirt eating pizza",
-								toggle: "// interested in working with me?",
+								toggle: "// is that too much? back to the headshot",
 							},
 							work: {
 								src: "images/headshot.jpg",
 								alt: "Professional headshot of Taylor Dorsett",
-								toggle: "// too serious? back to the pizza",
+								toggle: "// not here to offer me a job?",
 							},
 						};
-						let mode = new URLSearchParams(window.location.search).get("mode") === "work" ? "work" : "fun";
+						let mode = new URLSearchParams(window.location.search).get("mode") === "fun" ? "fun" : "work";
 
 						function showMode() {
 							photo.src = modes[mode].src;
