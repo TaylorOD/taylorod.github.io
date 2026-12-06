@@ -66,6 +66,7 @@
     <div id="create" hidden></div>
 
     <div id="playing">
+      <div id="guide" hidden></div>
       <div id="prompt-card">
         <div class="prompt-head">
           <span id="prompt-key" class="key"></span>
@@ -153,6 +154,20 @@
       <button value="cancel">Cancel</button>
       <button id="new-go" value="go" class="primary">Make a vampire</button>
     </div>
+  </form>
+</dialog>
+
+<dialog id="dlg-welcome">
+  <form method="dialog">
+    <h2>New here?</h2>
+    <p>Thousand Year Old Vampire is a journaling game you play alone. You follow one vampire across the centuries as they lose almost everything.</p>
+    <ol class="how">
+      <li>First you make them, as a mortal and then as a vampire. It takes six short steps.</li>
+      <li>Then you roll dice to move through the prompts. Each one asks what happened and changes your vampire.</li>
+      <li>You answer in a sentence or two. Over time their sheet becomes their story.</li>
+    </ol>
+    <p class="small">The book's own page for each step is shown beside it, if you want the full rules.</p>
+    <div class="actions"><button value="ok" class="primary">Make my vampire</button></div>
   </form>
 </dialog>
 
