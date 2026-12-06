@@ -11,6 +11,7 @@
   <h1>Thousand Year Old Vampire</h1>
   <nav>
     <button id="btn-undo" title="Undo (Ctrl+Z outside text fields)">Undo</button>
+    <button id="btn-index" title="Browse every prompt by its tags">Prompts</button>
     <button id="btn-copy">Copy as text</button>
     <button id="btn-save">Save</button>
     <label class="filebtn">Load<input id="file-load" type="file" accept=".json,application/json"></label>
@@ -63,6 +64,7 @@
           <span id="roll-out" class="roll"></span>
         </div>
         <div id="prompt-text" class="prompt-text"></div>
+        <div id="prompt-tags" class="chips tags" aria-label="Tags"></div>
         <div class="prompt-tools">
           <label id="ver-wrap">Version <select id="ver"></select></label>
           <label id="end-wrap" hidden>Alternate ending <select id="end-pick"></select></label>
@@ -142,6 +144,23 @@
       <button value="cancel">Cancel</button>
       <button id="new-go" value="go" class="primary">Make a vampire</button>
     </div>
+  </form>
+</dialog>
+
+<dialog id="dlg-index" class="wide">
+  <form method="dialog">
+    <div class="ix-top">
+      <h2>Prompts</h2>
+      <button value="close" aria-label="Close">Close ✕</button>
+    </div>
+    <p class="small">Every entry is tagged with the game words it uses, and with what it does to them. Pick tags to see only the entries that have all of them.</p>
+    <div id="ix-tags" class="chips"></div>
+    <div class="ix-find">
+      <input id="ix-words" type="search" placeholder="Find words…" aria-label="Find words">
+      <button type="button" id="ix-clear" class="quiet">Clear</button>
+    </div>
+    <p id="ix-count" class="small"></p>
+    <ol id="ix-list"></ol>
   </form>
 </dialog>
 

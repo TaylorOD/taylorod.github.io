@@ -515,6 +515,23 @@ describe("reading what a prompt asks for", () => {
     assert.deepEqual(kinds("Gain a scavenged Resource, lose a Resource."), ["gainResource", "loseResource"]);
     assert.deepEqual(kinds("Gain a new treasure Resource."), ["gainResource"]);
   });
+  test("strikeout as one word, and that or this in front", () => {
+    assert.deepEqual(kinds("Convert it; strikeout that Memory."), ["loseMemory"]);
+    assert.deepEqual(kinds("Strike out that Character."), ["killChar"]);
+  });
+  test("a few words before mortal or immortal, and counts up to six", () => {
+    assert.deepEqual(E.detectTasks("Create a new enemy immortal Character."), [{ kind: "newImmortal", n: 1 }]);
+    assert.deepEqual(E.detectTasks("Create five mortal Characters."), [{ kind: "newMortal", n: 5 }]);
+  });
+  test("losing any or all Resources only takes what you have", () => {
+    assert.deepEqual(kinds("Lose any stationary Resources."), ["loseAnyResource"]);
+    assert.deepEqual(kinds("Lose all Resources."), ["loseAnyResource"]);
+    assert.deepEqual(kinds("Lose all three Resources."), ["loseResource"]);
+    const S = playing();
+    S.sheet.resources.forEach((r) => (r.lost = true));
+    assert.equal(E.taskOptions(S.sheet, "loseAnyResource").mode, "none");
+    assert.equal(E.taskOptions(S.sheet, "loseResource").substitute, true);
+  });
   test("counts", () => {
     assert.deepEqual(E.detectTasks("Lose two Resources."), [{ kind: "loseResource", n: 2 }]);
   });
@@ -562,5 +579,45 @@ describe("saves", () => {
     assert.match(t, /Experience: A line to find\./);
     assert.match(t, /Journal words\./);
     assert.match(t, /== SKILLS/);
+  });
+});
+
+/* ------------------------------------------------------------------ R17: keywords and tags */
+describe("R17 keywords and tags", () => {
+  const keys = (t) => E.tagsFor(t).map((x) => x.key);
+  test("each capitalized game word becomes a tag, in a fixed order", () => {
+    assert.deepEqual(keys("A Memory of a Mark, a Skill and a Character."), ["skill", "character", "mark", "memory"]);
+    assert.deepEqual(keys("Write it in your Diary as an Experience. Skip the next Prompt."), ["experience", "diary", "prompt"]);
+  });
+  test("plain words in lower case are not game words", () => {
+    assert.deepEqual(keys("You remember a skill you once had and the marks on the wall."), []);
+  });
+  test("mortal and immortal count as Character", () => {
+    assert.deepEqual(keys("Create an immortal."), ["character"]);
+  });
+  test("a tag says what the entry does with it", () => {
+    const t = E.tagsFor("Gain a scavenged Resource, lose a Resource. Check a Skill.");
+    assert.deepEqual(t.find((x) => x.key === "resource").actions.sort(), ["gain", "lose"]);
+    assert.deepEqual(t.find((x) => x.key === "skill").actions, ["check"]);
+  });
+  test("entries that end the game get the end tag", () => {
+    assert.ok(keys("The game is over.").includes("end"));
+    assert.ok(E.tagsFor("Something.", true).some((x) => x.key === "end"));
+  });
+  test("keyword pieces put the text back together exactly", () => {
+    const text = "Lose a Resource and check a Skill, then forget a Memory.";
+    const pieces = E.keywordPieces(text);
+    assert.equal(pieces.map((p) => p.text).join(""), text);
+    assert.deepEqual(pieces.filter((p) => p.tag).map((p) => p.tag), ["resource", "skill", "memory"]);
+  });
+  test("finding entries by tag, by action and by words", () => {
+    assert.equal(E.allEntries(B).length, 10 * 3 + 2 + 1 + 1 + 1);
+    assert.equal(E.findByTags(B, ["skill"]).length, 31);
+    assert.equal(E.findByTags(B, ["skill:check"]).length, 31);
+    assert.equal(E.findByTags(B, ["skill:lose"]).length, 0);
+    assert.deepEqual(E.findByTags(B, ["resource:lose"]).map((e) => e.id), ["alternative:3a"]);
+    assert.deepEqual(E.findByTags(B, ["end"]).map((e) => e.id), ["main:12a", "end:A"]);
+    assert.deepEqual(E.findByTags(B, [], "prompt 7b").map((e) => e.id), ["main:7b"]);
+    assert.equal(E.tagCounts(B).skill, 31);
   });
 });
