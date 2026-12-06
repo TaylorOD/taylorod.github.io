@@ -1,0 +1,176 @@
+/* The rolling surface fits either a card column or a full-width tabletop. */
+.thDiceTray {
+  --brass: #827669;
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  margin: 10px 0;
+  padding: 4px;
+  color: #efe6cd;
+  background: #201c19;
+  border: 1px solid #766e60;
+  border-radius: 9px;
+  box-shadow: inset 0 0 0 1px #302824, 0 3px 0 #080807, 0 5px 7px #0007;
+  container-type: inline-size;
+}
+.thDiceMat {
+  position: relative;
+  display: grid;
+  padding: 8px 6px 5px;
+  border: 1px solid #55493e;
+  border-radius: 5px;
+  overflow: hidden;
+  isolation: isolate;
+  background:
+    radial-gradient(circle at 5px 5px, #ba9e77 0 .7px, #594a3d 1.3px, transparent 2px) left top / 11px 11px no-repeat,
+    radial-gradient(circle at 5px 5px, #ba9e77 0 .7px, #594a3d 1.3px, transparent 2px) right top / 11px 11px no-repeat,
+    radial-gradient(circle at 5px 5px, #ba9e77 0 .7px, #594a3d 1.3px, transparent 2px) left bottom / 11px 11px no-repeat,
+    radial-gradient(circle at 5px 5px, #ba9e77 0 .7px, #594a3d 1.3px, transparent 2px) right bottom / 11px 11px no-repeat,
+    repeating-linear-gradient(132deg, transparent 0 3px, #b1a59209 3px 4px),
+    repeating-linear-gradient(45deg, transparent 0 2px, #0003 2px 3px),
+    radial-gradient(ellipse at 50% 32%, #3c3630, #25221e 63%, #181715);
+  box-shadow: inset 0 2px 6px #0008;
+}
+.thDiceCast {
+  --size: clamp(27px, 15cqw, 51px);
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: clamp(8px, 7cqw, 28px);
+  min-height: calc(var(--size) * 1.75);
+  padding: 0 6px 1px;
+}
+.thDieSlot {
+  --slant: -9deg;
+  --tilt: -24deg;
+  --yaw: -20deg;
+  --motion-delay: 0ms;
+  position: relative;
+  display: block;
+  width: var(--size);
+  height: var(--size);
+  perspective: 620px;
+}
+.thDieSlot:nth-child(2) { --slant: 13deg; --yaw: 21deg; --tilt: -25deg; --motion-delay: 75ms; }
+.thDieSlot:nth-child(3) { --slant: -5deg; --yaw: -15deg; --tilt: -21deg; --motion-delay: 135ms; }
+.thDieShadow {
+  position: absolute;
+  inset: 65% -10% -19% 1%;
+  border-radius: 50%;
+  background: #07080be3;
+  filter: blur(2px);
+  transform: rotate(-9deg);
+}
+.thDieTravel, .thDieCube { position: absolute; inset: 0; display: block; transform-style: preserve-3d; }
+.thDieCube {
+  /* Present the stored result toward the viewer, with two neighboring faces showing. */
+  transform: rotateZ(var(--slant)) rotateX(var(--tilt)) rotateY(var(--yaw)) rotateY(var(--land-y)) rotateX(var(--land-x));
+}
+.thDieFace {
+  position: absolute;
+  display: grid;
+  box-sizing: border-box;
+  inset: 0;
+  grid-template: repeat(3, 1fr) / repeat(3, 1fr);
+  gap: 9%;
+  padding: 15%;
+  border-radius: 13%;
+  border: 1px solid #5264aa;
+  background: radial-gradient(ellipse at 28% 12%, #6976cc 0%, #3e52af 24%, #293d9e 58%, #1b286c 100%);
+  box-shadow: inset 1px 1px 2px #abb9fa66, inset -1px -2px 2px #10194b8f;
+  backface-visibility: hidden;
+  transform: rotateX(var(--face-x)) rotateY(var(--face-y)) translateZ(calc(var(--size) * .485));
+}
+.thDieFace i {
+  box-sizing: border-box;
+  border-radius: 50%;
+  background: radial-gradient(circle at 62% 72%, #fffbea 35%, #e9e6d5 65%, #a7a6b2 100%);
+  box-shadow: inset .6px .8px 1px #424262, 0 .5px .5px #a7a5db;
+}
+.thDiceReadout {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: baseline;
+  column-gap: .55em;
+  row-gap: .15em;
+  line-height: 1.2;
+  margin: 0 2px 2px;
+  color: #eadfca;
+  text-align: center;
+  font-size: .8rem;
+}
+.thDiceReadout b { font-family: Georgia, serif; font-variant-numeric: tabular-nums; color: #fff8e3; }
+.rollTarget { display: block; width: 100%; border: 0; margin: 0; padding: 0; background: transparent; color: inherit; cursor: pointer; }
+.rollTarget:hover .thDiceTray, .rollTarget:focus-visible .thDiceTray { border-color: #d7c6a5; }
+/* Launch from the resting face, lift above the cloth, then roll down to the
+   stored face. Die two and a net's third die take slightly different paths. */
+.thDieSlot {
+  --from-x: 0deg;
+  --from-y: 0deg;
+  --launch-x: -24px;
+  --launch-y: 6px;
+  --arc-x: -16%;
+  --twist: 17deg;
+  --spin: 360deg;
+  --cast-time: 850ms;
+}
+.thDieSlot:nth-child(2) {
+  --arc-x: 13%;
+  --twist: -11deg;
+  --spin: -360deg;
+}
+.thDieSlot:nth-child(3) {
+  --arc-x: 24%;
+  --twist: 11deg;
+  --spin: -360deg;
+}
+.thDieCasting .thDieCube { animation: th-die-spin var(--cast-time) cubic-bezier(.36,.08,.16,1) var(--motion-delay) both; }
+.thDieCasting .thDieTravel { animation: th-die-bounce var(--cast-time) ease-out var(--motion-delay) both; }
+.thDieCasting .thDieShadow { animation: th-die-shadow var(--cast-time) ease-out var(--motion-delay) both; }
+.thDieTurning .thDieCube { animation: th-die-turn 470ms cubic-bezier(.3,.03,.24,1) both; }
+.thDieTurning .thDieTravel { animation: th-die-tip 470ms ease-out both; }
+@keyframes th-die-spin {
+  from { transform: rotateZ(var(--slant)) rotateX(var(--tilt)) rotateY(var(--yaw)) rotateY(var(--from-y)) rotateX(var(--from-x)); }
+  to { transform: rotateZ(var(--slant)) rotateX(calc(var(--tilt) + var(--spin))) rotateY(var(--yaw)) rotateY(var(--land-y)) rotateX(var(--land-x)); }
+}
+@keyframes th-die-turn {
+  from { transform: rotateZ(var(--slant)) rotateX(var(--tilt)) rotateY(var(--yaw)) rotateY(var(--from-y)) rotateX(var(--from-x)); }
+  to { transform: rotateZ(var(--slant)) rotateX(var(--tilt)) rotateY(var(--yaw)) rotateY(var(--land-y)) rotateX(var(--land-x)); }
+}
+@keyframes th-die-tip {
+  0%,100% { transform: translateY(0); }
+  40% { transform: translateY(-18%); }
+}
+@keyframes th-die-bounce {
+  0% { transform: translate(var(--launch-x),var(--launch-y)); }
+  31% { transform: translate(var(--arc-x),-34%) rotateZ(var(--twist)); }
+  55% { transform: translate(6%,4%); }
+  71% { transform: translate(2%,-11%); }
+  86% { transform: translate(-1%,2%); }
+  100% { transform: translate(0,0); }
+}
+@keyframes th-die-shadow {
+  0% { opacity:.85; transform:translateX(var(--launch-x)) scale(.94); }
+  31% { opacity:.35; transform:translateX(var(--arc-x)) scale(.7); }
+  55%,100% { opacity:1; transform:scale(1); }
+  71% { opacity:.65; transform:scale(.9); }
+}
+.thSpentDie {
+  position: fixed;
+  z-index: 9;
+  pointer-events: none;
+  aspect-ratio: 1;
+}
+.thSpentDie .thDieFace { transform:none; box-shadow:0 2px 5px #0007; }
+@media (prefers-reduced-motion: reduce) {
+  .thDieSlot *, .thDieSlot *::before, .thDieSlot *::after { animation:none !important; }
+  .thSpentDie { display:none; }
+}
+
+.diceOwner{display:block;text-align:center;color:var(--paper);font:700 1.1rem/1.3 var(--serif)}
+[data-side="enemy"] .thDieFace{
+  background:radial-gradient(ellipse at 28% 12%,#bd7065,#95453d 30%,#762b27 63%,#4d1c1a);
+  border-color:#b47567;box-shadow:inset 1px 1px 2px #eed0a777,inset -1px -2px 2px #381917aa
+}
