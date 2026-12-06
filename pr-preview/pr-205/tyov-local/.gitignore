@@ -1,0 +1,11 @@
+# Book content and build output: only on this computer, never in git
+data/
+book/
+*.pdf
+*.txt
+.venv/
+__pycache__/
+node_modules/
+test-results/
+playwright-report/
+runs/
