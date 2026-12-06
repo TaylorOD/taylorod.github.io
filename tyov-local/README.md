@@ -46,7 +46,7 @@ A rebuild writes a report to `data/inspect.txt`. It lists every PDF found, its p
 ## What the build does
 
 - `tools/extract_prompts.py` reads the text-only file. It extracts the main prompts 1–80, the alternative prompts 1–40, the Jessie Rainbow, Bellisario & Faebrooke and Jackson Tegu prompts, and alternate starts A–E and endings A–E. It also handles the book's quirks: the duplicated `4b.` line inside 4a, and the repeated letters at alternative 40 and Faebrooke 74. If the structure doesn't match the book, it stops with an error.
-- `tools/build_book.py` checks each PDF. It uses the largest one as the art layout, unless you name one with `--art`. It matches each entry to its page by text, including entries that run onto the next page. Every page is rendered to `data/pages/pNNNN.jpg`, so the browser never has to open the PDF itself.
+- `tools/build_book.py` checks each PDF. It uses the single pages PDF as the art layout (or the largest one if that is missing), unless you name one with `--art`. It matches each entry to its page by text, including entries that run onto the next page. Every page is rendered to `data/pages/pNNNN.jpg`, so the browser never has to open the PDF itself.
 
 ## Fixing a wrong page
 
