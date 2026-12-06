@@ -129,6 +129,35 @@ def map_pages(book, texts):
     return result
 
 
+# ---------------------------------------------------------------- rules pages
+# Section titles of the rules (before the prompts). Only titles live here: each section's
+# page is found by matching the first line under that title in your text file to the PDF.
+RULE_SECTIONS = ["Your Vampire", "Memories", "Diary", "Skills", "Resources", "Characters", "Marks",
+                 "What is a Vampire?", "Vampire Creation", "Playing the Game", "The Game Ends...",
+                 "Two Styles of Play", "Answering Prompts", "The Passage of Time", "The Prompts"]
+
+
+def map_rules(txt, texts, first_prompt_page):
+    lines = extract_prompts.read_lines(txt)
+    heads = [("Introduction", next(k for k, ln in enumerate(lines) if len(ln) > 100) - 1)]
+    for title in RULE_SECTIONS:
+        i = next((k for k, ln in enumerate(lines) if ln.strip() == title), None)
+        if i is not None:
+            heads.append((title, i))
+    sections, lo = [], 0
+    for title, i in heads:
+        body = next((ln for ln in lines[i + 1:] if ln.strip()), "")
+        needle = norm(body)[:40]
+        hits = [k for k in range(lo, first_prompt_page) if needle and needle in texts[k]]
+        if not hits:
+            hits = [k for k in range(lo, first_prompt_page) if norm(title) in texts[k]]
+        if hits:
+            lo = hits[0]
+            sections.append({"title": title.rstrip("."), "page": hits[0] + 1})
+    start = sections[0]["page"] if sections else 1
+    return {"start": start, "end": first_prompt_page, "sections": sections}
+
+
 # ---------------------------------------------------------------- inspecting
 def inspect_pdf(path):
     doc = fitz.open(path)
@@ -269,12 +298,14 @@ def main():
     for p in sorted(set(pdfs), key=lambda p: p.stat().st_size):
         infos[str(p)] = inspect_pdf(p)
 
-    mapping, meta = {}, None
+    mapping, meta, rules = {}, None, None
     if art:
         doc = fitz.open(art)
         texts = page_texts(doc)
         doc.close()
         mapping = map_pages(book, texts)
+        first = mapping.get("main:1a", {}).get("pages", [0])[0]
+        rules = map_rules(txt, texts, first) if first else None
         meta = infos.get(str(art)) or inspect_pdf(art)
     for p, info in infos.items():
         report.append(("ART PDF (used for pages): " if art and p == str(art) else "PDF: ")
@@ -306,6 +337,7 @@ def main():
             "hasText": bool(meta and meta["pagesWithText"]),
         },
         # page numbers are 1-based in the app
+        "rules": rules,
         "pageMap": {k: {"pages": [p + 1 for p in v["pages"]], "how": v["how"]} for k, v in mapping.items()},
         "book": book,
     }
