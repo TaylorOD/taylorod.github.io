@@ -8,8 +8,19 @@ const haveData = existsSync(fileURLToPath(new URL("../data/book.json", import.me
 test.skip(!haveData, "no data/book.json yet (run start.py)");
 
 test("creation says where you are and what's missing", async ({ page }) => {
-  await fresh(page);
-  await expect(page.locator(".welcome")).toBeVisible();
+  // the welcome pops up the first time, and not again
+  await fresh(page, { welcome: true });
+  await expect(page.locator("#dlg-welcome")).toBeVisible();
+  await page.getByRole("button", { name: "Make my vampire" }).click();
+  await expect(page.locator("#dlg-welcome")).toBeHidden();
+  await page.reload();
+  await expect(page.locator("#create h2")).toHaveText("Who were you?");
+  await expect(page.locator("#dlg-welcome")).toBeHidden();
+  // but you can open it again
+  await page.getByRole("button", { name: "How this works" }).click();
+  await expect(page.locator("#dlg-welcome")).toBeVisible();
+  await page.getByRole("button", { name: "Make my vampire" }).click();
+
   await expect(page.locator(".step-of")).toHaveText("Step 1 of 6: Who you were");
   await expect(page.locator("#c-missing")).toHaveText("Give your vampire a name.");
   await expect(page.locator("#create input.wide")).toHaveClass(/todo/);
@@ -20,7 +31,7 @@ test("creation says where you are and what's missing", async ({ page }) => {
   await expect(page.locator("#c-missing")).toHaveText("");
   await next(page).click();
 
-  await expect(page.locator(".welcome")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "How this works" })).toHaveCount(0);
   await expect(page.locator(".step-of")).toHaveText("Step 2 of 6: People");
   await expect(page.locator("#c-missing")).toHaveText("Add 3 more mortals.");
   await addAll(page, "Name, a few words about them…", ["Ana, a sister", "Bo, a friend"]);

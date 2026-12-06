@@ -1,9 +1,13 @@
 // Shared steps for the browser tests.
 import { expect } from "@playwright/test";
 
-export async function fresh(page) {
+export async function fresh(page, { welcome = false } = {}) {
   await page.goto("/app/");
-  await page.evaluate(() => localStorage.removeItem("tyov-local-game"));
+  await page.evaluate((welcome) => {
+    localStorage.removeItem("tyov-local-game");
+    // the welcome pops up for new players, so skip it unless a test wants it
+    if (welcome) localStorage.removeItem("tyov-welcome-seen"); else localStorage.setItem("tyov-welcome-seen", "1");
+  }, welcome);
   await page.reload();
   await expect(page.locator("#create h2")).toHaveText("Who were you?");
 }

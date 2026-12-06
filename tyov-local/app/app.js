@@ -271,8 +271,8 @@ function renderCreate() {
   box.replaceChildren(
     el("div", { class: "steps-row" },
       el("div", { class: "steps" }, STEPS.map((x, i) => el("span", { class: i === S.step ? "on" : i < S.step ? "done" : "", title: x.short }, String(i + 1)))),
-      el("span", { class: "step-of" }, `Step ${S.step + 1} of ${STEPS.length}: ${st.short}`)),
-    ...(S.step === 0 ? [welcome()] : []),
+      el("span", { class: "step-of" }, `Step ${S.step + 1} of ${STEPS.length}: ${st.short}`),
+      S.step === 0 ? el("button", { class: "quiet how-link", onclick: () => $("dlg-welcome").showModal() }, "How this works") : ""),
     el("h2", {}, st.title),
     el("p", { class: "hint" }, st.hint),
     el("div", { class: "create-body" }, st.body()),
@@ -283,15 +283,16 @@ function renderCreate() {
       el("span", { id: "c-missing", class: "missing" })),
   );
   refreshCreateNav();
+  maybeWelcome();
 }
-function welcome() {
-  return el("div", { class: "box welcome" },
-    el("p", {}, el("b", {}, "New here? "), "Thousand Year Old Vampire is a journaling game you play alone. You follow one vampire across the centuries as they lose almost everything."),
-    el("ol", {},
-      el("li", {}, "First you make them, as a mortal and then as a vampire. It takes six short steps."),
-      el("li", {}, "Then you roll dice to move through the prompts. Each one asks what happened and changes your vampire."),
-      el("li", {}, "You answer in a sentence or two. Over time their sheet becomes their story.")),
-    el("p", { class: "small" }, "The book's own page for each step is shown too, if you want the full rules."));
+/* the welcome pops up once, the first time someone starts making a vampire */
+const WELCOME_SEEN = "tyov-welcome-seen";
+function maybeWelcome() {
+  if (S.phase !== "create" || S.step !== 0 || localStorage.getItem(WELCOME_SEEN)) return;
+  const d = $("dlg-welcome");
+  if (d.open) return;
+  localStorage.setItem(WELCOME_SEEN, "1");
+  d.showModal();
 }
 /* Next stays off until the step is done. Says what's missing and marks the box to fill. */
 function refreshCreateNav() {
@@ -321,10 +322,10 @@ function renderGuide() {
     el("p", {}, el("b", {}, "Your first prompt. "), "Every turn goes the same way:"),
     el("ol", {},
       el("li", {}, "Read the prompt and think about what happened to your vampire."),
-      el("li", {}, "Do what the grey slip lists. It changes your sheet on the right."),
+      el("li", {}, "Do what the grey slip lists. It changes your vampire's sheet."),
       el("li", {}, "Write the Experience: one sentence, in first person, about what happened."),
       el("li", {}, "Press Record, then Roll to move to the next prompt.")),
-    el("button", { class: "quiet", onclick: () => { localStorage.setItem(GUIDE_OFF, "1"); renderGuide(); } }, "Got it, hide this"));
+    el("button", { onclick: () => { localStorage.setItem(GUIDE_OFF, "1"); renderGuide(); } }, "Got it, hide this"));
 }
 function goStep(n) {
   view.manual = false;
