@@ -90,7 +90,11 @@ The game words in each prompt (Skill, Resource, Character, Mark, Memory, Experie
 
 ## The look
 
-The page is styled like an old printed book: aged paper, iron gall ink, small capitals and blackletter headings. The art in `app/art/` (the masthead, the ring around prompt numbers, the dividers and the emblems on the sheet) is original, drawn as SVG in the style of old engravings. Nothing in it is taken from the book. The fonts in `app/fonts/` are IM Fell English and UnifrakturMaguntia, both free under the SIL Open Font License, which is included next to them.
+The page follows the printed book: a withdrawn library volume. The header is the cover, with green bookcloth, marbled paper and a red framed label. The play page has the coral frame of the rules pages, prompt numbers sit in a Greek key medallion, and prompts are set in a narrow hand like the prompt pages. What a prompt asks for is typed on a grey slip, rolls are pencilled in the margin, the record sheet has hand lettered maroon headings, and a finished game gets a WITHDRAWN stamp.
+
+Dark mode follows the photocopied credits page: black grit, pale ink, and the typed notes as pale paper scraps. Pick Light, Dark or Match this computer under Options.
+
+The art in `app/art/` is all drawn fresh as SVG in that spirit (the marbling and cloth are made from noise). Nothing in it is taken from the book. The fonts in `app/fonts/` are EB Garamond, Grenze, MedievalSharp and Reenie Beanie (SIL Open Font License) and Special Elite (Apache License), with their licenses next to them.
 
 ## The rules and the code
 

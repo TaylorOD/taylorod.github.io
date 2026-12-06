@@ -907,6 +907,12 @@ function renderAll(resetDraft) {
   syncViewToPrompt();
   renderViewer();
 }
+/* Light or dark look. Kept apart from the game, since it's about this screen, not your vampire. */
+function applyTheme() {
+  let t = localStorage.getItem("tyov-theme") || "auto";
+  if (t === "auto") t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  document.documentElement.dataset.theme = t;
+}
 const typing = (e) => /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName);
 
 function wire() {
@@ -922,6 +928,7 @@ function wire() {
     $("opt-shuffle").checked = S.settings.shuffle;
     $("opt-playon").checked = S.settings.playOn;
     $("opt-journal").checked = S.settings.journal;
+    $("opt-theme").value = localStorage.getItem("tyov-theme") || "auto";
     $("data-info").textContent = `Book data built ${BOOK.built.replace("T", " ")} from ${BOOK.text}`
       + (BOOK.art.file ? ` and ${BOOK.art.file} (${BOOK.art.pages} pages).` : ". No art PDF.");
     $("dlg-settings").showModal();
@@ -934,6 +941,8 @@ function wire() {
     persist();
     renderPlay(false);
   });
+  $("opt-theme").onchange = (e) => { localStorage.setItem("tyov-theme", e.target.value); applyTheme(); };
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", applyTheme);
   $("ver").onchange = (e) => changeVersion(e.target.value);
   $("end-pick").onchange = (e) => { if (e.target.value) useEnding(e.target.value); };
   $("btn-end-any").onclick = () => useEnding($("end-any").value);
