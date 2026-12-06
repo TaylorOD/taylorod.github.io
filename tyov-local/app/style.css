@@ -345,7 +345,7 @@ button.quiet { background: none; border: 0; color: var(--muted); font-variant: n
 }
 #tasks .box, #tasks:not(:empty) .box { box-shadow: none; transform: none; margin: 0; padding: 0; background: none; }
 .tasks-head { font-family: var(--type); color: var(--slip-ink); font-size: .95rem; letter-spacing: .02em; }
-.tasks-head::before, .tasks-head::after { content: "=====" ; }
+.tasks-head { display: inline-block; border-bottom: 1px solid var(--slip-ink); padding-bottom: .1rem; }
 .task { border-top: 1px dashed rgba(44, 58, 74, .35); }
 .task-head b { font-family: var(--type); font-weight: 400; }
 #tasks button, .box button { font-family: var(--type); font-variant: normal; letter-spacing: 0; color: var(--slip-ink); border: 1px solid #8796a3; background: rgba(255, 255, 255, .55); }
