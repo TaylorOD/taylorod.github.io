@@ -453,8 +453,8 @@ function App() {
   useEffect(() => {
     document.title =
       view.tool === "guide"
-        ? "Montana data-center guide | District Atlas"
-        : "HD " + district + " · " + d.city + " | Montana District Atlas";
+        ? "Montana data-center guide | Montana Policy Atlas"
+        : "HD " + district + " · " + d.city + " | Montana Policy Atlas";
   }, [district, d.city, view.tool]);
   useEffect(() => {
     if (share === "manual") manual.current?.select();
@@ -498,13 +498,13 @@ function App() {
         <div className="mast">
           <button
             className="wordmark"
-            aria-label="District Atlas home"
+            aria-label="Montana Policy Atlas home"
             onClick={reset}
           >
             <Fieldmark />
-            <span>District Atlas</span>
+            <span>Montana Policy Atlas</span>
           </button>
-          <span className="edition">Montana</span>
+
           <nav aria-label="Sections">
             <button
               onClick={() => {
@@ -656,10 +656,20 @@ function App() {
           }
         />
       </main>
+      <details className="data-note">
+        <summary>Where the numbers come from</summary>
+        <p>
+          The district figures come from three U.S. Census Bureau 2020–24
+          American Community Survey tables. Their downloadable summary files
+          were converted into a Montana snapshot. Maps use 2024 Census
+          boundaries. Statewide wind generation comes from EIA. Bill summaries
+          and guide entries are curated from the linked legislative and agency
+          records. The site reads its bundled data when you open it. Source
+          links take you to the original records.
+        </p>
+      </details>
       <footer>
-        <span>
-          District Atlas <i>/</i> Montana
-        </span>
+        <span>Montana Policy Atlas</span>
         <span>Independent Montana policy resource · Taylor Dorsett</span>
       </footer>
     </>

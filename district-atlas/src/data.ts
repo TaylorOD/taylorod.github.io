@@ -3,7 +3,7 @@ import missoulaMap from "./maps/hd100.svg";
 import bozemanMap from "./maps/hd65.svg";
 
 import geography from "./geography.json";
-import type { GuideTopic } from "./Guide";
+import type { GuideTopic } from "./guide-data";
 const featured = {
   "100": {
     city: "Missoula",

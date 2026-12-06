@@ -223,6 +223,21 @@ try {
   console.log(
     "PASS: all 100 district briefs, maps, six Montana guide paths and shared guide restoration.",
   );
+  const preview = await browser.newPage({
+    javaScriptEnabled: false,
+    viewport: { width: 390, height: 844 },
+  });
+  await preview.goto(base);
+  assert.equal(await preview.locator("h1").innerText(), "Montana Policy Atlas");
+  assert.equal(await preview.locator(".reading details").count(), 100);
+  const districtPreview = preview
+    .locator(".reading details")
+    .filter({
+      has: preview.locator("summary", { hasText: "HD 100 · Missoula" }),
+    });
+  await districtPreview.locator("summary").click();
+  assert.match(await districtPreview.innerText(), /11.6%/);
+  assert.equal(await preview.locator("#reading-guide + article a").count(), 1);
   assert.deepEqual(errors, []);
   console.log(
     "PASS: district switching, both priorities, stage filters, empty recovery, keyboard-only narrow flow, clipboard share, fresh-link restoration, history, 320px overflow, invalid URLs, offline HTML.",

@@ -1,5 +1,8 @@
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { pathToFileURL } from "node:url";
 import { build } from "esbuild";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdtemp, rm, mkdir, readFile, writeFile } from "node:fs/promises";
 
 const bundle = await build({
   entryPoints: ["src/main.tsx"],
@@ -14,15 +17,44 @@ const bundle = await build({
 });
 const script = bundle.outputFiles.find((f) => f.path.endsWith(".js")).text;
 const styles = bundle.outputFiles.find((f) => f.path.endsWith(".css")).text;
-const packages = ["react", "react-dom", "scheduler", "@fontsource-variable/dm-sans", "@fontsource/dm-serif-text"];
-const notices = await Promise.all(packages.map(async name =>
-  name + "\n" + await readFile("node_modules/" + name + "/LICENSE", "utf8")
-));
+const packages = [
+  "react",
+  "react-dom",
+  "scheduler",
+  "@fontsource-variable/dm-sans",
+  "@fontsource/dm-serif-text",
+];
+const notices = await Promise.all(
+  packages.map(
+    async (name) =>
+      name +
+      "\n" +
+      (await readFile("node_modules/" + name + "/LICENSE", "utf8")),
+  ),
+);
+// Put useful content in the document before React starts, including in script-disabled previews.
+const temp = await mkdtemp(join(tmpdir(), "montana-atlas-"));
+let readingHtml;
+try {
+  const renderer = join(temp, "reading.cjs");
+  await build({
+    entryPoints: ["src/reading.tsx"],
+    bundle: true,
+    platform: "node",
+    format: "cjs",
+    outfile: renderer,
+    loader: { ".svg": "dataurl" },
+    define: { "process.env.NODE_ENV": '"production"' },
+  });
+  const { default: reading } = await import(pathToFileURL(renderer).href);
+  readingHtml = reading.renderReadingEdition();
+} finally {
+  await rm(temp, { recursive: true, force: true });
+}
 const html = `<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#faf9f4">
-<script type="text/plain" id="third-party-notices">${notices.join("\n\n")}</script><title>Montana District Atlas</title><style>${styles}</style></head><body><div id="root"></div>
-<noscript>Enable JavaScript to explore the district briefs.</noscript><script>${script.replace(/<\/script/gi, "<\\/script")}</script></body></html>`;
+<script type="text/plain" id="third-party-notices">${notices.join("\n\n")}</script><title>Montana Policy Atlas</title><style>${styles}</style></head><body><div id="root">${readingHtml}</div>
+<script>${script.replace(/<\/script/gi, "<\\/script")}</script></body></html>`;
 await mkdir("dist", { recursive: true });
 await writeFile("dist/index.html", html);
-
 await writeFile("index.html", html);

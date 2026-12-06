@@ -1018,3 +1018,46 @@ header .wordmark {
     max-width: 100%;
   }
 }
+.data-note {
+  max-width: 1280px;
+  width: calc(100% - 48px);
+  margin: 15px auto;
+  font-size: 14px;
+}
+.data-note p {
+  max-width: 78ch;
+  margin-top: 8px;
+}
+.reading {
+  padding-block: 32px;
+}
+.reading h1 {
+  font-size: clamp(38px, 6vw, 72px);
+}
+.reading h2 {
+  margin: 28px 0 12px;
+}
+.reading p {
+  max-width: 75ch;
+  margin: 10px 0;
+}
+.reading details,
+.reading article {
+  border-top: 1px solid var(--line);
+  padding: 10px 0;
+}
+.reading summary {
+  font-weight: 600;
+}
+@media (max-width: 440px) {
+  header .edition {
+    display: none;
+  }
+  header .wordmark {
+    font-size: 21px;
+    letter-spacing: -1px;
+  }
+  .mast {
+    gap: 6px;
+  }
+}
