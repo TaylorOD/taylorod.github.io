@@ -290,8 +290,8 @@ function welcome() {
     el("ol", {},
       el("li", {}, "First you make them, as a mortal and then as a vampire. It takes six short steps."),
       el("li", {}, "Then you roll dice to move through the prompts. Each one asks what happened and changes your vampire."),
-      el("li", {}, "You answer in a sentence or two. Over time the sheet on the right becomes their story.")),
-    el("p", { class: "small" }, "The book's own page for each step is on the left if you want the full rules."));
+      el("li", {}, "You answer in a sentence or two. Over time their sheet becomes their story.")),
+    el("p", { class: "small" }, "The book's own page for each step is shown too, if you want the full rules."));
 }
 /* Next stays off until the step is done. Says what's missing and marks the box to fill. */
 function refreshCreateNav() {
