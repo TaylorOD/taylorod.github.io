@@ -272,7 +272,7 @@ function renderCreate() {
     el("div", { class: "steps-row" },
       el("div", { class: "steps" }, STEPS.map((x, i) => el("span", { class: i === S.step ? "on" : i < S.step ? "done" : "", title: x.short }, String(i + 1)))),
       el("span", { class: "step-of" }, `Step ${S.step + 1} of ${STEPS.length}: ${st.short}`)),
-    S.step === 0 ? welcome() : null,
+    ...(S.step === 0 ? [welcome()] : []),
     el("h2", {}, st.title),
     el("p", { class: "hint" }, st.hint),
     el("div", { class: "create-body" }, st.body()),
