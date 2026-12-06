@@ -197,11 +197,23 @@ nav button {
 .stage select {
   border: 1px solid #b5aea2;
   border-radius: 5px;
+  appearance: none;
   background-color: var(--card);
-  padding: 9px 29px 9px 13px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='m2 4 4 4 4-4' fill='none' stroke='%235a5953' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-size: 12px;
+  background-position: right 14px center;
+  padding: 9px 38px 9px 13px;
   font-size: 14px;
   font-weight: 640;
-  min-height: 40px;
+  min-height: 44px;
+}
+@media (forced-colors: active) {
+  .switch-row select,
+  .stage select {
+    appearance: auto;
+    background-image: none;
+  }
 }
 .hero {
   display: grid;
@@ -536,7 +548,7 @@ nav button {
 }
 .stage select {
   border: none;
-  background: transparent;
+  background-color: transparent;
 }
 .list-meta {
   display: flex;
@@ -613,6 +625,7 @@ nav button {
   transform: rotate(45deg);
 }
 .bill-text {
+  /* Keep the expanded text aligned with the title column in the summary. */
   padding: 0 14px 17px 100px;
   font-size: 14px;
   max-width: 850px;
@@ -620,8 +633,25 @@ nav button {
 .bill-text p {
   margin-bottom: 8px;
 }
-.bill-text a {
-  margin-right: 16px;
+.bill-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+}
+.bill-actions > .copy,
+.bill-actions > a {
+  min-height: 44px;
+  max-width: 100%;
+}
+.bill-actions > a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding-inline: 6px;
+}
+.bill-actions > a .external-icon {
+  flex: none;
 }
 .stage-note {
   font-size: 12px;
@@ -712,7 +742,7 @@ h2 {
   nav {
     display: none;
   }
-  .copy {
+  header .copy {
     margin-left: auto;
     padding: 8px 10px;
     font-size: 13px;
@@ -923,10 +953,6 @@ header {
 .available > a {
   font-size: 14px;
 }
-.bill-copy {
-  display: block;
-  margin: 10px 0;
-}
 .bill {
   scroll-margin-top: 14px;
 }
@@ -1064,16 +1090,24 @@ header .wordmark {
 
 .share-dialog {
   color: #2d332e; background: #faf9f4; border: 1px solid #8b897c;
-  width: min(28rem, calc(100% - 2rem)); max-height: 90vh;
+  width: min(28rem, calc(100% - 2rem));
+  max-height: calc(100vh - 2rem);
+  max-height: calc(100dvh - 2rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   padding: clamp(1rem, 4vw, 1.75rem); border-radius: 8px;
 }
 .share-dialog::backdrop { background: rgb(31 35 29 / 48%); }
 .share-dialog h2 { margin-top: 0; }
 .share-preview { border-left: 3px solid #986348; padding-left: 1rem; }
 .share-dialog label, .share-dialog input { display: block; width: 100%; }
-.share-dialog input { padding: .65rem; margin: .35rem 0 .8rem; }
+.share-dialog input { padding: .65rem; margin: .35rem 0 .8rem; font-size: 1rem; }
 .share-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; }
-.share-actions a { padding-block: .7rem; }
+.share-actions > * {
+  min-height: 44px;
+  max-width: 100%;
+}
+.share-actions a { display: inline-flex; align-items: center; padding: .35rem .15rem; }
 .share-dialog [role=status]:empty { display: none; }
 .share-dialog form { margin-top: 1rem; }
 header .copy { white-space: nowrap; }
