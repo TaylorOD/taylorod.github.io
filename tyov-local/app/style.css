@@ -290,9 +290,9 @@ button.quiet { background: none; border: 0; color: var(--muted); font-variant: n
 
 /* ---------- the three pages ---------- */
 #game > section { border-radius: 0; border: 0; background: var(--panel); box-shadow: 0 2px 10px -3px rgba(60, 45, 30, .3); position: relative; }
-/* the play page wears the coral frame of the rules pages, open on the gutter side */
+/* the play page wears the coral frame of the rules pages, closed on all four sides (the book only leaves one side open because each page is half a spread) */
 #game > #play {
-  border-style: solid; border-width: 26px 26px 26px 0; border-image: url(art/frame.svg) 40 / 26px 26px 26px 0 / 0 round;
+  border-style: solid; border-width: 26px; border-image: url(art/frame.svg) 40 / 26px / 0 round;
   padding: 1rem 1.4rem 1.2rem 1.6rem !important; background-clip: padding-box;
 }
 /* the book page sits in a mat of the cover's green cloth */
@@ -411,7 +411,7 @@ button.quiet { background: none; border: 0; color: var(--muted); font-variant: n
 /* ---------- dialogs, toast, lightbox ---------- */
 dialog {
   background: var(--paper-hi) url(art/paper.svg); color: var(--ink); border-radius: 0;
-  border-style: solid; border-width: 22px 22px 22px 0; border-image: url(art/frame.svg) 40 / 22px 22px 22px 0 / 0 round; padding: 1.2rem 1.4rem;
+  border-style: solid; border-width: 22px; border-image: url(art/frame.svg) 40 / 22px / 0 round; padding: 1.2rem 1.4rem;
 }
 dialog h2 { font-family: var(--serif); font-style: italic; font-weight: 600; font-size: 1.9rem; color: var(--blood); }
 dialog label { font-family: var(--serif); font-size: 1.02rem; }
@@ -427,7 +427,7 @@ dialog label { font-family: var(--serif); font-size: 1.02rem; }
   body { font-size: 17px; }
   .bar { position: static; padding-left: 2.6rem; background-size: 1.6rem auto, 700px auto; }
   .bar h1.label { font-size: 1.2rem; width: auto; }
-  #game > #play { border-width: 18px 18px 18px 0; border-image-width: 18px 18px 18px 0; padding: .8rem .9rem 1rem 1rem !important; }
+  #game > #play { border-width: 18px; border-image-width: 18px; padding: .8rem .9rem 1rem 1rem !important; }
   .prompt-text { font-size: 1.3rem; }
   .key { min-width: 3.8rem; height: 3.8rem; font-size: 1.35rem; }
   #over-banner::after { font-size: 1.7rem; }
