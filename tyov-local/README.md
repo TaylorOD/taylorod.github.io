@@ -84,6 +84,10 @@ It plays like the book. Every word of the book you see comes from your own files
 
 **Keys.** Left and right arrows turn pages when you're not typing. Ctrl+Z undoes. Click the page to enlarge it, and click again for actual size.
 
+## Tags
+
+The game words in each prompt (Skill, Resource, Character, Mark, Memory, Experience, Diary, Prompt) are in bold, and the prompt's tags show under it, like Skill · check. Click a tag, or the Prompts button, to see every entry with that tag. Pick more tags to narrow it down, or type words to search.
+
 ## The rules and the code
 
 [RULES.md](RULES.md) lists the rules the app follows, R1 to R16, in plain words. All of them live in `app/engine.js`, which has no page code in it. `app/app.js` only draws the screen and calls the engine. Each rule number shows up in the engine and in the tests, so you can follow a rule from the list to its code and its check.

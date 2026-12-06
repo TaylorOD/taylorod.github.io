@@ -206,3 +206,21 @@ select { max-width: 100%; }
 .slot-note { margin-left: .4rem; padding: .05rem .4rem; border: 1px solid var(--gold); border-radius: 999px; color: var(--gold); font-size: .72rem; }
 .slot-edit { display: flex; gap: .4rem; align-items: center; margin-top: .3rem; }
 .slot-edit input { flex: 1; }
+
+/* ---------- keywords and tags ---------- */
+.kw { font-weight: 600; }
+.tags { margin: .5rem 0 0; }
+.tag {
+  font-family: var(--sans); font-size: .76rem; padding: .12rem .55rem; border-radius: 999px;
+  background: none; border: 1px solid var(--line);
+}
+.tag[aria-pressed="true"] { background: var(--blood); border-color: var(--blood-hi); color: #fff; }
+.tag .n { opacity: .65; }
+dialog.wide { max-width: 50rem; }
+.ix-top { display: flex; justify-content: space-between; align-items: center; }
+.ix-find { display: flex; gap: .4rem; }
+.ix-find input { flex: 1; }
+#ix-list { padding-left: 0; list-style: none; margin: 0; display: grid; gap: .8rem; }
+#ix-list li { border-top: 1px solid var(--line); padding-top: .6rem; }
+.ix-head { display: flex; justify-content: space-between; align-items: baseline; gap: .5rem; }
+.ix-text p { margin: .3rem 0; line-height: 1.45; }

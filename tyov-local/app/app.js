@@ -279,12 +279,70 @@ function beginPlay() {
 }
 
 /* ------------------------------------------------------------------ rendering: play */
+/* Prompt text with its game words picked out (R17). */
+const highlight = (t) => E.keywordPieces(t).map((x) => (x.tag ? el("span", { class: `kw kw-${x.tag}` }, x.text) : x.text));
 function paragraphs(text) {
   return text.split("\n").map((t) => {
-    const p = el("p", {}, t);
+    const p = el("p", {}, highlight(t));
     if (t.includes("The game is over.")) p.className = "gameover";
     return p;
   });
+}
+const tagText = (t) => t.label + (t.actions.length ? ` · ${t.actions.join(", ")}` : "");
+function tagChips(tags, onPick) {
+  return tags.map((t) => el("button", {
+    type: "button", class: `tag tag-${t.key}`, title: `Show every prompt tagged ${t.label}`,
+    onclick: () => onPick(t.key),
+  }, tagText(t)));
+}
+
+/* ------------------------------------------------------------------ browsing prompts by tag */
+const browse = { tags: [], words: "" };
+const SHOW_MAX = 60;
+function entryLabel(e) {
+  if (e.sid === "start") return `Alternate start ${e.key}`;
+  if (e.sid === "end") return `Alternate ending ${e.key}`;
+  return `${SETS[e.sid].label} ${e.key}`;
+}
+function openBrowse(tag) {
+  browse.tags = tag ? [tag] : [];
+  browse.words = "";
+  $("ix-words").value = "";
+  renderBrowse();
+  if (!$("dlg-index").open) $("dlg-index").showModal();
+}
+function toggleBrowseTag(key) {
+  browse.tags = browse.tags.includes(key) ? browse.tags.filter((k) => k !== key) : [...browse.tags, key];
+  renderBrowse();
+}
+function renderBrowse() {
+  const counts = E.tagCounts(B);
+  const all = [...E.KEYWORDS, E.END_TAG];
+  $("ix-tags").replaceChildren(...all.map((k) => el("button", {
+    type: "button", class: `tag tag-${k.key}`, "aria-pressed": String(browse.tags.includes(k.key)),
+    onclick: () => toggleBrowseTag(k.key),
+  }, `${k.label} `, el("span", { class: "n" }, String(counts[k.key] || 0)))));
+  const found = E.findByTags(B, browse.tags, browse.words);
+  $("ix-count").textContent = (browse.tags.length || browse.words
+    ? `${found.length} of ${E.allEntries(B).length} entries.`
+    : `All ${found.length} entries. Pick tags to narrow them down.`)
+    + (found.length > SHOW_MAX ? ` Showing the first ${SHOW_MAX}.` : "");
+  $("ix-list").replaceChildren(...found.slice(0, SHOW_MAX).map((e) => el("li", {},
+    el("div", { class: "ix-head" },
+      el("b", {}, entryLabel(e)),
+      hasArt() && pagesFor(e.id).length ? el("button", { type: "button", class: "quiet", onclick: () => showEntryPage(e.id) }, "See page") : null),
+    el("div", { class: "chips tags" }, tagChips(e.tags, (k) => { if (!browse.tags.includes(k)) toggleBrowseTag(k); })),
+    el("div", { class: "ix-text" }, paragraphs(e.text)))));
+}
+function showEntryPage(id) {
+  const pages = pagesFor(id);
+  if (!pages.length) return;
+  view.pages = pages;
+  view.page = pages[0];
+  view.manual = true;
+  $("dlg-index").close();
+  renderViewer();
+  if (window.innerWidth < 820) $("viewer").scrollIntoView({ behavior: "smooth" });
 }
 function renderPlay(resetDraft) {
   const creating = S.phase === "create";
@@ -300,15 +358,18 @@ function renderPlay(resetDraft) {
     $("prompt-key").textContent = promptLabel(c);
     $("prompt-set").textContent = setLabel(c);
     $("prompt-text").replaceChildren(...paragraphs(c.text));
+    $("prompt-tags").replaceChildren(...tagChips(E.tagsFor(c.text, c.gameOver), openBrowse));
   } else if (S.over) {
     $("prompt-key").textContent = "";
     $("prompt-set").textContent = "";
     $("prompt-text").replaceChildren(el("p", {}, "Your vampire's story has ended."));
+    $("prompt-tags").replaceChildren();
   } else {
     const last = S.chronicle[S.chronicle.length - 1];
     $("prompt-key").textContent = last ? `${promptLabel(last)} ✓` : "";
     $("prompt-set").textContent = last ? "Recorded" : "";
     $("prompt-text").replaceChildren(el("p", {}, `Roll to move on from prompt ${S.pos}.`));
+    $("prompt-tags").replaceChildren();
   }
   $("roll-out").textContent = c && c.roll ? rollText(c.roll) : "";
 
@@ -882,6 +943,9 @@ function wire() {
   $("exp-draft").addEventListener("input", (e) => { S.expDraft = e.target.value; persist(true); });
   $("no-exp").onchange = (e) => { S.noExp = e.target.checked; persist(); renderExpTargets(); };
   bindText($("vamp-name"), () => S?.sheet.name, (v) => { S.sheet.name = v; });
+  $("btn-index").onclick = () => openBrowse(null);
+  $("ix-words").addEventListener("input", (e) => { browse.words = e.target.value; renderBrowse(); });
+  $("ix-clear").onclick = () => { browse.tags = []; browse.words = ""; $("ix-words").value = ""; renderBrowse(); };
   $("rules-pick").onchange = (e) => { if (e.target.value) { view.page = +e.target.value; view.manual = true; renderViewer(); } };
 
   $("page-prev").onclick = () => step(-1);

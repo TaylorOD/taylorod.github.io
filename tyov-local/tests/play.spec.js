@@ -145,3 +145,36 @@ test("the Diary keeps Memories and loses them together", async ({ page }) => {
   await expect(page.locator("#diary")).toContainText("lost");
   await expect(page.locator("#forgotten")).toContainText("lost with the diary");
 });
+
+test("prompts are tagged by their game words and can be browsed by tag", async ({ page }) => {
+  await makeVampire(page);
+  // 1a's game words are picked out, and its tags show under it
+  await expect(page.locator("#prompt-text .kw").first()).toBeVisible();
+  const tags = page.locator("#prompt-tags .tag");
+  await expect(tags.first()).toBeVisible();
+  await expect(page.locator("#prompt-tags")).toContainText("Character");
+
+  // clicking a tag opens the browser filtered to it
+  await page.locator("#prompt-tags .tag-character").click();
+  const dlg = page.locator("#dlg-index");
+  await expect(dlg).toBeVisible();
+  await expect(dlg.locator('#ix-tags .tag-character[aria-pressed="true"]')).toHaveCount(1);
+  const count = async () => Number((await page.locator("#ix-count").textContent()).match(/\d+/)[0]);
+  const characters = await count();
+  expect(characters).toBeGreaterThan(100);
+
+  // a second tag narrows it down
+  await dlg.locator("#ix-tags .tag-mark").click();
+  const both = await count();
+  expect(both).toBeLessThan(characters);
+  expect(both).toBeGreaterThan(0);
+  for (const li of await page.locator("#ix-list > li").all()) {
+    await expect(li.locator(".tags")).toContainText("Character");
+    await expect(li.locator(".tags")).toContainText("Mark");
+  }
+
+  // see the page of a result
+  await page.locator("#ix-list > li").first().getByRole("button", { name: "See page" }).click();
+  await expect(dlg).toBeHidden();
+  await expect.poll(() => page.locator("#page-img").evaluate((i) => i.complete && i.naturalWidth > 0)).toBe(true);
+});
