@@ -40,8 +40,7 @@ try {
     await heading.evaluate((el) => el === document.activeElement),
     true,
   );
-  await tabTo(page.getByLabel("Selected district"));
-  await page.keyboard.press("End");
+  await tabTo(page.getByRole("button",{name:"HD 65 · Bozeman"}));
   await page.keyboard.press("Enter");
   await page
     .getByRole("heading", { name: "House District 65", exact: true })
@@ -84,6 +83,8 @@ try {
     viewport: { width: 320, height: 700 },
   });
   await sharedPage.goto(copied);
+  await sharedPage.locator("#bill-SB-188[open]").waitFor();
+  assert.ok(await sharedPage.getByRole("link",{name:/Find another Montana district/}).count());
   assert.equal(await sharedPage.locator("h1").innerText(), "House District 65");
   assert.equal(
     await sharedPage
@@ -101,7 +102,7 @@ try {
     await sharedPage.getByLabel("Highest stage reached").inputValue(),
     "passed",
   );
-  await sharedPage.getByLabel("Selected district").selectOption("100");
+  await sharedPage.getByRole("button",{name:"HD 100 · Missoula"}).click();
   assert.deepEqual(await sharedPage.locator(".bill-id").allInnerTexts(), [
     "SB 188",
   ]);
@@ -139,7 +140,7 @@ try {
   const requests = [];
   local.on("request", (req) => requests.push(req.url()));
   await local.goto(new URL("../dist/index.html", import.meta.url).href);
-  await local.getByLabel("Selected district").selectOption("65");
+  await local.getByRole("button",{name:"HD 65 · Bozeman"}).click();
   await local.getByRole("button", { name: "Transit", exact: true }).click();
   await local.reload();
   assert.equal(await local.locator("h1").innerText(), "House District 65");

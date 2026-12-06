@@ -880,3 +880,5 @@ header{border-top:4px solid var(--ink)}
 .eyebrow{letter-spacing:1.25px}
 .insight{background:transparent;padding:2px 0 2px 12px}
 @media(max-width:720px){.cards{gap:18px}.panel{padding-block:15px}.map img{object-fit:contain;aspect-ratio:520/254}}
+
+.available{flex-wrap:wrap;justify-content:space-between}.available>a{font-size:14px}.bill-copy{display:block;margin:10px 0}.bill{scroll-margin-top:14px}

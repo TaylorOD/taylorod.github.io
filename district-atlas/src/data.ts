@@ -32,7 +32,7 @@ export const stages = {
 } as const;
 export type Priority = keyof typeof priorities;
 export type Stage = keyof typeof stages;
-export type View = { district: District; priority: Priority; stage: Stage };
+export type View = { district: District; priority: Priority; stage: Stage; section?: "bills"; bill?: string };
 export const defaultView: View = {
   district: "100",
   priority: "all",
@@ -48,15 +48,19 @@ export function readView(hash: string): View {
     const value = params.get(name);
     return value && Object.hasOwn(choices, value) ? (value as T) : fallback;
   }
+  const priority = pick("priority", priorities, "all");
+  const stage = pick("stage", stages, "all");
+  const bill = bills.find(b => b.id === params.get("bill") && (priority === "all" || b.priority === priority) && (stage === "all" || b.stage === stage));
   return {
     district: pick("district", districts, "100"),
-    priority: pick("priority", priorities, "all"),
-    stage: pick("stage", stages, "all"),
+    priority, stage,
+    ...(params.get("section") === "bills" || bill ? {section: "bills" as const} : {}),
+    ...(bill ? {bill:bill.id} : {}),
   };
 }
 export function viewUrl(view: View) {
   const url = new URL(window.location.href);
-  url.hash = new URLSearchParams(view).toString();
+  url.hash = new URLSearchParams(Object.entries(view).filter(([, value]) => value !== undefined)).toString();
   return url;
 }
 

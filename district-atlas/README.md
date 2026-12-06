@@ -12,7 +12,7 @@ To run it over local HTTP, use Node 22 or later and run `npm start` from this fo
 
 **Try the workflow.** Select HD 100 (Missoula), read the household vehicle comparison, then choose **Review transit bills**. Expand HB 764 to see what became law. Switch the partner priority to **Energy affordability** and compare SB 188 with HB 670. Switch to HD 65 (Bozeman) to compare district evidence while keeping the statewide shortlist.
 
-**Share a view.** The URL fragment carries district, priority and highest legislative stage. Browser Back and Forward restore previous selections. For example, append `#district=65&priority=affordability&stage=passed` to the demo URL. Copy view copies the full URL, with a selectable-text fallback. A local file or localhost link is specific to the recipient’s installation. To share privately, send the HTML and fragment together.
+**Share a view.** The URL fragment carries district, priority, highest legislative stage, and the open measure in the bills section. Browser Back and Forward restore previous selections. For example, append `#district=65&priority=affordability&stage=passed` to the demo URL. Copy view copies the full URL, with a selectable-text fallback. A local file or localhost link is specific to the recipient’s installation. To share privately, send the HTML and fragment together.
 
 ## Build and test
 

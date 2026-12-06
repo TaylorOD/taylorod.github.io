@@ -271,9 +271,13 @@ function Indicators({ district }: { district: District }) {
   );
 }
 function BillView({
+  copyBill,
+  copied,
   view,
   change,
 }: {
+  copyBill: () => void;
+  copied: boolean;
   view: View;
   change: (next: Partial<View>) => void;
 }) {
@@ -348,8 +352,8 @@ function BillView({
       ) : (
         <div className="bill-list">
           {filtered.map((b) => (
-            <details className="bill" key={b.id}>
-              <summary>
+            <details className="bill" id={"bill-" + b.id.replace(" ", "-")} key={b.id} open={view.bill === b.id}>
+              <summary onClick={event => { event.preventDefault(); change({section:"bills", bill:view.bill === b.id ? undefined : b.id}); }}>
                 <span className="bill-id">{b.id}</span>
                 <span className="bill-main">
                   <strong>{b.title}</strong>
@@ -367,7 +371,7 @@ function BillView({
                 </span>
               </summary>
               <div className="bill-text">
-                <p>{b.summary}</p>
+                <p>{b.summary}</p><button className="outline bill-copy" onClick={copyBill}>{copied ? "Link copied" : "Copy link to this measure"}</button>
                 <External href={b.record}>
                   {b.id === "SB 188"
                     ? "Governor’s veto letter"
@@ -395,7 +399,13 @@ function App() {
   const { district } = view;
   const d = districts[district];
   useEffect(() => {
+    function restorePosition() {
+      const saved = readView(location.hash);
+      if (saved.section === "bills") requestAnimationFrame(() => document.getElementById(saved.bill ? "bill-" + saved.bill.replace(" ", "-") : "legislation")?.scrollIntoView({block:"start"}));
+    }
+    restorePosition();
     const sync = () => {
+      restorePosition();
       setView(readView(location.hash));
       setShare("idle");
     };
@@ -420,7 +430,7 @@ function App() {
   function change(partial: Partial<View>) {
     const next = { ...view, ...partial };
     if (viewUrl(next).hash !== location.hash)
-      location.hash = viewUrl(next).hash;
+      history.pushState(null, "", viewUrl(next));
     setView(next);
     setShare("idle");
   }
@@ -433,12 +443,12 @@ function App() {
     }
   }
   const reset = () => {
-    change(defaultView);
+    change({...defaultView,section:undefined,bill:undefined});
     goTo("district");
   };
   return (
     <>
-      <button className="skip" onClick={() => goTo("district")}>
+      <button className="skip" onClick={() => {change({section:undefined,bill:undefined});goTo("district")}}>
         Skip to district brief
       </button>
       <header>
@@ -453,8 +463,8 @@ function App() {
           </button>
           <span className="edition">Montana</span>
           <nav aria-label="Sections">
-            <button onClick={() => goTo("district")}>District brief</button>
-            <button onClick={() => goTo("legislation")}>Related bills</button>
+            <button onClick={() => {change({section:undefined,bill:undefined});goTo("district")}}>District brief</button>
+            <button onClick={() => {change({section:"bills",bill:undefined});goTo("legislation")}}>Related bills</button>
           </nav>
           <button ref={copyControl} className="outline copy" onClick={copy}>
             <Icon name={share === "copied" ? "check" : "share"} size={16} />
@@ -475,16 +485,11 @@ function App() {
         </div>
       )}
       <main>
-        <div className="switch-row">
-          <label htmlFor="selector">Selected district</label>
-          <select
-            id="selector"
-            value={district}
-            onChange={(e) => change({ district: e.target.value as District })}
-          >
-            <option value="100">HD 100 · Missoula</option>
-            <option value="65">HD 65 · Bozeman</option>
-          </select>
+        <div className="switch-row available">
+          <div role="group" aria-label="Available district briefs" className="priorities">
+            {(["100","65"] as const).map(id => <button key={id} aria-pressed={district===id} onClick={()=>change({district:id,section:undefined,bill:undefined})}>HD {id} · {districts[id].city}</button>)}
+          </div>
+          <External href="https://www.legmt.gov/districts/">Find another Montana district</External>
         </div>
         <section className="hero" aria-labelledby="district">
           <div className="intro">
@@ -502,7 +507,7 @@ function App() {
             <button
               className="jump"
               onClick={() => {
-                change({ priority: "transit", stage: "all" });
+                change({ priority: "transit", stage: "all", section:"bills",bill:undefined });
                 goTo("legislation");
               }}
             >
@@ -540,7 +545,7 @@ function App() {
             <Indicators district={district} />
           </div>
         </section>
-        <BillView view={view} change={change} />
+        <BillView view={view} copied={share==="copied"} copyBill={copy} change={partial => change({section:"bills",bill:undefined,...partial})} />
       </main>
       <footer>
         <span>
