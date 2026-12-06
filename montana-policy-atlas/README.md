@@ -4,8 +4,6 @@ I built this in Missoula to answer questions I’d want to ask about my own dist
 
 [Open the atlas](https://www.taylordorsett.com/montana-policy-atlas/) · [Open the Montana data-center guide](https://www.taylordorsett.com/montana-policy-atlas/#tool=guide)
 
-I’ve followed Climatebase for years. Climate Cabinet Education’s [District Briefs](https://climatecabineteducation.org/briefs/) and [Data Center Policy Navigator](https://tamingdatacenters.com/) inspired the way this independent Montana resource connects a local question to a public record.
-
 ## What’s here
 
 Choose any of Montana’s 100 House districts. District estimates and statewide comparisons have separate labels. The four curated 2025 legislative records distinguish a bill’s highest stage from its eventual outcome. The data-center guide has two starting points, statewide briefing and project review, and covers power, water and local siting.
