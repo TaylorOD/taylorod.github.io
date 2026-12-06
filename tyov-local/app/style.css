@@ -486,3 +486,33 @@ dialog label { font-family: var(--serif); font-size: 1.02rem; }
 [data-theme="dark"] .count.ok { color: #9fc2a6; }
 [data-theme="dark"] .steps span.on { color: #f4ece0; }
 #tasks .small, #tasks label, #tasks .other, .box .small, .box label { color: #4b5662; }
+
+/* ---------------------------------------------------------------------
+   Direction for new players: named steps, a welcome, what's missing, and a first turn guide.
+   --------------------------------------------------------------------- */
+.steps-row { display: flex; align-items: center; gap: .8rem; flex-wrap: wrap; }
+.steps span.on { background: var(--blood); border-color: var(--blood); color: #f4ece0; }
+.step-of { font-family: var(--type); font-size: .85rem; color: var(--muted); }
+.welcome { margin: .8rem 0 .4rem; }
+.welcome p { margin: 0 0 .4rem; }
+.welcome ol, #guide ol { margin: .3rem 0 .5rem 1.2rem; padding: 0; line-height: 1.45; }
+#create .actions { align-items: center; flex-wrap: wrap; }
+.missing { font-family: var(--pencil); font-size: 1.35rem; color: var(--blood); }
+#create .todo { outline: 2px solid var(--coral); outline-offset: 2px; animation: todo 1.6s ease-in-out 2; }
+@keyframes todo { 50% { outline-color: transparent; } }
+@media (prefers-reduced-motion: reduce) { #create .todo { animation: none; } }
+
+#guide { margin-bottom: .9rem; }
+#guide p { margin: 0 0 .3rem; }
+#guide ol li::marker, .welcome ol li::marker { color: var(--coral); font-weight: 700; }
+/* numbered stickers on the parts of the page the guide talks about */
+.guided #prompt-card, .guided #tasks > .box { position: relative; }
+.guided #prompt-card::after, .guided #tasks > .box::after, .guided label[for="exp-draft"]::before, .guided #btn-record::before {
+  display: inline-grid; place-items: center; width: 1.45rem; height: 1.45rem; border-radius: 50%;
+  background: var(--coral); color: #fff; font: 700 .8rem/1 var(--sans); letter-spacing: 0; font-variant: normal;
+}
+.guided #prompt-card::after { content: "1"; position: absolute; top: .1rem; right: 0; }
+.guided #tasks > .box::after { content: "2"; position: absolute; top: -.6rem; right: -.6rem; }
+.guided label[for="exp-draft"]::before { content: "3"; margin-right: .45rem; vertical-align: middle; }
+.guided #btn-record::before { content: "4"; margin-right: .45rem; vertical-align: middle; }
+:root[data-theme="dark"] .steps span.on { background: #8a2430; border-color: #e3a198; }
