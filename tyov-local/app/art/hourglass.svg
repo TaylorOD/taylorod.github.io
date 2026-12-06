@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48">
+  <!-- Original engraving style emblem: a winged hourglass, for the passage of time. -->
+  <defs>
+    <filter id="ink"><feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="10"/><feDisplacementMap in="SourceGraphic" scale=".9"/></filter>
+    <pattern id="h" width="1.8" height="1.8" patternUnits="userSpaceOnUse" patternTransform="rotate(40)"><line x1="0" y1="0" x2="0" y2="1.8" stroke="#2a1d15" stroke-width=".6"/></pattern>
+  </defs>
+  <g filter="url(#ink)" fill="none" stroke="#2a1d15" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M17 8 L31 8 M17 40 L31 40" stroke-width="1.6"/>
+    <path d="M18 8 C18 18 23 21 23 24 C23 27 18 30 18 40 L30 40 C30 30 25 27 25 24 C25 21 30 18 30 8"/>
+    <path d="M20 37 C20 33 24 31 24 31 C24 31 28 33 28 37 Z" fill="url(#h)"/>
+    <path d="M24 26 L24 31" stroke-width=".6"/>
+    <path d="M17 22 C10 16 6 18 2 14 C4 20 8 22 6 24 C10 25 13 25 17 26" fill="url(#h)"/>
+    <path d="M31 22 C38 16 42 18 46 14 C44 20 40 22 42 24 C38 25 35 25 31 26" fill="url(#h)"/>
+  </g>
+</svg>

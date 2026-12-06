@@ -88,6 +88,10 @@ It plays like the book. Every word of the book you see comes from your own files
 
 The game words in each prompt (Skill, Resource, Character, Mark, Memory, Experience, Diary, Prompt) are in bold, and the prompt's tags show under it, like Skill · check. Click a tag, or the Prompts button, to see every entry with that tag. Pick more tags to narrow it down, or type words to search.
 
+## The look
+
+The page is styled like an old printed book: aged paper, iron gall ink, small capitals and blackletter headings. The art in `app/art/` (the masthead, the ring around prompt numbers, the dividers and the emblems on the sheet) is original, drawn as SVG in the style of old engravings. Nothing in it is taken from the book. The fonts in `app/fonts/` are IM Fell English and UnifrakturMaguntia, both free under the SIL Open Font License, which is included next to them.
+
 ## The rules and the code
 
 [RULES.md](RULES.md) lists the rules the app follows, R1 to R16, in plain words. All of them live in `app/engine.js`, which has no page code in it. `app/app.js` only draws the screen and calls the engine. Each rule number shows up in the engine and in the tests, so you can follow a rule from the list to its code and its check.

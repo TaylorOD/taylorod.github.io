@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48">
+  <!-- Original engraving style emblem: a cameo portrait, for Characters. -->
+  <defs>
+    <filter id="ink"><feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale=".9"/></filter>
+    <pattern id="h" width="1.8" height="1.8" patternUnits="userSpaceOnUse" patternTransform="rotate(40)"><line x1="0" y1="0" x2="0" y2="1.8" stroke="#2a1d15" stroke-width=".6"/></pattern>
+  </defs>
+  <g filter="url(#ink)" fill="none" stroke="#2a1d15" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round">
+    <ellipse cx="24" cy="24" rx="15" ry="19"/>
+    <ellipse cx="24" cy="24" rx="12" ry="16" fill="url(#h)" stroke-width=".7"/>
+    <path d="M27 11 C21 11 19 15 19.5 18 L17.5 22 L19.8 22.6 C19.4 25 20 27 22.5 27.4 L22 31 C19 32 17 34 16 38 L32 38 C31 34 29 32 27 31 C29 27 31 23 31 18 C31 14 30 11 27 11 Z" fill="#fff8e8"/>
+    <path d="M25 13 C28 14 30 17 29 21" stroke-width=".7"/>
+    <path d="M24 4 L24 2 M24 46 L24 44"/>
+  </g>
+</svg>
