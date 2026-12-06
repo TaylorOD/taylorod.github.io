@@ -333,7 +333,8 @@ button.quiet { background: none; border: 0; color: var(--muted); font-variant: n
   font-family: var(--serif); font-variant: small-caps; letter-spacing: .03em; font-size: .92rem; color: var(--blood);
   background: var(--paper-hi); border: 1px solid #c79a90; border-radius: 1px; padding: .05rem .5rem;
 }
-.tag[aria-pressed="true"] { background: var(--blood); color: #f4ece0; border-color: var(--blood); }
+/* the picked tag stays filled in even with the mouse still on it */
+.tag[aria-pressed="true"], .tag[aria-pressed="true"]:hover:not(:disabled) { background: var(--blood); color: #f4ece0; border-color: var(--blood); }
 .chip { font-family: var(--serif); border-radius: 1px; background: var(--paper-hi); }
 
 /* ---------- typed notes on grey paper: what the prompt asks, time passing, a full mind ---------- */
@@ -470,7 +471,7 @@ dialog label { font-family: var(--serif); font-size: 1.02rem; }
 [data-theme="dark"] .prompt-text, [data-theme="dark"] .ix-text { color: #ece5d8; }
 [data-theme="dark"] .roll { color: #b5aea4; }
 [data-theme="dark"] .tag { background: #1d1a18; border-color: #6b3a34; color: #e3a198; }
-[data-theme="dark"] .tag[aria-pressed="true"] { background: #8a2430; color: #f4ece0; }
+[data-theme="dark"] .tag[aria-pressed="true"], [data-theme="dark"] .tag[aria-pressed="true"]:hover:not(:disabled) { background: #8a2430; color: #f4ece0; border-color: #e3a198; }
 [data-theme="dark"] #draft, [data-theme="dark"] #exp-draft {
   background: rgba(14, 13, 12, .75) repeating-linear-gradient(to bottom, transparent 0 calc(var(--rule) - 1px), rgba(210, 122, 111, .18) calc(var(--rule) - 1px) var(--rule));
   background-attachment: local;
