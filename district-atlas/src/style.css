@@ -873,12 +873,148 @@ h2 {
 }
 
 /* Ruled columns and compact controls echo a printed legislative digest. */
-header{border-top:4px solid var(--ink)}
-.panel{border:0;border-top:1px solid var(--ink);border-radius:0;background:transparent;padding-left:0;padding-right:0}
-.cards{gap:36px}
-.map,.outline,.stage,.copy,.switch-row select,.stage select,.priorities button{border-radius:2px}
-.eyebrow{letter-spacing:1.25px}
-.insight{background:transparent;padding:2px 0 2px 12px}
-@media(max-width:720px){.cards{gap:18px}.panel{padding-block:15px}.map img{object-fit:contain;aspect-ratio:520/254}}
+header {
+  border-top: 4px solid var(--ink);
+}
+.panel {
+  border: 0;
+  border-top: 1px solid var(--ink);
+  border-radius: 0;
+  background: transparent;
+  padding-left: 0;
+  padding-right: 0;
+}
+.cards {
+  gap: 36px;
+}
+.map,
+.outline,
+.stage,
+.copy,
+.switch-row select,
+.stage select,
+.priorities button {
+  border-radius: 2px;
+}
+.eyebrow {
+  letter-spacing: 1.25px;
+}
+.insight {
+  background: transparent;
+  padding: 2px 0 2px 12px;
+}
+@media (max-width: 720px) {
+  .cards {
+    gap: 18px;
+  }
+  .panel {
+    padding-block: 15px;
+  }
+  .map img {
+    object-fit: contain;
+    aspect-ratio: 520/254;
+  }
+}
 
-.available{flex-wrap:wrap;justify-content:space-between}.available>a{font-size:14px}.bill-copy{display:block;margin:10px 0}.bill{scroll-margin-top:14px}
+.available {
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+.available > a {
+  font-size: 14px;
+}
+.bill-copy {
+  display: block;
+  margin: 10px 0;
+}
+.bill {
+  scroll-margin-top: 14px;
+}
+.available {
+  justify-content: flex-start;
+  gap: 12px;
+}
+.guide-entry {
+  margin-left: auto;
+  font-weight: 650;
+}
+.guide {
+  padding: 26px 0 48px;
+}
+.guide h1 {
+  font-size: clamp(38px, 5.3vw, 76px);
+  letter-spacing: -0.045em;
+  line-height: 1.05;
+  margin: 28px 0 14px;
+}
+.guide-intro {
+  max-width: 64ch;
+  font-size: 18px;
+}
+.guide-controls {
+  display: flex;
+  gap: 32px;
+  flex-wrap: wrap;
+  margin: 28px 0;
+}
+.guide-controls fieldset {
+  border: none;
+  padding: 0;
+  margin: 0;
+}
+.guide-controls legend {
+  font-size: 14px;
+  font-weight: 650;
+  margin-bottom: 8px;
+}
+.guide-result {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 28px 44px;
+  border-block: 1px solid var(--ink);
+  padding: 28px 0;
+  margin-bottom: 16px;
+}
+.guide-result p {
+  max-width: 68ch;
+  margin: 10px 0;
+}
+.guide-result h2 {
+  margin: 8px 0 15px;
+}
+.guide-result h3 {
+  margin: 20px 0 6px;
+}
+.guide-result aside {
+  background: var(--wash);
+  align-self: start;
+  padding: 4px 22px 20px;
+}
+.guide-record {
+  grid-column: 1/-1;
+}
+.guide .wordmark,
+header .wordmark {
+  text-decoration: none;
+}
+.guide-controls button {
+  min-height: 44px;
+}
+@media (max-width: 720px) {
+  .guide-entry {
+    margin-left: 0;
+  }
+  .guide-result {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .guide-controls {
+    gap: 16px;
+  }
+  .available {
+    justify-content: flex-start;
+  }
+  .available select {
+    max-width: 100%;
+  }
+}

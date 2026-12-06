@@ -1,7 +1,7 @@
 import http from "node:http";
 import { readFile } from "node:fs/promises";
 
-const page = await readFile(new URL("./dist/index.html", import.meta.url));
+const page = await readFile(new URL("./index.html", import.meta.url));
 const port = Number(process.env.PORT ?? 4173);
 http
   .createServer((req, res) => {

@@ -5,6 +5,7 @@ import {
   bills,
   defaultView,
   districts,
+  districtIds,
   estimate,
   metrics,
   priorities,
@@ -23,6 +24,7 @@ import type {
   View,
 } from "./data";
 import "./style.css";
+import { Guide } from "./Guide";
 
 function Icon({
   name,
@@ -138,6 +140,7 @@ function SourceLine({
 function VehicleChart({ district }: { district: District }) {
   const geo = districts[district].geo;
   const selected = estimate("vehicle", geo);
+  const limit = 4 * Math.ceil(Math.max(16, selected.pct + selected.moe) / 4);
   return (
     <article className="chart panel">
       <span className="eyebrow">
@@ -165,14 +168,15 @@ function VehicleChart({ district }: { district: District }) {
               <div className="track" aria-hidden="true">
                 <div
                   className="fill"
-                  style={{ width: (pct / 16) * 100 + "%" }}
+                  style={{ width: (pct / limit) * 100 + "%" }}
                 />
                 <div
                   className="whisker"
                   style={{
-                    left: (Math.max(0, pct - moe) / 16) * 100 + "%",
+                    left: (Math.max(0, pct - moe) / limit) * 100 + "%",
                     width:
-                      ((pct + moe - Math.max(0, pct - moe)) / 16) * 100 + "%",
+                      ((pct + moe - Math.max(0, pct - moe)) / limit) * 100 +
+                      "%",
                   }}
                 />
               </div>
@@ -180,7 +184,7 @@ function VehicleChart({ district }: { district: District }) {
           );
         })}
         <div className="ticks" aria-hidden="true">
-          {[0, 4, 8, 12, 16].map((n) => (
+          {[0, limit / 4, limit / 2, (limit * 3) / 4, limit].map((n) => (
             <span key={n}>{n}%</span>
           ))}
         </div>
@@ -191,7 +195,7 @@ function VehicleChart({ district }: { district: District }) {
       <p className="insight">
         {district === "100"
           ? "About one in nine households has no vehicle available. Ask which everyday trips current routes serve."
-          : "The district and statewide uncertainty ranges overlap. Use local service and rider data before drawing a conclusion."}
+          : "Vehicle access helps identify households to ask about transit. Check service hours and destinations with local riders."}
       </p>
       <p className="source">
         2020–24 ACS B08201 ·{" "}
@@ -298,7 +302,6 @@ function BillView({
             Related bills
           </h2>
         </div>
-        
       </div>
       <p className="desc">
         Four statewide measures selected for these briefs. Choose a partner
@@ -342,18 +345,37 @@ function BillView({
         <div className="empty">
           <h3>No matching measures</h3>
           <p>
-            This sample has no {view.stage} measure for{" "}
+            This collection has no {view.stage} measure for{" "}
             {priorities[view.priority].toLowerCase()}.
           </p>
-          <button className="outline" onClick={() => { change({ stage: "all" }); stageControl.current?.focus(); }}>
+          <button
+            className="outline"
+            onClick={() => {
+              change({ stage: "all" });
+              stageControl.current?.focus();
+            }}
+          >
             Show all stages
           </button>
         </div>
       ) : (
         <div className="bill-list">
           {filtered.map((b) => (
-            <details className="bill" id={"bill-" + b.id.replace(" ", "-")} key={b.id} open={view.bill === b.id}>
-              <summary onClick={event => { event.preventDefault(); change({section:"bills", bill:view.bill === b.id ? undefined : b.id}); }}>
+            <details
+              className="bill"
+              id={"bill-" + b.id.replace(" ", "-")}
+              key={b.id}
+              open={view.bill === b.id}
+            >
+              <summary
+                onClick={(event) => {
+                  event.preventDefault();
+                  change({
+                    section: "bills",
+                    bill: view.bill === b.id ? undefined : b.id,
+                  });
+                }}
+              >
                 <span className="bill-id">{b.id}</span>
                 <span className="bill-main">
                   <strong>{b.title}</strong>
@@ -371,7 +393,10 @@ function BillView({
                 </span>
               </summary>
               <div className="bill-text">
-                <p>{b.summary}</p><button className="outline bill-copy" onClick={copyBill}>{copied ? "Link copied" : "Copy link to this measure"}</button>
+                <p>{b.summary}</p>
+                <button className="outline bill-copy" onClick={copyBill}>
+                  {copied ? "Link copied" : "Copy link to this measure"}
+                </button>
                 <External href={b.record}>
                   {b.id === "SB 188"
                     ? "Governor’s veto letter"
@@ -401,7 +426,16 @@ function App() {
   useEffect(() => {
     function restorePosition() {
       const saved = readView(location.hash);
-      if (saved.section === "bills") requestAnimationFrame(() => document.getElementById(saved.bill ? "bill-" + saved.bill.replace(" ", "-") : "legislation")?.scrollIntoView({block:"start"}));
+      if (saved.section === "bills")
+        requestAnimationFrame(() =>
+          document
+            .getElementById(
+              saved.bill
+                ? "bill-" + saved.bill.replace(" ", "-")
+                : "legislation",
+            )
+            ?.scrollIntoView({ block: "start" }),
+        );
     }
     restorePosition();
     const sync = () => {
@@ -418,8 +452,10 @@ function App() {
   }, []);
   useEffect(() => {
     document.title =
-      "HD " + district + " · " + d.city + " | Montana District Atlas";
-  }, [district, d.city]);
+      view.tool === "guide"
+        ? "Montana data-center guide | District Atlas"
+        : "HD " + district + " · " + d.city + " | Montana District Atlas";
+  }, [district, d.city, view.tool]);
   useEffect(() => {
     if (share === "manual") manual.current?.select();
     if (share === "copied") {
@@ -442,13 +478,20 @@ function App() {
       setShare("manual");
     }
   }
+  if (view.tool === "guide") return <Guide view={view} change={change} />;
   const reset = () => {
-    change({...defaultView,section:undefined,bill:undefined});
+    change({ ...defaultView, section: undefined, bill: undefined });
     goTo("district");
   };
   return (
     <>
-      <button className="skip" onClick={() => {change({section:undefined,bill:undefined});goTo("district")}}>
+      <button
+        className="skip"
+        onClick={() => {
+          change({ section: undefined, bill: undefined });
+          goTo("district");
+        }}
+      >
         Skip to district brief
       </button>
       <header>
@@ -463,8 +506,22 @@ function App() {
           </button>
           <span className="edition">Montana</span>
           <nav aria-label="Sections">
-            <button onClick={() => {change({section:undefined,bill:undefined});goTo("district")}}>District brief</button>
-            <button onClick={() => {change({section:"bills",bill:undefined});goTo("legislation")}}>Related bills</button>
+            <button
+              onClick={() => {
+                change({ section: undefined, bill: undefined });
+                goTo("district");
+              }}
+            >
+              District brief
+            </button>
+            <button
+              onClick={() => {
+                change({ section: "bills", bill: undefined });
+                goTo("legislation");
+              }}
+            >
+              Related bills
+            </button>
           </nav>
           <button ref={copyControl} className="outline copy" onClick={copy}>
             <Icon name={share === "copied" ? "check" : "share"} size={16} />
@@ -481,15 +538,54 @@ function App() {
             Copy this view’s URL{" "}
             <input ref={manual} readOnly value={viewUrl(view).href} />
           </label>
-          <button onClick={() => { setShare("idle"); copyControl.current?.focus(); }}>Close</button>
+          <button
+            onClick={() => {
+              setShare("idle");
+              copyControl.current?.focus();
+            }}
+          >
+            Close
+          </button>
         </div>
       )}
       <main>
         <div className="switch-row available">
-          <div role="group" aria-label="Available district briefs" className="priorities">
-            {(["100","65"] as const).map(id => <button key={id} aria-pressed={district===id} onClick={()=>change({district:id,section:undefined,bill:undefined})}>HD {id} · {districts[id].city}</button>)}
-          </div>
-          <External href="https://www.legmt.gov/districts/">Find another Montana district</External>
+          <label htmlFor="district-picker">100 Montana House districts</label>
+          <select
+            id="district-picker"
+            value={district}
+            onChange={(e) =>
+              change({
+                district: e.target.value as District,
+                section: undefined,
+                bill: undefined,
+              })
+            }
+          >
+            {districtIds.map((id) => (
+              <option key={id} value={id}>
+                HD {id} · {districts[id].city}
+              </option>
+            ))}
+          </select>
+          <External href="https://www.legmt.gov/districts/">
+            Find my district by address
+          </External>
+          <a
+            className="guide-entry"
+            href={
+              viewUrl({
+                ...view,
+                section: undefined,
+                bill: undefined,
+                tool: "guide",
+                scope: "policy",
+                topic: "power",
+              }).hash
+            }
+          >
+            Montana data-center guide →
+          </a>
         </div>
         <section className="hero" aria-labelledby="district">
           <div className="intro">
@@ -501,13 +597,23 @@ function App() {
             </h1>
             <div className="location">
               <Icon name="pin" size={16} />
-              {d.city}, Montana
+              {district === "65" || district === "100"
+                ? d.city + ", Montana"
+                : "District reference point · " + d.county}
             </div>
             <p>{d.brief}</p>
+            {district !== "65" && district !== "100" && (
+              <SourceLine geo={d.geo} metric="heat" label={"HD " + district} />
+            )}
             <button
               className="jump"
               onClick={() => {
-                change({ priority: "transit", stage: "all", section:"bills",bill:undefined });
+                change({
+                  priority: "transit",
+                  stage: "all",
+                  section: "bills",
+                  bill: undefined,
+                });
                 goTo("legislation");
               }}
             >
@@ -517,11 +623,7 @@ function App() {
           <figure className="map">
             <img
               src={d.map}
-              alt={
-                "House District " +
-                district +
-                " highlighted among neighboring Montana House districts"
-              }
+              alt={"House District " + district + " district boundary"}
             />
             <figcaption>
               <span>
@@ -545,13 +647,20 @@ function App() {
             <Indicators district={district} />
           </div>
         </section>
-        <BillView view={view} copied={share==="copied"} copyBill={copy} change={partial => change({section:"bills",bill:undefined,...partial})} />
+        <BillView
+          view={view}
+          copied={share === "copied"}
+          copyBill={copy}
+          change={(partial) =>
+            change({ section: "bills", bill: undefined, ...partial })
+          }
+        />
       </main>
       <footer>
         <span>
           District Atlas <i>/</i> Montana
         </span>
-        <span>Independent work sample · Taylor Dorsett</span>
+        <span>Independent Montana policy resource · Taylor Dorsett</span>
       </footer>
     </>
   );

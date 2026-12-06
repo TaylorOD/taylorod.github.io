@@ -24,3 +24,5 @@ const html = `<!doctype html><html lang="en"><head><meta charset="utf-8">
 <noscript>Enable JavaScript to explore the district briefs.</noscript><script>${script.replace(/<\/script/gi, "<\\/script")}</script></body></html>`;
 await mkdir("dist", { recursive: true });
 await writeFile("dist/index.html", html);
+
+await writeFile("index.html", html);

@@ -40,7 +40,9 @@ try {
     await heading.evaluate((el) => el === document.activeElement),
     true,
   );
-  await tabTo(page.getByRole("button",{name:"HD 65 · Bozeman"}));
+  await tabTo(page.getByLabel("100 Montana House districts"));
+  await page.keyboard.press("Home");
+  for (let i = 1; i < 65; i++) await page.keyboard.press("ArrowDown");
   await page.keyboard.press("Enter");
   await page
     .getByRole("heading", { name: "House District 65", exact: true })
@@ -67,7 +69,7 @@ try {
   await tabTo(page.getByRole("button", { name: "Show all stages" }));
   await page.keyboard.press("Enter");
   assert.equal(await page.locator(".bill").count(), 2);
-  assert.ok(await stage.evaluate(el => el === document.activeElement));
+  assert.ok(await stage.evaluate((el) => el === document.activeElement));
   await tabTo(page.locator(".bill summary").first());
   await page.keyboard.press("Enter");
   assert.ok(
@@ -84,7 +86,11 @@ try {
   });
   await sharedPage.goto(copied);
   await sharedPage.locator("#bill-SB-188[open]").waitFor();
-  assert.ok(await sharedPage.getByRole("link",{name:/Find another Montana district/}).count());
+  assert.ok(
+    await sharedPage
+      .getByRole("link", { name: /Find my district by address/ })
+      .count(),
+  );
   assert.equal(await sharedPage.locator("h1").innerText(), "House District 65");
   assert.equal(
     await sharedPage
@@ -102,7 +108,7 @@ try {
     await sharedPage.getByLabel("Highest stage reached").inputValue(),
     "passed",
   );
-  await sharedPage.getByRole("button",{name:"HD 100 · Missoula"}).click();
+  await sharedPage.locator("#district-picker").selectOption("100");
   assert.deepEqual(await sharedPage.locator(".bill-id").allInnerTexts(), [
     "SB 188",
   ]);
@@ -140,7 +146,7 @@ try {
   const requests = [];
   local.on("request", (req) => requests.push(req.url()));
   await local.goto(new URL("../dist/index.html", import.meta.url).href);
-  await local.getByRole("button",{name:"HD 65 · Bozeman"}).click();
+  await local.locator("#district-picker").selectOption("65");
   await local.getByRole("button", { name: "Transit", exact: true }).click();
   await local.reload();
   assert.equal(await local.locator("h1").innerText(), "House District 65");
@@ -149,14 +155,74 @@ try {
     requests.every((url) => !/^https?:/.test(url)),
     "Standalone demo requested network resources",
   );
-  await local.evaluate(() => Object.defineProperty(navigator, "clipboard", {value: undefined, configurable: true}));
-  const copyButton = local.getByRole("button", {name:"Copy view"});
+  await local.evaluate(() =>
+    Object.defineProperty(navigator, "clipboard", {
+      value: undefined,
+      configurable: true,
+    }),
+  );
+  const copyButton = local.getByRole("button", { name: "Copy view" });
   await copyButton.click();
   const fallback = local.getByLabel("Copy this view’s URL");
   assert.equal(await fallback.inputValue(), local.url());
   await local.keyboard.press("Tab");
   await local.keyboard.press("Enter");
-  assert.ok(await copyButton.evaluate(el => el === document.activeElement));
+  assert.ok(await copyButton.evaluate((el) => el === document.activeElement));
+  assert.equal(await page.locator("#district-picker option").count(), 100);
+  for (let i = 1; i <= 100; i++) {
+    await page.locator("#district-picker").selectOption(String(i));
+    assert.equal(await heading.innerText(), "House District " + i);
+    assert.ok(
+      await page
+        .locator(".map img")
+        .evaluate((im) => im.complete && im.naturalWidth > 0),
+    );
+    assert.doesNotMatch(
+      await page.locator(".cards").innerText(),
+      /NaN|undefined/,
+    );
+  }
+  await page.getByRole("link", { name: /Montana data-center guide/ }).click();
+  for (const scope of ["Statewide briefing", "Project review"]) {
+    await page.getByRole("button", { name: scope, exact: true }).click();
+    for (const issue of [
+      "Electricity costs",
+      "Water & cooling",
+      "Local siting",
+    ]) {
+      await page.getByRole("button", { name: issue, exact: true }).click();
+      assert.ok(await page.locator(".guide-record a").isVisible());
+    }
+  }
+  await page.getByRole("button", { name: "Copy guide link" }).click();
+  await sharedPage.goto(
+    await page.evaluate(() => navigator.clipboard.readText()),
+  );
+  assert.equal(
+    await sharedPage
+      .getByRole("button", { name: "Project review" })
+      .getAttribute("aria-pressed"),
+    "true",
+  );
+  assert.equal(
+    await sharedPage
+      .getByRole("button", { name: "Local siting" })
+      .getAttribute("aria-pressed"),
+    "true",
+  );
+  assert.ok(
+    await sharedPage.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  );
+  await sharedPage.getByRole("link", { name: "← District briefs" }).click();
+  assert.equal(
+    await sharedPage.locator("h1").innerText(),
+    "House District 100",
+  );
+  console.log(
+    "PASS: all 100 district briefs, maps, six Montana guide paths and shared guide restoration.",
+  );
   assert.deepEqual(errors, []);
   console.log(
     "PASS: district switching, both priorities, stage filters, empty recovery, keyboard-only narrow flow, clipboard share, fresh-link restoration, history, 320px overflow, invalid URLs, offline HTML.",

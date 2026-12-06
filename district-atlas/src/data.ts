@@ -2,7 +2,9 @@ import estimates from "./estimates.json";
 import missoulaMap from "./maps/hd100.svg";
 import bozemanMap from "./maps/hd65.svg";
 
-export const districts = {
+import geography from "./geography.json";
+import type { GuideTopic } from "./Guide";
+const featured = {
   "100": {
     city: "Missoula",
     geo: "620L900US30100",
@@ -18,7 +20,51 @@ export const districts = {
       "Bozeman’s Brian Close sponsored HB 764, the transit expansion law. Local vehicle estimates have a wide margin of error. Electric heating offers a second starting point for an affordability briefing.",
   },
 } as const;
-export type District = keyof typeof districts;
+export type District = keyof typeof geography.districts;
+export const districtIds = Object.keys(geography.districts) as District[];
+type DistrictInfo = {
+  city: string;
+  geo: Geography;
+  map: string;
+  brief: string;
+  county: string;
+};
+export const districts = Object.fromEntries(
+  districtIds.map((id) => {
+    const g = geography.districts[id],
+      county = g.county + " County";
+    const special = id === "65" || id === "100" ? featured[id] : null;
+    const geo = ("620L900US30" + id.padStart(3, "0")) as Geography;
+    const [x, y] = g.marker;
+    const svg =
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 254"><rect width="520" height="254" fill="#ebe5d8"/><g transform="translate(22 27)"><path d="' +
+      g.shape +
+      '" fill="#ce8767" stroke="#774433" fill-rule="evenodd"/></g><g transform="translate(375 22)"><path d="' +
+      geography.state +
+      '" fill="#d5cec0" stroke="#756f63"/><circle cx="' +
+      x +
+      '" cy="' +
+      y +
+      '" r="4" fill="#7d301c"/></g><text x="380" y="110" fill="#453f36" font-family="monospace" font-size="12">MONTANA</text><text x="28" y="237" fill="#453f36" font-family="monospace" font-size="13">HD ' +
+      id +
+      "</text></svg>";
+    const [heated, , homes] = estimates[geo].heat;
+    return [
+      id,
+      {
+        geo,
+        county,
+        city: special?.city ?? county,
+        map: special?.map ?? "data:image/svg+xml," + encodeURIComponent(svg),
+        brief:
+          special?.brief ??
+          "An estimated " +
+            Math.round((100 * heated) / homes) +
+            "% of occupied homes use electricity as their primary heating fuel. Use the figures below to brief an energy partner or check vehicle access before reviewing statewide transit measures.",
+      },
+    ];
+  }),
+) as Record<District, DistrictInfo>;
 export const priorities = {
   all: "All priorities",
   transit: "Transit",
@@ -32,7 +78,16 @@ export const stages = {
 } as const;
 export type Priority = keyof typeof priorities;
 export type Stage = keyof typeof stages;
-export type View = { district: District; priority: Priority; stage: Stage; section?: "bills"; bill?: string };
+export type View = {
+  district: District;
+  priority: Priority;
+  stage: Stage;
+  section?: "bills";
+  bill?: string;
+  tool?: "guide";
+  topic?: GuideTopic;
+  scope?: "policy" | "project";
+};
 export const defaultView: View = {
   district: "100",
   priority: "all",
@@ -50,17 +105,42 @@ export function readView(hash: string): View {
   }
   const priority = pick("priority", priorities, "all");
   const stage = pick("stage", stages, "all");
-  const bill = bills.find(b => b.id === params.get("bill") && (priority === "all" || b.priority === priority) && (stage === "all" || b.stage === stage));
+  const bill = bills.find(
+    (b) =>
+      b.id === params.get("bill") &&
+      (priority === "all" || b.priority === priority) &&
+      (stage === "all" || b.stage === stage),
+  );
   return {
     district: pick("district", districts, "100"),
-    priority, stage,
-    ...(params.get("section") === "bills" || bill ? {section: "bills" as const} : {}),
-    ...(bill ? {bill:bill.id} : {}),
+    priority,
+    stage,
+    ...(params.get("tool") === "guide"
+      ? {
+          tool: "guide" as const,
+          topic: pick<GuideTopic>(
+            "topic",
+            { power: 1, water: 1, siting: 1 },
+            "power",
+          ),
+          scope: pick<"policy" | "project">(
+            "scope",
+            { policy: 1, project: 1 },
+            "policy",
+          ),
+        }
+      : {}),
+    ...(params.get("section") === "bills" || bill
+      ? { section: "bills" as const }
+      : {}),
+    ...(bill ? { bill: bill.id } : {}),
   };
 }
 export function viewUrl(view: View) {
   const url = new URL(window.location.href);
-  url.hash = new URLSearchParams(Object.entries(view).filter(([, value]) => value !== undefined)).toString();
+  url.hash = new URLSearchParams(
+    Object.entries(view).filter(([, value]) => value !== undefined),
+  ).toString();
   return url;
 }
 
