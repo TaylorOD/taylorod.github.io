@@ -101,6 +101,10 @@ def map_pages(book, texts):
         pages = find_pages(head, texts)
         if not pages and len(n) > 30:
             pages = find_pages(n[:30], texts)  # shorter needle in case of a page/column break
+        k = 30
+        while not pages and k + 25 <= len(n):
+            pages = find_pages(n[k:k + 25], texts)  # small wording differences between txt and PDF
+            k += 25
         if not pages:
             result[key] = None
             continue
@@ -226,7 +230,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--from", dest="dirs", action="append", help="folder to search (default ~/Downloads)")
     ap.add_argument("--txt", help="the text-only file")
-    ap.add_argument("--art", help="the full art-layout PDF (default: the largest TYOV PDF)")
+    ap.add_argument("--art", help="the full art-layout PDF (default: the single pages PDF, else the largest)")
     ap.add_argument("--dpi", type=int, default=170, help="page image resolution (default 170)")
     ap.add_argument("--force", action="store_true", help="re-render page images even if up to date")
     ap.add_argument("--inspect-only", action="store_true", help="report on the files and stop")
@@ -249,7 +253,8 @@ def main():
     if a.art:
         art = Path(a.art).expanduser()
     else:
-        art = max(pdfs, key=lambda p: p.stat().st_size) if pdfs else None
+        # single pages read best beside the journal, so prefer that layout, then the largest
+        art = max(pdfs, key=lambda p: ("single" in p.name.lower(), p.stat().st_size)) if pdfs else None
 
     DATA.mkdir(exist_ok=True)
     print(f"\nPrompts from: {txt.name}")
