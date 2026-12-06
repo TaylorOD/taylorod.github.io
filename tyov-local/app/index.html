@@ -4,11 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Thousand Year Old Vampire · Journal</title>
+<script>
+  // set the light or dark look before the page draws, so it never flashes the wrong one
+  (function () {
+    var t = localStorage.getItem("tyov-theme") || "auto";
+    if (t === "auto") t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    document.documentElement.dataset.theme = t;
+  })();
+</script>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header class="bar">
-  <h1><img class="mast" src="art/masthead.svg" alt="" width="96" height="48"><span>Thousand Year Old Vampire</span></h1>
+  <h1 class="label"><span>Thousand Year Old Vampire</span></h1>
   <nav>
     <button id="btn-undo" title="Undo (Ctrl+Z outside text fields)">Undo</button>
     <button id="btn-index" title="Browse every prompt by its tags">Prompts</button>
@@ -114,19 +122,19 @@
     </div>
     <div id="sheet-pane" class="pane">
       <input id="vamp-name" class="vname" placeholder="Your vampire's name">
-      <h3 class="h-candle">Memories <span class="small" id="mem-count"></span></h3>
+      <h3 class="lettered">Memories <span class="small" id="mem-count"></span></h3>
       <div id="memories"></div>
-      <h3 class="h-book">Diary <span class="small">(holds up to 4 Memories)</span></h3>
+      <h3 class="lettered">Diary <span class="small">(holds up to 4 Memories)</span></h3>
       <div id="diary"></div>
-      <h3 class="h-quill">Skills</h3>
+      <h3 class="lettered">Skills</h3>
       <ul id="skills" class="items"></ul>
-      <h3 class="h-key">Resources</h3>
+      <h3 class="lettered">Resources</h3>
       <ul id="resources" class="items"></ul>
-      <h3 class="h-cameo">Characters</h3>
+      <h3 class="lettered">Characters</h3>
       <ul id="characters" class="items"></ul>
-      <h3 class="h-fangs">Marks</h3>
+      <h3 class="lettered">Marks</h3>
       <ul id="marks" class="items"></ul>
-      <h3 class="h-moth">Forgotten Memories</h3>
+      <h3 class="lettered">Forgotten Memories</h3>
       <ul id="forgotten" class="forgotten"></ul>
     </div>
     <div id="chron-pane" class="pane" hidden>
@@ -170,6 +178,11 @@
     <label><input type="checkbox" id="opt-shuffle"> Shuffle in alternatives</label>
     <label><input type="checkbox" id="opt-playon"> Play on to 135</label>
     <label><input type="checkbox" id="opt-journal"> Journaling game (a journal entry as well as each Experience)</label>
+    <label>Look <select id="opt-theme">
+      <option value="auto">Match this computer</option>
+      <option value="light">Light, like the printed pages</option>
+      <option value="dark">Dark, like the photocopied credits</option>
+    </select></label>
     <p class="small" id="data-info"></p>
     <div class="actions"><button value="ok" class="primary">Done</button></div>
   </form>
