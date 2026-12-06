@@ -129,6 +129,42 @@ def map_pages(book, texts):
     return result
 
 
+# ---------------------------------------------------------------- repairs from the PDF
+def clean_block(t):
+    t = t.replace("­", "").replace("�", "'")
+    t = re.sub(r"-\n(?=[a-z])", "", t)
+    return re.sub(r"\s+", " ", t).strip()
+
+
+def repair_duplicates(book, doc, texts, notes):
+    """An entry whose text repeats an earlier entry of the same prompt is a slip in the text file.
+    Take the real text from the PDF: the block on that prompt's page that no other entry accounts for."""
+    known = [norm(t) for _, t in all_entries(book)]
+    for sid, st in book["sets"].items():
+        for p in st["prompts"]:
+            es = p["entries"]
+            for j, e in enumerate(es):
+                if not any(norm(e["text"]) == norm(o["text"]) for o in es[:j]):
+                    continue
+                pages = sorted({k for o in es for k in find_pages(norm(o["text"])[:60], texts)})
+                found = []
+                for k in pages:
+                    for b in doc[k].get_text("blocks"):
+                        t = clean_block(b[4])
+                        n = norm(t)
+                        if len(n) < 40 or any(n in x or x in n for x in known if x):
+                            continue
+                        found.append(t)
+                if len(found) == 1:
+                    notes.append(f"{sid} {e['key']}: the text file repeats an earlier entry; used the PDF's text instead")
+                    e["text"] = found[0]
+                    e["gameOver"] = "The game is over." in found[0]
+                    e["fromPdf"] = True
+                    known.append(norm(found[0]))
+                else:
+                    notes.append(f"{sid} {e['key']}: repeats an earlier entry and the PDF didn't settle it ({len(found)} candidates)")
+
+
 # ---------------------------------------------------------------- rules pages
 # Section titles of the rules (before the prompts). Only titles live here: each section's
 # page is found by matching the first line under that title in your text file to the PDF.
@@ -302,7 +338,12 @@ def main():
     if art:
         doc = fitz.open(art)
         texts = page_texts(doc)
+        fixes = []
+        repair_duplicates(book, doc, texts, fixes)
         doc.close()
+        for f in fixes:
+            print("FIXED:", f)
+        report.extend(["Fixes to the text file:"] + [f"  {f}" for f in fixes] + [""] if fixes else [])
         mapping = map_pages(book, texts)
         first = mapping.get("main:1a", {}).get("pages", [0])[0]
         rules = map_rules(txt, texts, first) if first else None

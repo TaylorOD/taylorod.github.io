@@ -64,6 +64,10 @@ It plays like the book. Every word of the book you see comes from your own files
 
 **Running out.** Following the book, with no Skill left to check you lose a Resource instead, and with no Resource to lose you check a Skill instead. If you can't do either, the game ends and you write your vampire's end in the last entry.
 
+**Memory slots.** A few prompts take a slot away, add one, or mark one. Losing a slot forgets whatever was in it. Edit on a Memory lets you write a note on its slot.
+
+**Fixes to the text file.** Your text file repeats 22a as 22b. The build notices entries like that and takes the real text from the PDF, and lists what it fixed in `data/inspect.txt`.
+
 **The Diary.** Use "To diary" on a Memory to start one. You describe it and it goes on your Resources. It holds four Memories, you can only have one, Memories in it can't grow, and losing it (as a Resource or by a prompt) loses everything in it.
 
 **Time.** Every few prompts the app asks whether a mortal has died of old age.

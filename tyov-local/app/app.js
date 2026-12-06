@@ -48,6 +48,7 @@ function blankSheet() {
     memories: Array(MEM_SLOTS).fill(null),
     diary: null,
     skills: [], resources: [], characters: [], marks: [], forgotten: [],
+    slotNotes: [],
   };
 }
 function newState() {
@@ -80,6 +81,7 @@ function migrate(g) {
   if (!g.v || g.v < 2) s.phase = "play";
   s.v = 2;
   if (s.sheet.diary && s.sheet.diary.desc == null) s.sheet.diary.desc = "";
+  if (!Array.isArray(s.sheet.slotNotes)) s.sheet.slotNotes = [];
   return s;
 }
 const snap = () => JSON.stringify(S);
@@ -158,6 +160,15 @@ function forgetMemory(i, how) {
   sh().forgotten.push({ exps: m.exps, how: how || "forgotten" });
   sh().memories[i] = null;
 }
+function loseSlot(i) {
+  const s = sh();
+  if (s.memories[i]) forgetMemory(i, "lost with its Memory slot");
+  s.memories.splice(i, 1);
+  s.slotNotes.splice(i, 1);
+}
+function addSlot() {
+  sh().memories.push(null);
+}
 function moveToDiary(i, desc) {
   const s = sh(), m = s.memories[i];
   if (!m) return;
@@ -199,7 +210,9 @@ const PATTERNS = [
   ["gainMark", new RegExp(`\\b(?:create|gain|take|add|receive) ${Q}(?:new )?marks?\\b`, "g")],
   ["killMortal", new RegExp(`\\b(?:kill|strike out|destroy|murder) ${Q}(?:beloved |friendly |other )*mortals?(?: characters?)?\\b`, "g")],
   ["killChar", new RegExp(`\\b(?:kill|strike out|destroy|lose) ${Q}(?:beloved |friendly |mortal |immortal )*(?:characters?|mortals?)\\b`, "g")],
-  ["loseMemory", new RegExp(`\\b(?:lose|forget|strike out) ${Q}memor(?:y|ies)\\b`, "g")],
+  ["loseSlot", new RegExp(`\\blose ${Q}memory slots?\\b`, "g")],
+  ["addSlot", new RegExp(`\\b(?:create|gain|add) ${Q}(?:additional |extra |new )?memory slots?\\b`, "g")],
+  ["loseMemory", new RegExp(`\\b(?:lose|forget|strike out) ${Q}memor(?:y|ies)\\b(?! slot)`, "g")],
   ["loseDiary", /\blose (?:your |the )?diary\b/g],
 ];
 const TASK_LABEL = {
@@ -208,6 +221,7 @@ const TASK_LABEL = {
   newImmortal: "Create an immortal Character", gainMark: "Gain a Mark", killMortal: "A mortal Character dies",
   killChar: "A Character dies or is lost",
   loseMemory: "Lose a Memory", loseDiary: "Lose the Diary",
+  loseSlot: "Lose a Memory slot", addSlot: "Gain a Memory slot",
 };
 function detectTasks(text) {
   const t = text.toLowerCase().replace(/\s+/g, " ");
@@ -758,6 +772,15 @@ function taskBody(kind) {
       if (!ms.length) return el("p", { class: "small" }, "No Memories left in your mind.");
       return choices(ms, (i) => `Forget Memory ${i + 1}`, (i) => doTask(kind, () => forgetMemory(i, "lost to a prompt")));
     }
+    case "loseSlot": {
+      const n = s.memories.length;
+      if (n <= 1) return el("p", { class: "small" }, "Only one Memory slot left.");
+      return choices([...Array(n).keys()],
+        (i) => (s.memories[i] ? `Remove slot ${i + 1} (forgets Memory ${i + 1})` : `Remove empty slot ${i + 1}`),
+        (i) => doTask(kind, () => loseSlot(i)));
+    }
+    case "addSlot":
+      return el("button", { onclick: doTask(kind, addSlot) }, `Add a Memory slot (you'll have ${s.memories.length + 1})`);
     case "loseDiary":
       if (!diaryOpen()) return el("p", { class: "small" }, "You have no Diary right now.");
       return el("button", { onclick: doTask(kind, loseDiary) }, `Lose the Diary and its ${s.diary.memories.length} Memories`);
@@ -805,12 +828,18 @@ function memoryCard(m, i, where, compact) {
       onclick: () => { ui.editMem = editing ? null : key; renderSheet(); },
     }, editing ? "Done" : "Edit"));
   }
+  const note = inDiary ? "" : (sh().slotNotes[i] || "");
   const kids = [
     el("div", { class: "mem-head" },
-      el("span", {}, inDiary ? `Diary ${i + 1}` : `Memory ${i + 1} · ${m.exps.length}/${MEM_EXPS}`),
+      el("span", {}, inDiary ? `Diary ${i + 1}` : `Memory ${i + 1} · ${m.exps.length}/${MEM_EXPS}`,
+        note && !editing ? el("span", { class: "slot-note" }, note) : null),
       el("span", { class: "btns" }, btns)),
     exps,
   ];
+  if (!inDiary && editing) {
+    kids.push(el("label", { class: "small slot-edit" }, "Slot note (for prompts that mark a slot) ",
+      bindText(el("input", { type: "text", placeholder: "hazy, vast…" }), () => sh().slotNotes[i], (v) => { sh().slotNotes[i] = v; })));
+  }
   if (!inDiary && ui.diaryFor === i) kids.push(diaryForm(i));
   return el("div", { class: "mem" }, kids);
 }
@@ -839,7 +868,9 @@ function renderSheet() {
   if (document.activeElement !== name) name.value = s.name || "";
 
   $("memories").replaceChildren(...s.memories.map((m, i) => m ? memoryCard(m, i, "mind") :
-    el("div", { class: "mem empty" }, el("span", {}, `Memory ${i + 1} · empty`))));
+    el("div", { class: "mem empty" }, el("span", {}, `Memory ${i + 1} · empty`,
+      s.slotNotes[i] ? el("span", { class: "slot-note" }, s.slotNotes[i]) : null))));
+  $("mem-count").textContent = `(${s.memories.length}, up to ${MEM_EXPS} Experiences each)`;
 
   const dbox = $("diary");
   if (!s.diary) {

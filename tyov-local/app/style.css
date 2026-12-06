@@ -52,6 +52,7 @@ code { background: var(--panel-2); padding: .1rem .3rem; border-radius: 4px; }
 @media (max-width: 1280px) {
   #game { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
   #sheet { grid-column: 1 / -1; }
+  #viewer { position: static; }
 }
 @media (max-width: 820px) {
   #game { grid-template-columns: 1fr; padding: .5rem; gap: .6rem; }
@@ -202,3 +203,6 @@ select { max-width: 100%; }
 .rules-pick[hidden] { display: none; }
 #chronicle .c-exp { font-style: italic; margin: .2rem 0; }
 .task-head .skip { margin-left: auto; font-size: .78rem; color: var(--muted); padding: 0; }
+.slot-note { margin-left: .4rem; padding: .05rem .4rem; border: 1px solid var(--gold); border-radius: 999px; color: var(--gold); font-size: .72rem; }
+.slot-edit { display: flex; gap: .4rem; align-items: center; margin-top: .3rem; }
+.slot-edit input { flex: 1; }
