@@ -114,6 +114,13 @@ describe("your book data", opts, () => {
     assert.ok(kinds(get(52, "a")).includes("addSlot"));
   });
 
+  test("every keyword is used somewhere, and the busy ones a lot", () => {
+    const c = E.tagCounts(E.indexBook(D.book));
+    for (const k of E.KEYWORDS) assert.ok(c[k.key] > 0, `${k.label} is never used`);
+    for (const k of ["skill", "resource", "character"]) assert.ok(c[k] > 100, `${k} only ${c[k]}`);
+    assert.equal(c.end, 9 + D.book.endings.length);
+  });
+
   test("a whole game can be played on the real book with random dice", () => {
     const B = E.indexBook(D.book);
     for (let seed = 1; seed <= 30; seed++) {

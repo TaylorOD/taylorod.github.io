@@ -279,12 +279,70 @@ function beginPlay() {
 }
 
 /* ------------------------------------------------------------------ rendering: play */
+/* Prompt text with its game words picked out (R17). */
+const highlight = (t) => E.keywordPieces(t).map((x) => (x.tag ? el("span", { class: `kw kw-${x.tag}` }, x.text) : x.text));
 function paragraphs(text) {
   return text.split("\n").map((t) => {
-    const p = el("p", {}, t);
+    const p = el("p", {}, highlight(t));
     if (t.includes("The game is over.")) p.className = "gameover";
     return p;
   });
+}
+const tagText = (t) => t.label + (t.actions.length ? ` · ${t.actions.join(", ")}` : "");
+function tagChips(tags, onPick) {
+  return tags.map((t) => el("button", {
+    type: "button", class: `tag tag-${t.key}`, title: `Show every prompt tagged ${t.label}`,
+    onclick: () => onPick(t.key),
+  }, tagText(t)));
+}
+
+/* ------------------------------------------------------------------ browsing prompts by tag */
+const browse = { tags: [], words: "" };
+const SHOW_MAX = 60;
+function entryLabel(e) {
+  if (e.sid === "start") return `Alternate start ${e.key}`;
+  if (e.sid === "end") return `Alternate ending ${e.key}`;
+  return `${SETS[e.sid].label} ${e.key}`;
+}
+function openBrowse(tag) {
+  browse.tags = tag ? [tag] : [];
+  browse.words = "";
+  $("ix-words").value = "";
+  renderBrowse();
+  if (!$("dlg-index").open) $("dlg-index").showModal();
+}
+function toggleBrowseTag(key) {
+  browse.tags = browse.tags.includes(key) ? browse.tags.filter((k) => k !== key) : [...browse.tags, key];
+  renderBrowse();
+}
+function renderBrowse() {
+  const counts = E.tagCounts(B);
+  const all = [...E.KEYWORDS, E.END_TAG];
+  $("ix-tags").replaceChildren(...all.map((k) => el("button", {
+    type: "button", class: `tag tag-${k.key}`, "aria-pressed": String(browse.tags.includes(k.key)),
+    onclick: () => toggleBrowseTag(k.key),
+  }, `${k.label} `, el("span", { class: "n" }, String(counts[k.key] || 0)))));
+  const found = E.findByTags(B, browse.tags, browse.words);
+  $("ix-count").textContent = (browse.tags.length || browse.words
+    ? `${found.length} of ${E.allEntries(B).length} entries.`
+    : `All ${found.length} entries. Pick tags to narrow them down.`)
+    + (found.length > SHOW_MAX ? ` Showing the first ${SHOW_MAX}.` : "");
+  $("ix-list").replaceChildren(...found.slice(0, SHOW_MAX).map((e) => el("li", {},
+    el("div", { class: "ix-head" },
+      el("b", {}, entryLabel(e)),
+      hasArt() && pagesFor(e.id).length ? el("button", { type: "button", class: "quiet", onclick: () => showEntryPage(e.id) }, "See page") : null),
+    el("div", { class: "chips tags" }, tagChips(e.tags, (k) => { if (!browse.tags.includes(k)) toggleBrowseTag(k); })),
+    el("div", { class: "ix-text" }, paragraphs(e.text)))));
+}
+function showEntryPage(id) {
+  const pages = pagesFor(id);
+  if (!pages.length) return;
+  view.pages = pages;
+  view.page = pages[0];
+  view.manual = true;
+  $("dlg-index").close();
+  renderViewer();
+  if (window.innerWidth < 820) $("viewer").scrollIntoView({ behavior: "smooth" });
 }
 function renderPlay(resetDraft) {
   const creating = S.phase === "create";
@@ -300,15 +358,18 @@ function renderPlay(resetDraft) {
     $("prompt-key").textContent = promptLabel(c);
     $("prompt-set").textContent = setLabel(c);
     $("prompt-text").replaceChildren(...paragraphs(c.text));
+    $("prompt-tags").replaceChildren(...tagChips(E.tagsFor(c.text, c.gameOver), openBrowse));
   } else if (S.over) {
     $("prompt-key").textContent = "";
     $("prompt-set").textContent = "";
     $("prompt-text").replaceChildren(el("p", {}, "Your vampire's story has ended."));
+    $("prompt-tags").replaceChildren();
   } else {
     const last = S.chronicle[S.chronicle.length - 1];
     $("prompt-key").textContent = last ? `${promptLabel(last)} ✓` : "";
     $("prompt-set").textContent = last ? "Recorded" : "";
     $("prompt-text").replaceChildren(el("p", {}, `Roll to move on from prompt ${S.pos}.`));
+    $("prompt-tags").replaceChildren();
   }
   $("roll-out").textContent = c && c.roll ? rollText(c.roll) : "";
 
@@ -431,9 +492,17 @@ function adder(kind, placeholder) {
   inp.addEventListener("keydown", (e) => { if (e.key === "Enter") go(); });
   return el("div", { class: "adder" }, inp, el("button", { onclick: go }, "Add"));
 }
+/* "Create a Character" without saying which kind: the player picks. */
+function charAdder() {
+  const inp = el("input", { type: "text", placeholder: ADD_HINT.newChar });
+  const kind = el("select", { "aria-label": "Mortal or immortal" }, el("option", { value: "" }, "mortal"), el("option", { value: "1" }, "immortal"));
+  const go = () => { if (inp.value.trim()) runTask("newChar", { name: inp.value, immortal: !!kind.value })(); };
+  inp.addEventListener("keydown", (e) => { if (e.key === "Enter") go(); });
+  return el("div", { class: "adder" }, inp, kind, el("button", { onclick: go }, "Add"));
+}
 const ADD_HINT = {
   gainSkill: "New Skill", gainResource: "New Resource", gainMark: "New Mark",
-  newMortal: "Name, a few words", newImmortal: "Name, what they are",
+  newMortal: "Name, a few words", newImmortal: "Name, what they are", newChar: "Name, a few words",
 };
 /* Draws whatever the engine says a task can be right now, substitutions and game over included. */
 function taskBody(kind) {
@@ -454,7 +523,12 @@ function taskBody(kind) {
         el("p", { class: "bad" }, o.reason + " The game is over. ", el("button", { class: "quiet", onclick: () => showRule("The Game Ends", 24) }, "Rules")),
         el("button", { class: "primary", onclick: runTask(kind) }, "End the game here"),
       ];
-    case "add": return adder(kind, ADD_HINT[kind]);
+    case "add": return kind === "newChar" ? charAdder() : adder(kind, ADD_HINT[kind]);
+    case "loseMark": return choices(o.items, (x) => `✕ ${x.name}`, kind);
+    case "revive": return choices(o.items, (c) => `${shortName(c.name)} comes back`, kind);
+    case "convert": return choices(o.items, (c) => `${shortName(c.name)} becomes immortal`, kind);
+    case "regain": return choices(o.items, (i) => `Remember: ${(s.forgotten[i].exps[0] || "…").slice(0, 50)}`, kind);
+    case "killAll": return el("button", { onclick: runTask(kind) }, `Strike out all ${o.items.length}: ${o.items.map((c) => shortName(c.name)).join(", ")}`);
     case "kill": return choices(o.items, (c) => `✕ ${shortName(c.name)}${c.immortal ? " (immortal)" : ""}`, kind);
     case "forget": return choices(o.items, (i) => `Forget Memory ${i + 1}`, kind);
     case "loseSlot":
@@ -846,6 +920,12 @@ function renderAll(resetDraft) {
   syncViewToPrompt();
   renderViewer();
 }
+/* Light or dark look. Kept apart from the game, since it's about this screen, not your vampire. */
+function applyTheme() {
+  let t = localStorage.getItem("tyov-theme") || "auto";
+  if (t === "auto") t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  document.documentElement.dataset.theme = t;
+}
 const typing = (e) => /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName);
 
 function wire() {
@@ -861,6 +941,7 @@ function wire() {
     $("opt-shuffle").checked = S.settings.shuffle;
     $("opt-playon").checked = S.settings.playOn;
     $("opt-journal").checked = S.settings.journal;
+    $("opt-theme").value = localStorage.getItem("tyov-theme") || "auto";
     $("data-info").textContent = `Book data built ${BOOK.built.replace("T", " ")} from ${BOOK.text}`
       + (BOOK.art.file ? ` and ${BOOK.art.file} (${BOOK.art.pages} pages).` : ". No art PDF.");
     $("dlg-settings").showModal();
@@ -873,6 +954,8 @@ function wire() {
     persist();
     renderPlay(false);
   });
+  $("opt-theme").onchange = (e) => { localStorage.setItem("tyov-theme", e.target.value); applyTheme(); };
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", applyTheme);
   $("ver").onchange = (e) => changeVersion(e.target.value);
   $("end-pick").onchange = (e) => { if (e.target.value) useEnding(e.target.value); };
   $("btn-end-any").onclick = () => useEnding($("end-any").value);
@@ -882,6 +965,9 @@ function wire() {
   $("exp-draft").addEventListener("input", (e) => { S.expDraft = e.target.value; persist(true); });
   $("no-exp").onchange = (e) => { S.noExp = e.target.checked; persist(); renderExpTargets(); };
   bindText($("vamp-name"), () => S?.sheet.name, (v) => { S.sheet.name = v; });
+  $("btn-index").onclick = () => openBrowse(null);
+  $("ix-words").addEventListener("input", (e) => { browse.words = e.target.value; renderBrowse(); });
+  $("ix-clear").onclick = () => { browse.tags = []; browse.words = ""; $("ix-words").value = ""; renderBrowse(); };
   $("rules-pick").onchange = (e) => { if (e.target.value) { view.page = +e.target.value; view.manual = true; renderViewer(); } };
 
   $("page-prev").onclick = () => step(-1);

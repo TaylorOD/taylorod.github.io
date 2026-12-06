@@ -109,8 +109,10 @@ export function land(S, B, pos, roll, rand = Math.random) {
   S.current = entryFor(S, B, activeVersion(S, B, pos), pos, roll);
   S.tasksDone = {};
   S.extraTasks = [];
-  S.noExp = false;
+  S.noExp = skipsExperience(S.current.text);
 }
+/* Prompts that tell you not to write an Experience for them. */
+export const skipsExperience = (text) => /\bdo not (?:create|write down|write|record) an? (?:new )?experience\b/i.test(text.replace(/\s+/g, " "));
 
 /* R1: roll d10 minus d6 and move that many prompts, never below 1.
    R2: a spent prompt passes you on to the next one that isn't. */
@@ -285,28 +287,40 @@ export function endGame(S, reason) {
 
 /* What a prompt asks for. Prompts are plain sentences, so this reads their wording.
    It can miss a phrasing it hasn't seen, which is why players can add any action by hand. */
-const NUM = { a: 1, an: 1, one: 1, another: 1, the: 1, two: 2, three: 3, four: 4 };
-const Q = "(a|an|one|two|three|four|another|the)?\\s*";
+const NUM = { a: 1, an: 1, one: 1, another: 1, the: 1, that: 1, this: 1, two: 2, three: 3, four: 4, five: 5, six: 6 };
+const Q = "(?:(a|an|one|two|three|four|five|six|another|the|that|this)\\b\\s*)?";
 const PATTERNS = [
   ["checkSkill", new RegExp(`\\bcheck ${Q}(?:of your |unchecked )?skills?\\b`, "g")],
-  ["loseSkill", new RegExp(`\\b(?:lose|strike out) ${Q}(?:checked or unchecked |checked |unchecked )?skills?\\b`, "g")],
-  ["loseResource", new RegExp(`\\b(?:lose|strike out) ${Q}(?:of your )?resources?\\b`, "g")],
-  ["gainResource", new RegExp(`\\b(?:create|gain|take|add|acquire) ${Q}(?:[a-z]+ ){0,2}resources?\\b`, "g")],
-  ["gainSkill", new RegExp(`\\b(?:create|gain|take|add|learn) ${Q}(?:new )?skills?\\b`, "g")],
-  ["newMortal", new RegExp(`\\b(?:create|introduce|add) ${Q}(?:new )?mortals?\\b`, "g")],
-  ["newImmortal", new RegExp(`\\b(?:create|introduce|add) ${Q}(?:new )?immortals?\\b`, "g")],
-  ["gainMark", new RegExp(`\\b(?:create|gain|take|add|receive) ${Q}(?:new )?marks?\\b`, "g")],
-  ["killMortal", new RegExp(`\\b(?:kill|strike out|destroy|murder) ${Q}(?:beloved |friendly |other )*mortals?(?: characters?)?\\b`, "g")],
-  ["killChar", new RegExp(`\\b(?:kill|strike out|destroy|lose) ${Q}(?:beloved |friendly |mortal |immortal )*(?:characters?|mortals?)\\b`, "g")],
+  ["loseSkill", new RegExp(`\\b(?:lose|strike ?out|remove) ${Q}(?:checked or unchecked |checked |unchecked )?(?:[a-z]+-[a-z]+ )?skills?\\b`, "g")],
+  ["loseResource", new RegExp(`\\b(?:lose|strike ?out|destroy) (?:all (?=two |three |four ))?${Q}(?!any |all )(?:of your )?(?:[a-z]+ )?resources?\\b`, "g")],
+  ["loseAnyResource", /\b(?:lose|strike ?out|convert) (?:any|all)(?: of your)? (?!two |three |four )(?:[a-z]+ )?resources\b/g],
+  ["gainResource", new RegExp(`\\b(?:create|gain|take|add|acquire) ${Q}(?:[a-z]+ ){0,4}resources?\\b|\\b(?:create|gain|take|record)\\b[a-z' ]{0,30}? as an? (?:[a-z]+ )?resource\\b|\\bto a new resource\\b`, "g")],
+  ["gainSkill", new RegExp(`(?<!only )\\b(?:create|gain|take|add|learn) ${Q}(?:(?!based\\b|on\\b)[a-z,]+ ){0,3}skills?\\b|\\bconvert(?:ing)? (?:an? |one )?(?:old )?memory (?:in)?to an? (?:new )?skill`, "g")],
+  ["newMortal", new RegExp(`\\b(?:create|introduce|add) ${Q}(?:[a-z]+ ){0,2}mortals?\\b`, "g")],
+  ["newImmortal", new RegExp(`\\b(?:create|introduce|add) ${Q}(?:[a-z]+ ){0,2}immortals?\\b`, "g")],
+  ["newChar", new RegExp(`\\b(?:create|introduce|add) ${Q}(?:new |single |another |enemy |criminal |friendly |different )*characters?\\b`, "g")],
+  ["convertChar", /\b(?:convert|change|turn) (?:a |an |the |one )?(?:[a-z]+ ){0,2}mortals?(?: characters?)? into an? (?:[a-z]+ )?immortal\b|\bimmortal characters? from an? (?:existing |living )?mortal\b/g],
+  ["regainMemory", new RegExp(`\\b(?:regain|get back|gain back) ${Q}(?:of your )?(?:[a-z]+ ){0,2}memor(?:y|ies)\\b`, "g")],
+  ["gainMark", new RegExp(`\\b(?:create|gain|take|add|receive)(?: or modify)? ${Q}(?:[a-z]+ ){0,3}marks?\\b`, "g")],
+  ["loseMark", new RegExp(`(?<!able to )\\b(?:remove|strike ?out|lose) ${Q}marks?\\b`, "g")],
+  ["killAllMortals", /\b(?:strike ?out|cross off|kill) (?:all|any) (?:living |other )*mortal(?:s| characters)\b/g],
+  ["killMortal", new RegExp(`\\b(?:kill|strike ?out|destroy|murder|remove) ${Q}(?:or more )?(?:beloved |friendly |other )*mortals?(?: characters?)?\\b`, "g")],
+  ["killChar", new RegExp(`\\b(?:kill|strike ?out|destroy|lose)(?: or maim)? (?:any )?${Q}(?:beloved |friendly |mortal |immortal )*(?:characters?|mortals?)\\b|\\ba character is killed\\b`, "g")],
+  ["reviveChar", /\b(?:bring back|unstrike) (?:the )?(?:most recently )?(?:struck out |dead )?(?:mortal )?characters?\b/g],
   ["loseSlot", new RegExp(`\\blose ${Q}memory slots?\\b`, "g")],
   ["addSlot", new RegExp(`\\b(?:create|gain|add) ${Q}(?:additional |extra |new )?memory slots?\\b`, "g")],
-  ["loseMemory", new RegExp(`\\b(?:lose|forget|strike out) ${Q}memor(?:y|ies)\\b(?! slot)`, "g")],
+  ["loseMemory", new RegExp(`\\b(?:lose|forget|strike ?out|erase) (?:completely )?${Q}(?:your )?(?:(?!diary\\b|resource\\b|skill\\b|from\\b|in\\b|of\\b|the\\b|a\\b)[a-z]+ ){0,3}memor(?:y|ies)\\b(?! slot)|\\bcompletely erase ${Q}memory\\b|\\bconvert(?:ing)? (?:an? |one )?(?:old )?memory (?:in)?to an? (?:new )?skill`, "g")],
   ["loseDiary", /\blose (?:your |the )?diary\b/g],
 ];
+/* A list of things to gain, joined by "and" or "or": every noun in the list counts. */
+const LIST = /\b(?:create|gain|take) (?:either )?(?:a |an |one )?(skill|resource|mark|character)s?((?:,? (?:or |and )?(?:a |an )?(?:skill|resource|mark|character)s?\b)+)/g;
+const LIST_KIND = { skill: "gainSkill", resource: "gainResource", mark: "gainMark", character: "newChar" };
 export const TASK_LABEL = {
-  checkSkill: "Check a Skill", loseSkill: "Lose a Skill", loseResource: "Lose a Resource",
+  checkSkill: "Check a Skill", loseSkill: "Lose a Skill", loseResource: "Lose a Resource", loseAnyResource: "Lose any of these Resources you have",
   gainResource: "Gain a Resource", gainSkill: "Gain a Skill", newMortal: "Create a mortal Character",
-  newImmortal: "Create an immortal Character", gainMark: "Gain a Mark", killMortal: "A mortal Character dies",
+  newImmortal: "Create an immortal Character", newChar: "Create a Character", gainMark: "Gain a Mark", loseMark: "Lose a Mark",
+  killMortal: "A mortal Character dies", killAllMortals: "Every mortal Character dies",
+  convertChar: "A mortal becomes immortal", reviveChar: "Someone struck out comes back", regainMemory: "Get back a lost Memory",
   killChar: "A Character dies or is lost",
   loseMemory: "Lose a Memory", loseDiary: "Lose the Diary",
   loseSlot: "Lose a Memory slot", addSlot: "Gain a Memory slot",
@@ -322,9 +336,101 @@ export function detectTasks(text) {
       found.set(kind, Math.max(found.get(kind) || 0, n));
     }
   }
-  if (found.has("killMortal")) found.delete("killChar");
+  LIST.lastIndex = 0;
+  let m;
+  while ((m = LIST.exec(t))) {
+    for (const w of (m[1] + m[2]).match(/skill|resource|mark|character/g)) {
+      const k = LIST_KIND[w];
+      if (!found.has(k)) found.set(k, 1);
+    }
+  }
+  if (found.has("killMortal") || found.has("killAllMortals")) found.delete("killChar");
+  if (found.has("convertChar")) found.delete("newImmortal");
+  if (found.has("killAllMortals")) found.delete("killMortal");
   return [...found].map(([kind, n]) => ({ kind, n }));
 }
+/* ------------------------------------------------------------------ R17: keywords and tags
+   The book writes its game words with a capital letter: Skill, Resource, Character, Mark,
+   Memory, Experience, Diary and Prompt. Every entry is tagged with the ones it uses, and each
+   tag carries what the entry does with it (check, lose, gain and so on). */
+export const KEYWORDS = [
+  { key: "skill", label: "Skill", re: /\bSkills?\b/ },
+  { key: "resource", label: "Resource", re: /\bResources?\b/ },
+  { key: "character", label: "Character", re: /\bCharacters?\b|\b[Ii]?[Mm]ortals?\b/ },
+  { key: "mark", label: "Mark", re: /\bMarks?\b/ },
+  { key: "memory", label: "Memory", re: /\bMemor(?:y|ies)\b/ },
+  { key: "experience", label: "Experience", re: /\bExperiences?\b/ },
+  { key: "diary", label: "Diary", re: /\bDiary\b|\bDiaries\b/ },
+  { key: "prompt", label: "Prompt", re: /\bPrompts?\b/ },
+];
+export const END_TAG = { key: "end", label: "Game ends" };
+const TASK_TAG = {
+  checkSkill: ["skill", "check"], loseSkill: ["skill", "lose"], gainSkill: ["skill", "gain"],
+  loseResource: ["resource", "lose"], loseAnyResource: ["resource", "lose"], gainResource: ["resource", "gain"],
+  newMortal: ["character", "new mortal"], newImmortal: ["character", "new immortal"], newChar: ["character", "new"],
+  killAllMortals: ["character", "all mortals die"], loseMark: ["mark", "lose"],
+  convertChar: ["character", "made immortal"], reviveChar: ["character", "comes back"], regainMemory: ["memory", "regain"],
+  killMortal: ["character", "a mortal dies"], killChar: ["character", "one dies or is lost"],
+  gainMark: ["mark", "gain"], loseMemory: ["memory", "lose"], loseSlot: ["memory", "lose a slot"],
+  addSlot: ["memory", "gain a slot"], loseDiary: ["diary", "lose"],
+};
+export function tagsFor(text, gameOver = false) {
+  const tags = KEYWORDS.filter((k) => k.re.test(text)).map((k) => ({ key: k.key, label: k.label, actions: [] }));
+  for (const { kind } of detectTasks(text)) {
+    const [key, action] = TASK_TAG[kind];
+    let t = tags.find((x) => x.key === key);
+    if (!t) tags.push((t = { key, label: KEYWORDS.find((k) => k.key === key).label, actions: [] }));
+    if (!t.actions.includes(action)) t.actions.push(action);
+  }
+  tags.sort((a, b) => KEYWORDS.findIndex((k) => k.key === a.key) - KEYWORDS.findIndex((k) => k.key === b.key));
+  if (gameOver || /The game is over\./.test(text)) tags.push({ ...END_TAG, actions: [] });
+  return tags;
+}
+/* Splits text into plain pieces and keyword pieces, so a page can highlight the keywords. */
+const ANY_KEYWORD = new RegExp(KEYWORDS.map((k) => `(?:${k.re.source})`).join("|"), "g");
+export function keywordPieces(text) {
+  const out = [];
+  let last = 0;
+  for (const m of text.matchAll(ANY_KEYWORD)) {
+    if (m.index > last) out.push({ text: text.slice(last, m.index) });
+    out.push({ text: m[0], tag: KEYWORDS.find((k) => new RegExp(`^(?:${k.re.source})$`).test(m[0])).key });
+    last = m.index + m[0].length;
+  }
+  if (last < text.length) out.push({ text: text.slice(last) });
+  return out;
+}
+/* Every entry in the book with its tags, in book order, for browsing by tag. */
+export function allEntries(B) {
+  if (B._all) return B._all;
+  const out = [];
+  for (const sid of SET_ORDER) {
+    for (const p of Object.values(B.idx[sid])) {
+      for (const e of p.entries) {
+        out.push({ id: `${sid}:${e.key}`, sid, num: p.num, key: e.key, text: e.text, gameOver: !!e.gameOver, tags: tagsFor(e.text, e.gameOver) });
+      }
+    }
+  }
+  for (const [kind, list] of [["start", B.starts], ["end", B.endings]]) {
+    for (const s of list) out.push({ id: `${kind}:${s.key}`, sid: kind, num: null, key: s.key, text: s.text, gameOver: !!s.gameOver, tags: tagsFor(s.text, s.gameOver) });
+  }
+  Object.defineProperty(B, "_all", { value: out, enumerable: false });
+  return out;
+}
+/* Entries that have every tag asked for (and every action, when one is given as "skill:check"). */
+export function findByTags(B, wanted, words = "") {
+  const w = words.trim().toLowerCase();
+  return allEntries(B).filter((e) => wanted.every((want) => {
+    const [key, action] = want.split(":");
+    const t = e.tags.find((x) => x.key === key);
+    return t && (!action || t.actions.includes(action));
+  }) && (!w || e.text.toLowerCase().includes(w)));
+}
+export function tagCounts(B) {
+  const c = {};
+  for (const e of allEntries(B)) for (const t of e.tags) c[t.key] = (c[t.key] || 0) + 1;
+  return c;
+}
+
 export function currentTasks(S) {
   if (!S.current) return [];
   const t = detectTasks(S.current.text);
@@ -361,11 +467,36 @@ export function taskOptions(sh, kind) {
       if (uncheckedSkills(sh).length) return { mode: "check", items: uncheckedSkills(sh), substitute: true };
       return { mode: "gameOver", reason: "No Resource to lose and no Skill to check." };
     }
+    case "loseAnyResource":
+      // "Lose any stationary Resources" only takes what you have, so having none is fine (not R10)
+      return liveResources(sh).length ? { mode: "loseResource", items: liveResources(sh), any: true } : { mode: "none", reason: "No Resources, so there's nothing to lose." };
     case "loseSkill":
       if (liveSkills(sh).length) return { mode: "loseSkill", items: liveSkills(sh) };
       return { mode: "gameOver", reason: "No Skill to lose." };
-    case "gainSkill": case "gainResource": case "gainMark": case "newMortal": case "newImmortal":
+    case "gainSkill": case "gainResource": case "gainMark": case "newMortal": case "newImmortal": case "newChar":
       return { mode: "add" };
+    case "loseMark": {
+      const ms = sh.marks.filter((x) => !x.lost);
+      return ms.length ? { mode: "loseMark", items: ms } : { mode: "none", reason: "You have no Marks." };
+    }
+    case "convertChar": {
+      const cs = livingChars(sh, false);
+      return cs.length ? { mode: "convert", items: cs } : { mode: "none", reason: "No living mortals. Create one first if the prompt needs someone." };
+    }
+    case "reviveChar": {
+      // most recently struck out first
+      const cs = sh.characters.filter((c) => c.gone).reverse();
+      return cs.length ? { mode: "revive", items: cs } : { mode: "none", reason: "Nobody has been struck out." };
+    }
+    case "regainMemory": {
+      if (!sh.forgotten.length) return { mode: "none", reason: "You haven't lost any Memories." };
+      if (!sh.memories.some((m) => !m)) return { mode: "none", reason: "No empty Memory slot. Forget one or move one into the Diary first." };
+      return { mode: "regain", items: [...sh.forgotten.keys()] };
+    }
+    case "killAllMortals": {
+      const cs = livingChars(sh, false);
+      return cs.length ? { mode: "killAll", items: cs } : { mode: "none", reason: "No living mortals." };
+    }
     case "killMortal": case "killChar": {
       const cs = livingChars(sh, kind === "killMortal" ? false : null);
       return cs.length ? { mode: "kill", items: cs } : { mode: "none", reason: "No living Characters. Create one first if the prompt needs someone." };
@@ -394,17 +525,27 @@ export function doTask(S, kind, pick) {
     case "loseResource": if (!o.items.includes(pick)) return false; loseResource(sh, pick); break;
     case "loseSkill": if (!o.items.includes(pick)) return false; pick.lost = true; break;
     case "kill": if (!o.items.includes(pick)) return false; pick.gone = true; pick.how = "struck out"; break;
+    case "revive": if (!o.items.includes(pick)) return false; pick.gone = false; delete pick.how; break;
+    case "convert": if (!o.items.includes(pick)) return false; pick.immortal = true; break;
+    case "regain": {
+      if (!o.items.includes(pick)) return false;
+      const [m] = sh.forgotten.splice(pick, 1);
+      sh.memories[sh.memories.findIndex((x) => !x)] = { exps: m.exps };
+      break;
+    }
+    case "killAll": for (const c of o.items) { c.gone = true; c.how = "struck out"; } break;
+    case "loseMark": if (!o.items.includes(pick)) return false; pick.lost = true; break;
     case "forget": if (!o.items.includes(pick)) return false; forgetMemory(sh, pick, "lost to a prompt"); break;
     case "loseSlot": if (!loseSlot(sh, pick)) return false; break;
     case "addSlot": addSlot(sh); break;
     case "loseDiary": loseDiary(sh); break;
     case "add": {
-      const v = String(pick || "").trim();
+      const v = String((pick && pick.name) || pick || "").trim();
       if (!v) return false;
       if (kind === "gainSkill") sh.skills.push({ name: v });
       else if (kind === "gainResource") sh.resources.push({ name: v });
       else if (kind === "gainMark") sh.marks.push({ name: v });
-      else sh.characters.push({ name: v, immortal: kind === "newImmortal", gone: false });
+      else sh.characters.push({ name: v, immortal: kind === "newImmortal" || (kind === "newChar" && !!pick.immortal), gone: false });
       break;
     }
     case "gameOver": endGame(S, o.reason); break;

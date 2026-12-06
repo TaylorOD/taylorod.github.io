@@ -515,8 +515,107 @@ describe("reading what a prompt asks for", () => {
     assert.deepEqual(kinds("Gain a scavenged Resource, lose a Resource."), ["gainResource", "loseResource"]);
     assert.deepEqual(kinds("Gain a new treasure Resource."), ["gainResource"]);
   });
+  test("strikeout as one word, and that or this in front", () => {
+    assert.deepEqual(kinds("Convert it; strikeout that Memory."), ["loseMemory"]);
+    assert.deepEqual(kinds("Strike out that Character."), ["killChar"]);
+  });
+  test("a few words before mortal or immortal, and counts up to six", () => {
+    assert.deepEqual(E.detectTasks("Create a new enemy immortal Character."), [{ kind: "newImmortal", n: 1 }]);
+    assert.deepEqual(E.detectTasks("Create five mortal Characters."), [{ kind: "newMortal", n: 5 }]);
+  });
+  test("losing any or all Resources only takes what you have", () => {
+    assert.deepEqual(kinds("Lose any stationary Resources."), ["loseAnyResource"]);
+    assert.deepEqual(kinds("Lose all Resources."), ["loseAnyResource"]);
+    assert.deepEqual(kinds("Lose all three Resources."), ["loseResource"]);
+    const S = playing();
+    S.sheet.resources.forEach((r) => (r.lost = true));
+    assert.equal(E.taskOptions(S.sheet, "loseAnyResource").mode, "none");
+    assert.equal(E.taskOptions(S.sheet, "loseResource").substitute, true);
+  });
   test("counts", () => {
     assert.deepEqual(E.detectTasks("Lose two Resources."), [{ kind: "loseResource", n: 2 }]);
+  });
+  // these came from playing whole games and auditing every entry in the book
+  test("wordier ways of saying the same thing", () => {
+    assert.deepEqual(kinds("Create a Keeper of the Gate Resource."), ["gainResource"]);
+    assert.deepEqual(kinds("Take the mill as a stationary Resource."), ["gainResource"]);
+    assert.deepEqual(kinds("Create a suitable modern Skill."), ["gainSkill"]);
+    assert.deepEqual(kinds("Lose an unchecked self-taught Skill."), ["loseSkill"]);
+    assert.deepEqual(kinds("Lose a happy Memory or destroy a Resource."), ["loseMemory", "loseResource"]);
+    assert.deepEqual(kinds("Erase your oldest Memory."), ["loseMemory"]);
+    assert.deepEqual(kinds("Lose a Resource or gain an ugly Mark."), ["gainMark", "loseResource"]);
+  });
+  test("lists of things to gain count each one", () => {
+    assert.deepEqual(kinds("Gain one Skill, Mark, or Resource."), ["gainMark", "gainResource", "gainSkill"]);
+    assert.deepEqual(kinds("Gain a Skill and a Resource."), ["gainResource", "gainSkill"]);
+    assert.deepEqual(kinds("Create either a Character or Resource for the hound."), ["gainResource", "newChar"]);
+  });
+  test("a Character of either kind, all mortals at once, and losing a Mark", () => {
+    assert.deepEqual(E.detectTasks("Create two new Characters."), [{ kind: "newChar", n: 2 }]);
+    assert.deepEqual(kinds("Create a mortal Character."), ["newMortal"]);
+    assert.deepEqual(kinds("Strikeout all mortal Characters."), ["killAllMortals"]);
+    assert.deepEqual(kinds("Strikeout any mortal Characters."), ["killAllMortals"]);
+    assert.deepEqual(kinds("With a hot knife you remove a Mark."), ["loseMark"]);
+    const S = playing();
+    const mortals = E.livingChars(S.sheet, false).length;
+    assert.ok(mortals > 1);
+    assert.equal(E.doTask(S, "killAllMortals"), true);
+    assert.equal(E.livingChars(S.sheet, false).length, 0);
+    assert.equal(E.taskOptions(S.sheet, "killAllMortals").mode, "none");
+    assert.equal(E.doTask(S, "newChar", { name: "Vey", immortal: true }), true);
+    assert.equal(E.doTask(S, "newChar", "Ott"), true);
+    assert.deepEqual(S.sheet.characters.slice(-2).map((c) => !!c.immortal), [true, false]);
+    const mark = S.sheet.marks[0];
+    assert.equal(E.doTask(S, "loseMark", mark), true);
+    assert.equal(mark.lost, true);
+  });
+  test("a mortal made immortal is the same person, not a new one", () => {
+    assert.deepEqual(kinds("Convert a trusted mortal Character into a rival immortal."), ["convertChar"]);
+    assert.deepEqual(kinds("Create an immortal Character from a living mortal. Check a Skill."), ["checkSkill", "convertChar"]);
+    const S = playing();
+    const c = E.livingChars(S.sheet, false)[0];
+    const before = S.sheet.characters.length;
+    assert.equal(E.doTask(S, "convertChar", c), true);
+    assert.equal(c.immortal, true);
+    assert.equal(S.sheet.characters.length, before);
+  });
+  test("someone struck out can come back, the latest first", () => {
+    assert.deepEqual(kinds("Bring back the most recently struck out Character."), ["reviveChar"]);
+    assert.deepEqual(kinds("The house burns. A Character is killed."), ["killChar"]);
+    assert.deepEqual(E.detectTasks("Strike out two or more mortal Characters in the flood."), [{ kind: "killMortal", n: 2 }]);
+    assert.deepEqual(kinds("Hide your past by converting an old Memory to a new Skill."), ["gainSkill", "loseMemory"]);
+    const S = playing();
+    assert.equal(E.taskOptions(S.sheet, "reviveChar").mode, "none");
+    const [a, b] = E.livingChars(S.sheet, false);
+    E.doTask(S, "killMortal", a);
+    E.doTask(S, "killMortal", b);
+    const o = E.taskOptions(S.sheet, "reviveChar");
+    assert.equal(o.items[0], b);
+    assert.equal(E.doTask(S, "reviveChar", b), true);
+    assert.equal(b.gone, false);
+  });
+  test("getting back a lost Memory needs an empty slot", () => {
+    assert.deepEqual(kinds("Lose a Resource and gain back one lost Memory."), ["loseResource", "regainMemory"]);
+    assert.deepEqual(E.detectTasks("Regain two Memories from the burned letters."), [{ kind: "regainMemory", n: 2 }]);
+    const S = playing();
+    assert.equal(E.taskOptions(S.sheet, "regainMemory").mode, "none");
+    const first = S.sheet.memories[0].exps[0];
+    E.forgetMemory(S.sheet, 0);
+    assert.equal(E.taskOptions(S.sheet, "regainMemory").mode, "regain");
+    assert.equal(E.doTask(S, "regainMemory", 0), true);
+    assert.equal(S.sheet.memories[0].exps[0], first);
+    assert.equal(S.sheet.forgotten.length, 0);
+  });
+  test("a prompt that says to skip the Experience starts with it skipped", () => {
+    assert.equal(E.skipsExperience("Rename the town. Do not create an Experience for it."), true);
+    assert.equal(E.skipsExperience("Nothing changes. Do not create a new Experience."), true);
+    assert.equal(E.skipsExperience("Record an Experience about it."), false);
+  });
+  test("things that only sound like instructions", () => {
+    assert.deepEqual(kinds("Strikeout three verbs from the Memories in your Diary."), []);
+    assert.deepEqual(kinds("From now on, only gain quiet Skills."), []);
+    assert.deepEqual(kinds("Until you are able to remove this Mark, walk backwards."), []);
+    assert.deepEqual(kinds("Lose the Diary and all Memories in it."), ["loseDiary"]);
   });
   test("killing a mortal is not killing any Character", () => {
     assert.deepEqual(kinds("Kill a mortal Character."), ["killMortal"]);
@@ -562,5 +661,45 @@ describe("saves", () => {
     assert.match(t, /Experience: A line to find\./);
     assert.match(t, /Journal words\./);
     assert.match(t, /== SKILLS/);
+  });
+});
+
+/* ------------------------------------------------------------------ R17: keywords and tags */
+describe("R17 keywords and tags", () => {
+  const keys = (t) => E.tagsFor(t).map((x) => x.key);
+  test("each capitalized game word becomes a tag, in a fixed order", () => {
+    assert.deepEqual(keys("A Memory of a Mark, a Skill and a Character."), ["skill", "character", "mark", "memory"]);
+    assert.deepEqual(keys("Write it in your Diary as an Experience. Skip the next Prompt."), ["experience", "diary", "prompt"]);
+  });
+  test("plain words in lower case are not game words", () => {
+    assert.deepEqual(keys("You remember a skill you once had and the marks on the wall."), []);
+  });
+  test("mortal and immortal count as Character", () => {
+    assert.deepEqual(keys("Create an immortal."), ["character"]);
+  });
+  test("a tag says what the entry does with it", () => {
+    const t = E.tagsFor("Gain a scavenged Resource, lose a Resource. Check a Skill.");
+    assert.deepEqual(t.find((x) => x.key === "resource").actions.sort(), ["gain", "lose"]);
+    assert.deepEqual(t.find((x) => x.key === "skill").actions, ["check"]);
+  });
+  test("entries that end the game get the end tag", () => {
+    assert.ok(keys("The game is over.").includes("end"));
+    assert.ok(E.tagsFor("Something.", true).some((x) => x.key === "end"));
+  });
+  test("keyword pieces put the text back together exactly", () => {
+    const text = "Lose a Resource and check a Skill, then forget a Memory.";
+    const pieces = E.keywordPieces(text);
+    assert.equal(pieces.map((p) => p.text).join(""), text);
+    assert.deepEqual(pieces.filter((p) => p.tag).map((p) => p.tag), ["resource", "skill", "memory"]);
+  });
+  test("finding entries by tag, by action and by words", () => {
+    assert.equal(E.allEntries(B).length, 10 * 3 + 2 + 1 + 1 + 1);
+    assert.equal(E.findByTags(B, ["skill"]).length, 31);
+    assert.equal(E.findByTags(B, ["skill:check"]).length, 31);
+    assert.equal(E.findByTags(B, ["skill:lose"]).length, 0);
+    assert.deepEqual(E.findByTags(B, ["resource:lose"]).map((e) => e.id), ["alternative:3a"]);
+    assert.deepEqual(E.findByTags(B, ["end"]).map((e) => e.id), ["main:12a", "end:A"]);
+    assert.deepEqual(E.findByTags(B, [], "prompt 7b").map((e) => e.id), ["main:7b"]);
+    assert.equal(E.tagCounts(B).skill, 31);
   });
 });

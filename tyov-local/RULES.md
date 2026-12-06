@@ -30,7 +30,7 @@ Each rule has a number. The same number shows up in `app/engine.js` where the ru
 
 **R9. No Skill to check.** If a prompt says to check a Skill and you have no unchecked Skills, you lose a Resource instead. Things have gone very badly.
 
-**R10. No Resource to lose.** If a prompt says to lose a Resource and you have none, you check a Skill instead. Things have gone very badly.
+**R10. No Resource to lose.** If a prompt says to lose a Resource and you have none, you check a Skill instead. Things have gone very badly. A prompt that says to lose any or all of some kind of Resource only takes what you have, so having none of them is fine.
 
 **R11. The end.** The game ends when a prompt says it does, when every prompt is spent, or when you have to check or lose a Skill or Resource and can't do it any way at all. You still write the last entry, which tells how your vampire ends.
 
@@ -54,6 +54,10 @@ Each rule has a number. The same number shows up in `app/engine.js` where the ru
 6. How you want to play.
 
 You can't go on until each step is done. You start at prompt 1, or at an alternate start played in place of 1a.
+
+## Keywords and tags
+
+**R17. Game words.** The book writes its game words with a capital letter: Skill, Resource, Character, Mark, Memory, Experience, Diary and Prompt. Every entry is tagged with the game words it uses, plus Character when it says mortal or immortal, and Game ends when it ends the game. A tag also says what the entry does with that word, like Skill · check or Resource · lose, gain. The Prompts button shows every entry and lets you pick tags to see only the ones that have all of them.
 
 ## What the app reads from the prompts
 

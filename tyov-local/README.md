@@ -60,7 +60,7 @@ It plays like the book. Every word of the book you see comes from your own files
 
 **Each prompt.** Write a journal entry if you're playing the journaling game, then write the Experience and pick which Memory it goes in. You can't roll until it's recorded. When all five Memories are full you have to forget one or move one into your Diary first.
 
-**What the prompt asks for.** The app reads the prompt and offers the matching actions: check a Skill, lose a Resource, gain a Skill, Resource or Mark, create a mortal or immortal, someone dies, lose a Memory, lose the Diary. Some prompts only ask for something in some cases, so each action has a "doesn't apply" button, and "Something else?" adds any action the app missed.
+**What the prompt asks for.** The app reads the prompt and offers the matching actions: check a Skill, lose a Resource, gain a Skill, Resource or Mark, lose a Mark, create a Character (mortal, immortal or your pick), someone dies, every mortal dies, lose a Memory, lose the Diary. A list like "gain a Skill or a Resource" offers each one. `node tools/audit_tasks.mjs` lists entries that mention a game word the reader found nothing for, which is how the misses get found. Some prompts only ask for something in some cases, so each action has a "doesn't apply" button, and "Something else?" adds any action the app missed.
 
 **Running out.** Following the book, with no Skill left to check you lose a Resource instead, and with no Resource to lose you check a Skill instead. If you can't do either, the game ends and you write your vampire's end in the last entry.
 
@@ -83,6 +83,18 @@ It plays like the book. Every word of the book you see comes from your own files
 **Options.** Shuffle in alternatives, Play on to 135, and the journaling game can be changed any time. An alternate start is picked on the last creation step and played in place of 1a. The Version menu appears on any prompt that has another version, and Move by hand jumps to any prompt or ending.
 
 **Keys.** Left and right arrows turn pages when you're not typing. Ctrl+Z undoes. Click the page to enlarge it, and click again for actual size.
+
+## Tags
+
+The game words in each prompt (Skill, Resource, Character, Mark, Memory, Experience, Diary, Prompt) are in bold, and the prompt's tags show under it, like Skill · check. Click a tag, or the Prompts button, to see every entry with that tag. Pick more tags to narrow it down, or type words to search.
+
+## The look
+
+The page follows the printed book: a withdrawn library volume. The header is the cover, with green bookcloth, marbled paper and a red framed label. The play page has the coral frame of the rules pages, prompt numbers sit in a Greek key medallion, and prompts are set in a narrow hand like the prompt pages. What a prompt asks for is typed on a grey slip, rolls are pencilled in the margin, the record sheet has hand lettered maroon headings, and a finished game gets a WITHDRAWN stamp.
+
+Dark mode follows the photocopied credits page: black grit, pale ink, and the typed notes as pale paper scraps. Pick Light, Dark or Match this computer under Options.
+
+The art in `app/art/` is all drawn fresh as SVG in that spirit (the marbling and cloth are made from noise). Nothing in it is taken from the book. The fonts in `app/fonts/` are EB Garamond, Grenze, MedievalSharp and Reenie Beanie (SIL Open Font License) and Special Elite (Apache License), with their licenses next to them.
 
 ## The rules and the code
 
