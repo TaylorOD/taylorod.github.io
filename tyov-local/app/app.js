@@ -492,9 +492,17 @@ function adder(kind, placeholder) {
   inp.addEventListener("keydown", (e) => { if (e.key === "Enter") go(); });
   return el("div", { class: "adder" }, inp, el("button", { onclick: go }, "Add"));
 }
+/* "Create a Character" without saying which kind: the player picks. */
+function charAdder() {
+  const inp = el("input", { type: "text", placeholder: ADD_HINT.newChar });
+  const kind = el("select", { "aria-label": "Mortal or immortal" }, el("option", { value: "" }, "mortal"), el("option", { value: "1" }, "immortal"));
+  const go = () => { if (inp.value.trim()) runTask("newChar", { name: inp.value, immortal: !!kind.value })(); };
+  inp.addEventListener("keydown", (e) => { if (e.key === "Enter") go(); });
+  return el("div", { class: "adder" }, inp, kind, el("button", { onclick: go }, "Add"));
+}
 const ADD_HINT = {
   gainSkill: "New Skill", gainResource: "New Resource", gainMark: "New Mark",
-  newMortal: "Name, a few words", newImmortal: "Name, what they are",
+  newMortal: "Name, a few words", newImmortal: "Name, what they are", newChar: "Name, a few words",
 };
 /* Draws whatever the engine says a task can be right now, substitutions and game over included. */
 function taskBody(kind) {
@@ -515,7 +523,12 @@ function taskBody(kind) {
         el("p", { class: "bad" }, o.reason + " The game is over. ", el("button", { class: "quiet", onclick: () => showRule("The Game Ends", 24) }, "Rules")),
         el("button", { class: "primary", onclick: runTask(kind) }, "End the game here"),
       ];
-    case "add": return adder(kind, ADD_HINT[kind]);
+    case "add": return kind === "newChar" ? charAdder() : adder(kind, ADD_HINT[kind]);
+    case "loseMark": return choices(o.items, (x) => `✕ ${x.name}`, kind);
+    case "revive": return choices(o.items, (c) => `${shortName(c.name)} comes back`, kind);
+    case "convert": return choices(o.items, (c) => `${shortName(c.name)} becomes immortal`, kind);
+    case "regain": return choices(o.items, (i) => `Remember: ${(s.forgotten[i].exps[0] || "…").slice(0, 50)}`, kind);
+    case "killAll": return el("button", { onclick: runTask(kind) }, `Strike out all ${o.items.length}: ${o.items.map((c) => shortName(c.name)).join(", ")}`);
     case "kill": return choices(o.items, (c) => `✕ ${shortName(c.name)}${c.immortal ? " (immortal)" : ""}`, kind);
     case "forget": return choices(o.items, (i) => `Forget Memory ${i + 1}`, kind);
     case "loseSlot":

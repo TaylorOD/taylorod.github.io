@@ -60,7 +60,7 @@ It plays like the book. Every word of the book you see comes from your own files
 
 **Each prompt.** Write a journal entry if you're playing the journaling game, then write the Experience and pick which Memory it goes in. You can't roll until it's recorded. When all five Memories are full you have to forget one or move one into your Diary first.
 
-**What the prompt asks for.** The app reads the prompt and offers the matching actions: check a Skill, lose a Resource, gain a Skill, Resource or Mark, create a mortal or immortal, someone dies, lose a Memory, lose the Diary. Some prompts only ask for something in some cases, so each action has a "doesn't apply" button, and "Something else?" adds any action the app missed.
+**What the prompt asks for.** The app reads the prompt and offers the matching actions: check a Skill, lose a Resource, gain a Skill, Resource or Mark, lose a Mark, create a Character (mortal, immortal or your pick), someone dies, every mortal dies, lose a Memory, lose the Diary. A list like "gain a Skill or a Resource" offers each one. `node tools/audit_tasks.mjs` lists entries that mention a game word the reader found nothing for, which is how the misses get found. Some prompts only ask for something in some cases, so each action has a "doesn't apply" button, and "Something else?" adds any action the app missed.
 
 **Running out.** Following the book, with no Skill left to check you lose a Resource instead, and with no Resource to lose you check a Skill instead. If you can't do either, the game ends and you write your vampire's end in the last entry.
 
