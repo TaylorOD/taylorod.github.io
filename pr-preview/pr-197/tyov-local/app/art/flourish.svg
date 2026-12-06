@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 24" width="220" height="24">
+  <!-- Pen flourishes under a hand lettered heading: two long strokes and a loop. -->
+  <g fill="none" stroke="#6e1a22" stroke-linecap="round">
+    <path d="M4 9 C40 7 90 8 150 6 C175 5 196 4 216 5" stroke-width="1.3"/>
+    <path d="M20 15 C60 12 110 13 160 10 C180 9 190 7 200 4" stroke-width=".9"/>
+    <path d="M150 6 C160 14 140 20 132 14 C126 9 140 4 152 12 C160 18 176 18 186 12" stroke-width="1"/>
+    <path d="M4 9 C2 11 4 13 8 12" stroke-width="1"/>
+  </g>
+</svg>
