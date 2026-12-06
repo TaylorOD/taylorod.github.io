@@ -13,7 +13,9 @@ const server = http.createServer(async (req, res) => {
 await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
 let browser;
 try {
-  browser = await chromium.launch();
+  browser = await chromium.launch({
+    executablePath: process.env.ATLAS_CHROMIUM_PATH || undefined,
+  });
   const base = "http://127.0.0.1:" + server.address().port;
   const context = await browser.newContext({
     viewport: { width: 360, height: 780 },
@@ -154,6 +156,70 @@ try {
     "HB 764",
     "SJ 19",
   ]);
+  // The reported HB 764 regression: the Share action was flush against the
+  // record link. Test the actual action boxes, including on wrapped rows.
+  for (const [width, height] of [[320, 700], [390, 844], [568, 320], [768, 900], [1440, 1000], [1957, 857]]) {
+    const billPage = await context.newPage();
+    await billPage.setViewportSize({ width, height });
+    await billPage.goto(base + "/#district=65&section=bills");
+    for (const select of [
+      billPage.getByLabel("100 Montana House districts"),
+      billPage.getByLabel("Highest stage reached"),
+    ]) {
+      const style = await select.evaluate(el => {
+        const css = getComputedStyle(el);
+        return { image: css.backgroundImage, position: css.backgroundPosition, padding: parseFloat(css.paddingRight) };
+      });
+      assert.match(style.image, /image\/svg\+xml/);
+      assert.match(style.position, /14px/);
+      assert.ok(style.padding >= 38, "Dropdown label ended too close to its arrow");
+    }
+    const bill = billPage.locator("#bill-HB-764");
+    await bill.locator("summary").click();
+    const group = bill.getByRole("group", { name: "HB 764 measure actions" });
+    const trigger = group.getByRole("button", { name: "Share this measure" });
+    const record = group.getByRole("link", { name: "Official bill record" });
+    const history = group.getByRole("link", { name: "Action history" });
+    assert.match(await record.getAttribute("href"), /LC3179/);
+    assert.match(await history.getAttribute("href"), /hb-764/);
+    const boxes = await Promise.all([trigger, record, history].map(el => el.boundingBox()));
+    assert.ok(boxes.every(box => box && box.height >= 44 && box.x >= 0 && box.x + box.width <= width));
+    for (let i = 0; i < boxes.length; i++) {
+      for (let j = i + 1; j < boxes.length; j++) {
+        const a = boxes[i], b = boxes[j];
+        const sameRow = a.y < b.y + b.height && b.y < a.y + a.height;
+        if (sameRow) assert.ok(b.x - (a.x + a.width) >= 10, "Bill actions ran together at " + width);
+        else assert.ok(b.y - (a.y + a.height) >= 6, "Wrapped actions ran together at " + width);
+      }
+    }
+    await trigger.focus();
+    await billPage.keyboard.press("Enter");
+    const measureDialog = billPage.getByRole("dialog", { name: "Share this measure" });
+    await measureDialog.waitFor();
+    assert.ok(await measureDialog.getByRole("button", {name: "Copy link"}).evaluate(el => el === document.activeElement));
+    const box = await measureDialog.boundingBox();
+    assert.ok(box.x >= 0 && box.y >= 0 && box.x + box.width <= width && box.y + box.height <= height);
+    const link = new URL(await measureDialog.getByLabel("Page link").inputValue());
+    assert.equal(link.pathname, "/share/hb-764.html");
+    assert.equal(link.searchParams.get("district"), "65");
+    assert.equal(link.searchParams.get("bill"), "HB 764");
+    await measureDialog.getByRole("button", { name: "Close", exact: true }).click();
+    assert.ok(await trigger.evaluate(el => el === document.activeElement));
+    await trigger.click();
+    await billPage.goBack();
+    await measureDialog.waitFor({ state: "hidden" });
+    assert.equal(await bill.getAttribute("open"), null);
+    assert.ok(await billPage.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await billPage.close();
+  }
+  const highContrast = await browser.newPage({ forcedColors: "active" });
+  await highContrast.goto(base);
+  for (const select of await highContrast.locator("select").all()) {
+    assert.equal(await select.evaluate(el => getComputedStyle(el).appearance), "auto");
+    assert.equal(await select.evaluate(el => getComputedStyle(el).backgroundImage), "none");
+  }
+  await highContrast.close();
+  console.log("PASS: HB 764 action spacing and share dialog, both dropdowns, six viewport sizes, and forced colors.");
   const local = await browser.newPage({
     viewport: { width: 1440, height: 1000 },
   });

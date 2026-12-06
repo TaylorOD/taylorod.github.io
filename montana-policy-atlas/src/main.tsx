@@ -391,13 +391,19 @@ function BillView({
               </summary>
               <div className="bill-text">
                 <p>{b.summary}</p>
-                <SharePage view={{ ...view, bill: b.id, section: "bills" }} label="Share this measure" />
-                <External href={b.record}>
-                  {b.id === "SB 188"
-                    ? "Governor’s veto letter"
-                    : "Official bill record"}
-                </External>
-                <External href={b.history}>Action history</External>
+                <div className="bill-actions" role="group" aria-label={b.id + " measure actions"}>
+                  <SharePage
+                    view={{ ...view, bill: b.id, section: "bills" }}
+                    label="Share this measure"
+                    active={view.bill === b.id}
+                  />
+                  <External href={b.record}>
+                    {b.id === "SB 188"
+                      ? "Governor’s veto letter"
+                      : "Official bill record"}
+                  </External>
+                  <External href={b.history}>Action history</External>
+                </div>
               </div>
             </details>
           ))}
