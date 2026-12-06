@@ -54,9 +54,53 @@ Under the page, open **Wrong page?** and use ‹ › to find the right page. The
 
 ## Playing
 
-- **Moving:** roll d10 − d6. You never go below prompt 1. A zero keeps you on the same prompt for its next entry, and landing on a spent prompt moves you on to the next unspent one.
-- **Prompts and endings:** a prompt that says "The game is over." ends the game once you record it. On a prompt like that you can choose an alternate ending instead.
-- **Options and New game:** set **Shuffle in alternatives** and **Play on to 135**, and on a new game pick an alternate start, which is played in place of 1a.
-- **Version:** this dropdown appears on any prompt that has an alternative or an additional version.
-- **Move by hand:** jump to any prompt or use any alternate ending.
-- **Keys:** ← → turn pages when you're not typing. Ctrl+Z (⌘Z on a Mac) undoes. Click the page to enlarge it, and click again for actual size.
+It plays like the book. Every word of the book you see comes from your own files.
+
+**Making a vampire.** A new game walks you through the book's Vampire Creation in six steps, with the book's own pages beside each one: who they were and a first Experience, at least three mortals, three Skills and three Resources, three more Experiences, the Immortal who made you with a Mark and how it happened, then how you want to play. You can't move on until each step is done, so you start with all five Memories filled like the book says.
+
+**Each prompt.** Write a journal entry if you're playing the journaling game, then write the Experience and pick which Memory it goes in. You can't roll until it's recorded. When all five Memories are full you have to forget one or move one into your Diary first.
+
+**What the prompt asks for.** The app reads the prompt and offers the matching actions: check a Skill, lose a Resource, gain a Skill, Resource or Mark, create a mortal or immortal, someone dies, lose a Memory, lose the Diary. Some prompts only ask for something in some cases, so each action has a "doesn't apply" button, and "Something else?" adds any action the app missed.
+
+**Running out.** Following the book, with no Skill left to check you lose a Resource instead, and with no Resource to lose you check a Skill instead. If you can't do either, the game ends and you write your vampire's end in the last entry.
+
+**Memory slots.** A few prompts take a slot away, add one, or mark one. Losing a slot forgets whatever was in it. Edit on a Memory lets you write a note on its slot.
+
+**Fixes to the text file.** Your text file repeats 22a as 22b. The build notices entries like that and takes the real text from the PDF, and lists what it fixed in `data/inspect.txt`.
+
+**The Diary.** Use "To diary" on a Memory to start one. You describe it and it goes on your Resources. It holds four Memories, you can only have one, Memories in it can't grow, and losing it (as a Resource or by a prompt) loses everything in it.
+
+**Time.** Every few prompts the app asks whether a mortal has died of old age.
+
+**Memories are fixed.** Experiences show as text once written. Edit is there for mistakes, since the book only lets prompts change Memories.
+
+**Rules.** The Rules menu under the page jumps to any section of the book's rules. The page goes back to your prompt with Back to prompt.
+
+**Moving.** Roll d10 minus d6 and move that many prompts, forward or back, never below prompt 1. A zero keeps you on the same prompt for its next entry, and landing on a spent prompt moves you on to the next unspent one.
+
+**Endings.** A prompt that says the game is over ends it once you record it. On a prompt like that you can choose an alternate ending instead.
+
+**Options.** Shuffle in alternatives, Play on to 135, and the journaling game can be changed any time. An alternate start is picked on the last creation step and played in place of 1a. The Version menu appears on any prompt that has another version, and Move by hand jumps to any prompt or ending.
+
+**Keys.** Left and right arrows turn pages when you're not typing. Ctrl+Z undoes. Click the page to enlarge it, and click again for actual size.
+
+## The rules and the code
+
+[RULES.md](RULES.md) lists the rules the app follows, R1 to R16, in plain words. All of them live in `app/engine.js`, which has no page code in it. `app/app.js` only draws the screen and calls the engine. Each rule number shows up in the engine and in the tests, so you can follow a rule from the list to its code and its check.
+
+## Tests
+
+You need Node. Once:
+
+```
+npm install
+```
+
+Then:
+
+```
+npm test
+npm run test:browser
+```
+
+`npm test` checks the engine against a small made up book, plus your real `data/book.json` if it's there (counts, page matching, and 30 random games played to the end). `npm run test:browser` starts the app and plays it in Edge at desktop and phone sizes: it makes a vampire through the screens, plays turns, ends a game and uses the Diary. Screenshots land in `test-results/`, which git ignores, since they show book pages.

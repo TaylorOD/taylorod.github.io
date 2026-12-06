@@ -38,6 +38,7 @@
     </div>
     <div class="viewer-tools">
       <button id="page-back" title="Back to this prompt's page">Back to prompt</button>
+      <label class="rules-pick">Rules <select id="rules-pick"></select></label>
       <details id="fix">
         <summary>Wrong page?</summary>
         <div class="fix-body">
@@ -52,42 +53,56 @@
   </section>
 
   <section id="play" aria-label="Prompt and journal">
-    <div id="prompt-card">
-      <div class="prompt-head">
-        <span id="prompt-key" class="key"></span>
-        <span id="prompt-set" class="set"></span>
-        <span id="roll-out" class="roll"></span>
-      </div>
-      <div id="prompt-text" class="prompt-text"></div>
-      <div class="prompt-tools">
-        <label id="ver-wrap">Version <select id="ver"></select></label>
-        <label id="end-wrap" hidden>Alternate ending <select id="end-pick"></select></label>
-      </div>
-    </div>
+    <div id="create" hidden></div>
 
-    <div id="over-banner" hidden>
-      <h2>The game is over.</h2>
-      <p>Your chronicle is complete. Copy it as text or save the game to keep it.</p>
-    </div>
+    <div id="playing">
+      <div id="prompt-card">
+        <div class="prompt-head">
+          <span id="prompt-key" class="key"></span>
+          <span id="prompt-set" class="set"></span>
+          <span id="roll-out" class="roll"></span>
+        </div>
+        <div id="prompt-text" class="prompt-text"></div>
+        <div class="prompt-tools">
+          <label id="ver-wrap">Version <select id="ver"></select></label>
+          <label id="end-wrap" hidden>Alternate ending <select id="end-pick"></select></label>
+        </div>
+      </div>
 
-    <label for="draft" class="lbl">What happens</label>
-    <textarea id="draft" rows="9" placeholder="Write your entry…"></textarea>
-    <div class="actions">
-      <button id="btn-record" class="primary">Record entry</button>
-      <button id="btn-roll" class="primary">Roll d10 − d6</button>
+      <div id="over-banner" hidden>
+        <h2>The game is over.</h2>
+        <p id="over-reason"></p>
+      </div>
+
+      <div id="aging" class="box" hidden></div>
+      <div id="tasks"></div>
+
+      <div id="write">
+        <div id="journal-wrap">
+          <label for="draft" class="lbl">Journal <span class="small">(as much as you like)</span></label>
+          <textarea id="draft" rows="7" placeholder="Write what happens…"></textarea>
+        </div>
+        <label for="exp-draft" class="lbl">Experience <span class="small">(one sentence, first person: what happened and why it matters)</span></label>
+        <textarea id="exp-draft" rows="3" placeholder="I…"></textarea>
+        <div class="to-memory">
+          <span>Put it in</span>
+          <select id="exp-target"></select>
+          <label class="noexp"><input type="checkbox" id="no-exp"> this prompt makes no Experience</label>
+        </div>
+        <div id="mind-full" class="box" hidden></div>
+      </div>
+      <div class="actions">
+        <button id="btn-record" class="primary">Record</button>
+        <button id="btn-roll" class="primary">Roll d10 − d6</button>
+      </div>
+      <details class="manual">
+        <summary>Move by hand</summary>
+        <label>Go to prompt <input id="goto" type="number" min="1" max="135" inputmode="numeric"></label>
+        <button id="btn-goto">Go</button>
+        <label>Use alternate ending <select id="end-any"></select></label>
+        <button id="btn-end-any">Use</button>
+      </details>
     </div>
-    <div class="to-memory">
-      <span>Add the text above as an Experience to</span>
-      <select id="exp-target"></select>
-      <button id="btn-add-exp">Add</button>
-    </div>
-    <details class="manual">
-      <summary>Move by hand</summary>
-      <label>Go to prompt <input id="goto" type="number" min="1" max="135" inputmode="numeric"></label>
-      <button id="btn-goto">Go</button>
-      <label>Use alternate ending <select id="end-any"></select></label>
-      <button id="btn-end-any">Use</button>
-    </details>
   </section>
 
   <section id="sheet" aria-label="Character sheet">
@@ -97,7 +112,7 @@
     </div>
     <div id="sheet-pane" class="pane">
       <input id="vamp-name" class="vname" placeholder="Your vampire's name">
-      <h3>Memories <span class="small">(5, up to 3 Experiences each)</span></h3>
+      <h3>Memories <span class="small" id="mem-count"></span></h3>
       <div id="memories"></div>
       <h3>Diary <span class="small">(holds up to 4 Memories)</span></h3>
       <div id="diary"></div>
@@ -109,7 +124,7 @@
       <ul id="characters" class="items"></ul>
       <h3>Marks</h3>
       <ul id="marks" class="items"></ul>
-      <h3>Forgotten memories</h3>
+      <h3>Forgotten Memories</h3>
       <ul id="forgotten" class="forgotten"></ul>
     </div>
     <div id="chron-pane" class="pane" hidden>
@@ -121,17 +136,11 @@
 <dialog id="dlg-new">
   <form method="dialog">
     <h2>New game</h2>
-    <label>Vampire's name <input id="new-name" autocomplete="off"></label>
-    <label>Start with
-      <select id="new-start"><option value="">Prompt 1</option></select>
-    </label>
-    <p class="small" id="new-start-text"></p>
-    <label><input type="checkbox" id="new-shuffle"> Shuffle in alternatives (alternative and additional prompts may replace a prompt the first time you land on it)</label>
-    <label><input type="checkbox" id="new-playon"> Play on to 135 (Jackson Tegu's prompts continue past 80)</label>
+    <p>You'll make a new vampire step by step, the way the book does it, and then start on the prompts.</p>
     <p class="small">This replaces the game in progress. Save it first if you want to keep it.</p>
     <div class="actions">
       <button value="cancel">Cancel</button>
-      <button id="new-go" value="go" class="primary">Begin</button>
+      <button id="new-go" value="go" class="primary">Make a vampire</button>
     </div>
   </form>
 </dialog>
@@ -141,6 +150,7 @@
     <h2>Options</h2>
     <label><input type="checkbox" id="opt-shuffle"> Shuffle in alternatives</label>
     <label><input type="checkbox" id="opt-playon"> Play on to 135</label>
+    <label><input type="checkbox" id="opt-journal"> Journaling game (a journal entry as well as each Experience)</label>
     <p class="small" id="data-info"></p>
     <div class="actions"><button value="ok" class="primary">Done</button></div>
   </form>
@@ -158,6 +168,6 @@
 </div>
 
 <div id="toast" role="status" aria-live="polite"></div>
-<script src="app.js"></script>
+<script type="module" src="app.js"></script>
 </body>
 </html>
