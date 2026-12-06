@@ -123,7 +123,9 @@ function gotoPrompt(n) {
 // The steps follow the book's Vampire Creation section. Its page is shown beside each step.
 const STEPS = [
   {
-    title: "Who were you?",
+    title: "Who were you?", short: "Who you were",
+    missing: () => !(sh().name || "").trim() ? ["Give your vampire a name.", "#create input.wide"]
+      : !memText(0) ? ["Write one Experience about their life before.", "#create textarea"] : null,
     hint: "Picture a person from the distant past who will become your vampire. Name them, then write one Experience that sums up their mortal life. It goes in your first Memory.",
     page: () => rulePage("Vampire Creation"),
     ok: () => E.stepReady(S, 0),
@@ -133,7 +135,8 @@ const STEPS = [
     ],
   },
   {
-    title: "The people in your life",
+    title: "The people in your life", short: "People",
+    missing: () => more(livingChars(false).length, 3, "mortal", "mortals", "Name, a few words about them"),
     hint: "Make at least three mortals your vampire knows: family, lovers, friends, enemies, mentors. Give each a name and a few words.",
     page: () => rulePage("Vampire Creation"),
     ok: () => E.stepReady(S, 1),
@@ -143,7 +146,8 @@ const STEPS = [
     ],
   },
   {
-    title: "Skills and Resources",
+    title: "Skills and Resources", short: "Skills and Resources",
+    missing: () => more(liveSkills().length, 3, "Skill", "Skills", "A Skill") || more(liveResources().length, 3, "Resource", "Resources", "A Resource"),
     hint: "Three Skills that fit their station in life, and three Resources they own while still mortal. A Resource can be a knife or a fleet.",
     page: () => rulePage("Vampire Creation"),
     ok: () => E.stepReady(S, 2),
@@ -155,14 +159,18 @@ const STEPS = [
     ],
   },
   {
-    title: "Three Experiences",
+    title: "Three Experiences", short: "Experiences",
+    missing: () => { const i = [1, 2, 3].find((m) => !memText(m)); return i ? [`Write Memory ${i + 1}.`, ["#create textarea", i - 1]] : null; },
     hint: "Write three more Experiences, each in its own Memory. Each one should tie two of your traits together, like a person and a thing you own.",
     page: () => rulePage("Vampire Creation"),
     ok: () => E.stepReady(S, 3),
     body: () => [traitChips(), memField(1, "Memory 2"), memField(2, "Memory 3"), memField(3, "Memory 4")],
   },
   {
-    title: "The one who made you",
+    title: "The one who made you", short: "Your maker",
+    missing: () => more(livingChars(true).length, 1, "maker", "makers", "Name, what they are")
+      || more(sh().marks.length, 1, "Mark", "Marks", "A Mark, and how you hide it")
+      || (!memText(4) ? ["Write how you were made.", "#create textarea"] : null),
     hint: "Create the Immortal who turned you, a Mark your vampire now bears, and an Experience telling how you became a creature of the night. That Experience fills your fifth Memory.",
     page: () => rulePage("Vampire Creation") + 1,
     ok: () => E.stepReady(S, 4),
@@ -175,7 +183,8 @@ const STEPS = [
     ],
   },
   {
-    title: "How you'll play",
+    title: "How you'll play", short: "How you'll play",
+    missing: () => null,
     hint: "Your vampire is ready: three Skills, three Resources, a Mark, mortals, an Immortal and an Experience in each of five Memories. Pick how to play, then begin at the first prompt.",
     page: () => rulePage("Playing the Game"),
     ok: () => E.stepReady(S, 5),
@@ -198,6 +207,12 @@ function memField(i, label) {
     renderSheet();
     refreshCreateNav();
   });
+}
+/* "Add 2 more mortals." and the box to type them in */
+function more(have, need, one, many, placeholder) {
+  if (have >= need) return null;
+  const n = need - have;
+  return [`Add ${n} more ${n === 1 ? one : many}.`, `#create input[placeholder="${placeholder}…"]`];
 }
 function count(have, need, what) {
   return el("span", { class: have >= need ? "count ok" : "count" }, `${have} of ${need}${what ? " " + what : ""}`);
@@ -254,20 +269,63 @@ function renderCreate() {
   const st = STEPS[S.step];
   const box = $("create");
   box.replaceChildren(
-    el("div", { class: "steps" }, STEPS.map((x, i) => el("span", { class: i === S.step ? "on" : i < S.step ? "done" : "" }, String(i + 1)))),
+    el("div", { class: "steps-row" },
+      el("div", { class: "steps" }, STEPS.map((x, i) => el("span", { class: i === S.step ? "on" : i < S.step ? "done" : "", title: x.short }, String(i + 1)))),
+      el("span", { class: "step-of" }, `Step ${S.step + 1} of ${STEPS.length}: ${st.short}`),
+      S.step === 0 ? el("button", { class: "quiet how-link", onclick: () => $("dlg-welcome").showModal() }, "How this works") : ""),
     el("h2", {}, st.title),
     el("p", { class: "hint" }, st.hint),
     el("div", { class: "create-body" }, st.body()),
     el("div", { class: "actions" },
       el("button", { id: "c-back", disabled: S.step === 0, onclick: () => goStep(-1) }, "Back"),
       el("button", { id: "c-next", class: "primary", onclick: () => (S.step === STEPS.length - 1 ? beginPlay() : goStep(1)) },
-        S.step === STEPS.length - 1 ? "Begin the game" : "Next")),
+        S.step === STEPS.length - 1 ? "Begin the game" : "Next"),
+      el("span", { id: "c-missing", class: "missing" })),
   );
   refreshCreateNav();
+  maybeWelcome();
 }
+/* the welcome pops up once, the first time someone starts making a vampire */
+const WELCOME_SEEN = "tyov-welcome-seen";
+function maybeWelcome() {
+  if (S.phase !== "create" || S.step !== 0 || localStorage.getItem(WELCOME_SEEN)) return;
+  const d = $("dlg-welcome");
+  if (d.open) return;
+  localStorage.setItem(WELCOME_SEEN, "1");
+  d.showModal();
+}
+/* Next stays off until the step is done. Says what's missing and marks the box to fill. */
 function refreshCreateNav() {
   const b = $("c-next");
-  if (b) b.disabled = !STEPS[S.step].ok();
+  if (!b) return;
+  const st = STEPS[S.step];
+  b.disabled = !st.ok();
+  const miss = b.disabled && st.missing ? st.missing() : null;
+  const note = $("c-missing");
+  if (note) note.textContent = miss ? miss[0] : "";
+  document.querySelectorAll("#create .todo").forEach((x) => x.classList.remove("todo"));
+  if (miss) {
+    const [sel, n = 0] = [].concat(miss[1]);
+    document.querySelectorAll(sel)[n]?.classList.add("todo");
+  }
+}
+
+/* ------------------------------------------------------------------ the first prompt guide */
+const GUIDE_OFF = "tyov-guide-off";
+function renderGuide() {
+  const on = S.phase === "play" && !S.over && !!S.current && S.chronicle.length === 0 && !localStorage.getItem(GUIDE_OFF);
+  $("playing").classList.toggle("guided", on);
+  const box = $("guide");
+  box.hidden = !on;
+  if (!on) return;
+  box.replaceChildren(
+    el("p", {}, el("b", {}, "Your first prompt. "), "Every turn goes the same way:"),
+    el("ol", {},
+      el("li", {}, "Read the prompt and think about what happened to your vampire."),
+      el("li", {}, "Do what the grey slip lists. It changes your vampire's sheet."),
+      el("li", {}, "Write the Experience: one sentence, in first person, about what happened."),
+      el("li", {}, "Press Record, then Roll to move to the next prompt.")),
+    el("button", { onclick: () => { localStorage.setItem(GUIDE_OFF, "1"); renderGuide(); } }, "Got it, hide this"));
 }
 function goStep(n) {
   view.manual = false;
@@ -405,6 +463,7 @@ function renderPlay(resetDraft) {
   renderTasks();
   renderAging();
   renderExpTargets();
+  renderGuide();
 }
 function fillEndings(sel, withBlank) {
   const opts = BOOK.book.endings.map((e) => el("option", { value: e.key }, `${e.key}. ${e.text.slice(0, 60)}…`));

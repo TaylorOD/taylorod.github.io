@@ -487,3 +487,38 @@ dialog label { font-family: var(--serif); font-size: 1.02rem; }
 [data-theme="dark"] .count.ok { color: #9fc2a6; }
 [data-theme="dark"] .steps span.on { color: #f4ece0; }
 #tasks .small, #tasks label, #tasks .other, .box .small, .box label { color: #4b5662; }
+
+/* ---------------------------------------------------------------------
+   Direction for new players: named steps, a welcome, what's missing, and a first turn guide.
+   --------------------------------------------------------------------- */
+.steps-row { display: flex; align-items: center; gap: .8rem; flex-wrap: wrap; }
+.steps span.on { background: var(--blood); border-color: var(--blood); color: #f4ece0; }
+.step-of { font-family: var(--serif); font-variant: small-caps; letter-spacing: .04em; font-size: 1.05rem; color: var(--blood); }
+button.how-link { margin-left: auto; }
+#dlg-welcome p { margin: 0; font-family: var(--serif); font-size: 1.08rem; line-height: 1.5; }
+ol.how, #guide ol { margin: 0; padding-left: 1.5rem; font-family: var(--serif); font-size: 1.05rem; line-height: 1.5; }
+ol.how li, #guide li { margin: .25rem 0; }
+ol.how li::marker, #guide li::marker { color: var(--blood); font-weight: 600; }
+#create .actions { align-items: center; flex-wrap: wrap; }
+.missing { font-family: var(--serif); font-style: italic; font-size: 1.02rem; color: var(--blood); }
+#create .todo { outline: 2px solid var(--blood); outline-offset: 2px; animation: todo 1.6s ease-in-out 2; }
+@keyframes todo { 50% { outline-color: transparent; } }
+@media (prefers-reduced-motion: reduce) { #create .todo { animation: none; } }
+
+#guide { margin: 0 0 1rem; padding: .6rem 0 .8rem; border-top: 1px solid var(--blood); border-bottom: 1px solid var(--blood); font-family: var(--serif); }
+#guide p { margin: 0 0 .2rem; font-size: 1.05rem; }
+#guide p b { font-variant: small-caps; letter-spacing: .04em; color: var(--blood); font-weight: 600; }
+#guide button { margin-top: .4rem; }
+/* numbered stickers on the parts of the page the guide talks about */
+.guided #prompt-card, .guided #tasks > .box { position: relative; }
+.guided #prompt-card::after, .guided #tasks > .box::after, .guided label[for="exp-draft"]::before, .guided #btn-record::before {
+  display: inline-grid; place-items: center; width: 1.45rem; height: 1.45rem; border-radius: 50%;
+  background: var(--blood); color: #f4ece0; font: italic 600 .85rem/1 var(--serif); letter-spacing: 0; font-variant: normal;
+}
+.guided #prompt-card::after { content: "1"; position: absolute; top: .1rem; right: 0; }
+.guided #tasks > .box::after { content: "2"; position: absolute; top: -.6rem; right: -.6rem; }
+.guided label[for="exp-draft"]::before { content: "3"; margin-right: .45rem; vertical-align: middle; }
+.guided #btn-record::before { content: "4"; margin-right: .45rem; vertical-align: middle; border: 1px solid #f4ece0; }
+:root[data-theme="dark"] .steps span.on { background: #8a2430; border-color: #e3a198; }
+:root[data-theme="dark"] .guided #prompt-card::after, :root[data-theme="dark"] .guided #tasks > .box::after,
+:root[data-theme="dark"] .guided label[for="exp-draft"]::before, :root[data-theme="dark"] .guided #btn-record::before { background: #8a2430; }
