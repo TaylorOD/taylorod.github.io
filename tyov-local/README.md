@@ -116,3 +116,13 @@ npm run test:browser
 ```
 
 `npm test` checks the engine against a small made up book, plus your real `data/book.json` if it's there (counts, page matching, and 30 random games played to the end). `npm run test:browser` starts the app and plays it in Edge at desktop and phone sizes: it makes a vampire through the screens, plays turns, ends a game and uses the Diary. Screenshots land in `test-results/`, which git ignores, since they show book pages.
+
+## Playing whole games by script
+
+```
+node tools/sim.mjs 7 --shuffle --playon
+node tools/play_run.mjs 7
+node tools/play_run.mjs runs/plans/mine.mjs
+```
+
+`sim.mjs` rolls seeded dice through the engine and lists every prompt that game will land on, with what each one asks for. `play_run.mjs` plays that same game in the real app in Edge with the same dice, clicking what a person would. Give it a seed and it plays with plain default choices, or give it a plan (a module with the vampire, Experiences and picks for each turn) to play a game you wrote. The chronicle, sheet, log and a screenshot go in `runs/`, which git ignores since they hold prompt text.
