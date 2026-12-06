@@ -1,0 +1,523 @@
+:root {
+  /* the printed pages: off white paper, near black ink, maroon headings, coral frames */
+  --bg: #ebe5d9;
+  --panel: rgba(250, 247, 240, .6);
+  --panel-2: rgba(242, 237, 226, .8);
+  --paper-hi: #f7f3ea;
+  --ink: #2b2724;
+  --muted: #6f655b;
+  --line: #b9aa95;
+  --blood: #6e1a22;
+  --blood-hi: #8a2430;
+  --gold: #6e1a22;
+  --coral: #d9634f;
+  --slip: #dfe3e3;
+  --slip-ink: #2c3a4a;
+  --serif: "EB Garamond", Garamond, "Adobe Garamond Pro", Georgia, serif;
+  --sans: "EB Garamond", Garamond, Georgia, serif;
+  --hand: "Grenze", "EB Garamond", serif;
+  --letter: "MedievalSharp", "EB Garamond", serif;
+  --type: "Special Elite", "Courier New", monospace;
+  --pencil: "Reenie Beanie", "Segoe Print", cursive;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--serif); }
+button, select, input, textarea { font: inherit; color: inherit; }
+button, .filebtn {
+  background: var(--panel-2); border: 1px solid var(--line); border-radius: 6px;
+  padding: .4rem .75rem; cursor: pointer; font-family: var(--sans); font-size: .9rem;
+}
+button:hover:not(:disabled), .filebtn:hover { border-color: var(--gold); }
+button:disabled { opacity: .45; cursor: not-allowed; }
+button.primary { background: var(--blood); border-color: var(--blood-hi); color: var(--paper-hi); }
+button.primary:hover:not(:disabled) { background: var(--blood-hi); }
+button.quiet { background: none; border-color: transparent; text-decoration: underline; padding-left: 0; }
+.filebtn input { display: none; }
+select, input, textarea {
+  background: rgba(255, 251, 241, .55); border: 1px solid var(--line); border-radius: 2px; padding: .35rem .5rem;
+}
+input:focus, textarea:focus, select:focus { outline: 2px solid var(--gold); outline-offset: 0; }
+.small { font-size: .82rem; color: var(--muted); font-family: var(--sans); }
+code { background: var(--panel-2); padding: .1rem .3rem; border-radius: 4px; }
+
+.bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
+  padding: .6rem 1rem; border-bottom: 1px solid var(--line); background: var(--bg) url(art/paper.svg);
+  position: sticky; top: 0; z-index: 5;
+}
+.bar h1 { font-size: 1.15rem; margin: 0; letter-spacing: .04em; color: var(--gold); font-weight: 600; }
+.bar nav { display: flex; gap: .4rem; flex-wrap: wrap; }
+.notice { max-width: 40rem; margin: 3rem auto; padding: 1rem 1.5rem; background: var(--panel); border-radius: 8px; }
+
+/* ---------- layout ---------- */
+#game {
+  display: grid; gap: 1rem; padding: 1rem;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) minmax(300px, 390px);
+  align-items: start;
+}
+#game > section { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 1rem; min-width: 0; }
+#viewer { position: sticky; top: 4rem; }
+@media (max-width: 1280px) {
+  #game { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
+  #sheet { grid-column: 1 / -1; }
+  #viewer { position: static; }
+}
+@media (max-width: 820px) {
+  #game { grid-template-columns: 1fr; padding: .5rem; gap: .6rem; }
+  #viewer { position: static; order: 2; }
+  #play { order: 1; }
+  #sheet { order: 3; }
+  .bar { padding: .5rem; }
+  .bar h1 { font-size: 1rem; width: 100%; }
+  .bar nav button, .bar nav .filebtn { padding: .35rem .55rem; font-size: .82rem; }
+}
+
+/* ---------- page viewer ---------- */
+.viewer-head { display: flex; justify-content: space-between; gap: .5rem; font-family: var(--sans); font-size: .85rem; color: var(--muted); margin-bottom: .5rem; }
+.page-wrap { position: relative; display: flex; justify-content: center; background: #3b2a1e; border-radius: 2px; padding: .5rem; box-shadow: inset 0 0 18px rgba(0, 0, 0, .55); }
+#page-img {
+  display: block; max-width: 100%; max-height: calc(100vh - 11rem); width: auto; height: auto;
+  cursor: zoom-in; border-radius: 4px;
+}
+@media (max-width: 820px) { #page-img { max-height: none; width: 100%; } }
+.pnav {
+  position: absolute; top: 50%; transform: translateY(-50%); font-size: 1.8rem; line-height: 1;
+  padding: .5rem .7rem; background: rgba(246, 238, 219, .85); border-color: var(--line);
+}
+.pnav.prev { left: .25rem; } .pnav.next { right: .25rem; }
+.viewer-tools { display: flex; flex-wrap: wrap; gap: .6rem; align-items: flex-start; margin-top: .6rem; font-family: var(--sans); font-size: .88rem; }
+#fix summary { cursor: pointer; color: var(--muted); padding: .4rem 0; }
+.fix-body { display: grid; gap: .5rem; padding: .5rem 0; }
+.fix-body p { margin: 0; }
+#viewer.no-art .page-wrap, #viewer.no-art .viewer-tools { display: none; }
+
+/* ---------- prompt + writing ---------- */
+#prompt-card { border-left: 3px solid var(--blood); padding: .2rem 0 .2rem 1rem; margin-bottom: 1rem; }
+.prompt-head { display: flex; align-items: baseline; gap: .7rem; flex-wrap: wrap; }
+.key { font-size: 1.9rem; color: var(--gold); font-weight: 600; }
+.set { font-family: var(--sans); font-size: .8rem; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+.roll { font-family: var(--sans); font-size: .85rem; margin-left: auto; color: var(--muted); }
+.prompt-text { font-size: 1.15rem; line-height: 1.55; }
+.prompt-text p { margin: .55rem 0; }
+.prompt-text .gameover { color: var(--blood-hi); font-weight: 600; }
+.prompt-tools { display: flex; flex-wrap: wrap; gap: .8rem; margin-top: .4rem; font-family: var(--sans); font-size: .85rem; color: var(--muted); }
+.lbl { display: block; font-family: var(--sans); font-size: .85rem; color: var(--muted); margin-bottom: .25rem; }
+#draft { width: 100%; font-family: var(--serif); font-size: 1.05rem; line-height: 1.5; resize: vertical; min-height: 9rem; }
+.actions { display: flex; gap: .5rem; margin: .6rem 0; flex-wrap: wrap; }
+.to-memory, .manual { font-family: var(--sans); font-size: .85rem; color: var(--muted); display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
+.manual { display: block; margin-top: .8rem; }
+.manual summary { cursor: pointer; }
+.manual label { margin: .4rem .6rem .4rem 0; display: inline-block; }
+#goto { width: 5rem; }
+#over-banner { background: rgba(125, 26, 23, .08); border: 1px solid var(--blood); outline: 1px solid var(--blood); outline-offset: -5px; border-radius: 2px; padding: .4rem 1.2rem; margin-bottom: 1rem; }
+#over-banner h2 { color: var(--blood-hi); margin: .4rem 0; }
+
+/* ---------- sheet ---------- */
+.tabs { display: flex; gap: .3rem; margin-bottom: .8rem; }
+.tabs button[aria-selected="true"] { border-color: var(--gold); color: var(--gold); }
+.vname { width: 100%; font-size: 1.2rem; font-family: var(--serif); }
+#sheet h3 { font-size: 1rem; margin: 1.1rem 0 .4rem; color: var(--gold); font-weight: 600; }
+.mem { border: 1px solid var(--line); border-radius: 8px; padding: .5rem; margin-bottom: .5rem; background: var(--panel-2); }
+.mem.empty { background: none; border-style: dashed; color: var(--muted); display: flex; justify-content: space-between; align-items: center; }
+.mem-head { display: flex; justify-content: space-between; align-items: center; font-family: var(--sans); font-size: .78rem; color: var(--muted); margin-bottom: .3rem; gap: .3rem; flex-wrap: wrap; }
+.mem-head .btns { display: flex; gap: .25rem; flex-wrap: wrap; }
+.mem-head button, .items button, .mem.empty button, #diary button { padding: .15rem .45rem; font-size: .78rem; }
+.exp { width: 100%; font-family: var(--serif); font-size: .95rem; resize: vertical; min-height: 2.6rem; margin-bottom: .3rem; display: block; }
+.diary-box { border: 1px solid var(--line); border-radius: 8px; padding: .5rem; }
+.diary-box.lost { opacity: .55; }
+.diary-box.lost .exp { text-decoration: line-through; }
+.items { list-style: none; padding: 0; margin: 0; display: grid; gap: .3rem; }
+.items li { display: flex; gap: .35rem; align-items: center; flex-wrap: wrap; }
+.items li input[type="text"] { flex: 1 1 8rem; min-width: 6rem; }
+.items li.off input[type="text"] { text-decoration: line-through; opacity: .6; }
+.items li.add input { flex: 1; }
+.items label { font-family: var(--sans); font-size: .78rem; color: var(--muted); display: flex; align-items: center; gap: .2rem; }
+.forgotten { padding-left: 1.2rem; color: var(--muted); font-size: .92rem; }
+.forgotten li { margin-bottom: .4rem; }
+#chronicle { padding-left: 1.4rem; }
+#chronicle li { margin-bottom: 1rem; }
+#chronicle .c-head { font-family: var(--sans); font-size: .8rem; color: var(--gold); }
+#chronicle .c-prompt { color: var(--muted); font-size: .9rem; margin: .2rem 0; }
+#chronicle .c-text { white-space: pre-wrap; }
+
+/* ---------- dialogs, lightbox, toast ---------- */
+dialog { background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 10px; max-width: 34rem; width: calc(100% - 2rem); }
+dialog::backdrop { background: rgba(30, 20, 12, .6); }
+dialog form { display: grid; gap: .7rem; }
+dialog label { display: block; font-family: var(--sans); font-size: .9rem; }
+dialog h2 { margin: 0 0 .3rem; color: var(--gold); }
+#new-name { width: 100%; margin-top: .2rem; }
+#lightbox { position: fixed; inset: 0; background: rgba(5, 3, 3, .96); z-index: 20; display: flex; flex-direction: column; }
+#lightbox[hidden] { display: none; }
+.lb-bar { display: flex; gap: .5rem; align-items: center; justify-content: center; padding: .5rem; flex-wrap: wrap; font-family: var(--sans); }
+.lb-scroll { flex: 1; overflow: auto; display: flex; }
+#lb-img { margin: auto; max-width: 100%; max-height: 100%; cursor: zoom-in; }
+#lightbox.actual #lb-img { max-width: none; max-height: none; cursor: zoom-out; }
+#toast {
+  position: fixed; bottom: 1rem; left: 50%; transform: translateX(-50%); background: var(--panel-2);
+  border: 1px solid var(--gold); border-radius: 8px; padding: .5rem 1rem; font-family: var(--sans);
+  opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 30;
+}
+#toast.show { opacity: 1; }
+select { max-width: 100%; }
+.manual select { width: 100%; }
+@media (max-width: 820px) {
+  .pnav { font-size: 1.3rem; padding: .35rem .5rem; opacity: .7; }
+}
+
+/* ---------- creation, tasks, rules ---------- */
+#create h2 { color: var(--gold); margin: .4rem 0; font-weight: 600; }
+#create h4 { margin: .9rem 0 .35rem; font-family: var(--sans); font-size: .9rem; color: var(--ink); }
+#create .hint { color: var(--muted); line-height: 1.5; margin: 0 0 .8rem; }
+#create .lbl { margin-bottom: .7rem; }
+#create .wide, #create textarea { width: 100%; display: block; margin-top: .25rem; font-family: var(--serif); font-size: 1rem; }
+#create .items { margin-bottom: .4rem; }
+#create .check { display: flex; gap: .45rem; align-items: flex-start; font-family: var(--sans); font-size: .9rem; margin: .5rem 0; }
+.steps { display: flex; gap: .3rem; }
+.steps span { width: 1.7rem; height: 1.7rem; border-radius: 50%; border: 1px solid var(--line); display: grid; place-items: center; font-family: var(--sans); font-size: .8rem; color: var(--muted); }
+.steps span.done { border-color: var(--gold); color: var(--gold); }
+.steps span.on { background: var(--blood); border-color: var(--blood-hi); color: var(--paper-hi); }
+.count { font-family: var(--sans); font-size: .78rem; color: var(--blood-hi); font-weight: 400; }
+.count.ok { color: var(--gold); }
+.chips { display: flex; flex-wrap: wrap; gap: .3rem; margin-bottom: .6rem; }
+.chip { font-family: var(--sans); font-size: .78rem; background: var(--panel-2); border: 1px solid var(--line); border-radius: 999px; padding: .15rem .55rem; }
+.box { border: 1px solid var(--line); border-radius: 8px; padding: .6rem .8rem; margin: 0 0 .9rem; background: var(--panel-2); font-family: var(--sans); font-size: .9rem; }
+.box p { margin: .2rem 0 .5rem; }
+#aging { border-color: var(--gold); }
+#mind-full { border-color: var(--blood); }
+.tasks-head { color: var(--muted); font-size: .82rem; margin-bottom: .4rem; }
+.task { padding: .45rem 0; border-top: 1px solid var(--line); }
+.task-head { display: flex; gap: .45rem; align-items: baseline; margin-bottom: .35rem; }
+.task.finished .task-body { opacity: .6; }
+.tick { color: var(--muted); width: 1rem; display: inline-block; }
+.tick.on { color: var(--gold); }
+.btnrow { display: flex; flex-wrap: wrap; gap: .35rem; }
+.btnrow button { font-size: .82rem; padding: .25rem .55rem; text-align: left; }
+.adder { display: flex; gap: .35rem; }
+.adder input { flex: 1; min-width: 0; }
+.bad { color: var(--blood); }
+.other { display: block; margin-top: .5rem; padding-top: .45rem; border-top: 1px solid var(--line); }
+#exp-draft { width: 100%; font-family: var(--serif); font-size: 1.05rem; line-height: 1.45; resize: vertical; }
+#journal-wrap { margin-bottom: .7rem; }
+.noexp { display: inline-flex; gap: .3rem; align-items: center; margin-left: .3rem; }
+.to-memory { margin-top: .4rem; }
+#exp-target { max-width: 100%; flex: 1 1 12rem; }
+.exp-text { margin: 0 0 .35rem; font-size: .95rem; line-height: 1.4; }
+.diary-box.lost .exp-text { text-decoration: line-through; }
+.diary-form { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; margin-top: .4rem; padding-top: .4rem; border-top: 1px dashed var(--line); }
+.diary-form p { flex-basis: 100%; margin: 0; }
+.diary-form input { flex: 1 1 12rem; }
+.rules-pick { display: flex; align-items: center; gap: .35rem; color: var(--muted); }
+.rules-pick[hidden] { display: none; }
+#chronicle .c-exp { font-style: italic; margin: .2rem 0; }
+.task-head .skip { margin-left: auto; font-size: .78rem; color: var(--muted); padding: 0; }
+.slot-note { margin-left: .4rem; padding: .05rem .4rem; border: 1px solid var(--gold); border-radius: 999px; color: var(--gold); font-size: .72rem; }
+.slot-edit { display: flex; gap: .4rem; align-items: center; margin-top: .3rem; }
+.slot-edit input { flex: 1; }
+
+/* ---------- keywords and tags ---------- */
+.kw { font-family: var(--caps); color: #4b2316; }
+.tags { margin: .5rem 0 0; }
+.tag {
+  font-family: var(--sans); font-size: .76rem; padding: .12rem .55rem; border-radius: 999px;
+  background: none; border: 1px solid var(--line);
+}
+.tag[aria-pressed="true"] { background: var(--blood); border-color: var(--blood-hi); color: var(--paper-hi); }
+.tag .n { opacity: .65; }
+dialog.wide { max-width: 50rem; }
+.ix-top { display: flex; justify-content: space-between; align-items: center; }
+.ix-find { display: flex; gap: .4rem; }
+.ix-find input { flex: 1; }
+#ix-list { padding-left: 0; list-style: none; margin: 0; display: grid; gap: .8rem; }
+#ix-list li { border-top: 1px solid var(--line); padding-top: .6rem; }
+.ix-head { display: flex; justify-content: space-between; align-items: baseline; gap: .5rem; }
+.ix-text p { margin: .3rem 0; line-height: 1.45; }
+
+
+/* =====================================================================
+   The book look, after the printed book: a withdrawn library volume with a marbled cover,
+   coral framed rules pages, prompts in a narrow hand, typed notes and pencil marks.
+   Everything in art/ is drawn fresh in that spirit. Nothing is taken from the book.
+   Fonts: EB Garamond, Grenze, MedievalSharp and Reenie Beanie (SIL Open Font License),
+   Special Elite (Apache License). Their licenses sit next to them in fonts/.
+   ===================================================================== */
+@font-face { font-family: "EB Garamond"; src: url(fonts/eb-garamond-latin-400-normal.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "EB Garamond"; font-style: italic; src: url(fonts/eb-garamond-latin-400-italic.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "EB Garamond"; font-weight: 600; src: url(fonts/eb-garamond-latin-600-normal.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "EB Garamond"; font-weight: 600; font-style: italic; src: url(fonts/eb-garamond-latin-600-italic.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "Grenze"; src: url(fonts/grenze-latin-400-normal.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "Grenze"; font-weight: 500; src: url(fonts/grenze-latin-500-normal.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "MedievalSharp"; src: url(fonts/medievalsharp-latin-400-normal.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "Special Elite"; src: url(fonts/special-elite-latin-400-normal.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "Reenie Beanie"; src: url(fonts/reenie-beanie-latin-400-normal.woff2) format("woff2"); font-display: swap; }
+
+html, body { background: var(--bg) url(art/paper.svg); background-attachment: fixed; }
+body { font-size: 18px; }
+::selection { background: rgba(110, 26, 34, .2); }
+.small { font-family: var(--serif); font-style: italic; color: var(--muted); }
+input:focus, textarea:focus, select:focus { outline: 1px solid var(--blood); outline-offset: 1px; }
+select, input, textarea { border-radius: 1px; background: rgba(255, 253, 248, .7); border-color: var(--line); }
+
+/* buttons look like the cover's paper label: cream, a fine double red rule, small capitals */
+button, .filebtn {
+  background: var(--paper-hi); color: var(--blood); border: 3px double #b5453b; border-radius: 1px;
+  font-family: var(--serif); font-variant: small-caps; font-size: 1.02rem; letter-spacing: .04em; padding: .3rem .75rem;
+}
+button:hover:not(:disabled), .filebtn:hover { border-color: var(--blood); background: #fffdf7; }
+button.primary {
+  background: var(--blood); color: #f4ece0; border: 1px solid #4d1016; box-shadow: inset 0 0 0 2px var(--blood), inset 0 0 0 3px rgba(244, 236, 224, .55);
+  font-size: 1.1rem; padding: .45rem 1.2rem;
+}
+button.primary:hover:not(:disabled) { background: var(--blood-hi); box-shadow: inset 0 0 0 2px var(--blood-hi), inset 0 0 0 3px rgba(244, 236, 224, .55); }
+button.quiet { background: none; border: 0; color: var(--muted); font-variant: normal; font-style: italic; text-decoration: underline; }
+
+/* ---------- the cover: green bookcloth, marbled paper and a red framed label ---------- */
+.bar {
+  background: url(art/cloth.svg) left top / 200px repeat-y, url(art/marble.svg) center / 900px auto;
+  background-size: 2.4rem auto, 900px auto; background-repeat: repeat-y, repeat;
+  border-bottom: 4px solid #1e382f; padding: .7rem 1rem .7rem 3.4rem; box-shadow: 0 3px 8px rgba(30, 25, 20, .35);
+}
+.bar h1.label {
+  margin: 0; padding: .35rem 1.1rem; background: #efe9da; border: 1px solid #a7473c;
+  outline: 1px solid #a7473c; outline-offset: -5px; box-shadow: 1px 2px 4px rgba(20, 15, 10, .35);
+  font-family: var(--serif); font-weight: 400; font-variant: small-caps; letter-spacing: .06em;
+  font-size: 1.55rem; color: #a2342d;
+}
+.bar h1.label span { display: block; padding: .1rem .2rem; }
+.bar nav { gap: .35rem; }
+.bar nav button, .bar nav .filebtn { box-shadow: 1px 2px 3px rgba(20, 15, 10, .3); }
+
+/* ---------- the three pages ---------- */
+#game > section { border-radius: 0; border: 0; background: var(--panel); box-shadow: 0 2px 10px -3px rgba(60, 45, 30, .3); position: relative; }
+/* the play page wears the coral frame of the rules pages, open on the gutter side */
+#game > #play {
+  border-style: solid; border-width: 26px 26px 26px 0; border-image: url(art/frame.svg) 40 / 26px 26px 26px 0 / 0 round;
+  padding: 1rem 1.4rem 1.2rem 1.6rem !important; background-clip: padding-box;
+}
+/* the book page sits in a mat of the cover's green cloth */
+#game > #viewer { background: url(art/cloth.svg); padding: .8rem; box-shadow: inset 0 0 0 1px #1e382f, 0 2px 10px -3px rgba(30, 25, 20, .5); }
+#viewer .viewer-head, #viewer .viewer-tools { color: #e9e2cf; font-family: var(--serif); font-variant: small-caps; letter-spacing: .03em; }
+#viewer .viewer-tools .rules-pick { color: #e9e2cf; }
+#viewer #fix summary { color: #cfc6b0; }
+.page-wrap { background: transparent; padding: 0; box-shadow: none; }
+#page-img { box-shadow: 0 3px 12px rgba(0, 0, 0, .55); border-radius: 0; }
+.pnav { background: rgba(239, 233, 218, .9); }
+/* the record sheet: plain paper with a darker gutter, like the back pages */
+#game > #sheet { background: linear-gradient(90deg, rgba(150, 120, 80, .14), transparent 2.2rem), var(--panel); }
+#game > #sheet::after {
+  content: ""; position: absolute; right: .6rem; bottom: .8rem; width: 70px; height: 114px; pointer-events: none;
+  background: url(art/smear.svg) center / contain no-repeat; opacity: .55;
+}
+
+/* ---------- the prompt: number in a Greek key medallion, text in the narrow hand ---------- */
+#prompt-card { border-left: 0; padding: 0; margin-bottom: 1rem; }
+.prompt-head { align-items: center; gap: .8rem; }
+.key {
+  display: inline-grid; place-items: center; min-width: 4.4rem; height: 4.4rem; padding: 0 .2rem;
+  background: url(art/medallion.svg) center / contain no-repeat;
+  font-family: var(--hand); font-weight: 500; font-size: 1.6rem; color: #262220;
+}
+.key:empty { display: none; }
+.set { font-family: var(--serif); font-variant: small-caps; text-transform: none; letter-spacing: .05em; font-size: 1rem; color: var(--blood); }
+/* the roll, pencilled in the margin */
+.roll { font-family: var(--pencil); font-size: 1.45rem; color: #5d5a57; transform: rotate(-3deg); }
+.prompt-text { font-family: var(--hand); font-size: 1.42rem; line-height: 1.38; color: #262220; }
+.prompt-text p { margin: .45rem 0; }
+.prompt-text .gameover { color: var(--blood); font-weight: 500; }
+.kw { color: var(--blood); }
+.prompt-tools { font-family: var(--serif); font-variant: small-caps; letter-spacing: .03em; }
+
+/* tags: small library labels */
+.tag {
+  font-family: var(--serif); font-variant: small-caps; letter-spacing: .03em; font-size: .92rem; color: var(--blood);
+  background: var(--paper-hi); border: 1px solid #c79a90; border-radius: 1px; padding: .05rem .5rem;
+}
+.tag[aria-pressed="true"] { background: var(--blood); color: #f4ece0; border-color: var(--blood); }
+.chip { font-family: var(--serif); border-radius: 1px; background: var(--paper-hi); }
+
+/* ---------- typed notes on grey paper: what the prompt asks, time passing, a full mind ---------- */
+#tasks:not(:empty), .box {
+  background: var(--slip) linear-gradient(rgba(255, 255, 255, .35), rgba(255, 255, 255, 0)); color: var(--slip-ink);
+  border: 0; border-radius: 0; padding: .8rem 1rem .9rem; margin: 0 .2rem 1rem;
+  font-family: var(--type); font-size: .98rem; line-height: 1.45;
+  box-shadow: 1px 2px 5px rgba(40, 40, 40, .28); transform: rotate(-.35deg);
+}
+#tasks .box, #tasks:not(:empty) .box { box-shadow: none; transform: none; margin: 0; padding: 0; background: none; }
+.tasks-head { font-family: var(--type); color: var(--slip-ink); font-size: .95rem; letter-spacing: .02em; }
+.tasks-head::before, .tasks-head::after { content: "=====" ; }
+.task { border-top: 1px dashed rgba(44, 58, 74, .35); }
+.task-head b { font-family: var(--type); font-weight: 400; }
+#tasks button, .box button { font-family: var(--type); font-variant: normal; letter-spacing: 0; color: var(--slip-ink); border: 1px solid #8796a3; background: rgba(255, 255, 255, .55); }
+#tasks button.quiet, .box button.quiet { border: 0; background: none; }
+#tasks input, #tasks select, .box input, .box select { font-family: var(--type); font-size: .92rem; background: rgba(255, 255, 255, .7); border-color: #8796a3; color: var(--slip-ink); }
+.tick.on { color: var(--blood); }
+#aging { transform: rotate(.4deg); }
+#mind-full { background-color: #e6dcd8; }
+
+/* ---------- writing: ruled like the record sheet ---------- */
+.lbl { font-family: var(--serif); font-variant: small-caps; letter-spacing: .04em; font-size: 1.05rem; color: var(--blood); }
+#draft, #exp-draft {
+  --rule: 1.65rem; line-height: var(--rule); padding: .1rem .6rem; font-family: var(--serif); font-size: 1.15rem;
+  background: rgba(255, 253, 248, .6) repeating-linear-gradient(to bottom, transparent 0 calc(var(--rule) - 1px), rgba(110, 26, 34, .16) calc(var(--rule) - 1px) var(--rule));
+  background-attachment: local; background-position: 0 .1rem;
+}
+.to-memory, .manual { font-family: var(--serif); font-size: 1rem; }
+
+/* ---------- the end: a WITHDRAWN stamp ---------- */
+#over-banner { position: relative; background: transparent; border: 0; outline: 0; padding: .2rem 0 .6rem; }
+#over-banner h2 { font-family: var(--serif); font-style: italic; font-weight: 600; font-size: 1.8rem; color: var(--blood); }
+#over-banner::after {
+  content: "WITHDRAWN"; display: block; width: max-content; margin: .2rem .6rem 0 auto; transform: rotate(-6deg);
+  font-family: Impact, "Arial Black", "Franklin Gothic Heavy", sans-serif; font-size: 2.3rem; letter-spacing: .04em;
+  color: rgba(163, 38, 38, .78); mix-blend-mode: multiply; pointer-events: none;
+  -webkit-mask: url(art/xerox.svg), linear-gradient(#000, #000); -webkit-mask-composite: xor; mask: url(art/xerox.svg) exclude, linear-gradient(#000, #000);
+}
+
+/* ---------- the record sheet: hand lettered maroon headings with a boxed initial ---------- */
+.tabs button[aria-selected="true"] { background: var(--blood); color: #f4ece0; border-color: var(--blood); }
+.vname { font-family: var(--letter); font-size: 1.7rem; color: var(--blood); background: transparent; border: 0; border-bottom: 1px solid var(--line); padding: .2rem 0; }
+#sheet h3.lettered {
+  font-family: var(--letter); font-weight: 400; font-size: 1.55rem; color: var(--blood); margin: 1.5rem 0 .55rem;
+  padding-bottom: .55rem; background: url(art/flourish.svg) left bottom / 12rem 14px no-repeat;
+}
+#sheet h3.lettered::first-letter {
+  font-size: 1.45em; line-height: 1; border: 1.5px solid var(--blood); padding: 0 .1em; margin-right: .06em;
+  box-shadow: inset 0 0 0 2px var(--paper-hi), inset 0 0 0 3px var(--blood);
+}
+#sheet h3 .small { font-family: var(--hand); font-style: normal; color: #b0908a; font-size: .95rem; }
+.mem { border-radius: 0; border: 0; border-bottom: 1px solid var(--line); background: transparent; padding: .4rem .2rem .5rem; margin: 0; }
+.mem.empty { border-style: dashed; border-width: 0 0 1px; }
+.mem-head { font-family: var(--serif); font-variant: small-caps; font-size: .95rem; color: var(--muted); }
+.mem-head button, .items button, .mem.empty button, #diary button { font-size: .85rem; padding: .05rem .4rem; border-width: 1px; border-style: solid; border-color: #c79a90; }
+.exp-text { font-size: 1.08rem; line-height: 1.35; }
+.diary-box { border-radius: 0; border-color: var(--line); background: rgba(255, 253, 248, .35); }
+.items li input[type="text"] { background: transparent; border-width: 0 0 1px; font-size: 1.05rem; }
+.items label { font-family: var(--serif); font-variant: small-caps; font-size: .9rem; }
+.forgotten { font-style: italic; }
+#chronicle .c-head { font-family: var(--serif); font-variant: small-caps; letter-spacing: .03em; color: var(--blood); font-size: 1rem; }
+#chronicle .c-prompt { font-family: var(--hand); font-size: 1.05rem; color: #5d5650; }
+
+/* ---------- making a vampire ---------- */
+#create h2 { font-family: var(--serif); font-style: italic; font-weight: 600; font-size: 2.1rem; color: var(--blood); }
+#create h4 { font-family: var(--serif); font-variant: small-caps; font-weight: 400; font-size: 1.1rem; letter-spacing: .03em; color: var(--blood); }
+#create .hint { font-size: 1.12rem; }
+#create .check { font-family: var(--serif); font-size: 1.02rem; }
+.steps span { font-family: var(--serif); font-style: italic; border-color: #c79a90; color: var(--muted); }
+.steps span.done { border-color: var(--blood); color: var(--blood); }
+.count { font-family: var(--serif); font-style: italic; color: var(--blood); }
+.count.ok { color: #4f6b55; }
+
+/* ---------- dialogs, toast, lightbox ---------- */
+dialog {
+  background: var(--paper-hi) url(art/paper.svg); color: var(--ink); border-radius: 0;
+  border-style: solid; border-width: 22px 22px 22px 0; border-image: url(art/frame.svg) 40 / 22px 22px 22px 0 / 0 round; padding: 1.2rem 1.4rem;
+}
+dialog h2 { font-family: var(--serif); font-style: italic; font-weight: 600; font-size: 1.9rem; color: var(--blood); }
+dialog label { font-family: var(--serif); font-size: 1.02rem; }
+.ix-head b { font-family: var(--serif); font-variant: small-caps; font-weight: 400; font-size: 1.1rem; color: var(--blood); letter-spacing: .03em; }
+.ix-text { font-family: var(--hand); font-size: 1.15rem; line-height: 1.35; }
+#ix-list li { border-top: 1px solid var(--line); }
+#toast { background: var(--slip); color: var(--slip-ink); border: 0; border-radius: 0; font-family: var(--type); box-shadow: 1px 3px 10px rgba(30, 30, 30, .35); }
+.slot-note { font-family: var(--serif); font-variant: small-caps; border-radius: 1px; color: var(--blood); border-color: var(--blood); }
+#lightbox button { color: #efe3c9; background: rgba(40, 28, 20, .85); border: 1px solid #7d6447; }
+.notice { background: var(--panel); border: 1px solid var(--line); border-radius: 0; }
+
+@media (max-width: 820px) {
+  body { font-size: 17px; }
+  .bar { position: static; padding-left: 2.6rem; background-size: 1.6rem auto, 700px auto; }
+  .bar h1.label { font-size: 1.2rem; width: auto; }
+  #game > #play { border-width: 18px 18px 18px 0; border-image-width: 18px 18px 18px 0; padding: .8rem .9rem 1rem 1rem !important; }
+  .prompt-text { font-size: 1.3rem; }
+  .key { min-width: 3.8rem; height: 3.8rem; font-size: 1.35rem; }
+  #over-banner::after { font-size: 1.7rem; }
+}
+
+/* =====================================================================
+   Dark: the photocopied credits page. Black grit, pale ink, and the notes as pale scraps.
+   ===================================================================== */
+:root[data-theme="dark"] {
+  --bg: #121110;
+  --panel: rgba(30, 28, 26, .88);
+  --panel-2: rgba(40, 37, 34, .9);
+  --paper-hi: #24211e;
+  --ink: #e8e1d4;
+  --muted: #a69c8d;
+  --line: #4d4640;
+  --blood: #d27a6f;
+  --blood-hi: #e08e83;
+  --gold: #d27a6f;
+  --slip: #d9d6cf;
+  --slip-ink: #1f1d1b;
+  color-scheme: dark;
+}
+[data-theme="dark"] html, [data-theme="dark"] body, :root[data-theme="dark"] body { background: #121110 url(art/xerox.svg); }
+[data-theme="dark"] select, [data-theme="dark"] input, [data-theme="dark"] textarea { background: rgba(14, 13, 12, .75); color: var(--ink); }
+[data-theme="dark"] button, [data-theme="dark"] .filebtn { background: #1d1a18; color: #e3a198; border-color: #8a3b33; }
+[data-theme="dark"] button:hover:not(:disabled), [data-theme="dark"] .filebtn:hover { background: #29241f; border-color: #e3a198; }
+[data-theme="dark"] button.primary { background: #8a2430; color: #f4ece0; border-color: #3a0c11; box-shadow: inset 0 0 0 2px #8a2430, inset 0 0 0 3px rgba(244, 236, 224, .45); }
+[data-theme="dark"] button.quiet { background: none; color: var(--muted); }
+[data-theme="dark"] .bar { box-shadow: 0 3px 10px rgba(0, 0, 0, .7); }
+[data-theme="dark"] .bar::before { content: ""; position: absolute; inset: 0; background: rgba(8, 8, 10, .55); pointer-events: none; }
+[data-theme="dark"] .bar > * { position: relative; }
+[data-theme="dark"] .bar h1.label { background: #d9d4c8; color: #8f2a24; }
+[data-theme="dark"] .bar nav button, [data-theme="dark"] .bar nav .filebtn { background: #d9d4c8; color: #8f2a24; border-color: #a7473c; }
+[data-theme="dark"] #game > section { box-shadow: 0 2px 14px rgba(0, 0, 0, .6); }
+[data-theme="dark"] #game > #play { border-image-source: url(art/frame.svg); }
+[data-theme="dark"] #game > #sheet { background: linear-gradient(90deg, rgba(0, 0, 0, .35), transparent 2.2rem), var(--panel); }
+[data-theme="dark"] #game > #viewer { background: #0b0b0a url(art/xerox.svg); box-shadow: inset 0 0 0 1px #2a2724; }
+[data-theme="dark"] .key { color: #262220; }
+[data-theme="dark"] .prompt-text, [data-theme="dark"] .ix-text { color: #ece5d8; }
+[data-theme="dark"] .roll { color: #b5aea4; }
+[data-theme="dark"] .tag { background: #1d1a18; border-color: #6b3a34; color: #e3a198; }
+[data-theme="dark"] .tag[aria-pressed="true"] { background: #8a2430; color: #f4ece0; }
+[data-theme="dark"] #draft, [data-theme="dark"] #exp-draft {
+  background: rgba(14, 13, 12, .75) repeating-linear-gradient(to bottom, transparent 0 calc(var(--rule) - 1px), rgba(210, 122, 111, .18) calc(var(--rule) - 1px) var(--rule));
+  background-attachment: local;
+}
+[data-theme="dark"] #sheet h3.lettered { background-image: none; border-bottom: 1px solid #6b3a34; }
+[data-theme="dark"] #sheet h3.lettered::first-letter { box-shadow: inset 0 0 0 2px #1e1c1a, inset 0 0 0 3px var(--blood); }
+[data-theme="dark"] #sheet h3 .small { color: #8f7b76; }
+[data-theme="dark"] .mem-head button, [data-theme="dark"] .items button, [data-theme="dark"] .mem.empty button, [data-theme="dark"] #diary button { border-color: #6b3a34; }
+[data-theme="dark"] #game > #sheet::after { opacity: .5; filter: brightness(1.6) saturate(1.2); }
+[data-theme="dark"] #over-banner::after { color: rgba(220, 70, 60, .8); mix-blend-mode: normal; }
+[data-theme="dark"] dialog { background: #1b1917 url(art/xerox.svg); }
+[data-theme="dark"] #mind-full { background-color: #d8ccc8; }
+[data-theme="dark"] .count.ok { color: #9fc2a6; }
+[data-theme="dark"] .steps span.on { color: #f4ece0; }
+#tasks .small, #tasks label, #tasks .other, .box .small, .box label { color: #4b5662; }
+
+/* ---------------------------------------------------------------------
+   Direction for new players: named steps, a welcome, what's missing, and a first turn guide.
+   --------------------------------------------------------------------- */
+.steps-row { display: flex; align-items: center; gap: .8rem; flex-wrap: wrap; }
+.steps span.on { background: var(--blood); border-color: var(--blood); color: #f4ece0; }
+.step-of { font-family: var(--serif); font-variant: small-caps; letter-spacing: .04em; font-size: 1.05rem; color: var(--blood); }
+button.how-link { margin-left: auto; }
+#dlg-welcome p { margin: 0; font-family: var(--serif); font-size: 1.08rem; line-height: 1.5; }
+ol.how, #guide ol { margin: 0; padding-left: 1.5rem; font-family: var(--serif); font-size: 1.05rem; line-height: 1.5; }
+ol.how li, #guide li { margin: .25rem 0; }
+ol.how li::marker, #guide li::marker { color: var(--blood); font-weight: 600; }
+#create .actions { align-items: center; flex-wrap: wrap; }
+.missing { font-family: var(--serif); font-style: italic; font-size: 1.02rem; color: var(--blood); }
+#create .todo { outline: 2px solid var(--blood); outline-offset: 2px; animation: todo 1.6s ease-in-out 2; }
+@keyframes todo { 50% { outline-color: transparent; } }
+@media (prefers-reduced-motion: reduce) { #create .todo { animation: none; } }
+
+#guide { margin: 0 0 1rem; padding: .6rem 0 .8rem; border-top: 1px solid var(--blood); border-bottom: 1px solid var(--blood); font-family: var(--serif); }
+#guide p { margin: 0 0 .2rem; font-size: 1.05rem; }
+#guide p b { font-variant: small-caps; letter-spacing: .04em; color: var(--blood); font-weight: 600; }
+#guide button { margin-top: .4rem; }
+/* numbered stickers on the parts of the page the guide talks about */
+.guided #prompt-card, .guided #tasks > .box { position: relative; }
+.guided #prompt-card::after, .guided #tasks > .box::after, .guided label[for="exp-draft"]::before, .guided #btn-record::before {
+  display: inline-grid; place-items: center; width: 1.45rem; height: 1.45rem; border-radius: 50%;
+  background: var(--blood); color: #f4ece0; font: italic 600 .85rem/1 var(--serif); letter-spacing: 0; font-variant: normal;
+}
+.guided #prompt-card::after { content: "1"; position: absolute; top: .1rem; right: 0; }
+.guided #tasks > .box::after { content: "2"; position: absolute; top: -.6rem; right: -.6rem; }
+.guided label[for="exp-draft"]::before { content: "3"; margin-right: .45rem; vertical-align: middle; }
+.guided #btn-record::before { content: "4"; margin-right: .45rem; vertical-align: middle; border: 1px solid #f4ece0; }
+:root[data-theme="dark"] .steps span.on { background: #8a2430; border-color: #e3a198; }
+:root[data-theme="dark"] .guided #prompt-card::after, :root[data-theme="dark"] .guided #tasks > .box::after,
+:root[data-theme="dark"] .guided label[for="exp-draft"]::before, :root[data-theme="dark"] .guided #btn-record::before { background: #8a2430; }
