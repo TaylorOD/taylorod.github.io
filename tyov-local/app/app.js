@@ -1,28 +1,19 @@
-/* Thousand Year Old Vampire, local journal.
+/* Thousand Year Old Vampire, local journal: the screen.
    Reads data/book.json (built from your own copy of the book by tools/build_book.py)
    and the page images in data/pages/. Your game is kept in this browser's localStorage.
-   Only game mechanics live in this file. Every word of the book shown in the app comes
-   from your own files at run time. */
-"use strict";
+   Every rule of play is in engine.js. This file only draws the page and passes clicks to it.
+   No text from the book is in this file: it all comes from your own files at run time. */
+import * as E from "./engine.js";
 
+const { SETS, MEM_EXPS, DIARY_SIZE, TASK_LABEL, promptLabel, setLabel, rollText } = E;
 const SAVE_KEY = "tyov-local-game";
 const OVR_KEY = "tyov-local-page-overrides";
-const MAX_MAIN = 80, MAX_PLAYON = 135;
-const MEM_SLOTS = 5, MEM_EXPS = 3, DIARY_SIZE = 4;
-const SETS = {
-  main: { label: "Main prompts", lo: 1, hi: 80 },
-  alternative: { label: "Alternative", lo: 1, hi: 40 },
-  rainbow: { label: "Jessie Rainbow", lo: 41, hi: 45 },
-  faebrooke: { label: "Bellisario & Faebrooke", lo: 46, hi: 74 },
-  tegu: { label: "Jackson Tegu", lo: 74, hi: 135 },
-};
-const SET_ORDER = Object.keys(SETS);
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => {
   const n = document.createElement(tag);
   for (const [k, v] of Object.entries(props)) {
-    if (v == null || v === false && k !== "checked" && k !== "disabled") continue;
+    if (v == null || (v === false && k !== "checked" && k !== "disabled")) continue;
     if (k === "class") n.className = v;
     else if (k.startsWith("on")) n.addEventListener(k.slice(2), v);
     else if (k in n && typeof v !== "string") n[k] = v;
@@ -33,57 +24,17 @@ const el = (tag, props = {}, ...kids) => {
 };
 
 let BOOK = null;        // book.json
-let IDX = {};           // IDX[set][num] = prompt
-let ORDER = [];         // map keys in book order (for shifting fixes)
+let B = null;           // the book indexed for the engine
 let overrides = {};     // mapKey -> [pages]
 let S = null;           // game state
 let history = [];       // undo snapshots
 let view = { page: 1, pages: [], manual: false };
 const ui = { diaryFor: null, editMem: null };   // passing UI state, not saved
 
+// For tests and debugging in the browser console.
+window.tyov = { E, get S() { return S; }, get B() { return B; }, render: () => renderAll(true) };
+
 /* ------------------------------------------------------------------ state */
-function blankSheet() {
-  return {
-    name: "",
-    memories: Array(MEM_SLOTS).fill(null),
-    diary: null,
-    skills: [], resources: [], characters: [], marks: [], forgotten: [],
-    slotNotes: [],
-  };
-}
-function newState() {
-  return {
-    v: 2,
-    phase: "create",
-    step: 0,
-    settings: { shuffle: false, playOn: false, journal: true, start: "" },
-    pos: 1,
-    current: null,
-    used: {},
-    choice: {},
-    over: false,
-    overReason: "",
-    draft: "",
-    expDraft: "",
-    noExp: false,
-    tasksDone: {},
-    extraTasks: [],
-    sinceAged: 0,
-    sheet: blankSheet(),
-    chronicle: [],
-    lastRoll: null,
-  };
-}
-function migrate(g) {
-  const s = Object.assign(newState(), g);
-  s.settings = Object.assign(newState().settings, g.settings || {});
-  s.sheet = Object.assign(blankSheet(), g.sheet || {});
-  if (!g.v || g.v < 2) s.phase = "play";
-  s.v = 2;
-  if (s.sheet.diary && s.sheet.diary.desc == null) s.sheet.diary.desc = "";
-  if (!Array.isArray(s.sheet.slotNotes)) s.sheet.slotNotes = [];
-  return s;
-}
 const snap = () => JSON.stringify(S);
 function checkpoint() {
   history.push(snap());
@@ -102,221 +53,49 @@ function persist(soon) {
   const go = () => localStorage.setItem(SAVE_KEY, snap());
   if (soon) saveTimer = setTimeout(go, 300); else go();
 }
-
-/* ------------------------------------------------------------------ book */
-function indexBook() {
-  IDX = {};
-  ORDER = [];
-  for (const sid of SET_ORDER) {
-    IDX[sid] = {};
-    for (const p of BOOK.book.sets[sid]?.prompts || []) {
-      IDX[sid][p.num] = p;
-      for (const e of p.entries) ORDER.push(`${sid}:${e.key}`);
-    }
+/* Runs one engine change as a single undo step, then redraws. A failed change leaves no step. */
+function change(fn, resetDraft = false) {
+  checkpoint();
+  const r = fn();
+  if (r === false || (r && r.error)) {
+    history.pop();
+    if (r && r.error) toast(r.error);
+    return r;
   }
-  for (const s of BOOK.book.starts) ORDER.push(`start:${s.key}`);
-  for (const s of BOOK.book.endings) ORDER.push(`end:${s.key}`);
+  persist();
+  renderAll(resetDraft);
+  return r;
 }
+
+/* ------------------------------------------------------------------ book and sheet shortcuts */
 const rulePage = (title, fallback) =>
   BOOK.rules?.sections?.find((s) => s.title === title)?.page || fallback || BOOK.rules?.start || 1;
-const maxPos = () => (S.settings.playOn ? MAX_PLAYON : MAX_MAIN);
-const versionsAt = (pos) => SET_ORDER.filter((sid) => IDX[sid][pos]);
-const defaultVersion = (pos) => (IDX.main[pos] ? "main" : "tegu");
-const activeVersion = (pos) => S.choice[pos] || defaultVersion(pos);
-const usedOf = (sid, pos) => S.used[`${sid}:${pos}`] || 0;
-const left = (sid, pos) => (IDX[sid][pos] ? IDX[sid][pos].entries.length - usedOf(sid, pos) : 0);
-const isSpent = (pos) => left(activeVersion(pos), pos) <= 0;
-
-function entryFor(sid, pos, roll) {
-  const p = IDX[sid][pos];
-  const e = p.entries[Math.min(usedOf(sid, pos), p.entries.length - 1)];
-  return { kind: "prompt", set: sid, pos, key: e.key, mapKey: `${sid}:${e.key}`, text: e.text, gameOver: e.gameOver, roll };
-}
-function land(pos, roll) {
-  if (!S.choice[pos] && S.settings.shuffle) {
-    const open = versionsAt(pos).filter((sid) => left(sid, pos) > 0);
-    if (open.length > 1) S.choice[pos] = open[Math.floor(Math.random() * open.length)];
-  }
-  S.pos = pos;
-  S.current = entryFor(activeVersion(pos), pos, roll);
-  S.tasksDone = {};
-  S.extraTasks = [];
-  S.noExp = false;
-}
-const d = (n) => 1 + Math.floor(Math.random() * n);
-
-/* ------------------------------------------------------------------ sheet helpers */
+const maxPos = () => E.maxPos(S);
+const versionsAt = (pos) => E.versionsAt(B, pos);
+const left = (sid, pos) => E.left(S, B, sid, pos);
 const sh = () => S.sheet;
-const liveSkills = () => sh().skills.filter((x) => !x.lost);
-const uncheckedSkills = () => liveSkills().filter((x) => !x.checked);
-const liveResources = () => sh().resources.filter((x) => !x.lost);
-const livingChars = (immortal) => sh().characters.filter((c) => !c.gone && (immortal == null || !!c.immortal === immortal));
-const mindMemories = () => sh().memories.map((m, i) => (m ? i : -1)).filter((i) => i >= 0);
-const diaryOpen = () => sh().diary && !sh().diary.lost;
-
-function forgetMemory(i, how) {
-  const m = sh().memories[i];
-  if (!m) return;
-  sh().forgotten.push({ exps: m.exps, how: how || "forgotten" });
-  sh().memories[i] = null;
-}
-function loseSlot(i) {
-  const s = sh();
-  if (s.memories[i]) forgetMemory(i, "lost with its Memory slot");
-  s.memories.splice(i, 1);
-  s.slotNotes.splice(i, 1);
-}
-function addSlot() {
-  sh().memories.push(null);
-}
-function moveToDiary(i, desc) {
-  const s = sh(), m = s.memories[i];
-  if (!m) return;
-  if (!diaryOpen()) {
-    s.diary = { desc, lost: false, memories: [] };
-    s.resources.push({ name: `Diary: ${desc}`, diary: true });
-  }
-  s.diary.memories.push(m);
-  s.memories[i] = null;
-}
-function loseDiary() {
-  const s = sh();
-  if (!diaryOpen()) return;
-  s.diary.lost = true;
-  for (const m of s.diary.memories) s.forgotten.push({ exps: m.exps, how: "lost with the diary" });
-  for (const r of s.resources) if (r.diary && !r.lost) r.lost = true;
-}
-function loseResource(r) {
-  if (r.diary) loseDiary();
-  r.lost = true;
-}
-function endGame(reason) {
-  S.over = true;
-  S.overReason = reason;
-}
-
-/* ------------------------------------------------------------------ what a prompt asks for */
-// Reads the prompt's own words for the usual instructions, so the matching tools come up.
-const NUM = { a: 1, an: 1, one: 1, another: 1, the: 1, two: 2, three: 3, four: 4 };
-const Q = "(a|an|one|two|three|four|another|the)?\\s*";
-const PATTERNS = [
-  ["checkSkill", new RegExp(`\\bcheck ${Q}(?:of your |unchecked )?skills?\\b`, "g")],
-  ["loseSkill", new RegExp(`\\b(?:lose|strike out) ${Q}(?:checked or unchecked |checked |unchecked )?skills?\\b`, "g")],
-  ["loseResource", new RegExp(`\\b(?:lose|strike out) ${Q}(?:of your )?resources?\\b`, "g")],
-  ["gainResource", new RegExp(`\\b(?:create|gain|take|add|acquire) ${Q}(?:new |stationary |prestigious |additional )*resources?\\b`, "g")],
-  ["gainSkill", new RegExp(`\\b(?:create|gain|take|add|learn) ${Q}(?:new )?skills?\\b`, "g")],
-  ["newMortal", new RegExp(`\\b(?:create|introduce|add) ${Q}(?:new )?mortals?\\b`, "g")],
-  ["newImmortal", new RegExp(`\\b(?:create|introduce|add) ${Q}(?:new )?immortals?\\b`, "g")],
-  ["gainMark", new RegExp(`\\b(?:create|gain|take|add|receive) ${Q}(?:new )?marks?\\b`, "g")],
-  ["killMortal", new RegExp(`\\b(?:kill|strike out|destroy|murder) ${Q}(?:beloved |friendly |other )*mortals?(?: characters?)?\\b`, "g")],
-  ["killChar", new RegExp(`\\b(?:kill|strike out|destroy|lose) ${Q}(?:beloved |friendly |mortal |immortal )*(?:characters?|mortals?)\\b`, "g")],
-  ["loseSlot", new RegExp(`\\blose ${Q}memory slots?\\b`, "g")],
-  ["addSlot", new RegExp(`\\b(?:create|gain|add) ${Q}(?:additional |extra |new )?memory slots?\\b`, "g")],
-  ["loseMemory", new RegExp(`\\b(?:lose|forget|strike out) ${Q}memor(?:y|ies)\\b(?! slot)`, "g")],
-  ["loseDiary", /\blose (?:your |the )?diary\b/g],
-];
-const TASK_LABEL = {
-  checkSkill: "Check a Skill", loseSkill: "Lose a Skill", loseResource: "Lose a Resource",
-  gainResource: "Gain a Resource", gainSkill: "Gain a Skill", newMortal: "Create a mortal Character",
-  newImmortal: "Create an immortal Character", gainMark: "Gain a Mark", killMortal: "A mortal Character dies",
-  killChar: "A Character dies or is lost",
-  loseMemory: "Lose a Memory", loseDiary: "Lose the Diary",
-  loseSlot: "Lose a Memory slot", addSlot: "Gain a Memory slot",
-};
-function detectTasks(text) {
-  const t = text.toLowerCase().replace(/\s+/g, " ");
-  const found = new Map();
-  for (const [kind, re] of PATTERNS) {
-    re.lastIndex = 0;
-    let m;
-    while ((m = re.exec(t))) {
-      const n = NUM[m[1]] || 1;
-      found.set(kind, Math.max(found.get(kind) || 0, n));
-    }
-  }
-  if (found.has("killMortal")) found.delete("killChar");
-  return [...found].map(([kind, n]) => ({ kind, n }));
-}
-function currentTasks() {
-  if (!S.current) return [];
-  const t = detectTasks(S.current.text);
-  for (const k of S.extraTasks) {
-    const have = t.find((x) => x.kind === k);
-    if (have) have.n++; else t.push({ kind: k, n: 1, extra: true });
-  }
-  return t;
-}
-function did(kind) {
-  S.tasksDone[kind] = (S.tasksDone[kind] || 0) + 1;
-}
+const liveSkills = () => E.liveSkills(sh());
+const liveResources = () => E.liveResources(sh());
+const livingChars = (immortal) => E.livingChars(sh(), immortal);
+const mindMemories = () => E.mindMemories(sh());
+const diaryOpen = () => E.diaryOpen(sh());
+const memText = (i) => E.memText(sh(), i);
 
 /* ------------------------------------------------------------------ actions */
 function doRoll() {
-  if (S.over || S.current || S.phase !== "play") return;
-  checkpoint();
-  const d10 = d(10), d6 = d(6), move = d10 - d6;
-  let target = Math.max(1, S.pos + move);
-  const hi = maxPos();
-  if (target > hi) target = hi;
-  const roll = { d10, d6, move, from: S.pos, landed: target };
-  while (target <= hi && isSpent(target)) target++;
-  S.lastRoll = roll;
-  if (target > hi) {
-    endGame("Every prompt is spent.");
-    S.current = null;
-  } else {
-    roll.to = target;
-    land(target, roll);
-  }
+  if (!E.canRoll(S)) return;
   view.manual = false;
-  persist();
-  renderAll(true);
-}
-
-function expTarget() {
-  return $("exp-target").value;
+  change(() => E.roll(S, B), true);
 }
 function doRecord() {
-  if (!S.current) return;
-  const exp = $("exp-draft").value.trim();
-  const journal = $("draft").value;
-  const noExp = $("no-exp").checked;
-  const target = expTarget();
-  if (!noExp) {
-    if (!exp) return toast("Write the Experience first. Every prompt makes one unless it says otherwise.");
-    if (!target) return toast("No room for it. Forget a Memory or move one into your Diary first.");
+  const r = change(() => E.record(S, {
+    exp: $("exp-draft").value, journal: $("draft").value, noExp: $("no-exp").checked, target: $("exp-target").value,
+  }));
+  if (r && r.ok) {
+    $("draft").value = "";
+    $("exp-draft").value = "";
+    toast(S.over ? "The game is over." : "Recorded. Roll when you're ready.");
   }
-  checkpoint();
-  const c = S.current;
-  let memNo = null;
-  if (!noExp) {
-    const s = sh();
-    if (target.startsWith("new")) {
-      memNo = +target.slice(3);
-      s.memories[memNo] = { exps: [exp] };
-    } else {
-      memNo = +target.slice(1);
-      s.memories[memNo].exps.push(exp);
-    }
-  }
-  if (c.kind === "prompt") S.used[`${c.set}:${c.pos}`] = usedOf(c.set, c.pos) + 1;
-  if (c.kind === "start") S.used["main:1"] = Math.max(usedOf("main", 1), 1);
-  S.chronicle.push({
-    kind: c.kind, set: c.set || null, key: c.key, mapKey: c.mapKey, roll: c.roll || null,
-    prompt: c.text, text: journal, experience: noExp ? "" : exp, memory: memNo,
-    at: new Date().toISOString(),
-  });
-  if (c.gameOver) endGame("The prompt ended the game.");
-  S.sinceAged++;
-  S.current = null;
-  S.draft = "";
-  S.expDraft = "";
-  S.noExp = false;
-  $("draft").value = "";
-  $("exp-draft").value = "";
-  persist();
-  renderAll(false);
-  toast(S.over ? "The game is over." : "Recorded. Roll when you're ready.");
 }
 
 /* Asks for a second click instead of using a blocking dialog. */
@@ -329,38 +108,15 @@ function confirmInline(key, msg) {
 }
 
 function changeVersion(sid) {
-  const c = S.current;
-  if (!c || c.kind !== "prompt" || sid === c.set) return;
-  checkpoint();
-  S.choice[c.pos] = sid;
-  S.current = entryFor(sid, c.pos, c.roll);
-  S.tasksDone = {};
-  persist();
-  renderAll(true);
+  change(() => E.changeVersion(S, B, sid), true);
 }
 function useEnding(key) {
-  const e = BOOK.book.endings.find((x) => x.key === key);
-  if (!e || (S.over && !S.current)) return;
-  checkpoint();
-  S.current = { kind: "ending", key: e.key, mapKey: `end:${e.key}`, text: e.text, gameOver: e.gameOver, replaces: S.current };
-  S.tasksDone = {};
   view.manual = false;
-  persist();
-  renderAll(true);
+  change(() => E.useEnding(S, B, key), true);
 }
 function gotoPrompt(n) {
-  n = Math.round(Number(n));
-  if (!(n >= 1 && n <= maxPos())) return toast(`Choose a prompt from 1 to ${maxPos()}`);
-  if (S.over) return toast("The game is over. Undo or start a new game.");
-  checkpoint();
-  let t = n;
-  while (t <= maxPos() && isSpent(t)) t++;
-  if (t > maxPos()) { history.pop(); return toast("That prompt and every one after it are spent"); }
-  S.lastRoll = null;
-  land(t, null);
   view.manual = false;
-  persist();
-  renderAll(true);
+  change(() => E.goTo(S, B, n), true);
 }
 
 /* ------------------------------------------------------------------ vampire creation */
@@ -370,7 +126,7 @@ const STEPS = [
     title: "Who were you?",
     hint: "Picture a person from the distant past who will become your vampire. Name them, then write one Experience that sums up their mortal life. It goes in your first Memory.",
     page: () => rulePage("Vampire Creation"),
-    ok: () => sh().name.trim() && memText(0),
+    ok: () => E.stepReady(S, 0),
     body: () => [
       field("Name", el("input", { class: "wide" }), () => sh().name, (v) => { sh().name = v; renderSheet(); refreshCreateNav(); }),
       memField(0, "Your life before: who, when, where"),
@@ -380,7 +136,7 @@ const STEPS = [
     title: "The people in your life",
     hint: "Make at least three mortals your vampire knows: family, lovers, friends, enemies, mentors. Give each a name and a few words.",
     page: () => rulePage("Vampire Creation"),
-    ok: () => livingChars(false).length >= 3,
+    ok: () => E.stepReady(S, 1),
     body: () => [
       count(livingChars(false).length, 3, "mortals"),
       listEditor(sh().characters, { filter: (c) => !c.immortal, make: (name) => ({ name, immortal: false, gone: false }), placeholder: "Name, a few words about them" }),
@@ -390,7 +146,7 @@ const STEPS = [
     title: "Skills and Resources",
     hint: "Three Skills that fit their station in life, and three Resources they own while still mortal. A Resource can be a knife or a fleet.",
     page: () => rulePage("Vampire Creation"),
-    ok: () => liveSkills().length >= 3 && liveResources().length >= 3,
+    ok: () => E.stepReady(S, 2),
     body: () => [
       el("h4", {}, "Skills ", count(liveSkills().length, 3)),
       listEditor(sh().skills, { make: (name) => ({ name }), placeholder: "A Skill" }),
@@ -402,14 +158,14 @@ const STEPS = [
     title: "Three Experiences",
     hint: "Write three more Experiences, each in its own Memory. Each one should tie two of your traits together, like a person and a thing you own.",
     page: () => rulePage("Vampire Creation"),
-    ok: () => memText(1) && memText(2) && memText(3),
+    ok: () => E.stepReady(S, 3),
     body: () => [traitChips(), memField(1, "Memory 2"), memField(2, "Memory 3"), memField(3, "Memory 4")],
   },
   {
     title: "The one who made you",
     hint: "Create the Immortal who turned you, a Mark your vampire now bears, and an Experience telling how you became a creature of the night. That Experience fills your fifth Memory.",
     page: () => rulePage("Vampire Creation") + 1,
-    ok: () => livingChars(true).length >= 1 && sh().marks.length >= 1 && memText(4),
+    ok: () => E.stepReady(S, 4),
     body: () => [
       el("h4", {}, "Your maker ", count(livingChars(true).length, 1)),
       listEditor(sh().characters, { filter: (c) => c.immortal, make: (name) => ({ name, immortal: true, gone: false }), placeholder: "Name, what they are" }),
@@ -422,7 +178,7 @@ const STEPS = [
     title: "How you'll play",
     hint: "Your vampire is ready: three Skills, three Resources, a Mark, mortals, an Immortal and an Experience in each of five Memories. Pick how to play, then begin at the first prompt.",
     page: () => rulePage("Playing the Game"),
-    ok: () => true,
+    ok: () => E.stepReady(S, 5),
     body: () => [
       checkField("Journaling game: write a journal entry as well as the Experience for each prompt", "journal"),
       checkField("Shuffle in the alternative and additional prompts the first time you land on a prompt", "shuffle"),
@@ -432,14 +188,13 @@ const STEPS = [
     ],
   },
 ];
-const memText = (i) => (sh().memories[i]?.exps[0] || "").trim();
 function field(label, input, get, set) {
   return el("label", { class: "lbl" }, label, bindText(input, get, set));
 }
 function memField(i, label) {
   const ta = el("textarea", { class: "wide", rows: 3, placeholder: "I…" });
   return field(label, ta, () => memText(i), (v) => {
-    sh().memories[i] = v.trim() ? { exps: [v] } : null;
+    E.setCreationMemory(sh(), i, v);
     renderSheet();
     refreshCreateNav();
   });
@@ -515,41 +270,15 @@ function refreshCreateNav() {
   if (b) b.disabled = !STEPS[S.step].ok();
 }
 function goStep(n) {
-  if (n > 0 && !STEPS[S.step].ok()) return;
-  S.step = Math.min(Math.max(0, S.step + n), STEPS.length - 1);
   view.manual = false;
-  persist();
-  renderAll(true);
+  change(() => (n > 0 ? E.nextStep(S) : E.prevStep(S)), true);
 }
 function beginPlay() {
-  checkpoint();
-  S.phase = "play";
-  const startKey = S.settings.start;
-  if (startKey) {
-    const s = BOOK.book.starts.find((x) => x.key === startKey);
-    S.current = { kind: "start", key: s.key, mapKey: `start:${s.key}`, text: s.text, gameOver: false };
-    S.tasksDone = {};
-  } else {
-    land(1, null);
-  }
   view.manual = false;
-  persist();
-  renderAll(true);
+  change(() => E.beginPlay(S, B), true);
 }
 
 /* ------------------------------------------------------------------ rendering: play */
-function promptLabel(c) {
-  if (!c) return "";
-  if (c.kind === "start") return `Start ${c.key}`;
-  if (c.kind === "ending") return `Ending ${c.key}`;
-  return c.key;
-}
-function setLabel(c) {
-  if (!c) return "";
-  if (c.kind === "start") return "Alternate starting prompt";
-  if (c.kind === "ending") return "Alternate ending prompt";
-  return SETS[c.set].label;
-}
 function paragraphs(text) {
   return text.split("\n").map((t) => {
     const p = el("p", {}, t);
@@ -557,16 +286,6 @@ function paragraphs(text) {
     return p;
   });
 }
-function rollText(r) {
-  if (!r) return "";
-  const sign = r.move > 0 ? "+" : r.move < 0 ? "−" : "±";
-  let s = `d10 ${r.d10} − d6 ${r.d6} = ${sign}${Math.abs(r.move)}`;
-  if (r.move === 0) s += " · stay";
-  if (r.move < 0 && r.from + r.move < 1) s += " · back to 1";
-  if (r.to != null && r.to !== r.landed) s += ` · ${r.landed} spent, on to ${r.to}`;
-  return s;
-}
-
 function renderPlay(resetDraft) {
   const creating = S.phase === "create";
   $("create").hidden = !creating;
@@ -598,7 +317,7 @@ function renderPlay(resetDraft) {
   const vs = c && c.kind === "prompt" ? versionsAt(c.pos) : [];
   $("ver-wrap").hidden = vs.length < 2;
   ver.replaceChildren(...vs.map((sid) => {
-    const n = left(sid, c.pos), all = IDX[sid][c.pos].entries.length;
+    const n = left(sid, c.pos), all = B.idx[sid][c.pos].entries.length;
     const o = el("option", { value: sid }, `${SETS[sid].label} ${c.pos} (${n} of ${all} left)`);
     o.disabled = n <= 0 && sid !== c.set;
     return o;
@@ -635,15 +354,9 @@ function fillEndings(sel, withBlank) {
 function renderExpTargets() {
   const sel = $("exp-target"), mem = sh().memories;
   const prev = sel.value;
-  const opts = [];
-  const free = mem.findIndex((m) => !m);
-  if (free >= 0) opts.push(el("option", { value: `new${free}` }, `a new Memory (Memory ${free + 1})`));
-  mem.forEach((m, i) => {
-    if (m && m.exps.length < MEM_EXPS) {
-      const first = (m.exps[0] || "").slice(0, 38);
-      opts.push(el("option", { value: `m${i}` }, `Memory ${i + 1} (${m.exps.length}/${MEM_EXPS}): ${first}…`));
-    }
-  });
+  const opts = E.expTargets(sh()).map((t) => el("option", { value: t.value }, t.isNew
+    ? `a new Memory (Memory ${t.memory + 1})`
+    : `Memory ${t.memory + 1} (${mem[t.memory].exps.length}/${MEM_EXPS}): ${(mem[t.memory].exps[0] || "").slice(0, 38)}…`));
   if (!opts.length) opts.push(el("option", { value: "" }, "no room in your mind"));
   sel.replaceChildren(...opts);
   if ([...sel.options].some((o) => o.value === prev)) sel.value = prev;
@@ -666,16 +379,16 @@ function renderExpTargets() {
 function renderAging() {
   const box = $("aging");
   const mortals = livingChars(false);
-  const show = S.phase === "play" && !S.over && S.sinceAged >= 4 && mortals.length > 0;
+  const show = E.agingDue(S);
   box.hidden = !show;
   if (!show) return;
   box.replaceChildren(
     el("p", {}, `${S.sinceAged} prompts have passed since a mortal last died of old age. Has someone?`),
     el("div", { class: "btnrow" },
       mortals.map((c) => el("button", {
-        onclick: () => { checkpoint(); c.gone = true; c.how = "died of old age"; S.sinceAged = 0; persist(); renderAll(false); },
+        onclick: () => change(() => E.diesOfAge(S, c)),
       }, `${shortName(c.name)} dies`)),
-      el("button", { class: "quiet", onclick: () => { checkpoint(); S.sinceAged = 2; persist(); renderAging(); } }, "Not yet")));
+      el("button", { class: "quiet", onclick: () => change(() => E.notYet(S)) }, "Not yet")));
 }
 const shortName = (n) => (n || "").split(/[,;]/)[0].trim().slice(0, 40) || "(unnamed)";
 
@@ -684,7 +397,7 @@ const shortName = (n) => (n || "").split(/[,;]/)[0].trim().slice(0, 40) || "(unn
 function renderTasks() {
   const box = $("tasks");
   if (!S.current || S.phase !== "play" || S.over) return box.replaceChildren();
-  const tasks = currentTasks();
+  const tasks = E.currentTasks(S);
   const all = Object.keys(TASK_LABEL);
   box.replaceChildren(
     el("div", { class: "box tasks" },
@@ -692,11 +405,11 @@ function renderTasks() {
       tasks.map(taskCard),
       el("label", { class: "small other" }, "Something else? ",
         el("select", {
-          onchange: (e) => { if (!e.target.value) return; checkpoint(); S.extraTasks.push(e.target.value); persist(); renderTasks(); },
+          onchange: (e) => { if (e.target.value) change(() => E.addExtraTask(S, e.target.value)); },
         }, el("option", { value: "" }, "pick a change…"), all.map((k) => el("option", { value: k }, TASK_LABEL[k]))))));
 }
 function taskCard(t) {
-  const done = S.tasksDone[t.kind] || 0;
+  const done = E.taskDone(S, t.kind);
   const finished = done >= t.n;
   const head = el("div", { class: "task-head" },
     el("span", { class: finished ? "tick on" : "tick" }, finished ? "✓" : "•"),
@@ -704,88 +417,52 @@ function taskCard(t) {
     done ? el("span", { class: "small" }, ` done ${done}`) : null,
     finished ? null : el("button", {
       class: "quiet skip", title: "For prompts that only ask for this in some cases",
-      onclick: () => { checkpoint(); S.tasksDone[t.kind] = t.n; persist(); renderTasks(); },
+      onclick: () => change(() => E.skipTask(S, t.kind, t.n)),
     }, "doesn't apply"));
   return el("div", { class: "task" + (finished ? " finished" : "") }, head, finished ? null : el("div", { class: "task-body" }, taskBody(t.kind)));
 }
-function doTask(kind, fn) {
-  return () => { checkpoint(); fn(); did(kind); persist(); renderAll(false); };
+const runTask = (kind, pick) => () => change(() => E.doTask(S, kind, pick));
+function choices(items, label, kind) {
+  return el("div", { class: "btnrow" }, items.map((it) => el("button", { onclick: runTask(kind, it) }, label(it))));
 }
-function gameOverButton(why) {
-  return [
-    el("p", { class: "bad" }, why + " The game is over. ", el("button", { class: "quiet", onclick: () => showRule("The Game Ends", 24) }, "Rules")),
-    el("button", { class: "primary", onclick: () => { checkpoint(); endGame(why); persist(); renderAll(false); } }, "End the game here"),
-  ];
-}
-function choices(items, label, fn) {
-  return el("div", { class: "btnrow" }, items.map((it) => el("button", { onclick: fn(it) }, label(it))));
-}
-function adder(kind, placeholder, make) {
+function adder(kind, placeholder) {
   const inp = el("input", { type: "text", placeholder });
-  const go = () => {
-    const v = inp.value.trim();
-    if (!v) return;
-    doTask(kind, () => make(v))();
-  };
+  const go = () => { if (inp.value.trim()) runTask(kind, inp.value)(); };
   inp.addEventListener("keydown", (e) => { if (e.key === "Enter") go(); });
   return el("div", { class: "adder" }, inp, el("button", { onclick: go }, "Add"));
 }
+const ADD_HINT = {
+  gainSkill: "New Skill", gainResource: "New Resource", gainMark: "New Mark",
+  newMortal: "Name, a few words", newImmortal: "Name, what they are",
+};
+/* Draws whatever the engine says a task can be right now, substitutions and game over included. */
 function taskBody(kind) {
   const s = sh();
-  switch (kind) {
-    case "checkSkill": {
-      const sk = uncheckedSkills();
-      if (sk.length) return choices(sk, (x) => `☐ ${x.name}`, (x) => doTask(kind, () => { x.checked = true; }));
-      const rs = liveResources();
-      if (rs.length) return [
-        el("p", { class: "bad" }, "No unchecked Skills left, so you lose a Resource instead. Things have gone very badly: narrate the worst outcome."),
-        choices(rs, (x) => `✕ ${x.name}`, (x) => doTask(kind, () => loseResource(x)))];
-      return gameOverButton("No Skill to check and no Resource to lose.");
-    }
-    case "loseResource": {
-      const rs = liveResources();
-      if (rs.length) return choices(rs, (x) => `✕ ${x.name}`, (x) => doTask(kind, () => loseResource(x)));
-      const sk = uncheckedSkills();
-      if (sk.length) return [
-        el("p", { class: "bad" }, "No Resources left, so you check a Skill instead. Things have gone very badly: narrate the worst outcome."),
-        choices(sk, (x) => `☐ ${x.name}`, (x) => doTask(kind, () => { x.checked = true; }))];
-      return gameOverButton("No Resource to lose and no Skill to check.");
-    }
-    case "loseSkill": {
-      const sk = liveSkills();
-      if (sk.length) return choices(sk, (x) => `✕ ${x.name}${x.checked ? " ✓" : ""}`, (x) => doTask(kind, () => { x.lost = true; }));
-      return gameOverButton("No Skill to lose.");
-    }
-    case "gainSkill": return adder(kind, "New Skill", (v) => s.skills.push({ name: v }));
-    case "gainResource": return adder(kind, "New Resource", (v) => s.resources.push({ name: v }));
-    case "gainMark": return adder(kind, "New Mark", (v) => s.marks.push({ name: v }));
-    case "newMortal": return adder(kind, "Name, a few words", (v) => s.characters.push({ name: v, immortal: false, gone: false }));
-    case "newImmortal": return adder(kind, "Name, what they are", (v) => s.characters.push({ name: v, immortal: true, gone: false }));
-    case "killMortal":
-    case "killChar": {
-      const cs = livingChars(kind === "killMortal" ? false : null);
-      if (!cs.length) return el("p", { class: "small" }, "No living Characters. Create one first if the prompt needs someone.");
-      return choices(cs, (c) => `✕ ${shortName(c.name)}${c.immortal ? " (immortal)" : ""}`, (c) => doTask(kind, () => { c.gone = true; c.how = "struck out"; }));
-    }
-    case "loseMemory": {
-      const ms = mindMemories();
-      if (!ms.length) return el("p", { class: "small" }, "No Memories left in your mind.");
-      return choices(ms, (i) => `Forget Memory ${i + 1}`, (i) => doTask(kind, () => forgetMemory(i, "lost to a prompt")));
-    }
-    case "loseSlot": {
-      const n = s.memories.length;
-      if (n <= 1) return el("p", { class: "small" }, "Only one Memory slot left.");
-      return choices([...Array(n).keys()],
-        (i) => (s.memories[i] ? `Remove slot ${i + 1} (forgets Memory ${i + 1})` : `Remove empty slot ${i + 1}`),
-        (i) => doTask(kind, () => loseSlot(i)));
-    }
-    case "addSlot":
-      return el("button", { onclick: doTask(kind, addSlot) }, `Add a Memory slot (you'll have ${s.memories.length + 1})`);
-    case "loseDiary":
-      if (!diaryOpen()) return el("p", { class: "small" }, "You have no Diary right now.");
-      return el("button", { onclick: doTask(kind, loseDiary) }, `Lose the Diary and its ${s.diary.memories.length} Memories`);
+  const o = E.taskOptions(s, kind);
+  const sub = (text) => el("p", { class: "bad" }, text);
+  switch (o.mode) {
+    case "check":
+      return [o.substitute ? sub("No Resources left, so you check a Skill instead. Things have gone very badly: narrate the worst outcome.") : null,
+        choices(o.items, (x) => `☐ ${x.name}`, kind)];
+    case "loseResource":
+      return [o.substitute ? sub("No unchecked Skills left, so you lose a Resource instead. Things have gone very badly: narrate the worst outcome.") : null,
+        choices(o.items, (x) => `✕ ${x.name}`, kind)];
+    case "loseSkill":
+      return choices(o.items, (x) => `✕ ${x.name}${x.checked ? " ✓" : ""}`, kind);
+    case "gameOver":
+      return [
+        el("p", { class: "bad" }, o.reason + " The game is over. ", el("button", { class: "quiet", onclick: () => showRule("The Game Ends", 24) }, "Rules")),
+        el("button", { class: "primary", onclick: runTask(kind) }, "End the game here"),
+      ];
+    case "add": return adder(kind, ADD_HINT[kind]);
+    case "kill": return choices(o.items, (c) => `✕ ${shortName(c.name)}${c.immortal ? " (immortal)" : ""}`, kind);
+    case "forget": return choices(o.items, (i) => `Forget Memory ${i + 1}`, kind);
+    case "loseSlot":
+      return choices(o.items, (i) => (s.memories[i] ? `Remove slot ${i + 1} (forgets Memory ${i + 1})` : `Remove empty slot ${i + 1}`), kind);
+    case "addSlot": return el("button", { onclick: runTask(kind) }, `Add a Memory slot (you'll have ${s.memories.length + 1})`);
+    case "loseDiary": return el("button", { onclick: runTask(kind) }, `Lose the Diary and its ${s.diary.memories.length} Memories`);
+    default: return o.reason ? el("p", { class: "small" }, o.reason) : null;
   }
-  return null;
 }
 
 /* ------------------------------------------------------------------ rendering: sheet */
@@ -819,7 +496,7 @@ function memoryCard(m, i, where, compact) {
       title: diaryOpen() ? "Write this Memory into your Diary" : "Start a Diary with this Memory",
     }, "To diary"));
     btns.push(el("button", {
-      onclick: () => { if (confirmInline(`forget${i}`, `Forget Memory ${i + 1} and every Experience in it?`)) act(() => forgetMemory(i))(); },
+      onclick: () => { if (confirmInline(`forget${i}`, `Forget Memory ${i + 1} and every Experience in it?`)) change(() => E.forgetMemory(sh(), i)); },
     }, "Forget"));
   }
   if (!compact) {
@@ -846,15 +523,13 @@ function memoryCard(m, i, where, compact) {
 function diaryForm(i) {
   if (diaryOpen()) {
     return el("div", { class: "diary-form" },
-      el("button", { class: "primary", onclick: () => { ui.diaryFor = null; act(() => moveToDiary(i))(); } }, "Write it into the Diary"),
+      el("button", { class: "primary", onclick: () => { ui.diaryFor = null; change(() => E.moveToDiary(sh(), i)); } }, "Write it into the Diary"),
       el("span", { class: "small" }, " It can't gain Experiences once it's in there."));
   }
   const inp = el("input", { type: "text", placeholder: "What is your Diary? (a leather book, painted pots…)" });
   const go = () => {
-    const v = inp.value.trim();
-    if (!v) return toast("Describe the Diary first");
-    ui.diaryFor = null;
-    act(() => moveToDiary(i, v))();
+    const r = change(() => E.moveToDiary(sh(), i, inp.value));
+    if (r && r.ok) { ui.diaryFor = null; renderAll(false); }
   };
   inp.addEventListener("keydown", (e) => { if (e.key === "Enter") go(); });
   return el("div", { class: "diary-form" },
@@ -880,7 +555,7 @@ function renderSheet() {
       el("div", { class: "mem-head" },
         el("span", {}, (s.diary.desc ? s.diary.desc + " · " : "") + (s.diary.lost ? "lost" : `${s.diary.memories.length}/${DIARY_SIZE} Memories`)),
         s.diary.lost ? null : el("span", { class: "btns" }, el("button", {
-          onclick: () => { if (confirmInline("losediary", "Lose the Diary and every Memory in it?")) act(loseDiary)(); },
+          onclick: () => { if (confirmInline("losediary", "Lose the Diary and every Memory in it?")) change(() => E.loseDiary(sh())); },
         }, "Lose diary"))),
       s.diary.memories.map((m, i) => memoryCard(m, i, "diary"))));
   }
@@ -918,7 +593,7 @@ function renderItems(id, list, placeholder, isChar) {
     if (kind === "skills" || kind === "resources") {
       li.append(el("label", {}, el("input", {
         type: "checkbox", checked: !!it.lost,
-        onchange: act(() => { if (!it.lost && it.diary) loseDiary(); it.lost = !it.lost; }),
+        onchange: act(() => { if (!it.lost) E.loseResource(sh(), it); else it.lost = false; }),
       }), "lost"));
     }
     if (isChar) {
@@ -946,7 +621,7 @@ function renderItems(id, list, placeholder, isChar) {
 
 function renderChronicle() {
   $("chronicle").replaceChildren(...S.chronicle.map((c) => el("li", {},
-    el("div", { class: "c-head" }, `${promptLabel(c)} · ${c.kind === "prompt" ? SETS[c.set].label : setLabel(c)}`
+    el("div", { class: "c-head" }, `${promptLabel(c)} · ${setLabel(c)}`
       + (c.roll ? ` · ${rollText(c.roll)}` : "")),
     el("div", { class: "c-prompt" }, c.prompt),
     c.experience ? el("div", { class: "c-exp" }, c.experience, el("span", { class: "small" }, c.memory != null ? ` (Memory ${c.memory + 1})` : "")) : null,
@@ -1053,8 +728,8 @@ function fixPage() {
   let shifted = 0;
   if ($("fix-shift").checked && delta) {
     const sid = key.split(":")[0];
-    const i = ORDER.indexOf(key);
-    for (const k of ORDER.slice(i + 1)) {
+    const i = B.order.indexOf(key);
+    for (const k of B.order.slice(i + 1)) {
       if (k.split(":")[0] !== sid) continue;
       overrides[k] = pagesFor(k).map((p) => Math.min(Math.max(1, p + delta), BOOK.art.pages));
       shifted++;
@@ -1106,31 +781,8 @@ function toggleZoom() {
 }
 
 /* ------------------------------------------------------------------ text export, save, load */
-function chronicleText() {
-  const s = sh(), out = [];
-  out.push(`THOUSAND YEAR OLD VAMPIRE${s.name ? ": " + s.name : ""}`, "");
-  for (const c of S.chronicle) {
-    out.push(`== ${promptLabel(c)} (${c.kind === "prompt" ? SETS[c.set].label : setLabel(c)})${c.roll ? " · " + rollText(c.roll) : ""}`);
-    out.push(c.prompt, "");
-    if (c.experience) out.push(`Experience: ${c.experience}`, "");
-    if (c.text) out.push(c.text, "");
-  }
-  out.push("== MEMORIES");
-  s.memories.forEach((m, i) => { if (m) out.push(`${i + 1}. ${m.exps.filter(Boolean).join(" / ")}`); });
-  if (s.diary) {
-    out.push("", `== DIARY${s.diary.desc ? ": " + s.diary.desc : ""}${s.diary.lost ? " (lost)" : ""}`);
-    s.diary.memories.forEach((m) => out.push(`* ${m.exps.filter(Boolean).join(" / ")}`));
-  }
-  const list = (title, arr, f) => { if (arr.length) out.push("", `== ${title}`, ...arr.map(f)); };
-  list("SKILLS", s.skills, (x) => `* ${x.name}${x.checked ? " [checked]" : ""}${x.lost ? " [lost]" : ""}`);
-  list("RESOURCES", s.resources, (x) => `* ${x.name}${x.lost ? " [lost]" : ""}`);
-  list("CHARACTERS", s.characters, (x) => `* ${x.name} (${x.immortal ? "immortal" : "mortal"})${x.gone ? ` [${x.how || "gone"}]` : ""}`);
-  list("MARKS", s.marks, (x) => `* ${x.name}`);
-  list("FORGOTTEN", s.forgotten, (f) => `* ${f.exps.filter(Boolean).join(" / ")} (${f.how})`);
-  return out.join("\n");
-}
 async function copyText() {
-  const t = chronicleText();
+  const t = E.chronicleText(S);
   try {
     await navigator.clipboard.writeText(t);
   } catch {
@@ -1155,7 +807,7 @@ async function loadFile(file) {
     const g = j.game || j;
     if (!g || !g.sheet || !Array.isArray(g.chronicle)) throw new Error("not a save file");
     checkpoint();
-    S = migrate(g);
+    S = E.migrate(g);
     view.manual = false;
     persist();
     renderAll(true);
@@ -1172,7 +824,7 @@ function openNew() {
 }
 function beginNew() {
   if (S && S.chronicle.length) checkpoint();
-  S = newState();
+  S = E.newState();
   view.manual = false;
   persist();
   renderAll(true);
@@ -1273,7 +925,7 @@ async function boot() {
     $("nodata").hidden = false;
     return;
   }
-  indexBook();
+  B = E.indexBook(BOOK.book);
   fillRulesPicker();
   try {
     const r = await fetch("../data/overrides.json", { cache: "no-store" });
@@ -1283,7 +935,7 @@ async function boot() {
 
   let saved = null;
   try { saved = JSON.parse(localStorage.getItem(SAVE_KEY) || "null"); } catch { saved = null; }
-  S = saved ? migrate(saved) : newState();
+  S = saved ? E.migrate(saved) : E.newState();
   $("loading").hidden = true;
   $("game").hidden = false;
   persist();

@@ -83,3 +83,24 @@ It plays like the book. Every word of the book you see comes from your own files
 **Options.** Shuffle in alternatives, Play on to 135, and the journaling game can be changed any time. An alternate start is picked on the last creation step and played in place of 1a. The Version menu appears on any prompt that has another version, and Move by hand jumps to any prompt or ending.
 
 **Keys.** Left and right arrows turn pages when you're not typing. Ctrl+Z undoes. Click the page to enlarge it, and click again for actual size.
+
+## The rules and the code
+
+[RULES.md](RULES.md) lists the rules the app follows, R1 to R16, in plain words. All of them live in `app/engine.js`, which has no page code in it. `app/app.js` only draws the screen and calls the engine. Each rule number shows up in the engine and in the tests, so you can follow a rule from the list to its code and its check.
+
+## Tests
+
+You need Node. Once:
+
+```
+npm install
+```
+
+Then:
+
+```
+npm test
+npm run test:browser
+```
+
+`npm test` checks the engine against a small made up book, plus your real `data/book.json` if it's there (counts, page matching, and 30 random games played to the end). `npm run test:browser` starts the app and plays it in Edge at desktop and phone sizes: it makes a vampire through the screens, plays turns, ends a game and uses the Diary. Screenshots land in `test-results/`, which git ignores, since they show book pages.
