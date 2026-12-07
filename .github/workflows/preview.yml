@@ -8,8 +8,7 @@ on:
       - synchronize
       - closed
 
-# One group for every PR: each preview push to gh-pages waits for the
-# previous Pages build, so a newer push can't cancel it mid-build.
+# Serialize updates to the shared preview source branch.
 concurrency:
   group: pr-preview-deploy
   cancel-in-progress: false
@@ -27,4 +26,4 @@ jobs:
           source-dir: .
           preview-branch: gh-pages
           pages-base-url: www.taylordorsett.com
-          wait-for-pages-deployment: true
+          wait-for-pages-deployment: false

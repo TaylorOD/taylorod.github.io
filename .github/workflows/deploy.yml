@@ -2,22 +2,82 @@ name: Deploy site
 
 on:
   push:
-    branches:
-      - master
+    branches: [master]
+  workflow_dispatch:
+  workflow_run:
+    workflows: [Deploy PR previews]
+    types: [completed]
 
-concurrency: deploy-site
+concurrency:
+  group: portfolio-pages
+  cancel-in-progress: false
+
+permissions:
+  contents: read
 
 jobs:
-  deploy:
+  build:
+    if: github.ref == 'refs/heads/master' && (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success')
     runs-on: ubuntu-latest
+    environment: tin-helm-build
     steps:
-      - name: Checkout
+      - name: Checkout public portfolio
         uses: actions/checkout@v7
-
-      - name: Deploy to gh-pages
-        uses: JamesIves/github-pages-deploy-action@v4
         with:
-          folder: .
-          branch: gh-pages
-          clean-exclude: pr-preview/
-          force: false
+          ref: master
+          path: portfolio
+          persist-credentials: false
+      - name: Read existing PR previews
+        uses: actions/checkout@v7
+        with:
+          ref: gh-pages
+          path: previews
+          persist-credentials: false
+          sparse-checkout: pr-preview
+      - name: Read the approved release from the private game repo
+        uses: actions/checkout@v7
+        with:
+          repository: TaylorOD/tin-helm
+          ref: ca88103dcbaa9e6cbe1bcf0a896dfbfcc1b7ece8
+          ssh-key: ${{ secrets.TIN_HELM_READ_KEY }}
+          path: private-game
+          persist-credentials: false
+      - name: Assemble and validate the deployment
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p _site/tin-helm
+          rsync -a --exclude='/.git' --exclude='/.github' --exclude='/tin-helm' portfolio/ _site/
+          if [[ -d previews/pr-preview ]]; then
+            mkdir -p _site/pr-preview
+            rsync -a --exclude='tin-helm/' previews/pr-preview/ _site/pr-preview/
+          fi
+          rsync -a --exclude='/card-movements.html' private-game/dist/ _site/tin-helm/
+          for f in index.html entry.css entry.mjs; do
+            cp "private-game/hosting/pages/$f" "_site/tin-helm/$f"
+          done
+          test -f _site/index.html
+          test -f _site/projects.html
+          test -f _site/montana-policy-atlas/index.html
+          test -f _site/tin-helm/ui.mjs
+          test -z "$(find _site -type l -print -quit)"
+          grep -q 'tin-form' _site/tin-helm/index.html
+          node --check _site/tin-helm/entry.mjs
+          node --test private-game/tests/*.test.mjs
+      - name: Upload Pages build
+        uses: actions/upload-pages-artifact@v4
+
+  deploy:
+    if: vars.TIN_HELM_PAGES_LIVE == 'true'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publish Pages build
+        id: deployment
+        uses: actions/deploy-pages@v4
