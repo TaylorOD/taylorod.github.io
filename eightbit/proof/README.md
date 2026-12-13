@@ -1,8 +1,8 @@
 # arcade proof area
 
-A small standalone page that proves one art system before any room gets rebuilt. Open `/eightbit/proof/` from a static server. Nothing in the live game uses it yet.
+A small standalone page that proved one art system before any room got rebuilt. Open `/eightbit/proof/` from a static server. The live game now draws the arcade, the house, the rooftop and the town from this system, since PRs 163, 164, 166 and 170.
 
-This is step 1 to 3 of the recovery plan in the November 28 handoff. Pick the reference, write the rules, prove one area.
+It began as steps 1 to 3 of the recovery plan in the November 28 handoff. Pick the reference, write the rules, prove one area.
 
 ## the reference
 
