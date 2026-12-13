@@ -38,6 +38,21 @@ export const loadTownArt = townBackdrop;
 // Bigfoot draws whole onto his own little canvas first when he's fading, so his fur doesn't show
 // seams where the blocks overlap.
 let sasquatch;
+// A fading tree is drawn whole onto its own small canvas once and laid over the town in one go.
+// Drawn block by block instead, every place two of its blocks overlap would show through twice
+// as solid as the rest, and the tree would look like a pile of see-through blobs.
+const treeSprites = new Map();
+function drawFaded(ctx, prop, alpha) {
+  let sprite = treeSprites.get(prop.id);
+  if (!sprite) {
+    const [x, y, w, h] = prop.box, pad = 8;
+    sprite = { x: x - pad, y: y - pad, canvas: document.createElement('canvas') };
+    sprite.canvas.width = w + pad * 2; sprite.canvas.height = h + pad * 2;
+    const g = sprite.canvas.getContext('2d'); g.translate(-sprite.x, -sprite.y); prop.draw(g);
+    treeSprites.set(prop.id, sprite);
+  }
+  ctx.save(); ctx.globalAlpha = alpha; ctx.drawImage(sprite.canvas, sprite.x, sprite.y); ctx.restore();
+}
 function drawBigfoot(ctx,m) {
   const x=Math.round(m.x);
   if(m.alpha>=1) return bigfoot(ctx,x,m.y,m.f,m.frame,m.look);
@@ -133,7 +148,7 @@ export function drawTown(world,time) {
     if (prop.kind !== 'tree') return prop.draw(ctx);
     const alpha = fadeBehind(prop, visible);
     if (alpha === 1) return prop.draw(ctx);
-    ctx.save(); ctx.globalAlpha = alpha; prop.draw(ctx); ctx.restore();
+    drawFaded(ctx, prop, alpha);
   }});
   // the shops, the arcade and the cabin go back over anything standing behind them
   for (const b of townOccluders()) actors.push({ y: b.y, draw: () => ctx.drawImage(b.canvas, b.x, b.top) });
