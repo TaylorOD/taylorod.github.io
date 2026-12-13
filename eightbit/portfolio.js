@@ -5,7 +5,7 @@ import { canEnter } from './navigation.js';
 import { World } from './world.js';
 import { projects, pets, jobs, careerStories, loadProgress, saveProgress } from './content.js';
 import { scenes } from './scenes.js';
-import { pet, screen } from './art.js';
+import { pet } from './art.js';
 import { Sound } from './sound.js';
 
 const progress = loadProgress();

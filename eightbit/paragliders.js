@@ -53,7 +53,6 @@ export function paragliders(time) {
   }
   return out;
 }
-export const flyingNow = time => paragliders(time).length > 0;
 
 // A paraglider from across the valley: the wing a curved row of cells in two colors with a dark
 // leading edge, the lines down to the pilot sitting in the harness, all on whole pixels. Banking

@@ -1,6 +1,6 @@
 import { cocoWalk, cocoSit, cocoStalk, cocoPounce, cocoSleep, drawBird, ospreyPole, ospreyNest } from './proof/birds-art.js';
 import { riverCenter, riverTop } from './proof/river-shape.js';
-import { townTrees, townBuildings } from './proof/town.js';
+import { townTrees } from './proof/town.js';
 import { clock, between, timeAt } from './clock.js';
 import { dayLength } from './daylight.js';
 import { bearMoment, tubers } from './river-life.js';

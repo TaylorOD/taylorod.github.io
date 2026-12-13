@@ -1,13 +1,11 @@
 import { hiddenFriends } from './hunt-art.js';
-import { daylight, paintSky, outdoorLight, mountainLight } from './daylight.js';
+import { daylight, paintSky } from './daylight.js';
 import { scoutActors } from './scout.js';
-import { foreground } from './depth.js';
 import { canEnter, hitTest, nearbyPath } from './navigation.js';
 import { followTrail } from './companions.js';
 import { scenes, findSmoothPath as findPath, isWalkable } from './scenes.js';
-import { paintScene, ambience, person, pet, box, text, screen } from './art.js';
+import { person, pet, box, text } from './art.js';
 import { drawTown } from './town-view.js';
-import { projects } from './content.js';
 import { ArcadeLife } from './arcade-room.js';
 import { HouseLife } from './house-room.js';
 import { RoofLife } from './roof-room.js';
