@@ -18,10 +18,11 @@ export const pets = [
   { id: 'original', name: 'original', color: '#d8d7b3', description: 'an old friend with a new hiding place.' },
 ];
 
+// The same jobs, titles, links and labels as the employment list on the home page, in the same order.
 export const jobs = [
-  { title: 'software engineer II', company: 'home chef', when: 'current', url: 'https://www.homechef.com/', story: 'chef' },
-  { title: 'engineer', company: 'levels.fyi', when: 'previously', url: 'https://www.levels.fyi/', story: 'levels' },
-  { title: 'director of technical recruiting', company: 'talent solvers', when: 'before that', story: 'recruiting' },
+  { title: 'software engineer II', company: 'home chef', when: 'current role', url: 'https://www.homechef.com/', story: 'chef' },
+  { title: 'engineer', company: 'levels.fyi', when: 'past role', url: 'https://www.levels.fyi/', story: 'levels' },
+  { title: 'director of technical recruiting', company: 'talent solvers', when: 'past role', story: 'recruiting' },
 ];
 
 // Career examples from Taylor's November 2024 resume. Keep contact details private.
