@@ -23,7 +23,7 @@ root.innerHTML = `
     <div class="inventory-bar"><button data-ui="pets" class="companion-button" aria-label="Choose a pet companion"><canvas width="30" height="32" aria-hidden="true"></canvas><span class="pet-name">slice</span></button><button data-ui="passport" class="stamp-count">0 / 4 found</button></div>
     <section class="welcome"><p class="eyebrow">WELCOME TO MISSOULA.</p><h2>take the<br>scenic route.</h2><p>four lilgotchi are hiding around town.<br>look closely and talk to the neighbors.</p><button class="primary" data-ui="enter">start exploring <span>↗</span></button><button class="quiet" data-ui="dismiss">i'll take a look around</button><small>click to walk · arrow keys work too</small></section>
     <div class="room-toast" role="status"></div>
-    <div class="quest-note" hidden><span>◈</span> pizza delivery <small>take it to the town bench</small></div>
+    <div class="quest-note" hidden><span>◈</span> pizza delivery <small>take it to the river bench</small></div>
     <button class="interact" disabled><kbd>E</kbd><span>walk up to something</span><b>↗</b></button>
     <div class="dpad" aria-label="Movement controls"><button data-direction="arrowup" aria-label="Walk up">↑</button><button data-direction="arrowleft" aria-label="Walk left">←</button><button data-direction="arrowdown" aria-label="Walk down">↓</button><button data-direction="arrowright" aria-label="Walk right">→</button></div>
   </main>
@@ -166,7 +166,7 @@ function contact() {
 
 function pizza() {
   const carrying = progress.pizza === 'carrying', delivered = progress.pizza === 'delivered';
-  openDialog('OPTIONAL SIDE QUEST / SPECIAL DELIVERY', delivered ? 'you’ve earned a slice.' : carrying ? 'one pizza. one short walk.' : 'got a minute?', `<p class="dialog-lead">${delivered ? 'the delivery is done. the rooftop is yours whenever you need a little break.' : carrying ? 'your pizza is still warm. take it to the neighbor on the bench to the left of the arcade.' : 'the neighbor on the town bench ordered a pizza. take it over and they’ll let you in on a little secret.'}</p><div class="dialog-actions">${delivered ? '<button class="primary" data-room="rooftop">head up to the rooftop ↑</button>' : carrying ? '<button class="primary" data-room="town">back to main street →</button>' : '<button class="primary" data-ui="take-pizza">i’m on it →</button>'}<button class="secondary" data-ui="close">maybe later</button></div>`);
+  openDialog('OPTIONAL SIDE QUEST / SPECIAL DELIVERY', delivered ? 'you’ve earned a slice.' : carrying ? 'one pizza. one short walk.' : 'got a minute?', `<p class="dialog-lead">${delivered ? 'the delivery is done. the rooftop is yours whenever you need a little break.' : carrying ? 'your pizza is still warm. take it to the neighbor on the river bench, west of the bridge.' : 'the neighbor on the river bench, west of the bridge, ordered a pizza. take it over and they’ll let you in on a little secret.'}</p><div class="dialog-actions">${delivered ? '<button class="primary" data-room="rooftop">head up to the rooftop ↑</button>' : carrying ? '<button class="primary" data-room="town">back to main street →</button>' : '<button class="primary" data-ui="take-pizza">i’m on it →</button>'}<button class="secondary" data-ui="close">maybe later</button></div>`);
 }
 
 function delivery() {
@@ -175,7 +175,7 @@ function delivery() {
     if(foundFriend('delivery')) return;
     openDialog('SIDE QUEST COMPLETE', 'pizza makes friends.', '<div class="quest-exchange" aria-label="Pizza delivered. Rooftop key received."><span>🍕</span><span>↔</span><span class="rooftop-key">⚿</span></div><p class="dialog-lead">“you made it! thanks for bringing dinner. here’s the rooftop key. head up whenever you like.”</p><button class="primary" data-room="rooftop">let’s see the view ↑</button>');
   } else if (progress.pizza === 'delivered') { if(!foundFriend('delivery')) pizza(); }
-  else openDialog('A NEIGHBOR ON THE BENCH', 'waiting on a pizza.', '<p class="dialog-lead">“if you’re heading to the arcade, could you pick up my order? it’s at the coin counter.”</p><button class="secondary" data-room="arcade">head to the arcade →</button>');
+  else openDialog('A NEIGHBOR ON THE BENCH', 'waiting on a pizza.', '<p class="dialog-lead">“if you’re heading to the arcade, could you pick up my order? it’s at the bar.”</p><button class="secondary" data-room="arcade">head to the arcade →</button>');
 }
 
 async function photo() {
@@ -212,9 +212,9 @@ function handleAction(action) {
     campus: () => openDialog('UNIVERSITY OF MONTANA', 'at the end of the street.', '<p class="dialog-lead">a little walk past the storefronts, with mount sentinel in the background.</p><button class="secondary" data-ui="close">back to exploring</button>'),
     river: () => openDialog('ON THE CLARK FORK', "Brennan's Wave", '<p class="dialog-lead">a standing wave in the middle of Missoula. stop along the riverwalk and watch surfers and paddlers take their turns.</p><a class="text-link" href="https://www.missouladowntown.com/caras-park/brennans-wave/" target="_blank" rel="noopener noreferrer">about the wave</a>'),
     books: () => openDialog('ON THE BOOKSHELF', 'away from the keyboard.', '<p class="dialog-lead">reading, games, bjj and poker. a few ways to spend the time between making things.</p><button class="secondary" data-ui="about">a bit more about me →</button>'),
-    roof: () => progress.pizza === 'delivered' ? changeRoom('rooftop') : openDialog('A LOCKED ROOFTOP DOOR', 'someone has the key.', '<p class="dialog-lead">a note on the door: “ask the person waiting on a pizza. they know the way up.”</p><button class="secondary" data-room="arcade">check the coin counter →</button>'),
+    roof: () => progress.pizza === 'delivered' ? changeRoom('rooftop') : openDialog('A LOCKED ROOFTOP DOOR', 'someone has the key.', '<p class="dialog-lead">a note on the door: “ask the person waiting on a pizza. they know the way up.”</p><button class="secondary" data-room="arcade">ask at the bar →</button>'),
     view: () => openDialog('ABOVE IT ALL', 'a pretty good place to pause.', '<p class="dialog-lead">thanks for taking the long way around. hope you found something you liked.</p><button class="secondary" data-ui="contact">say hello before you go ↗</button>'),
-    'take-pizza': () => { progress.pizza = 'carrying'; updateInventory(); closeDialog(); toast('pizza acquired. find the neighbor on the town bench.'); },
+    'take-pizza': () => { progress.pizza = 'carrying'; updateInventory(); closeDialog(); toast('pizza acquired. find the neighbor on the river bench, west of the bridge.'); },
     download: () => { world.postcard(postcardPose).toBlob(blob => { if (!blob) return; const url = URL.createObjectURL(blob), link = document.createElement('a'); link.href = url; link.download = '8-bit-missoula-postcard.png'; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); }); },
     sound: async () => {
       try { const enabled = await sound.toggle(); const button = root.querySelector('[data-ui="sound"]'); button.textContent = enabled ? 'sound on' : 'sound off'; button.setAttribute('aria-pressed', String(enabled)); if (!enabled && !sound.context) toast('sound isn’t available in this browser.'); }
