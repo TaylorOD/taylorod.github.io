@@ -112,6 +112,7 @@
 #eightbit .jobs article { padding: 20px 0; border-top: 1px solid #79917a66; }
 #eightbit .jobs small { color: #a4b99c; text-transform: uppercase; letter-spacing: 1px; font-size: 9px; }
 #eightbit .jobs h3 { font-size: 18px; margin: 8px 0 4px; color: #edddbb; }
+#eightbit .jobs .job-story { margin-top: 14px; }
 #eightbit .mail-link { display: inline-block; font-size: clamp(12px, 3vw, 22px); border-bottom: 2px solid #ddb783; padding-bottom: 8px; margin: 10px 0 25px; overflow-wrap: anywhere; }
 #eightbit .counter-note { padding: 24px; background: #c8b591; color: #3d514a; width: fit-content; margin: 30px 0 10px; font-size: 12px; transform: rotate(-2deg); box-shadow: 4px 4px #152d33; }
 #eightbit .help-list p { padding-bottom: 14px; border-bottom: 1px solid #71846b55; font-size: 12px; }

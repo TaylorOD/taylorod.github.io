@@ -148,11 +148,11 @@ function passport() {
 }
 
 function about() {
-  openDialog('HOME BASE / TAYLOR DORSETT', 'hey, i’m taylor.', `<div class="about-panel"><img src="../images/me.png" alt="Taylor in a tie dye shirt eating pizza"/><div><p class="project-description">software engineer in missoula, montana. former (recovering) tech recruiter.</p><p>i like making things for the web. sometimes useful things. sometimes a tiny pet or a pizza game.</p><p>away from the keyboard: reading, bjj, poker, video games and tie dye shirts.</p><div class="dialog-actions"><button class="primary" data-ui="directory">see the projects ↗</button><button class="secondary" data-ui="contact">say hello</button></div></div></div>`);
+  openDialog('HOME BASE / TAYLOR DORSETT', 'hey, i’m taylor.', `<div class="about-panel"><img src="../images/me.png" alt="Taylor in a tie dye shirt eating pizza"/><div><p class="project-description">software engineer in missoula, montana. former (recovering) tech recruiter.</p><p>i like making things for the web. sometimes useful things. sometimes a tiny pet or a pizza game.</p><p>away from the keyboard: reading, bjj, poker, video games and tie dye shirts.</p><div class="dialog-actions"><button class="primary" data-ui="directory">see the projects ↗</button><button class="secondary" data-ui="work">work history</button><button class="secondary" data-ui="contact">say hello</button></div></div></div>`);
 }
 
 function work() {
-  openDialog('ABOUT / WORK HISTORY', 'the day job.', `<p class="dialog-lead">from finding engineers to being one.</p><div class="jobs">${jobs.map(job => `<article><small>${job.when}</small><h3>${job.title}</h3>${job.url ? `<a href="${job.url}">${job.company} ↗</a>` : `<p>${job.company}</p>`}</article>`).join('')}</div><button class="secondary" data-ui="contact">get in touch ↗</button>`);
+  openDialog('ABOUT / WORK HISTORY', 'the day job.', `<p class="dialog-lead">from finding engineers to being one.</p><div class="jobs">${jobs.map(job => `<article><small>${job.when}</small><h3>${job.title}</h3>${job.url ? `<a href="${job.url}">${job.company} ↗</a>` : `<p>${job.company}</p>`}${careerStories[job.story] ? `<p class="job-story"><button class="text-link" data-ui="${job.story}">${careerStories[job.story].object} →</button></p>` : ''}</article>`).join('')}</div><button class="secondary" data-ui="contact">get in touch ↗</button>`);
 }
 
 function career(id) {
@@ -206,7 +206,6 @@ function handleAction(action) {
     enter: () => { dismissWelcome(); toast('four friends are hiding. tap the found counter for hints.'); canvas.focus(); },
     dismiss: () => { dismissWelcome(); canvas.focus(); },
     close: () => closeDialog(),
-    bench: () => openDialog('A MOMENT ON MAIN STREET', 'stay a while.', '<p class="dialog-lead">nothing to collect here. just a bench, a river and a little space between projects.</p><button class="secondary" data-ui="close">back to exploring</button>'),
     carousel: () => openDialog('A CAROUSEL FOR MISSOULA', 'catch the brass ring.', carouselStory),
     wilma: () => openDialog('THE WILMA', 'a little downtown missoula.', '<p class="dialog-lead">a familiar marquee, a night of live music and the river just around the corner.</p><a class="text-link" href="https://logjampresents.com/venue/the-wilma/" target="_blank" rel="noopener noreferrer">see what is playing ↗</a>'),
     campus: () => openDialog('UNIVERSITY OF MONTANA', 'at the end of the street.', '<p class="dialog-lead">a little walk past the storefronts, with mount sentinel in the background.</p><button class="secondary" data-ui="close">back to exploring</button>'),
