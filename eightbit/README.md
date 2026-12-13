@@ -20,7 +20,6 @@ The arcade has seven project cabinets, pinball and a Poker Seater table. It is d
 | `world.js` | Movement, camera and scene rendering |
 | `scenes.js` | Rooms, collision areas and reachable interactions |
 | `town-view.js` | The town drawn from `proof/town.js`, depth and outdoor activity |
-| `interior-view.js` | The rooftop image and rooftop sky |
 | `room-life.js` | Shared base for rooms drawn on the grid: stations, regulars and the player's moves |
 | `house-room.js` | The house drawn from `proof/house.js` |
 | `roof-room.js` | The rooftop drawn from `proof/roof.js`, with the town clock's sky |
