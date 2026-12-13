@@ -211,8 +211,25 @@ export function bench(ctx, x, y, w = 66) {
   }
 }
 export function trashCan(ctx, x, y) {
-  box(ctx, x, y - 30, 24, 30, t.post[1]); box(ctx, x - 1, y - 32, 26, 4, t.post[0]); box(ctx, x - 1, y - 29, 26, 1, t.post[2]);
-  for (let i = 3; i < 22; i += 4) box(ctx, x + i, y - 26, 1, 23, t.post[2]);
+  // a slatted can lit from the left, with a lid that overhangs it
+  box(ctx, x, y - 28, 24, 28, t.post[1]); box(ctx, x, y - 28, 3, 28, t.post[0]); box(ctx, x + 21, y - 28, 3, 28, t.post[2]);
+  for (let i = 5; i < 20; i += 4) box(ctx, x + i, y - 25, 1, 23, t.post[2]);
+  box(ctx, x, y - 1, 24, 1, t.post[2]);
+  box(ctx, x - 1, y - 32, 26, 4, t.post[0]); box(ctx, x + 1, y - 33, 22, 1, t.trim[0]); box(ctx, x - 1, y - 29, 26, 1, t.post[2]);
+}
+
+// The mailbox on the river walk where visitors say hello: a rounded box on a wooden post,
+// seen from the side, door to the left and the red flag up.
+export function mailbox(ctx, x, y) {
+  box(ctx, x + 10, y - 21, 4, 21, t.trunk[1]); box(ctx, x + 10, y - 21, 1, 21, t.trunk[0]); box(ctx, x + 13, y - 21, 1, 21, t.trunk[2]);
+  box(ctx, x + 6, y - 22, 12, 2, t.trunk[2]);
+  box(ctx, x + 3, y - 33, 18, 1, t.white[0]); box(ctx, x + 2, y - 32, 20, 1, t.white[0]);
+  box(ctx, x + 1, y - 31, 22, 7, t.white[1]); box(ctx, x + 1, y - 31, 22, 1, t.white[0]);
+  box(ctx, x + 1, y - 24, 22, 2, t.white[2]);
+  // the door at the near end, with its latch
+  box(ctx, x + 1, y - 31, 4, 9, t.white[2]); box(ctx, x + 2, y - 32, 3, 1, t.white[1]); box(ctx, x + 2, y - 28, 1, 2, t.trim[2]);
+  // the flag
+  box(ctx, x + 16, y - 36, 1, 9, t.red[2]); box(ctx, x + 17, y - 36, 4, 3, t.red[0]); box(ctx, x + 17, y - 34, 4, 1, t.red[1]);
 }
 
 // ---------- far away: mountains, the M on Mount Sentinel, the L, the forest band ----------
@@ -1120,7 +1137,9 @@ export const townThings = [
     thing(`lamp-${i}`, 'lamp', [x - 8, base - h - 4, 16, h + 4], base, ctx => lamp(ctx, x, base, h))),
   ...[[164, 648, 64], [520, 648, 80], [1198, 648, 68], [120, 988, 56], [666, 990, 56]].map(([x, base, w], i) =>
     thing(`bench-${i}`, 'bench', [x - 2, base - 27, w + 4, 27], base, ctx => bench(ctx, x, base, w))),
-  ...[[252, 648], [997, 648]].map(([x, base], i) => thing(`bin-${i}`, 'bin', [x - 1, base - 32, 26, 32], base, ctx => trashCan(ctx, x, base))),
+  ...[[252, 648]].map(([x, base], i) => thing(`bin-${i}`, 'bin', [x - 1, base - 33, 26, 33], base, ctx => trashCan(ctx, x, base))),
+  // the mailbox where visitors say hello, across the walk from SBG
+  thing('mailbox', 'mailbox', [1000, 612, 24, 36], 648, ctx => mailbox(ctx, 1000, 648)),
   thing('plaza-planter', 'planter', [447, 883, 32, 22], 905, ctx => planter(ctx, 447, 905, 32, t.white[0], 31)),
   // the ospreys' nest pole on the north bank, west of the bridge
   thing('osprey-pole', 'pole', [437, 601, 32, 108], 708, ctx => { ospreyPole(ctx, 452, 708, 608); ospreyNest(ctx, 452, 608); }),
