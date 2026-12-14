@@ -8,7 +8,7 @@
 <div id="sheets"></div>
 <script type="module">
 import { tripodCamera } from './room.js';
-import { townBuildings, townTrees, townThings, drawTree, lamp, streetLamp, bench, trashCan, mailbox, planter, flowerPot, carouselBack, carouselFront, carouselHorse } from './town.js';
+import { townBuildings, townTrees, townThings, drawTree, lamp, streetLamp, bench, benchBack, trashCan, mailbox, planter, flowerPot, carouselBack, carouselFront, carouselHorse } from './town.js';
 import { bearWalk, bearFront, bearBack, bearWade, elk, squirrelSit, squirrelRun, squirrelClimbUp, squirrelClimbDown, squirrelPerch } from './critters.js';
 import { scoutWalking, scoutFront, scoutBack, scoutWatch, scoutPawsUp, scoutSleeping, scoutAwake, scoutPlayBow, scoutBall } from './dog.js';
 import { dogWalk } from './townsfolk.js';
@@ -72,7 +72,8 @@ sheets.push(sheet('street things', [
   ...[96, 108, 90].map(h => foot(`lamp ${h}`, 24, h + 10, (ctx, x, y) => lamp(ctx, x, y, h))),
   // the avenue's lamps at the height each pair stands
   ...townThings.filter(item => /^street-lamp-\d+l$/.test(item.id)).map(item => item.box[3] - 4).map(h => foot(`street lamp ${h}`, 24, h + 10, (ctx, x, y) => streetLamp(ctx, x, y, h))),
-  ...[56, 64, 68, 72, 80].map(w => foot(`bench ${w}`, w + 12, 36, (ctx, x, y) => bench(ctx, x - w / 2, y, w))),
+  ...[52, 64, 68, 80].map(w => foot(`bench ${w}`, w + 12, 36, (ctx, x, y) => bench(ctx, x - w / 2, y, w))),
+  foot('bench from behind', 68, 36, (ctx, x, y) => benchBack(ctx, x - 28, y, 56)),
   foot('bin', 34, 40, (ctx, x, y) => trashCan(ctx, x - 12, y)), foot('mailbox', 34, 44, (ctx, x, y) => mailbox(ctx, x - 12, y)),
   foot('planter', 40, 32, (ctx, x, y) => planter(ctx, x - 14, y, 28)), foot('flower pot', 36, 30, (ctx, x, y) => flowerPot(ctx, x, y, 24, '#f4f0e2')),
   foot('photo spot camera', 40, 46, tripodCamera),
