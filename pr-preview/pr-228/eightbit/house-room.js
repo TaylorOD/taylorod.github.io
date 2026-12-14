@@ -1,11 +1,31 @@
-import { house, houseStations, houseObstacles, paintHouse, houseLayers, scoutAt } from './proof/house.js';
+import { house, houseStations, houseObstacles, paintHouse, houseOutside, houseLayers, scoutAt } from './proof/house.js';
 import { RoomLife } from './room-life.js';
+import { viewSky, viewOver } from './weather-view.js';
 import { leahLayers, leahAtHome, leahSpots } from './leah-home.js';
+
+// The woods and the view out of the windows, painted once.
+let outside = null;
+function outdoors() {
+  if (!outside) {
+    outside = typeof OffscreenCanvas === 'function' ? new OffscreenCanvas(house.width, house.height) : Object.assign(document.createElement('canvas'), { width: house.width, height: house.height });
+    houseOutside(outside.getContext('2d'));
+  }
+  return outside;
+}
 
 export const houseRoom = {
   width: house.width, height: house.height, door: house.door, stations: houseStations, cast: [],
   scene: { bounds: house.bounds, obstacles: houseObstacles(), grid: 4 },
-  paint: paintHouse,
+  // The house is painted with its windows and the woods round it left clear. The outdoors goes on
+  // behind it every frame, with the weather over it: the cabin's evening clouds over in rain and
+  // snow, what's falling falls past the glass, and fog shuts the valley out of the big window.
+  paint: ctx => paintHouse(ctx, { outside: false }),
+  sky: (ctx, light, weather) => {
+    ctx.drawImage(outdoors(), 0, 0);
+    if (!weather) return;
+    viewSky(ctx, weather.sky, weather.time, house.width, 100);
+    viewOver(ctx, weather.sky, weather.time, house.width, house.height, { fogTop: 26, far: .62, near: .34 });
+  },
   // the house itself and Scout, and Leah whenever her week has her home
   layers: (frame, time, life) => [...houseLayers(frame, time, life), ...leahLayers(life, time, !time)],
 };

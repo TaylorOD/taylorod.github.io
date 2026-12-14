@@ -1,4 +1,4 @@
-import { townPaths, insidePolygon } from './town-layout.js';
+import { townPaths, townObstacles, insidePolygon } from './town-layout.js';
 import { house, houseStations, houseObstacles } from './proof/house.js';
 import { roof, roofStations, roofObstacles } from './proof/roof.js';
 import { room as arcadeRoom, objects as arcadeObjects, stations as arcadeStations, obstacles as arcadeObstacles } from './proof/room.js';
@@ -22,7 +22,7 @@ export const scenes = {
   town: {
     name: 'main street', subtitle: 'missoula, montana · sunset', width: 1536, height: 1024,
     spawn: { x: 896, y: 576 }, bounds: [0, 240, 1536, 1000], grid: 8,
-    paths: townPaths, obstacles: [[174,870,218,85]],
+    paths: townPaths, obstacles: townObstacles,
     points: [
       point('hidden-original','look behind the tree',336,656,'find:original',{hit:[322,626,28,30]}),
       point('carousel', 'the carousel', 424, 944, 'carousel', { hit: [172,812,222,145] }),
@@ -32,6 +32,7 @@ export const scenes = {
       point('mailbox', 'say hello', 1392, 304, 'contact', { hit: [1410,264,28,40] }),
       point('bench', 'talk to the neighbor', 560, 656, 'delivery', { hit: [520,605,80,42] }),
       point('river', "Brennan's Wave", 600, 800, 'river', {hit:[490,707,160,65]}),
+      point('float', 'float the river', 1440, 800, 'float', {hit:[1422,802,37,50]}),
       ...[['runners',"Runner's Edge",608],['basal','Basal',744],['shakespeare','Shakespeare Books',904],['sbg','SBG Missoula',1072]].map(([id,label,x]) => point(id,label,x,576,`place:${id}`,{hit:[x-64,434,128,122]})),
       point('campus', 'the university', 432, 304, 'campus', { hit: [337,158,166,132] }),
     ],

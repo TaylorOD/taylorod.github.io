@@ -232,29 +232,27 @@ export function bearBack(ctx, x, y, frame = 0) {
 }
 
 // Standing in the river up to the belly. Mode: 'stand' (head down, watching the water), 'raise'
-// (rears up on the hind legs, front paws high), 'slam' (pounces, paws and nose in with a splash)
+// (rears up tall and narrow on the hind legs, front paws hanging), 'slam' (pounces, paws and nose in with a splash)
 // or 'fish' (head up with a fish in its jaws). The river covers the legs to the knees.
 export function bearWade(ctx, x, y, f = 1, mode = 'stand', frame = 0) {
   const r = mirrored(ctx, x, y, f), line = -9, k = frame % 4;
   if (mode === 'raise') {
-    // up on the hind legs: the back a long curve from the haunches to the shoulders, the belly
-    // out in front, both front legs held out over the water with the paws hanging, the far one
-    // a little higher
-    r(8, -41, 13, 4, bear.dark); r(18, -41, 6, 8, bear.dark); r(19, -33, 5, 1, bear.shadow);     // far front leg and paw
-    for (const cx of [19, 21, 23]) r(cx, -32, 1, 2, bear.claw);
-    rows(r, -45, runs([[1, -6, 4], [1, -8, 6], [1, -10, 7], [1, -11, 8], [2, -12, 9], [2, -13, 9], [3, -14, 9], [3, -15, 9], [3, -15, 10], [3, -16, 10], [3, -16, 11], [3, -16, 12], [3, -17, 13], [5, -17, 14], [3, -18, 13], [8, -18, 12]]), bear.fur);
-    rows(r, -43, runs([[1, -10, -8], [1, -11, -9], [2, -12, -11], [2, -13, -12], [3, -14, -13], [6, -15, -14], [6, -16, -15]]), bear.light);   // light down the back
-    rows(r, -25, runs([[3, 10, 11], [3, 11, 12], [3, 12, 13], [5, 13, 14]]), bear.dark);                // the belly in shade
-    // the near haunch, a round thigh with the knee forward
-    rows(r, -24, runs([[1, -9, 2], [1, -11, 4], [2, -12, 5], [8, -13, 6], [3, -12, 6]]), bear.fur);
-    r(-9, -24, 11, 1, bear.light); r(-11, -23, 2, 1, bear.light); r(6, -21, 1, 11, bear.dark); r(4, -23, 2, 2, bear.dark);
-    r(-6, -45, 11, 4, bear.fur);                                                          // the neck
-    bearHead(r, -4, -56);
-    // near front leg: out from the shoulder, the paw hanging with its claws showing
-    rows(r, -39, runs([[1, 0, 14], [1, -1, 20], [4, -2, 21], [1, -1, 21], [1, 1, 21]]), bear.fur);
-    r(13, -31, 8, 6, bear.fur); r(14, -25, 6, 1, bear.dark);
-    r(1, -39, 12, 1, bear.light); r(13, -38, 6, 1, bear.light); r(1, -31, 12, 1, bear.dark);
-    for (const cx of [14, 16, 18]) r(cx, -24, 1, 2, bear.claw);
+    // up on the hind legs: a tall, narrow bear, the back nearly straight from the rump to the
+    // shoulders, the chest and belly flat in front, both front legs hanging forward off the
+    // shoulders with the paws loose, the far one a little higher
+    r(6, -41, 8, 4, bear.dark); r(11, -39, 6, 7, bear.dark); r(12, -32, 4, 1, bear.shadow);     // far front leg and paw
+    for (const cx of [12, 14, 16]) r(cx, -31, 1, 2, bear.claw);
+    rows(r, -45, runs([[1, -5, 4], [1, -7, 6], [1, -8, 7], [2, -9, 8], [4, -10, 8], [6, -10, 9], [8, -11, 9], [6, -11, 10], [4, -12, 9], [13, -12, 8]]), bear.fur);
+    rows(r, -43, runs([[1, -8, -7], [2, -9, -8], [4, -10, -9], [6, -10, -9], [8, -11, -10]]), bear.light);   // light down the back
+    rows(r, -22, runs([[6, 9, 10], [4, 8, 9], [3, 7, 8]]), bear.dark);                    // the belly in shade
+    r(3, -20, 1, 11, bear.dark); r(1, -22, 2, 2, bear.dark);                              // the front of the near thigh
+    r(-5, -47, 10, 4, bear.fur);                                                          // the neck
+    bearHead(r, -3, -56);
+    // near front leg: down and forward from the shoulder, the paw hanging with its claws showing
+    rows(r, -40, runs([[2, -2, 6], [2, -1, 9], [2, 1, 12], [2, 3, 15], [1, 6, 15]]), bear.fur);
+    r(9, -31, 7, 5, bear.fur); r(10, -26, 5, 1, bear.dark);
+    r(-2, -40, 8, 1, bear.light); r(6, -38, 3, 1, bear.light); r(9, -36, 3, 1, bear.light); r(-1, -37, 1, 4, bear.dark); r(1, -33, 5, 1, bear.dark);
+    for (const cx of [10, 12, 14]) r(cx, -25, 1, 2, bear.claw);
   } else if (mode === 'slam') {
     // pounced: the rump high, the back running down to the shoulders, the head and the front
     // legs driven into the water

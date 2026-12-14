@@ -5,6 +5,8 @@ import { wearing } from './wardrobe.js';
 import { bearWalk, bearFront, bearBack, bearWade } from './proof/critters.js';
 import { riverCenter, riverTop, riverBottom, lowPathTop } from './proof/river-shape.js';
 import { clock, between } from './clock.js';
+import { momentOf } from './weather.js';
+import { onTheRiver } from './weather-habits.js';
 
 // Everything on and beside the Clark Fork: the bear now and then, the fly fishers, Brennan's
 // Wave east of the bridge with its surfers and the odd kayaker, the raft, and the tubers.
@@ -68,6 +70,8 @@ export function fisherMoment(f, time) {
   const [from, to] = hours, standY = Math.min(lowPathTop(f.spot) - 4, riverBottom(f.spot) + 19), walkY = x => lowPathTop(x) + 12;
   const walkHours = (f.spot - f.from) / walkSpeed / 15000;
   if (!between(c, from - walkHours, to + walkHours)) return null;
+  // each looks at the sky for the whole of their day at the river before they come (weather-habits.js)
+  if (!onTheRiver(f.id, momentOf(c.week, c.day, from), momentOf(c.week, c.day, to))) return null;
   if (c.hour < from) { const x = lerp(f.from, f.spot, 1 - (from - c.hour) / walkHours); return { x, y: walkY(x), mode: 'walk', dir: 'right' }; }
   if (c.hour >= to) { const x = lerp(f.spot, f.from, (c.hour - to) / walkHours); return { x, y: walkY(x), mode: 'walk', dir: 'left' }; }
   // A fish now and then. Gus gets a strike every half minute or so of real time, Dale less often,
@@ -141,7 +145,7 @@ export function drawFisher(ctx, f, m, time, watching = false) {
 // East of the bridge the river piles up into a standing wave: smooth green water rising to a
 // lip, a churning pile of foam tumbling back over it, and whitewater trailing off downstream to
 // the west. It stands across the near two thirds of the river, the far third runs calm.
-export const wave = { crest: 1196, west: 1086, east: 1240, farGap: 16, above: 12, below: 14 };
+export const wave = { crest: 1196, west: 1074, east: 1282, farGap: 16, above: 20, below: 24 };
 // the wave sits in the middle of the channel with calm water between it and both banks
 const waveTop = x => Math.round(riverCenter(x) - wave.above), waveBottom = x => Math.round(riverCenter(x) + wave.below);
 const hash = (a, b, c) => { let h = (a * 374761393 + b * 668265263 + c * 2147483647) | 0; h = (h ^ (h >>> 13)) * 1274126177; return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
@@ -156,8 +160,10 @@ const waveColors = {
   face: ['#7cc4b8', '#69b8ad', '#4ea39a', '#378f88', '#257d7a', '#1b7072'], glint: '#a9dccf', shade: '#1d6668',
   pile: ['#ffffff', '#e3efe9', '#b9d8d2', '#8fc0ba'], churn: ['#e3efe9', '#b9d8d2', '#7fb8b2', '#3f918c'], run: ['#d6ece6', '#9cc7c2', '#5fa39e'], glass: '#2b8581',
 };
+// how long and how high each part of it is, in pixels at the middle of the channel
+const waveSize = { face: 60, faceHigh: 12, pile: 16, pileHigh: 17, churn: 22, run: 66, tail: 112, glass: 82 };
 export function drawWave(ctx, time) {
-  const c = waveColors, slow = Math.floor(time / 420), drift = Math.floor(time / 45), crest = wave.crest + Math.round(Math.sin(time / 900));
+  const c = waveColors, s = waveSize, slow = Math.floor(time / 420), drift = Math.floor(time / 45), crest = wave.crest + Math.round(Math.sin(time / 900));
   const cy = riverCenter(crest), swell = (y, a, b) => Math.sin(y * a + time / b);
   // one point of the wave, standing z above its place on the water: its near side, then its top
   const column = (x, y, z, color, side = color) => { if (z > 0) px(ctx, x, y - z + 1, 1, z, side); px(ctx, x, y - z, 1, 1, color); };
@@ -168,37 +174,40 @@ export function drawWave(ctx, time) {
     if (w < .15) continue;
     // the lip bows downstream in the middle, and the near end sits a little further east
     const lip = crest + Math.round((y - cy) * .18 + 3 - 5 * w), d = x - lip;
-    // how much of its height the wave has here: all of it to the far end, easing down to the near one
-    const stand = Math.min(1, (1 - u) * 2.2, .4 + (1 + u) * 1.6), high = k => Math.round(k * stand);
-    const face = Math.round(30 * w), front = Math.round(swell(y, .9, 260) * 1.2 * w), back = -Math.round((8 + 2.5 * swell(y, .55, 380)) * w);
+    // how much of its height the wave has here: all of it across the middle, easing down to both
+    // ends, and sooner at the far one so the top of it stays in the water
+    const stand = Math.min(1, (1 - u) * 1.6, .12 + (1 + u) * 1.5), high = k => Math.round(k * stand);
+    const face = Math.round(s.face * w), front = Math.round(swell(y, .9, 260) * 1.6 * w), back = -Math.round((s.pile + 3 * swell(y, .55, 380)) * w);
     if (d > face) {
       // glassy water running in: long thin lines sliding toward the wave
-      if (d < Math.round(48 * w) && (y % 3 === 0) && hash(Math.floor((x + drift * 2) / 11), y, 5) < .45 && (x + drift * 2) % 11 < 7) column(x, y, 0, c.glass);
+      if (d < Math.round(s.glass * w) && (y % 3 === 0) && hash(Math.floor((x + drift * 2) / 11), y, 5) < .45 && (x + drift * 2) % 11 < 7) column(x, y, 0, c.glass);
     }
     else if (d > front + 2) {
       // the face, easing up out of the river and lighter as it climbs, with glints running up it
-      const k = Math.min(1, (d - front) / face), z = high(5 * Math.pow(1 - k, 1.6));
-      const glint = y % 2 === 1 && k > .12 && k < .8 && hash(Math.floor((x + drift) / 9), y, 6) < .4 && (x + drift) % 9 < 3;
-      column(x, y, z, glint ? c.glint : c.face[k < .16 ? 1 : k < .36 ? 2 : k < .6 ? 3 : k < .82 ? 4 : 5]);
+      const k = Math.min(1, (d - front) / face), z = high(s.faceHigh * Math.pow(1 - k, 1.6));
+      const glint = y % 2 === 1 && k > .1 && k < .8 && hash(Math.floor((x + drift) / 9), y, 6) < .4 && (x + drift) % 9 < 3;
+      column(x, y, z, glint ? c.glint : c.face[k < .14 ? 0 : k < .26 ? 1 : k < .42 ? 2 : k < .62 ? 3 : k < .82 ? 4 : 5]);
     }
-    else if (d > front) column(x, y, high(5), c.shade);                     // the pile's shadow on the face
+    else if (d > front) column(x, y, high(s.faceHigh), c.shade);            // the pile's shadow on the face
     else if (d >= back) {
-      // the pile: lumps of white water, brightest on top, shaded where it tumbles onto the face
-      const lump = high(7.5 + swell(y * .6 + x, .5, 340)), dab = hash(x >> 1, y >> 1, slow);
-      column(x, y, lump, d >= front - 1 ? c.pile[d === front ? 3 : 2] : d === back ? c.pile[1] : dab < .12 ? c.pile[2] : dab < .3 ? c.pile[1] : c.pile[0], c.pile[1]);
+      // the pile: lumps of white water rolling back, highest just behind the lip, brightest on
+      // top, shaded where it tumbles onto the face and where it falls away behind
+      const into = (front - d) / Math.max(1, front - back), round = Math.sin(Math.min(1, into * 1.1 + .2) * Math.PI);
+      const lump = high((s.pileHigh - s.faceHigh) * Math.max(.25, round) + s.faceHigh * (1 - .45 * into) + 1.5 * swell(y * .6 + x * .7, .5, 340)), dab = hash(x >> 1, y >> 1, slow);
+      column(x, y, lump, d >= front - 1 ? c.pile[d === front ? 3 : 2] : into > .82 ? c.pile[dab < .5 ? 2 : 1] : dab < .1 ? c.pile[2] : dab < .3 ? c.pile[1] : c.pile[0], c.pile[1]);
     }
     else {
       const behind = back - d, sx = x + drift;
-      const churnEnd = Math.round(11 * w), runEnd = Math.round(48 * Math.pow(w, 1.2)), tailEnd = Math.round(104 * w * w);
+      const churnEnd = Math.round(s.churn * w), runEnd = Math.round(s.run * Math.pow(w, 1.2)), tailEnd = Math.round(s.tail * w * w);
       if (behind <= churnEnd) {
         // churned white water sliding out from under the pile
         const r = hash((sx + y) >> 1, y, slow >> 1), k = behind / Math.max(1, churnEnd);
-        column(x, y, high(5 * (1 - k) * (1 - k)), r < .5 - .25 * k ? c.churn[0] : r < .8 ? c.churn[1] : r < .93 ? c.churn[2] : c.churn[3], c.churn[1]);
+        column(x, y, high(s.faceHigh * .55 * (1 - k) * (1 - k)), r < .5 - .25 * k ? c.churn[0] : r < .8 ? c.churn[1] : r < .93 ? c.churn[2] : c.churn[3], c.churn[1]);
       }
       else if (behind <= runEnd) {
         // foam breaking up into lines, each row's a little out of step with the next
         const at = sx + y * 5, r = hash(Math.floor(at / 9), y, 3), k = (behind - churnEnd) / Math.max(1, runEnd - churnEnd);
-        if (at % 9 < 3 + Math.floor(r * 10) % 4 && r < .6 - .42 * k) column(x, y, 0, r < .18 ? c.run[0] : r < .4 ? c.run[1] : c.run[2]);
+        if (at % 9 < 3 + Math.floor(r * 10) % 4 && r < .62 - .42 * k) column(x, y, 0, r < .18 ? c.run[0] : r < .4 ? c.run[1] : c.run[2]);
       }
       else if (behind <= tailEnd && y % 2 === 0) {
         // the last of it trailing off down the middle of the channel
@@ -208,9 +217,9 @@ export function drawWave(ctx, time) {
     }
   }
   // spray off the top of the pile
-  for (let i = 0; i < 7; i++) {
-    const y = Math.round(cy - 10 + hash(i, slow, 9) * 18), x = crest - 3 - Math.round(hash(slow, i, 4) * 6) + Math.round((y - cy) * .18);
-    px(ctx, x, y - 9 - Math.round(hash(i, Math.floor(time / 140), 2) * 4), 1, 1, '#ffffff');
+  for (let i = 0; i < 13; i++) {
+    const y = Math.round(cy - 1 + hash(i, slow, 9) * 16), x = crest - 4 - Math.round(hash(slow, i, 4) * 9) + Math.round((y - cy) * .18);
+    px(ctx, x, y - s.pileHigh - 1 - Math.round(hash(i, Math.floor(time / 140), 2) * 5), 1, 1, '#ffffff');
   }
 }
 
@@ -240,7 +249,10 @@ export function waveMoment(time) {
   const c = clock(time), session = waveSessions[c.day].find(([from, to]) => between(c, from, to));
   const surfers = surferIds.map((id, i) => wearing(id, crewLooks[i], time)), kayaker = wearing('jess', kayakerLook, time);
   if (!session) return { rider: null, waiting: [], paddlers: [] };
-  const crew = session[2];
+  // whoever won't go out in what the sky has for this session stays home (weather-habits.js)
+  const from = momentOf(c.week, c.day, session[0]), to = momentOf(c.week, c.day, session[1]);
+  const crew = session[2].filter(i => onTheRiver(i === 'k' ? 'jess' : surferIds[i], from, to));
+  if (!crew.length) return { rider: null, waiting: [], paddlers: [] };
   if (crew[0] === 'k') return { rider: { who: kayaker.name, look: kayaker, kayak: true, ...rideSpot(time) }, waiting: [], paddlers: [] };
   const turn = Math.floor(time / turnLength), into = (time % turnLength) / turnLength, n = crew.length;
   const riderIndex = crew[turn % n], next = crew[(turn + 1) % n];
@@ -258,6 +270,8 @@ export function waveMoment(time) {
   return { rider: { who: surfers[riderIndex].name, look: surfers[riderIndex], board: boards[riderIndex], ...rideSpot(time) }, waiting, paddlers };
 }
 // on the face just upstream of the lip, carving across it
+// The face stands well up out of the river where they ride it, so that's how far up they're drawn.
+export const riderLift = 6;
 function rideSpot(time) {
   const cy = riverCenter(wave.crest);
   return { x: Math.round(wave.crest + 14 + Math.sin(time / 700) * 3), y: Math.round(cy + 3 + Math.sin(time / 1300) * 7) };
@@ -294,19 +308,24 @@ export function drawWaiting(ctx, w) {
 export const raftScale = 1;
 // Bo and Cy guide trips down through town, with their own hours each day and Wednesday off,
 // Monday first. A trip that would start outside those hours just doesn't go, so the raft waits
-// upstream out of sight.
+// upstream out of sight. The same goes for a trip that would run into snow or fog.
 export const raftTrip = 1750 * 36;
 export const raftDays = [[9, 19], [10, 17], null, [9, 19], [9, 19.5], [8, 20], [9, 18]];
 export const raftRuns = time => { const c = clock(time), hours = raftDays[c.day]; return !!hours && between(c, hours[0], hours[1]); };
+// The raft keeps to the near side with a few pixels of water between it and the bank, bends included.
+export const raftLane = 22;
 export function raftPosition(time) {
   const start = Math.floor(time / raftTrip) * raftTrip;
-  const x = raftRuns(start) ? 1630 - (time / 36 % 1750) : 1700;
-  return { x, y: riverCenter(x) + 27 + Math.sin(time / 2700) };
+  const x = raftRuns(start) && onTheRiver('raft', start, start + raftTrip) ? 1630 - (time / 36 % 1750) : 1700;
+  return { x, y: riverCenter(x) + raftLane + Math.sin(time / 2700) };
 }
 export function drawRaft(ctx, rx, ry, t) {
   fill(ctx, [[rx - 31, ry], [rx - 26, ry - 6], [rx + 22, ry - 6], [rx + 28, ry], [rx + 22, ry + 5], [rx - 26, ry + 5]], '#ba6749');
   fill(ctx, [[rx - 26, ry - 3], [rx + 21, ry - 3], [rx + 24, ry + 1], [rx - 28, ry + 1]], '#344e4d');
+  // the crew sit inside the raft, so nothing of them shows below its near side
+  ctx.save(); ctx.beginPath(); ctx.rect(rx - 40, ry - 60, 80, 65); ctx.clip();
   for (const [offset, look] of [[-12, wearing('bo', rafterLooks[0], t)], [10, wearing('cy', rafterLooks[1], t)]]) drawPose(ctx, look, { kind: 'paddle', frame: Math.floor(t / 420 + offset) }, rx + offset, ry + 1);
+  ctx.restore();
   px(ctx, rx - 29, ry + 1, 55, 4, '#ba6749'); px(ctx, rx - 29, ry + 1, 55, 1, '#d0805e'); px(ctx, rx - 27, ry + 4, 51, 1, '#8f4a34');
 }
 
@@ -315,7 +334,8 @@ export function drawRaft(ctx, rx, ry, t) {
 // apart. They float through the wave when nobody is riding it, rising over the lip, and go round
 // its calm far side when someone is. The trips are timed so they never pass the fisherman's
 // stretch while the bear is in. They only put in on their days and hours, Monday first, more of them
-// at the weekend, none on Tuesday and never in the middle of the night.
+// at the weekend, none on Tuesday and never in the middle of the night. They only float a fair
+// day: a trip that would meet any weather on the way down doesn't put in.
 export const tubeTrips = { start: 20000, every: 75000, speed: 24 / 1000, spacing: 50 };
 export const tubeDays = [[11, 21], null, [12, 21.5], [14, 20], [11, 22], [9, 22], [9, 21.5]];
 export const tubesPutIn = time => { const c = clock(time), hours = tubeDays[c.day]; return !!hours && between(c, hours[0], hours[1]); };
@@ -324,15 +344,28 @@ export function tubers(time) {
   const { start, every, speed, spacing } = tubeTrips;
   if (!Number.isFinite(time) || time < start) return [];
   const trip = Math.floor((time - start) / every), t = (time - start) % every;
-  if (trip % 4 === 3 || !tubesPutIn(start + trip * every)) return [];
-  const size = groupSizes[trip * 3 % groupSizes.length], lead = 1580 - t * speed, w = waveMoment(time), busy = !!w.rider || w.paddlers.length > 0;
+  if (trip % 4 === 3 || !tubesPutIn(start + trip * every) || !onTheRiver('tubers', start + trip * every, start + (trip + 1) * every)) return [];
+  const size = groupSizes[trip * 3 % groupSizes.length], lead = 1580 - t * speed, w = waveMoment(time), busy = !!w.rider || w.paddlers.length > 0, raft = raftPosition(time);
   return Array.from({ length: size }, (_, i) => {
     // fully over to the far side well before reaching whoever is riding, easing back after
     const x = lead + i * spacing, near = clamp(1 - (Math.abs(x - (wave.crest + 14)) - 60) / 100, 0, 1);
+    // beside the raft they draw into single file a little further over, so it has the near side to itself
+    const beside = clamp(1 - (Math.abs(x - raft.x) - 70) / 50, 0, 1), file = Math.max(near, beside);
     // round the far side when the wave is taken, over the lip when it isn't
-    const lane = busy ? -14 - 7 * near : -14, lift = busy ? 0 : Math.round(3 * clamp(1 - Math.abs(x - wave.crest) / 14, 0, 1));
-    return { x, y: Math.round(riverCenter(x) + lane + [0, 3, -2, 4, 1][i] * (1 - near) + Math.sin(time / 650 + i * 1.7)) - lift, look: tuberLooks[(trip * 3 + i) % tuberLooks.length], color: tubeColors[(trip + i * 2) % tubeColors.length], i, trip, around: busy && near > 0 };
+    const lane = -14 - Math.max(busy ? 7 * near : 0, 2 * beside), lift = busy ? 0 : Math.round(5 * clamp(1 - Math.abs(x - wave.crest) / 14, 0, 1));
+    return { x, y: Math.round(riverCenter(x) + lane + [0, 3, -2, 4, 1][i] * (1 - file) + Math.sin(time / 650 + i * 1.7)) - lift, look: tuberLooks[(trip * 3 + i) % tuberLooks.length], color: tubeColors[(trip + i * 2) % tubeColors.length], i, trip, around: busy && near > 0 };
   }).filter(tuber => tuber.x > -40 && tuber.x < 1580);
+}
+// In winter everyone in a tube wears a beanie, each their own color, and any sun hat stays home.
+// Taylor's is Griz maroon with a silver cuff.
+const beanieColors = ['#3f8fd0', '#f2c230', '#c8453d', '#4fb072', '#e8802f', '#8a5fb0', '#e77fb0', '#34507a'];
+const bundled = new Map();
+export function winterLook(look) {
+  if (!bundled.has(look)) {
+    const i = tuberLooks.indexOf(look);
+    bundled.set(look, { ...look, hat: null, ...(i < 0 ? { beanie: '#8a2638', beanieCuff: '#c9ccd2', beaniePom: '#c9ccd2' } : { beanie: beanieColors[i % beanieColors.length] }) });
+  }
+  return bundled.get(look);
 }
 export function drawTuber(ctx, x, y, look, color, time = 0) {
   const light = mix(color, '#ffffff', .35), dark = mix(color, '#000000', .3), frame = Math.floor(time / 500);
@@ -352,7 +385,8 @@ export function drawTuber(ctx, x, y, look, color, time = 0) {
 }
 
 // ---------- drawing it all ----------
-export function drawRiverLife(ctx, time, reduced = false) {
+// cold is winter: the tubers wear their beanies.
+export function drawRiverLife(ctx, time, reduced = false, others = [], cold = false) {
   const t = reduced ? 5200 : time;
   const b = reduced ? null : bearMoment(time);
   // the bear on the far bank is behind everything on the water
@@ -367,11 +401,13 @@ export function drawRiverLife(ctx, time, reduced = false) {
   // everything on the water, back to front by how far out it is
   const w = reduced ? { rider: { look: surferLook, board: boards[0], ...rideSpot(5200) }, waiting: [], paddlers: [] } : waveMoment(time), raft = raftPosition(t);
   const afloat = [
-    ...(w.rider ? [{ y: w.rider.y, draw: () => drawRider(ctx, w.rider, t) }] : []),
+    ...(w.rider ? [{ y: w.rider.y, draw: () => drawRider(ctx, { ...w.rider, y: w.rider.y - riderLift }, t) }] : []),
     ...w.paddlers.map(p => ({ y: p.y, draw: () => drawPaddler(ctx, p, t) })),
     { y: raft.y, draw: () => drawRaft(ctx, Math.round(raft.x), Math.round(raft.y), t) },
-    ...(reduced ? [] : tubers(time)).map(tb => ({ y: tb.y, draw: () => drawTuber(ctx, Math.round(tb.x), tb.y, tb.look, tb.color, t + tb.i * 230) })),
+    ...(reduced ? [] : tubers(time)).map(tb => ({ y: tb.y, draw: () => drawTuber(ctx, Math.round(tb.x), tb.y, cold ? winterLook(tb.look) : tb.look, tb.color, t + tb.i * 230) })),
     ...(b && b.pose !== 'walk' ? [{ y: b.y, draw: () => drawBear(ctx, b, t) }] : []),
+    // and whoever else is out there, which is Taylor when the float is on
+    ...others,
   ];
   afloat.sort((a, c) => a.y - c.y).forEach(item => item.draw());
   ctx.restore();

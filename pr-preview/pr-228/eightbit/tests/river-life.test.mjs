@@ -21,6 +21,31 @@ test('raft travels downstream and wraps beyond both visible edges, in the daytim
   }
 });
 
+test('the raft and its crew stay on the water, clear of the near bank, all the way down', async () => {
+  const { drawRaft } = await import('../river-life.js');
+  const { riverBottom } = await import('../proof/river-shape.js');
+  // everything drawn, with how far down it shows once anything hidden by the raft's side is cut off
+  const stack = []; let tx = 0, ty = 0, cut = Infinity, pending = Infinity, lowest = -Infinity, west = Infinity, east = -Infinity, path = [];
+  const mark = (x0, x1, bottom) => { lowest = Math.max(lowest, Math.min(bottom, cut)); west = Math.min(west, x0); east = Math.max(east, x1); };
+  const ctx = { fillStyle: '', save() { stack.push([tx, ty, cut]); }, restore() { [tx, ty, cut] = stack.pop(); }, translate(x, y) { tx += x; ty += y; },
+    beginPath() { path = []; pending = Infinity; }, moveTo(x, y) { path.push([x + tx, y + ty]); }, lineTo(x, y) { path.push([x + tx, y + ty]); }, closePath() {},
+    rect(x, y, w, h) { pending = y + ty + h; }, clip() { cut = Math.min(cut, pending); },
+    fill() { mark(Math.min(...path.map(p => p[0])), Math.max(...path.map(p => p[0])), Math.max(...path.map(p => p[1]))); },
+    fillRect(x, y, w, h) { if (y + ty < cut) mark(x + tx, x + tx + w, y + ty + h); } };
+  let trips = 0, closest = Infinity;
+  for (let time = 0; time < weekLength; time += 97) {
+    const raft = raftPosition(time); if (raft.x > 1600 || raft.x < -60) continue;
+    const rx = Math.round(raft.x), ry = Math.round(raft.y);
+    lowest = -Infinity; west = Infinity; east = -Infinity; drawRaft(ctx, rx, ry, time); trips++;
+    assert.equal(lowest, ry + 5, `nothing shows below the raft's near side at ${time}`);
+    assert.ok(west >= rx - 40 && east <= rx + 40, `the raft's width at ${time}`);
+    // at least a couple of pixels of water under the raft along its whole length, bends included
+    for (let x = Math.floor(west); x <= Math.ceil(east); x++) { const water = riverBottom(x) - lowest; closest = Math.min(closest, water); assert.ok(water >= 2, `raft on the bank at ${time}, x ${x}`); }
+  }
+  assert.ok(trips > 4000, 'looked at the raft all down the river, all week');
+  assert.ok(closest <= 6, 'and it still keeps to the near side');
+});
+
 test('the raft passes in front of anyone on the wave, never at the same depth', async () => {
   const { waveMoment } = await import('../river-life.js');
   for (let time = 0; time < 2520000; time += 500) {
@@ -129,7 +154,7 @@ test('a tuber is drawn on the grid in flat colors', async () => {
   assert.deepEqual(problems, []);
 });
 
-test('the wave is a hump in the middle of the channel, with water between it and both banks', async () => {
+test('the wave runs most of the way across the channel, with water between it and both banks', async () => {
   const { drawWave, wave } = await import('../river-life.js');
   const { riverTop, riverBottom } = await import('../proof/river-shape.js');
   for (const time of [0, 3000, 7777, 40000]) {
@@ -138,9 +163,9 @@ test('the wave is a hump in the middle of the channel, with water between it and
     drawWave(ctx, time);
     assert.deepEqual(problems, []);
     for (const [x, [top, bottom]] of cols) {
-      // clear of the near bank by a good margin, and of the far bank even where it stands up
-      assert.ok(bottom <= riverBottom(x) - 14, `wave reaches the far bank at ${x}`);
-      assert.ok(top >= riverTop(x) + 8, `wave reaches the near bank at ${x}`);
+      // clear of the near bank, and of the far bank even where it stands up
+      assert.ok(bottom <= riverBottom(x) - 10, `wave reaches the near bank at ${x}`);
+      assert.ok(top >= riverTop(x) + 8, `wave reaches the far bank at ${x}`);
     }
     // it's longest across the middle and tapers to its ends
     assert.ok(cols.size > 100 && [...cols.keys()].every(x => x >= wave.west - 2 && x <= wave.east + 6));

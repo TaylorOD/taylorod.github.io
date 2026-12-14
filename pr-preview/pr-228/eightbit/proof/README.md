@@ -97,15 +97,19 @@ The squirrel on a trunk sorts just in front of its tree. The elk sort by their o
 
 `park-shape.js` is the park path's shape, done the same way: one smooth curve with a width, down from the lower path, round the tree and into the open side of the carousel's plaza. The gravel, the ground the player can walk on and the line the neighbors walk all read it. The plaza's bench sits against its back wall, and the path's bench is on the near verge facing the path and the river, so it's drawn from behind.
 
+The bridge runs from the front edge of the river path to the back edge of the lower path, so both paths pass its ends. Both ends are built the same: a flat landing between two posts, with the steps between the landings and a rail down each side. The stone walk down from the sidewalk is as wide as the deck and in line with it. The four posts sort with the people, so someone on the river path passes behind the two at the top.
+
+`../town-layout.js` is where Taylor's feet can go. The footing on the bridge stops half a person short of each rail, the plaza's footing is traced from the same shape its paving is painted from, and the foot of every lamp, bench, bin, planter and post is solid. The one patch of grass anyone walks on is the market lawn, the corner between the plaza and the park path, up to the front of the three stalls. `tests/footing.test.mjs` checks all of it a pixel at a time.
+
 `clock.js` is the town's week. A day is the six minute light cycle, mapped so sunset is 8 pm, dawn is 6 and daytime runs 7 to 7. A first visit starts Monday at sunset and the week is 42 minutes long. The game saves where the week had got to, so the next visit picks up from there, and `day-line.js` puts the day and the part of the day in the place label.
 
 ### Brennan's Wave
 
-The wave is east of the bridge now. Glassy lines of current run into it from upstream, the green face eases up out of the river, lighter the higher it climbs, and a pile of white water tumbles back over the lip with a line of shade where the two meet. Churned water slides out behind the pile and breaks into streaks of foam that thin out downstream to the west. `drawWave` in `river-life.js` draws it a pixel at a time as a shape with height, far side first, so the far end stands up out of the calm water and it reads as a hump. The foam rolls and the streaks drift, and nothing in it is a straight edge. It sits in the middle of the channel, longest across the middle and tapering at both ends, with calm water between it and both banks.
+The wave is east of the bridge now. Glassy lines of current run into it from upstream, the green face eases up out of the river, lighter the higher it climbs, and a pile of white water tumbles back over the lip with a line of shade where the two meet. Churned water slides out behind the pile and breaks into streaks of foam that thin out downstream to the west. `drawWave` in `river-life.js` draws it a pixel at a time as a shape with height, far side first, so the far end stands up out of the calm water and it reads as a hump. The foam rolls and the streaks drift, and nothing in it is a straight edge. It's the biggest thing on the river: it runs most of the way across the channel, the pile stands a third as tall as a surfer, and the face is longer than a board. It's longest across the middle and tapers at both ends, with a strip of calm water between it and each bank. Whoever rides it is drawn up on the face, not down at the waterline.
 
 On a session a few surfers take turns. Kai rides most days, Mia and Leo some. One rides on the face facing upstream, the others wait in a line on the far bank just downstream of it with their boards, and when a ride ends the rider paddles in to the back of the line and the next one paddles out. Jess plays in her kayak some mornings and one Sunday afternoon. Nobody's on it late at night. `waveSessions` in `river-life.js` lists every session of the week.
 
-Tubers float over the lip when nobody is riding, and go round the calm far side when someone is. The raft passes in front of anyone on the wave.
+Tubers float over the lip when nobody is riding, and go round the far end when someone is. The raft passes in front of anyone on the wave, through the low wash at its near end.
 
 ### the fly fishers
 
@@ -115,9 +119,17 @@ Gus is retired and fishes nearly every day, most of the day, at his spot west of
 
 Now and then a group of one to five floats down the river in inner tubes, and some trips nobody comes. Each tuber sits down in the hole of the tube with their arms out along the rim and their feet over the front, built from the same blocks as everyone else. `tuberLooks` in `townsfolk.js` holds the eight of them, in swim tops and tees, some with hats or shades, and `tubeColors` the six tubes.
 
-They float a tube and their arms apart from each other, clear of the raft's lane by the near bank. The trips are timed so they never pass the fisherman's stretch while the bear is in the water. Everything on the river is drawn back to front by how far out it is.
+They float a tube and their arms apart from each other, clear of the raft's lane by the near bank. Beside the raft they draw into single file a little further over. The raft keeps to the near side with a few pixels of open water between it and the bank the whole way down, bends included, and its crew sit inside it, so nothing of them shows below its near side. The trips are timed so they never pass the fisherman's stretch while the bear is in the water. Everything on the river is drawn back to front by how far out it is.
 
-`tests/river-life.test.mjs` checks over a whole week: the group sizes, that tubers never touch each other, the raft or the bear, that anyone on the wave is always nearer than a tuber passing it, that tubers both go over and round the wave, that the raft passes in front of riders, the turns and the line on the bank, Jess and nobody at night, and that Gus fishes every day and lands fish while Dale sometimes fishes too.
+`tests/river-life.test.mjs` checks over a whole week: the group sizes, that tubers never touch each other, the raft or the bear, that anyone on the wave is always nearer than a tuber passing it, that tubers both go over and round the wave, that the raft passes in front of riders and stays on the water clear of the near bank with its crew inside it, the turns and the line on the bank, Jess and nobody at night, and that Gus fishes every day and lands fish while Dale sometimes fishes too.
+
+### the float
+
+Taylor can float the river. A rack of tubes with a TUBES sign stands on the grass at the east end of the lower path, drawn by `float-art.js`, and `river-float.js` runs the float: the top tube comes off the rack, goes on the water straight across from it and drifts west with the current, past Brennan's Wave, under the bridge and along the river walk to the take-out by the carousel, a little over half a minute left alone. Up and down steer across the river, left paddles on, right trails a hand, and a tap on the water steers there. The interact button, or a tap on the tube or the near bank, hops out onto the lower path straight across from the tube, anywhere but under the bridge. The pet keeps pace along the path. The float keeps clear of everyone else on the river the way the other tubers do: round the far side of the wave while someone is riding it or paddling out and over the lip when it's free, wide of Dale's line while he fishes, on the far side of the raft, and a tube apart from the other tubes, waiting a turn or paddling on where there's only room for one. Taylor is drawn with everything else afloat, so the raft, the tubers and the bridge sort with the tube the same as with each other. With reduced motion the river holds still and the float still runs. `tests/river-float.test.mjs` checks the rack's spot, the controls, hopping out, a full trip in the game, and that floats started all through the week never touch a tube, a surfer, the raft or a fishing line.
+
+Everyone in a tube floats in a swimsuit. Each of the eight tubers has a cut of their own in `townsfolk.js` (`swim`: trunks, a one piece, a two piece, or a sun shirt over trunks) and Taylor floats in blue trunks (`floatLook` in `river-float.js`), back in the hoodie on dry land. `people.js` draws the suit in the tube pose for any look with `swim` set, in the look's `suit` color or else its shirt color.
+
+The float runs at any hour and all year. In winter everyone in a tube wears a beanie, Taylor in Griz maroon with a silver cuff and each of the other tubers in a color of their own, and any sun hat stays home. The beanie is drawn by `people.js` for any look with `beanie` set, `winterLook` in `river-life.js` gives a tuber theirs, and the town view calls it winter when `seasons.js` says the season is, so `?season=winter` on the address shows them any day. The same test checks the beanies: on in winter, off otherwise, on top of the head and a different color for everyone.
 
 ### Hot Coco
 
@@ -188,9 +200,66 @@ A season does three things, all through `dressTown` in `town.js`, which knows no
 2. `tree` draws each tree the season's way: `seasonTree`, with `bareTree` for a leaf tree in winter. A bare tree's limbs stay inside the crown it has in leaf, so it sorts and fades the same.
 3. `stand`, in winter only, finds the outline of each building and thing as it draws and lays snow along the top of it, deeper on a flat roof than a point and as thick down a slope as on the flat. The snow never goes outside the thing's own outline.
 
-The weather and the night can dress the town the same way: `dressTown` takes any record with `paint`, `tree` and `stand`. Anything that draws a standing thing itself, the way the town view draws the front of the carousel every frame, draws it through `dressed`. The sky leans toward a season's color through `airLight` in `seasons.js`, which takes any tint, so the weather can use it too.
+The weather can dress the town the same way: `dressTown` takes any record with `paint`, `tree` and `stand`. The night doesn't dress the town. It works on the town as it's already painted, see below. Anything that draws a standing thing itself, the way the town view draws the front of the carousel every frame, draws it through `dressed`. The sky leans toward a season's color through `airLight` in `seasons.js`, which takes any tint, so the weather can use it too.
 
-Not done yet: the rooftop and the house's windows still look out on spring, and nobody in town dresses for the weather.
+Not done yet: the rooftop and the house's windows still look out on spring.
+
+### the weather
+
+`weather.js` in the game folder is the forecast. It works the week's weather out from the town's clock alone, so the same moment of the same week always has the same sky and no two weeks run alike. Each week of a season gets each of that season's kinds once or twice, a spell to a day, and a spell comes in and clears over a few seconds. `?weather=` on the address holds one kind to look at.
+
+| Weather | When | What it looks like |
+| --- | --- | --- |
+| rain | spring to fall. In summer it's an afternoon thunderstorm | The sky goes gray under layers of cloud and the sun dims to a pale disc. The town darkens a little. Slanted streaks come down out of the east, with small splashes on the ground |
+| snow | winter | A paler gray sky and cloud. Flakes come down slowly and sway, single ones far off and bigger ones near, each with a gray pixel under it so it shows against the snow on the ground |
+| wind | all year, in the afternoon | Out of the Hellgate canyon, east to west, in gusts: long pale streaks across the town, and whatever is loose going with them. Blossom in spring, cottonwood fluff in summer, leaves in fall and snow off the roofs in winter |
+| fog | fall and winter, before dawn until mid morning | An inversion: the fog lies in the valley level as a lake, in flat bands like the sky's, thickest over the trees and the roofs and never more than half, so the town still shows through it. The peaks, the M, the L and the cabin stand above it under a clear sky |
+
+`weather-art.js` draws all of it, and `weather-view.js` puts it into the town: the cloud goes on after the sky and before the mountains, and what falls and blows and the fog go over everything once everyone's drawn, under the night's lighting. Nothing in the painted town is redrawn for the weather. Everything that falls is worked out from the time alone, so a moment always looks the same, and with reduced motion it holds still.
+
+What people put up or on is drawn over them where every pose keeps the head: `umbrella`, `hood` and `woolHat`. An umbrella is held up in the hand that would carry a coffee, in its owner's color. Who has what, and what the weather does to everyone's day, is in `weather-habits.js` and in words in `town-life.md`. The paragliders don't fly in anything but a fair sky.
+
+`tests/weather.test.mjs` checks the forecast gives every season its kinds each week and the same week twice, that the weather only ever drops a stop outside and never the last stop of an outing, that people who walk together still do, that everyone has a habit written down, and that all the drawing is on whole pixels in flat colors. It also checks who is on the river under each kind, that the Saturday market stays up and only the rain thins out who comes to look, and the roof's and the cabin's hooks.
+
+The river has its own part in it. `rainRings` puts the rings the rain leaves on the water, under everyone on it. The river folk each have kinds of weather they won't go out in, in `riverHabits` in `weather-habits.js`: `river-life.js` asks once for a whole session at the wave, a whole day's fishing or a whole trip down the river, so nobody packs up half way.
+
+The rooms that show the outdoors get the same weather through three hooks on a room, `sky`, `over` and `wear`, which `room-life.js` calls with the town's weather for the moment. Up on the roof the cloud comes over the sky behind the mountains, what falls and blows goes over the deck and everyone on it, Taylor's hood or wool hat goes on, and fog is `mist`: flat bands over the valley floor with the peaks standing out of it. The cabin is painted with its windows and the woods round the A-frame left clear (`paintHouse(ctx, { outside: false })`), and `houseOutside` goes on behind it every frame with the weather over it, so the rain falls past the glass and not into the room.
+
+The arcade's two small windows get it too: `paintRoom(ctx, { outside: false })` leaves both panes clear, `roomOutside` paints the pines behind them, and the weather is drawn clipped to `roomWindows`.
+
+Not done yet: nothing in the painted town gets wet or bends in the wind.
+
+### the night
+
+The clock in `daylight.js` already took the town through sunset, blue hour, night and dawn by laying a dark blue over it. `night.js` in the game folder says which lights are on at any moment, and `night-art.js` draws them. Nobody's week changes for it: the lights follow the people.
+
+| Light | When it's on |
+| --- | --- |
+| A shop's ground floor, the Wilma's lobby and the arcade with its sign | While anyone is inside for work or a visit: `floorLit` |
+| The cabin | While Leah is home and up. She goes to bed at midnight and gets up at half past five, as her story says |
+| The three windows over Basal | While Salad Taylor or Julie is home and up. Once Basal shuts at half past nine, whoever is still in the building has gone upstairs |
+| Wren's, Raven's and Shirley's windows in the Wilma | While each is home and up: `bedtimes` has everyone's hours. Walt's window never lights, since he's out on his bench |
+| Every other window: the Wilma's other apartments, the rooms over the shops, the houses up the avenue and Main Hall | Hours of its own from `neighborLit`, the same every week and a quarter of an hour either way from night to night. About one in five is out for the evening, one in twelve stays up half the night, and three in ten are up before dawn |
+| The Wilma's marquee and blade sign | From doors at eight until midnight |
+| The carousel | From 9 in the morning until half past 10 at night: `carouselHours`. Shut, its bulbs and the cupola's lamp are off, the horses stand parked, and its card offers no ride |
+| The lamps, the arcade's two wall lamps and Main Hall's clock | All night |
+
+Someone who comes home after their bedtime keeps a light on for about half an hour before turning in.
+
+How it's drawn:
+
+1. Nothing is painted twice. Each building is drawn once more off screen and every window opening is read off it: the pixels inside the window that aren't its rim or a flower box. A dark window is those pixels in three tones of night glass. A lit one is the window as painted, with any cool pane swapped for warm glass, left out of the dark. So it holds in every season, snow on the sills included.
+2. The dark is one flat blue, the same one as before, with every glow cut out of it as flat shapes on whole pixels: `townGlows`. A lamp is its lantern, two rings round it and three on the ground at its foot. Lit fronts on the street throw one pool of light over the sidewalk between them, and the open carousel lights the plaza.
+3. Everyone who moves is drawn on a sheet of their own after dark, `nightStage`, and the dark goes over that sheet without the windows cut out of it. So someone walking past a lit window is a dark figure against it, and someone under a lamp is lit by it. The buildings people walk behind rub them out of that sheet in their turn, through `nightFront`. By day the sheet is the town itself and everything draws exactly as it did.
+4. `nightStars` adds a full sky to the stars the dusk already had: faint ones in three tones, ten that twinkle, the Big Dipper over the north end of town and a shooting star about every half minute. They keep clear of the moon and the clouds, thin out in summer's haze with the rest, and hold still for reduced motion.
+5. `lampsOnWater` puts each river walk lamp in the water below it.
+6. The weather goes with it. The clouds are drawn over the stars. Rain, snow, wind and fog are drawn on the people's sheet after everyone on it, so the dark goes over them too and the lamps and windows glow through. The river and everyone on it, tubers and Taylor's tube included, are drawn on the town, so they dim with it.
+
+`hush` in `night.js` turns the music down to under half between ten and half past eleven and back up between half past five and seven. Reduced motion holds the lights at the same sunset the sky is held at, and leaves the music alone.
+
+`tests/night.test.mjs` checks over a whole week: the carousel's hours, that every window is counted once however often its building is drawn, that the whole town is dark at half past four and mostly lit at nine, that the cabin, the shops, the rooms over Basal and the Wilma's windows are only lit with the right person in, that Walt's never is, the marquee's hours, the neighbors' share of lit windows through the night, every glow, star and reflection on whole pixels in flat colors, that the shut carousel is the same drawing with only its bulbs changed, that the music keeps its tune, and that by day nothing is drawn differently.
+
+Not done yet: the rooftop and the house's windows keep their own evening look, and nobody carries a light.
 
 ### the checks
 
@@ -213,13 +282,15 @@ Not done yet: the rooftop and the house's windows still look out on spring, and 
 | --- | --- |
 | `docs/screenshots/town-models-buildings.png` | Main Hall, the ten houses along University Avenue, the corner building by the Wilma with its wing, the side and wing of Runner's Edge along the avenue, Runner's Edge, Basal, Shakespeare Books, SBG Missoula, the arcade, the Wilma and the cabin |
 | `docs/screenshots/town-models-trees.png` | Every tree that isn't in the far forest rows, labeled with its id, whether it's a prop and whether the squirrel can climb it, then the far, middle and near pines at three sizes |
-| `docs/screenshots/town-models-things.png` | The lamps on the river walk and in the park, the street lamps at every size up the avenue, the benches and the one seen from behind, the bin, the black mailbox by the path up to the cabin, the planter, the flower pot, the camera on its tripod at the two photo spots and the carousel with its horses |
+| `docs/screenshots/town-models-things.png` | The lamps on the river walk and in the park, the street lamps at every size up the avenue, the benches and the one seen from behind, the bin, the black mailbox by the path up to the cabin, the planter, the flower pot, the camera on its tripod at the two photo spots, the carousel with its horses and the brass ring from its dragon |
 | `docs/screenshots/town-models-animals.png` | Everything that can turn round is here facing right and then facing left. The bear walking, coming toward and going away in four frames, and standing, rearing, pouncing and with its fish in the water. The bull and the cow grazing, alert, running and walking. The squirrel eating, alert, running, climbing up and down and perched. Scout walking, toward and away, watching, paws up, asleep, awake on her bed, in a play bow and her ball. All six dogs on the leash |
-| `docs/screenshots/town-models-river.png` | Gus casting, hooked, landing a trout and putting it in his cooler, walking in, Dale casting, the cooler shut and open, Brennan's Wave, Kai, Mia and Leo riding, Jess in her kayak, paddling in, waiting a turn, the raft, all eight tubers and all six tube colors |
+| `docs/screenshots/town-models-river.png` | Gus casting, hooked, landing a trout and putting it in his cooler, walking in, Dale casting, the cooler shut and open, Brennan's Wave, Kai, Mia and Leo riding, Jess in her kayak, paddling in, waiting a turn, the raft, all eight tubers in their swimsuits and all six tube colors, the tube rack at the put-in full and with Taylor's tube out, Taylor floating in trunks, and Taylor and all eight tubers in their winter beanies |
 | `docs/screenshots/town-models-birds.png` | Everything here faces right and then left. Hot Coco walking, sitting, washing, watching, stalking, pouncing and asleep, then every bird in every pose and wing beat: the robin, magpie, chickadee, osprey with its fish, heron, goose, mallards, eagle and swallow, and the ospreys' nest pole |
 | `docs/screenshots/town-models-bigfoot.png` | Bigfoot walking right and left in all four frames and stopped to look at you both ways, at four times so the fur and the faces show |
 | `docs/screenshots/town-models-seasons.png` | Summer, fall and winter one after another: the colors each one swaps with spring's above its own, its leaf trees and pines, the far, middle and near forest trees with the fall larch among them, and the park by the carousel wearing it. Then winter's bare trees before the snow, and the snow on Main Hall, two shops, the cabin, a lamp, a bench, the bin and a planter |
+| `docs/screenshots/town-models-weather.png` | The umbrella alone and in each owner's color, facing right and then left, and each owner walking under theirs both ways and going away. Walt on his bench under his in the rain and the snow. The hood from the front, both sides and behind, and the wool hat, then on Dex and Sam from every side, Leah with Scout and the kids. Everyone in town in the rain and in the snow. The cloud that comes over with rain and with snow, rain and snow falling on the walk, the wind in each season with what it carries, and the fog in the valley, against the cabin's hill and down on the walk |
 | `docs/screenshots/town-models-market.png` | The Saturday market: the bread, prints and farm stalls laid out, each one bare for setting up and packing away, and the board |
+| `docs/screenshots/town-models-night.png` | The night's colors, then seven corners of town as the game draws them at a quarter past ten on a Friday and at one on a Wednesday morning: the Wilma, the avenue, Main Street, the arcade, the cabin, the river walk and the carousel. Then a house, Basal, the Wilma and the cabin with every window dark and every window lit, every glow by the carousel and along Main Street as the shapes cut from the dark, the Big Dipper, a shooting star, the stars keeping clear of the moon, summer's haze, a lamp on the water at both beats and the carousel shut |
 | `docs/screenshots/wardrobe-styles.png` | Every style of top in every pose, from `wardrobe.html`: the flannel, tee, button up, stripes, Leah's fitted top, the vest, the jacket and the hoodie, standing, walking, from behind, both sides, on a bench and a chair, kneeling, at the pinball and the bar, reaching a shelf, jogging, riding, surfing and paddling |
 | `docs/screenshots/wardrobe-outfits.png` | Everyone in each of their outfits from the front, both sides and the back |
 | `docs/screenshots/town-models-cast.png` | Everyone in town, from `cast.html`: standing, walking both ways and from behind, then every activity they do in their week in the clothes they wear for it |
@@ -235,7 +306,7 @@ Walking up University Avenue toward campus people get smaller with distance, by 
 
 `critters.js` draws the squirrel and the elk on the same grid. The squirrel eats on the ground until Scout bursts out, runs just ahead of her, climbs the trunk, scolds from up there while she has her paws on the tree, comes down head first once she heads home, has a snack at the foot of the tree and darts back up into the branches. The elk graze and look up now and then. On some of Scout's trips they throw their heads up, gallop off until they're behind the arcade building, and later walk back. There's a bull with antlers and a cow.
 
-The bear is a black bear and drawn like one: near black fur with a tan muzzle, a round rump as the highest point, no shoulder hump, a straight face, and round ears set well apart. Its body is built from rounded outlines a column or a row at a time, so the back, the belly and the skull curve. Walking, its legs swing forward as they lift. In the river it stands with its head down, sits up on its haunches with both front paws held out, drops with its head and front legs into the water, and comes up with the fish.
+The bear is a black bear and drawn like one: near black fur with a tan muzzle, a round rump as the highest point, no shoulder hump, a straight face, and round ears set well apart. Its body is built from rounded outlines a column or a row at a time, so the back, the belly and the skull curve. Walking, its legs swing forward as they lift. In the river it stands with its head down, rears up tall and narrow on its hind legs with its front paws hanging, drops with its head and front legs into the water, and comes up with the fish.
 
 Every couple of minutes a black bear comes along the far bank of the river from the woods to the west, wades in near where the fisherman's fly lands, rears up and pounces at the water until it catches a fish, then wades out and goes back. The fisherman stops casting and holds still while it's there.
 
