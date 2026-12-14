@@ -1,6 +1,7 @@
 import { discoveries, discover } from './hunt.js';
 import { wilmaTonight, wilmaLines, catchShow } from './wilma-tonight.js';
-import { places, carouselStory } from './places.js';
+import { places, carouselStory, carouselShut } from './places.js';
+import { carouselOpen, heldEvening, hush } from './night.js';
 import { createDemo, advanceDemo, renderDemo } from './demos.js';
 import { helloWords } from './neighbors.js';
 import { canEnter } from './navigation.js';
@@ -164,6 +165,8 @@ function work() {
   openDialog('ABOUT / WORK HISTORY', 'the day job.', `<p class="dialog-lead">from finding engineers to being one.</p><div class="jobs">${jobs.map(job => `<article><small>${job.when}</small><h3>${job.title}</h3>${job.url ? `<a href="${job.url}">${job.company} ↗</a>` : `<p>${job.company}</p>`}${careerStories[job.story] ? `<p class="job-story"><button class="text-link" data-ui="${job.story}">${careerStories[job.story].object} →</button></p>` : ''}</article>`).join('')}</div><button class="secondary" data-ui="contact">get in touch ↗</button>`);
 }
 
+// the carousel runs by the town's clock, and all day long for anyone who's asked for less motion
+const carouselRuns = () => carouselOpen(world.reduced.matches ? heldEvening : world.lifeTime);
 function career(id) {
   const story = careerStories[id];
   openDialog(`THE WORKSHOP / ${story.object.toUpperCase()}`, story.name, `<p class="dialog-lead">${story.text}</p><p>${story.detail}</p><button class="secondary" data-ui="work">work history ↗</button>`);
@@ -220,6 +223,8 @@ function handleAction(action, spot) {
   if(action==='books'&&foundFriend('books')) return;
   if(action.startsWith('find:')) { if(!foundFriend(action)) toast('you already found this friend.'); return; }
   dismissWelcome();
+  // no rides once the carousel has shut for the night, even from a card left open
+  if (action === 'ride' && !carouselRuns()) action = 'carousel';
   if (action.startsWith('room:')) { changeRoom(action.slice(5)); return; }
   if (action.startsWith('afloat:')) { toast(floatWords[action.slice(7)]); return; }
   if (action.startsWith('place:')) { const place = places[action.slice(6)]; if (place) openDialog('AROUND MISSOULA', place.name, `<p class="dialog-lead">${place.text}</p><a class="text-link" href="${place.url}" target="_blank" rel="noopener noreferrer">visit their website</a>`); return; }
@@ -235,7 +240,7 @@ function handleAction(action, spot) {
     enter: () => { dismissWelcome(); toast('four friends are hiding. tap the found counter for hints.'); canvas.focus(); },
     dismiss: () => { dismissWelcome(); canvas.focus(); },
     close: () => closeDialog(),
-    carousel: () => openDialog('A CAROUSEL FOR MISSOULA', 'catch the brass ring.', carouselStory),
+    carousel: () => carouselRuns() ? openDialog('A CAROUSEL FOR MISSOULA', 'catch the brass ring.', carouselStory) : openDialog('A CAROUSEL FOR MISSOULA', 'shut for the night.', carouselShut),
     wilma: () => { const night = wilmaTonight(world.reduced.matches ? 108000 : world.lifeTime); if (catchShow(progress, night)) { saveProgress(progress); sound.chime(); } openDialog('THE WILMA', 'a little downtown missoula.', `<p class="dialog-lead">a familiar marquee, a night of live music and the river just around the corner.</p>${wilmaLines(night, progress.shows).map(line => `<p>${line}</p>`).join('')}<a class="text-link" href="https://logjampresents.com/venue/the-wilma/" target="_blank" rel="noopener noreferrer">see what is playing ↗</a>`); },
     campus: () => openDialog('UNIVERSITY OF MONTANA', 'at the end of the street.', '<p class="dialog-lead">a little walk past the storefronts, with mount sentinel in the background.</p><button class="secondary" data-ui="close">back to exploring</button>'),
     river: () => openDialog('ON THE CLARK FORK', "Brennan's Wave", '<p class="dialog-lead">a standing wave in the middle of Missoula. stop along the riverwalk and watch surfers and paddlers take their turns.</p><a class="text-link" href="https://www.missouladowntown.com/caras-park/brennans-wave/" target="_blank" rel="noopener noreferrer">about the wave</a>'),
@@ -271,7 +276,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) keepC
 
 world = new World(canvas, {
   progress, onAction: handleAction,
-  onPosition: (id, player, time) => { sound.position(id, player, time); progress.clock = Math.round(time); showDay(id, time); },
+  onPosition: (id, player, time) => { sound.position(id, player, time, world.reduced.matches ? 1 : hush(time)); progress.clock = Math.round(time); showDay(id, time); },
   onDaylight: (id, label) => { sky = label; showDay(id, progress.clock); },
   onRoom: (id, scene) => { dayShown = ''; sound.setRoom(id); root.dataset.room = id; root.querySelector('.place-name').textContent = scene.name; root.querySelector('.place-subtitle').textContent = scene.subtitle; root.querySelector('.footer-location').textContent = id === 'town' ? 'a little visit to missoula.' : 'take your time. look around.'; root.querySelector('.interact').disabled = true; },
   onNearby: point => { const button = root.querySelector('.interact'); button.disabled = !point; button.querySelector('span').textContent = point?.label || 'walk up to something'; },

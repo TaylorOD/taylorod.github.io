@@ -31,6 +31,10 @@ import { blown } from '../weather-view.js';
 import { drawPerson } from '../week-view.js';
 import { castById } from '../cast.js';
 import { marketStall, marketBoard, stallKinds } from './market-art.js';
+import { paintTown, townProps, townOccluders, dressed, t } from './town.js';
+import { nightTones, townWindows, townGlows, glowShape, nightNow, nightGround, nightStage, nightFront, nightOver, lampsOnWater, nightStars, nightSky, shutCarousel } from './night-art.js';
+import { daylight } from '../daylight.js';
+import { timeAt } from '../clock.js';
 
 // Every model in town, each drawn alone at game size on its own tile, then blown up.
 // A tile is { label, w, h, draw(ctx, x, y) } where x, y is the tile's top left corner.
@@ -226,6 +230,45 @@ sheets.push(sheet('saturday market', [
   foot('market board', 40, 44, (ctx, x, y) => marketBoard(ctx, x, y)),
 ], 480, 4));
 
+// The night. First its colors, then the town the way the game draws it at two moments, cut into
+// tiles: a Friday at a quarter past ten, with the show on at the Wilma and the carousel still
+// turning, and a Wednesday at one in the morning. Then four buildings out of the town with every
+// window dark and with every window lit, every glow as a flat shape, the stars, the lamps on the water and the
+// carousel shut.
+const deep = { night: .48, lights: 1, stars: 1, moon: { x: .5, y: 400 } };
+const nightAt = (day, hour, light) => { const time = timeAt(day, hour); return nightNow(time, light ?? daylight(time), null); };
+const everyWindow = on => ({ ...nightAt(2, 1, deep), lit: townWindows().map(() => on), marquee: on, arcade: on, carousel: on });
+function townAtNight(night) {
+  const c = document.createElement('canvas'); c.width = 1536; c.height = 1024;
+  const view = c.getContext('2d');
+  paintTown(view); nightGround(view, night);
+  dressed(view, 'carousel', night.carousel ? carouselFront : shutCarousel);
+  const ctx = nightStage(view, night);
+  const fronts = townOccluders().map(o => ({ y: o.y, draw: g => nightFront(g, o) }));
+  for (const thing of [...townProps, ...fronts].sort((a, b) => a.y - b.y)) thing.draw(ctx);
+  nightOver(view, night, ctx);
+  return c;
+}
+const allLit = townAtNight(everyWindow(true)), allDark = townAtNight(everyWindow(false));
+const moments = [['fri 10 15 pm', townAtNight(nightAt(4, 22.25))], ['wed 1 am', townAtNight(nightAt(2, 1))]];
+const corners = [['the wilma', [40, 160, 240, 440]], ['the avenue', [330, 150, 210, 400]], ['main street', [520, 270, 640, 320]], ['the arcade', [1150, 370, 386, 250]], ['the cabin', [1340, 85, 160, 180]], ['the river walk', [700, 540, 210, 190]], ['the carousel', [150, 770, 330, 240]]];
+const swatches = [...nightTones.glass, nightTones.dark, nightTones.lamp, ...nightTones.stars, nightTones.bulb, nightTones.cupola];
+const glowTone = glow => glow.cut >= 1 ? '#fff0c0' : glow.cut >= .3 ? '#d9b274' : glow.cut >= .2 ? '#8f7a5a' : '#57503f';
+sheets.push(sheet('night', [
+  { label: 'night colors', w: swatches.length * 8, h: 16, draw: (ctx, x, y) => swatches.forEach((color, i) => { ctx.fillStyle = color; ctx.fillRect(x + i * 8, y, 8, 16); }) },
+  ...corners.flatMap(([name, box]) => moments.map(([when, town]) => at(`${name} ${when}`, box, ctx => ctx.drawImage(town, 0, 0)))),
+  ...townBuildings.filter(b => ['wilma', 'basal', 'cabin', 'house-l1'].includes(b.id)).flatMap(b => [false, true].map(on =>
+    at(`${b.id} ${on ? 'lit' : 'dark'}`, b.box, ctx => ctx.drawImage(on ? allLit : allDark, 0, 0)))),
+  at('every glow by the carousel', [150, 770, 330, 240], ctx => { ctx.fillStyle = '#1b2433'; ctx.fillRect(150, 770, 330, 240); for (const glow of townGlows(everyWindow(true))) glowShape(ctx, glow, glowTone(glow)); }),
+  at('every glow on main street', [520, 440, 640, 160], ctx => { ctx.fillStyle = '#1b2433'; ctx.fillRect(520, 440, 640, 160); for (const glow of townGlows(everyWindow(true))) glowShape(ctx, glow, glowTone(glow)); }),
+  at('the big dipper', [940, 0, 200, 90], ctx => { ctx.fillStyle = '#0b1730'; ctx.fillRect(940, 0, 200, 90); nightStars(ctx, 0); }),
+  at('a shooting star', [150, 0, 200, 90], ctx => { ctx.fillStyle = '#0b1730'; ctx.fillRect(150, 0, 200, 90); nightStars(ctx, 4200); }),
+  at('stars round the moon', [280, 0, 200, 90], ctx => { ctx.fillStyle = '#0b1730'; ctx.fillRect(280, 0, 200, 90); nightSky(ctx, { stars: 1, moon: { x: .25, y: 40 } }, 0, true); }),
+  at('summer haze', [280, 0, 200, 90], ctx => { ctx.fillStyle = '#0b1730'; ctx.fillRect(280, 0, 200, 90); nightSky(ctx, { stars: .35, moon: { x: .25, y: 400 } }, 0, true); }),
+  ...[0, 520].map((time, i) => at(`lamp on the water ${i}`, [782, 700, 40, 28], ctx => { ctx.fillStyle = t.river[1]; ctx.fillRect(782, 700, 40, 28); lampsOnWater(ctx, time); })),
+  at('carousel shut', [160, 780, 250, 190], ctx => { carouselBack(ctx); [[-1, 0], [1, 1], [-1, 2], [1, 3]].forEach(([f, i]) => carouselHorse(ctx, 230 + i * 34, 934, f, ['#e8d7ad', '#aa7351', '#d7d4bd', '#795a47'][i], ['#ac5e58', '#668e86', '#bd9551', '#8b7895'][i])); shutCarousel(ctx); }),
+]));
+
 window.ready = true;
-window.saveSheets = () => Promise.all(sheets.map((c, i) => fetch(`/__save?name=arcade-models-${['buildings', 'trees', 'things', 'animals', 'river', 'birds', 'bigfoot', 'seasons', 'weather', 'market'][i]}.png&scratch=1`, { method: 'POST', body: c.toDataURL() }).then(r => r.text())));
+window.saveSheets = () => Promise.all(sheets.map((c, i) => fetch(`/__save?name=arcade-models-${['buildings', 'trees', 'things', 'animals', 'river', 'birds', 'bigfoot', 'seasons', 'weather', 'market', 'night'][i]}.png&scratch=1`, { method: 'POST', body: c.toDataURL() }).then(r => r.text())));
 </script>
