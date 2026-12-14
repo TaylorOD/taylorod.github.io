@@ -32,7 +32,7 @@ export const floatTube = rackTubes.at(-1);
 // raft is, which takes the near side of the river and floats about as fast as a tube does.
 const waveNarrows = { id: 'wave', at: wave.crest + 14, half: 60, ease: 100, lane: -20 };
 const lineNarrows = { id: 'line', at: 630, half: 45, ease: 60, lane: -10 };
-const raftNarrows = time => ({ id: 'raft', at: raftPosition(time).x, half: 56, ease: 50, lane: -5 });
+const raftNarrows = time => ({ id: 'raft', at: raftPosition(time).x, half: 56, ease: 50, lane: -11 });
 const taken = m => !!m.rider || m.paddlers.length > 0;
 const dale = fishers.find(f => f.id === 'dale');
 const fishing = time => { const m = fisherMoment(dale, time); return !!m && m.mode !== 'walk'; };

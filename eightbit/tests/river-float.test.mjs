@@ -146,12 +146,12 @@ test('the tube goes round the far side of the wave while someone is on it, and w
 test('alongside the raft the tube keeps to the far side the whole way down', () => {
   // a Thursday afternoon run, put in just as the raft goes by
   let start = timeAt(3, 13); while (Math.abs(raftPosition(start).x - T.putIn) > 2) start += 50;
-  assert.equal(putIn(start).lane, -5, 'the tube goes in beyond the raft');
+  assert.equal(putIn(start).lane, -11, 'the tube goes in beyond the raft');
   assert.equal(putIn(quiet).lane, T.lane);
   let beside = 0;
   float(start, () => ({ steer: 1, paddle: 0 }), (f, time) => {
     const raft = raftPosition(time);
-    if (Math.abs(raft.x - f.x) < 55) { beside++; assert.ok(f.lane <= -5 && f.y + 4 < raft.y - 23, `beside the raft at ${f.x}, lane ${f.lane}`); }
+    if (Math.abs(raft.x - f.x) < 55) { beside++; assert.ok(f.lane <= -11 && f.y + 4 < raft.y - 23, `beside the raft at ${f.x}, lane ${f.lane}`); }
   });
   assert.ok(beside > 60 * 20, 'the two float along together');
   assert.ok(Math.abs(T.speed - tubeTrips.speed * 1000) <= 4 && T.speed > tubeTrips.speed * 1000, "Taylor's tube goes a little quicker than the others");

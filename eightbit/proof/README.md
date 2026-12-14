@@ -115,9 +115,9 @@ Gus is retired and fishes nearly every day, most of the day, at his spot west of
 
 Now and then a group of one to five floats down the river in inner tubes, and some trips nobody comes. Each tuber sits down in the hole of the tube with their arms out along the rim and their feet over the front, built from the same blocks as everyone else. `tuberLooks` in `townsfolk.js` holds the eight of them, in swim tops and tees, some with hats or shades, and `tubeColors` the six tubes.
 
-They float a tube and their arms apart from each other, clear of the raft's lane by the near bank. The trips are timed so they never pass the fisherman's stretch while the bear is in the water. Everything on the river is drawn back to front by how far out it is.
+They float a tube and their arms apart from each other, clear of the raft's lane by the near bank. Beside the raft they draw into single file a little further over. The raft keeps to the near side with a few pixels of open water between it and the bank the whole way down, bends included, and its crew sit inside it, so nothing of them shows below its near side. The trips are timed so they never pass the fisherman's stretch while the bear is in the water. Everything on the river is drawn back to front by how far out it is.
 
-`tests/river-life.test.mjs` checks over a whole week: the group sizes, that tubers never touch each other, the raft or the bear, that anyone on the wave is always nearer than a tuber passing it, that tubers both go over and round the wave, that the raft passes in front of riders, the turns and the line on the bank, Jess and nobody at night, and that Gus fishes every day and lands fish while Dale sometimes fishes too.
+`tests/river-life.test.mjs` checks over a whole week: the group sizes, that tubers never touch each other, the raft or the bear, that anyone on the wave is always nearer than a tuber passing it, that tubers both go over and round the wave, that the raft passes in front of riders and stays on the water clear of the near bank with its crew inside it, the turns and the line on the bank, Jess and nobody at night, and that Gus fishes every day and lands fish while Dale sometimes fishes too.
 
 ### the float
 
