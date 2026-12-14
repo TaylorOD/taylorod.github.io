@@ -3,10 +3,10 @@ import { discoveries, discover } from './hunt.js';
 import { places, carouselStory } from './places.js';
 import { createDemo, advanceDemo, renderDemo } from './demos.js';
 import { canEnter } from './navigation.js';
+import { dayLine, stillMoment } from './day-line.js';
 import { World } from './world.js';
 import { projects, pets, jobs, careerStories, loadProgress, saveProgress } from './content.js';
 import { scenes } from './scenes.js';
-import { dayLine, stillMoment } from './day-line.js';
 import { pet, screen } from './art.js';
 import { Sound } from './sound.js';
 
