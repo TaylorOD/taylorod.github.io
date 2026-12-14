@@ -32,7 +32,8 @@ export class World {
     this.path = [];
     this.camera = { x: 0, y: 0 };
     this.paused = false;
-    this.lifeTime = 0;
+    // the town's week picks up where the last visit left it
+    this.lifeTime = progress?.clock > 0 ? progress.clock : 0;
     this.lastMove = 0;
     this.rooms = { arcade: new ArcadeLife(), cabin: new HouseLife(), rooftop: new RoofLife() };
     this.enter('town');

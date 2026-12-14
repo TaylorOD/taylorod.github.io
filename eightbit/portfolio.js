@@ -6,6 +6,7 @@ import { canEnter } from './navigation.js';
 import { World } from './world.js';
 import { projects, pets, jobs, careerStories, loadProgress, saveProgress } from './content.js';
 import { scenes } from './scenes.js';
+import { dayLine, stillMoment } from './day-line.js';
 import { pet, screen } from './art.js';
 import { Sound } from './sound.js';
 
@@ -224,11 +225,24 @@ function handleAction(action) {
   actions[action]?.();
 }
 
+// Outdoors the place label says what day it is in town and what part of the day.
+let sky = 'sunset', dayShown = '';
+function showDay(id, time) {
+  if (id !== 'town' && id !== 'rooftop') return;
+  const line = dayLine(world?.reduced.matches ? stillMoment : time, sky);
+  if (line === dayShown) return;
+  dayShown = line; root.querySelector('.place-subtitle').textContent = `missoula, montana · ${line}`;
+}
+// The week carries on from here next visit.
+function keepClock() { progress.clock = Math.round(world.lifeTime); saveProgress(progress); }
+addEventListener('pagehide', keepClock);
+document.addEventListener('visibilitychange', () => { if (document.hidden) keepClock(); });
+
 world = new World(canvas, {
   progress, onAction: handleAction,
-  onPosition: (id, player, time) => sound.position(id, player, time),
-  onDaylight: (id, label) => { if (id === 'town' || id === 'rooftop') root.querySelector('.place-subtitle').textContent = `missoula, montana · ${label}`; },
-  onRoom: (id, scene) => { sound.setRoom(id); root.dataset.room = id; root.querySelector('.place-name').textContent = scene.name; root.querySelector('.place-subtitle').textContent = scene.subtitle; root.querySelector('.footer-location').textContent = id === 'town' ? 'a little visit to missoula.' : 'take your time. look around.'; root.querySelector('.interact').disabled = true; },
+  onPosition: (id, player, time) => { sound.position(id, player, time); progress.clock = Math.round(time); showDay(id, time); },
+  onDaylight: (id, label) => { sky = label; showDay(id, progress.clock); },
+  onRoom: (id, scene) => { dayShown = ''; sound.setRoom(id); root.dataset.room = id; root.querySelector('.place-name').textContent = scene.name; root.querySelector('.place-subtitle').textContent = scene.subtitle; root.querySelector('.footer-location').textContent = id === 'town' ? 'a little visit to missoula.' : 'take your time. look around.'; root.querySelector('.interact').disabled = true; },
   onNearby: point => { const button = root.querySelector('.interact'); button.disabled = !point; button.querySelector('span').textContent = point?.label || 'walk up to something'; },
   onMove: (time, room) => { if (!root.querySelector('.welcome').hidden) dismissWelcome(); sound.step(time, room); },
 });

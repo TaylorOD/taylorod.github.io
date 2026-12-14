@@ -1,6 +1,7 @@
 // The town's week. One day is the six minute daylight cycle, and the clock is mapped so the
 // light matches the hour: sunset is 8 pm, the dark hours run to dawn at 6, daytime is 7 to 7.
-// The game starts on Monday at sunset, and the week runs Monday to Sunday, 42 minutes in all.
+// A first visit starts on Monday at sunset, and the week runs Monday to Sunday, 42 minutes in all.
+// The game saves where the week had got to, so the next visit picks up from there.
 import { dayLength } from './daylight.js';
 
 export const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
