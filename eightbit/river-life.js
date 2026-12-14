@@ -142,51 +142,85 @@ export function drawFisher(ctx, f, m, time, watching = false) {
 }
 
 // ---------- Brennan's Wave ----------
-// East of the bridge the river piles up into a standing wave: smooth water rising to a curling
-// white lip, a churning pile of foam just below it, and whitewater trailing off downstream to
+// East of the bridge the river piles up into a standing wave: smooth green water rising to a
+// lip, a churning pile of foam tumbling back over it, and whitewater trailing off downstream to
 // the west. It stands across the near two thirds of the river, the far third runs calm.
-export const wave = { crest: 1196, west: 1086, east: 1240, farGap: 16, above: 12, below: 14 };
+export const wave = { crest: 1196, west: 1074, east: 1282, farGap: 16, above: 20, below: 24 };
 // the wave sits in the middle of the channel with calm water between it and both banks
 const waveTop = x => Math.round(riverCenter(x) - wave.above), waveBottom = x => Math.round(riverCenter(x) + wave.below);
 const hash = (a, b, c) => { let h = (a * 374761393 + b * 668265263 + c * 2147483647) | 0; h = (h ^ (h >>> 13)) * 1274126177; return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
-// Brennan's Wave drawn a pixel at a time: smooth water rising to a white lip with a shadow under
-// the curl, foam piled up and spilling downstream, a dark trough and streaks running off, and the
-// far end standing up out of the calm water. Across the channel it's a rounded hump, longest in
-// the middle and tapering to nothing at both ends, so calm water shows all round it.
+// Brennan's Wave drawn a pixel at a time, as a shape with height seen from the near bank. From
+// upstream: glassy water running in, the green face easing up out of the river and climbing to
+// the lip, the pile of white water tumbling back down it, churned water sliding out behind
+// the pile, and foam breaking up into lines that run off downstream. Every point is drawn as
+// high above its place on the river as the water stands there, far side first, so the far end
+// stands up against the calm water behind it. Across the channel it's a rounded hump, longest
+// in the middle and tapering to nothing at both ends, so calm water shows all round it.
+const waveColors = {
+  face: ['#7cc4b8', '#69b8ad', '#4ea39a', '#378f88', '#257d7a', '#1b7072'], glint: '#a9dccf', shade: '#1d6668',
+  pile: ['#ffffff', '#e3efe9', '#b9d8d2', '#8fc0ba'], churn: ['#e3efe9', '#b9d8d2', '#7fb8b2', '#3f918c'], run: ['#d6ece6', '#9cc7c2', '#5fa39e'], glass: '#2b8581',
+};
+// how long and how high each part of it is, in pixels at the middle of the channel
+const waveSize = { face: 60, faceHigh: 12, pile: 16, pileHigh: 17, churn: 22, run: 66, tail: 112, glass: 82 };
 export function drawWave(ctx, time) {
-  const frame = Math.floor(time / 140), crest = wave.crest + Math.round(Math.sin(time / 900));
-  const crestAt = y => crest + Math.round((y - riverCenter(crest)) * .18);
-  for (let x = wave.west; x <= wave.east + 4; x++) {
-    const top = waveTop(x), bottom = waveBottom(x), mid = (top + bottom) / 2, half = (bottom - top) / 2;
-    for (let y = top; y <= bottom; y++) {
-      const u = (y - mid) / half, w = Math.sqrt(Math.max(0, 1 - u * u));
-      if (w < .15) continue;
-      const d = x - crestAt(y), face = Math.round(44 * w), foamEnd = Math.round((-16 - hash(y, frame >> 2, 7) * 12) * w);
-      let color = null;
-      // the smooth face rising to the lip, lit lines running along it, easing back into the river at its foot
-      if (d > 2 && d <= face) {
-        const k = d / face;
-        if (k > .8 && (x + y) % 2) color = null;
-        else color = d === 12 || d === 24 ? '#7cc4b8' : k < .18 ? '#69b8ad' : k < .4 ? '#4ea39a' : k < .68 ? '#378f88' : '#257d7a';
-      }
-      else if (d > 0 && d <= 2) color = '#1d6668';                       // the shadow under the curl
-      else if (d <= 0 && d >= -3 && w > .3) color = d === -3 ? '#d4e8e0' : '#ffffff';  // the lip
-      else if (d < -3 && d >= foamEnd) { const r = hash(x, y, frame); color = r < .55 ? '#e3efe9' : r < .82 ? '#b9d8d2' : '#7fb8b2'; }
-      else if (d < foamEnd && d > foamEnd - 6 && w > .5) color = '#185f62';           // the trough just below the foam
-      else if (d <= foamEnd - 6 && w > .4) { const run = hash((x + frame * 2) >> 2, y, 3); if (run < .16 * (1 + d / 120) && y % 2 === 0) color = run < .06 ? '#d6ece6' : '#9cc7c2'; }
-      if (color) px(ctx, x, y, 1, 1, color);
+  const c = waveColors, s = waveSize, slow = Math.floor(time / 420), drift = Math.floor(time / 45), crest = wave.crest + Math.round(Math.sin(time / 900));
+  const cy = riverCenter(crest), swell = (y, a, b) => Math.sin(y * a + time / b);
+  // one point of the wave, standing z above its place on the water: its near side, then its top
+  const column = (x, y, z, color, side = color) => { if (z > 0) px(ctx, x, y - z + 1, 1, z, side); px(ctx, x, y - z, 1, 1, color); };
+  for (let y = waveTop(wave.crest); y <= waveBottom(wave.crest); y++) for (let x = wave.west; x <= wave.east + 4; x++) {
+    const top = waveTop(x), bottom = waveBottom(x), mid = (top + bottom) / 2, u = (y - mid) / ((bottom - top) / 2);
+    if (u < -1 || u > 1) continue;
+    const w = Math.sqrt(1 - u * u);
+    if (w < .15) continue;
+    // the lip bows downstream in the middle, and the near end sits a little further east
+    const lip = crest + Math.round((y - cy) * .18 + 3 - 5 * w), d = x - lip;
+    // how much of its height the wave has here: all of it across the middle, easing down to both
+    // ends, and sooner at the far one so the top of it stays in the water
+    const stand = Math.min(1, (1 - u) * 1.6, .12 + (1 + u) * 1.5), high = k => Math.round(k * stand);
+    const face = Math.round(s.face * w), front = Math.round(swell(y, .9, 260) * 1.6 * w), back = -Math.round((s.pile + 3 * swell(y, .55, 380)) * w);
+    if (d > face) {
+      // glassy water running in: long thin lines sliding toward the wave
+      if (d < Math.round(s.glass * w) && (y % 3 === 0) && hash(Math.floor((x + drift * 2) / 11), y, 5) < .45 && (x + drift * 2) % 11 < 7) column(x, y, 0, c.glass);
     }
-    // the far end of the wave stands up out of the calm water, so it reads as a hump: the face
-    // swelling up toward the lip and the foam piled on top of it
-    const d = x - crestAt(top + 2), foamEnd = -14;
-    const rise = d > 0 && d <= 30 ? Math.round(5 * Math.pow(1 - d / 30, 1.3)) : d <= 0 && d >= foamEnd ? Math.round(6 * Math.sqrt(1 + d / -foamEnd)) : 0;
-    for (let k = 1; k <= rise; k++) {
-      const c = d > 2 ? (k === rise ? '#7cc4b8' : '#4ea39a') : d > 0 ? '#1d6668' : (hash(x, k, frame) < .7 ? '#eef6f2' : '#b9d8d2');
-      px(ctx, x, top + 2 - k, 1, 1, c);
+    else if (d > front + 2) {
+      // the face, easing up out of the river and lighter as it climbs, with glints running up it
+      const k = Math.min(1, (d - front) / face), z = high(s.faceHigh * Math.pow(1 - k, 1.6));
+      const glint = y % 2 === 1 && k > .1 && k < .8 && hash(Math.floor((x + drift) / 9), y, 6) < .4 && (x + drift) % 9 < 3;
+      column(x, y, z, glint ? c.glint : c.face[k < .14 ? 0 : k < .26 ? 1 : k < .42 ? 2 : k < .62 ? 3 : k < .82 ? 4 : 5]);
+    }
+    else if (d > front) column(x, y, high(s.faceHigh), c.shade);            // the pile's shadow on the face
+    else if (d >= back) {
+      // the pile: lumps of white water rolling back, highest just behind the lip, brightest on
+      // top, shaded where it tumbles onto the face and where it falls away behind
+      const into = (front - d) / Math.max(1, front - back), round = Math.sin(Math.min(1, into * 1.1 + .2) * Math.PI);
+      const lump = high((s.pileHigh - s.faceHigh) * Math.max(.25, round) + s.faceHigh * (1 - .45 * into) + 1.5 * swell(y * .6 + x * .7, .5, 340)), dab = hash(x >> 1, y >> 1, slow);
+      column(x, y, lump, d >= front - 1 ? c.pile[d === front ? 3 : 2] : into > .82 ? c.pile[dab < .5 ? 2 : 1] : dab < .1 ? c.pile[2] : dab < .3 ? c.pile[1] : c.pile[0], c.pile[1]);
+    }
+    else {
+      const behind = back - d, sx = x + drift;
+      const churnEnd = Math.round(s.churn * w), runEnd = Math.round(s.run * Math.pow(w, 1.2)), tailEnd = Math.round(s.tail * w * w);
+      if (behind <= churnEnd) {
+        // churned white water sliding out from under the pile
+        const r = hash((sx + y) >> 1, y, slow >> 1), k = behind / Math.max(1, churnEnd);
+        column(x, y, high(s.faceHigh * .55 * (1 - k) * (1 - k)), r < .5 - .25 * k ? c.churn[0] : r < .8 ? c.churn[1] : r < .93 ? c.churn[2] : c.churn[3], c.churn[1]);
+      }
+      else if (behind <= runEnd) {
+        // foam breaking up into lines, each row's a little out of step with the next
+        const at = sx + y * 5, r = hash(Math.floor(at / 9), y, 3), k = (behind - churnEnd) / Math.max(1, runEnd - churnEnd);
+        if (at % 9 < 3 + Math.floor(r * 10) % 4 && r < .62 - .42 * k) column(x, y, 0, r < .18 ? c.run[0] : r < .4 ? c.run[1] : c.run[2]);
+      }
+      else if (behind <= tailEnd && y % 2 === 0) {
+        // the last of it trailing off down the middle of the channel
+        const at = sx + y * 7, r = hash(Math.floor(at / 13), y, 4), k = (behind - runEnd) / Math.max(1, tailEnd - runEnd);
+        if (at % 13 < 5 && r < .4 - .25 * k) column(x, y, 0, r < .1 ? c.run[0] : c.run[1]);
+      }
     }
   }
-  // spray off the lip
-  for (let i = 0; i < 6; i++) { const y = waveTop(crest) - 2 - Math.round(hash(i, frame, 9) * 6), x = crest - 2 - Math.round(hash(frame, i, 4) * 10); px(ctx, x, y, 1, 1, '#ffffff'); }
+  // spray off the top of the pile
+  for (let i = 0; i < 13; i++) {
+    const y = Math.round(cy - 1 + hash(i, slow, 9) * 16), x = crest - 4 - Math.round(hash(slow, i, 4) * 9) + Math.round((y - cy) * .18);
+    px(ctx, x, y - s.pileHigh - 1 - Math.round(hash(i, Math.floor(time / 140), 2) * 5), 1, 1, '#ffffff');
+  }
 }
 
 // Turns on the wave. On a session a few surfers take turns: one rides, the others wait on the
@@ -236,6 +270,8 @@ export function waveMoment(time) {
   return { rider: { who: surfers[riderIndex].name, look: surfers[riderIndex], board: boards[riderIndex], ...rideSpot(time) }, waiting, paddlers };
 }
 // on the face just upstream of the lip, carving across it
+// The face stands well up out of the river where they ride it, so that's how far up they're drawn.
+export const riderLift = 6;
 function rideSpot(time) {
   const cy = riverCenter(wave.crest);
   return { x: Math.round(wave.crest + 14 + Math.sin(time / 700) * 3), y: Math.round(cy + 3 + Math.sin(time / 1300) * 7) };
@@ -316,7 +352,7 @@ export function tubers(time) {
     // beside the raft they draw into single file a little further over, so it has the near side to itself
     const beside = clamp(1 - (Math.abs(x - raft.x) - 70) / 50, 0, 1), file = Math.max(near, beside);
     // round the far side when the wave is taken, over the lip when it isn't
-    const lane = -14 - Math.max(busy ? 7 * near : 0, 2 * beside), lift = busy ? 0 : Math.round(3 * clamp(1 - Math.abs(x - wave.crest) / 14, 0, 1));
+    const lane = -14 - Math.max(busy ? 7 * near : 0, 2 * beside), lift = busy ? 0 : Math.round(5 * clamp(1 - Math.abs(x - wave.crest) / 14, 0, 1));
     return { x, y: Math.round(riverCenter(x) + lane + [0, 3, -2, 4, 1][i] * (1 - file) + Math.sin(time / 650 + i * 1.7)) - lift, look: tuberLooks[(trip * 3 + i) % tuberLooks.length], color: tubeColors[(trip + i * 2) % tubeColors.length], i, trip, around: busy && near > 0 };
   }).filter(tuber => tuber.x > -40 && tuber.x < 1580);
 }
@@ -365,7 +401,7 @@ export function drawRiverLife(ctx, time, reduced = false, others = [], cold = fa
   // everything on the water, back to front by how far out it is
   const w = reduced ? { rider: { look: surferLook, board: boards[0], ...rideSpot(5200) }, waiting: [], paddlers: [] } : waveMoment(time), raft = raftPosition(t);
   const afloat = [
-    ...(w.rider ? [{ y: w.rider.y, draw: () => drawRider(ctx, w.rider, t) }] : []),
+    ...(w.rider ? [{ y: w.rider.y, draw: () => drawRider(ctx, { ...w.rider, y: w.rider.y - riderLift }, t) }] : []),
     ...w.paddlers.map(p => ({ y: p.y, draw: () => drawPaddler(ctx, p, t) })),
     { y: raft.y, draw: () => drawRaft(ctx, Math.round(raft.x), Math.round(raft.y), t) },
     ...(reduced ? [] : tubers(time)).map(tb => ({ y: tb.y, draw: () => drawTuber(ctx, Math.round(tb.x), tb.y, cold ? winterLook(tb.look) : tb.look, tb.color, t + tb.i * 230) })),
