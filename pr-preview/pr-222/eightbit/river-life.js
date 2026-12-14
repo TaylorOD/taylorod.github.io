@@ -305,6 +305,17 @@ export function tubers(time) {
     return { x, y: Math.round(riverCenter(x) + lane + [0, 3, -2, 4, 1][i] * (1 - near) + Math.sin(time / 650 + i * 1.7)) - lift, look: tuberLooks[(trip * 3 + i) % tuberLooks.length], color: tubeColors[(trip + i * 2) % tubeColors.length], i, trip, around: busy && near > 0 };
   }).filter(tuber => tuber.x > -40 && tuber.x < 1580);
 }
+// In winter everyone in a tube wears a beanie, each their own color, and any sun hat stays home.
+// Taylor's is Griz maroon with a silver cuff.
+const beanieColors = ['#3f8fd0', '#f2c230', '#c8453d', '#4fb072', '#e8802f', '#8a5fb0', '#e77fb0', '#34507a'];
+const bundled = new Map();
+export function winterLook(look) {
+  if (!bundled.has(look)) {
+    const i = tuberLooks.indexOf(look);
+    bundled.set(look, { ...look, hat: null, ...(i < 0 ? { beanie: '#8a2638', beanieCuff: '#c9ccd2', beaniePom: '#c9ccd2' } : { beanie: beanieColors[i % beanieColors.length] }) });
+  }
+  return bundled.get(look);
+}
 export function drawTuber(ctx, x, y, look, color, time = 0) {
   const light = mix(color, '#ffffff', .35), dark = mix(color, '#000000', .3), frame = Math.floor(time / 500);
   const cy = y - 4, rx = 20, ry = 7, hy = y - 6, hx = 11, hry = 4;
@@ -323,7 +334,8 @@ export function drawTuber(ctx, x, y, look, color, time = 0) {
 }
 
 // ---------- drawing it all ----------
-export function drawRiverLife(ctx, time, reduced = false, others = []) {
+// cold is winter: the tubers wear their beanies.
+export function drawRiverLife(ctx, time, reduced = false, others = [], cold = false) {
   const t = reduced ? 5200 : time;
   const b = reduced ? null : bearMoment(time);
   // the bear on the far bank is behind everything on the water
@@ -341,7 +353,7 @@ export function drawRiverLife(ctx, time, reduced = false, others = []) {
     ...(w.rider ? [{ y: w.rider.y, draw: () => drawRider(ctx, w.rider, t) }] : []),
     ...w.paddlers.map(p => ({ y: p.y, draw: () => drawPaddler(ctx, p, t) })),
     { y: raft.y, draw: () => drawRaft(ctx, Math.round(raft.x), Math.round(raft.y), t) },
-    ...(reduced ? [] : tubers(time)).map(tb => ({ y: tb.y, draw: () => drawTuber(ctx, Math.round(tb.x), tb.y, tb.look, tb.color, t + tb.i * 230) })),
+    ...(reduced ? [] : tubers(time)).map(tb => ({ y: tb.y, draw: () => drawTuber(ctx, Math.round(tb.x), tb.y, cold ? winterLook(tb.look) : tb.look, tb.color, t + tb.i * 230) })),
     ...(b && b.pose !== 'walk' ? [{ y: b.y, draw: () => drawBear(ctx, b, t) }] : []),
     // and whoever else is out there, which is Taylor when the float is on
     ...others,

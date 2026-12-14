@@ -34,15 +34,18 @@ The arcade has seven project cabinets, pinball and a Poker Seater table. It is d
 | `town-life.md` | Everyone's story, the list of activities and the places |
 | `scout.js` | Long squirrel chases, safe tree endings and occasional elk flight |
 | `river-life.js` | Fly casting, surfing, rafting, tubers and the bear |
-| `river-float.js` | Floating the river in a tube, from the rack at the east end of the lower path down to the carousel. The rack is drawn by `proof/float-art.js` |
+| `river-float.js` | Floating the river in a tube, from the rack at the east end of the lower path down to the carousel. The rack is drawn by `proof/float-art.js`. In winter everyone in a tube wears a beanie |
 | `paragliders.js` | Paragliders off the L hill at sunset, Wednesday and Saturday |
 | `bigfoot.js` | Bigfoot crossing the hill through the pines once a day, drawn by `proof/bigfoot-art.js` |
 | `birds.js` | Hot Coco's rounds and the birds: ospreys, the heron, mallards, magpies, chickadees, robins, swallows, geese and the eagle |
 | `daylight.js` | Six minute outdoor clock |
+| `seasons.js` | Which season it is in Missoula today, and what it does to the sky |
 | `companions.js` | Real lilgotchi sprites and recorded footstep following |
 | `proof/` | The art system: people, props, the arcade room and the people sim, see its README |
 
 The clock moves through sunset, blue hour, night, dawn and daytime. It continues between rooms and pauses with dialogs or hidden tabs. Reduced motion holds a warm sunset and still wildlife poses.
+
+The town follows the real calendar, read in Missoula's time zone: snow from November 15, spring green from March 15, smoke haze from June 21 and fall color from September 15. Add `?season=winter`, `spring`, `summer` or `fall` to the address to see one any day. The rooftop and the views through the windows don't change yet.
 
 Progress stays in local storage with a fallback when storage is unavailable. Old adopted companions and completed pizza deliveries become discoveries. Project visit stamps remain saved separately from the hunt.
 

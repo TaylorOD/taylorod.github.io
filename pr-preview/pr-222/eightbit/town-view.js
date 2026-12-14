@@ -1,5 +1,6 @@
 import { hiddenFriends } from './hunt-art.js';
 import { drawRiverLife } from './river-life.js';
+import { floatAfloat, tubeRackActor } from './river-float.js';
 import { box, polygon, pet, text } from './art.js';
 import { daylight, paintSky } from './daylight.js';
 import { carouselHorses } from './carousel.js';
@@ -18,7 +19,14 @@ import { fadeBehind } from './depth.js';
 import { townLayout } from './town-layout.js';
 import { birdMoments, drawBirdMoment, cocoMoment, drawCoco, cocoHome } from './birds.js';
 import { paragliders, drawParaglider } from './paragliders.js';
-import { floatAfloat, tubeRackActor } from './river-float.js';
+import { season, seasonLight } from './seasons.js';
+import { dressTownFor } from './proof/seasons-art.js';
+import { dressed } from './proof/town.js';
+
+// The town wears the season before anything of it is painted or kept.
+dressTownFor(season);
+// In winter everyone in a tube on the river, Taylor too, wears a beanie.
+const cold = season === 'winter';
 
 // The town is drawn on the grid once and kept. Only the sky, the people and the animals redraw,
 // and the Wilma's marquee, which gets a new band each day.
@@ -92,7 +100,7 @@ function carousel(ctx,time,reduced) {
     const x=Math.round(cx+(item.x-260)*1.4), y=Math.round(floor-14+(item.y-717)+item.bob);
     carouselHorse(ctx,x,y,item.facing,item.coat,item.saddle);
   }
-  carouselFront(ctx,reduced?0:time);
+  dressed(ctx,'carousel',c=>carouselFront(c,reduced?0:time));
 }
 
 export function drawTown(world,time) {
@@ -101,10 +109,11 @@ export function drawTown(world,time) {
   const art=townBackdrop();
   canvas.dataset.marquee=marqueeFor(art,moment);
   canvas.dataset.art='ready'; canvas.dataset.daylight=light.label;
+  canvas.dataset.season=season;
   const label=`town:${light.label}`;
   if(world.skyLabel!==label) { world.skyLabel=label;world.onDaylight?.('town',light.label); }
   ctx.save();ctx.translate(-Math.round(world.camera.x),-Math.round(world.camera.y));
-  paintSky(ctx,1536,210,light);
+  paintSky(ctx,1536,210,seasonLight(light));
   ctx.drawImage(art,0,0);
   const elkNow=elkMoment(reduced?0:moment), cowNow=elkMoment(reduced?0:moment+9000);
   // the cow keeps her own head-up moments while grazing, but runs and walks with the bull
@@ -113,7 +122,7 @@ export function drawTown(world,time) {
   const sas=reduced?null:bigfootMoment(moment);
   if(sas) for(const one of herd) if(one.m.mode==='graze') one.m={...one.m,mode:'alert'};
 
-  drawRiverLife(ctx,moment,reduced,floatAfloat(ctx,world.float,moment,reduced));carousel(ctx,moment,reduced);
+  drawRiverLife(ctx,moment,reduced,floatAfloat(ctx,world.float,moment,reduced,cold),cold);carousel(ctx,moment,reduced);
 
   // everyone in town, where their week has them right now
   const actors=weekActors(ctx,moment,reduced);

@@ -121,6 +121,8 @@ They float a tube and their arms apart from each other, clear of the raft's lane
 
 Taylor can float the river. A rack of tubes with a TUBES sign stands on the grass at the east end of the lower path, drawn by `float-art.js`, and `river-float.js` runs the float: the top tube comes off the rack, goes on the water straight across from it and drifts west with the current, past Brennan's Wave, under the bridge and along the river walk to the take-out by the carousel, a little over half a minute left alone. Up and down steer across the river, left paddles on, right trails a hand, and a tap on the water steers there. The interact button, or a tap on the tube or the near bank, hops out onto the lower path straight across from the tube, anywhere but under the bridge. The pet keeps pace along the path. The float keeps clear of everyone else on the river the way the other tubers do: round the far side of the wave while someone is riding it or paddling out and over the lip when it's free, wide of Dale's line while he fishes, on the far side of the raft, and a tube apart from the other tubes, waiting a turn or paddling on where there's only room for one. Taylor is drawn with everything else afloat, so the raft, the tubers and the bridge sort with the tube the same as with each other. With reduced motion the river holds still and the float still runs. `tests/river-float.test.mjs` checks the rack's spot, the controls, hopping out, a full trip in the game, and that floats started all through the week never touch a tube, a surfer, the raft or a fishing line.
 
+The float runs at any hour and all year. In winter everyone in a tube wears a beanie, Taylor in Griz maroon with a silver cuff and each of the other tubers in a color of their own, and any sun hat stays home. The beanie is drawn by `people.js` for any look with `beanie` set, `winterLook` in `river-life.js` gives a tuber theirs, and the town view calls it winter when `seasons.js` says the season is, so `?season=winter` on the address shows them any day. The same test checks the beanies: on in winter, off otherwise, on top of the head and a different color for everyone.
+
 ### Hot Coco
 
 Hot Coco is an orange tabby with a white chest and socks who goes round the whole town once a day. She washes on the arcade step, sits outside the shops, stalks a magpie on the sidewalk, sits at the end of the bridge, goes down to the park after a robin, naps by the carousel or out on the park lawn, stalks another magpie in the grass between the pines, sits up on the Wilma bench watching the street, and comes back. Each day of the week has its own round in `rounds` in `birds.js`, so her chases come at different times of day. She's up from six in the morning to half past nine at night and sleeps on the arcade step, which is where every round starts and ends, so she never jumps from one place to another.
@@ -167,6 +169,27 @@ Missoula's free flyers use both hills. Mount Sentinel, behind the M, is the old 
 
 Sources for where people fly: [Sport Flying in the Big Sky, Distinctly Montana](https://www.distinctlymontana.com/sport-flying-big-sky), [Hang Gliders Offer Chance to Fly Off Mt. Sentinel](https://kyssfm.com/hang-gliders-offer-chance-to-fly-off-mt-sentinel/), [Paragliders fly over Missoula, KPAX](https://www.kpax.com/news/missoula-county/2019/06/09/paragliders-fly-over-missoula/).
 
+### the seasons
+
+The town is painted once, the way it looks in spring. The other three seasons dress it. `seasons.js` in the game folder knows the calendar: the month and day it is in Missoula, so the town turns on the same day for everyone, and `?season=` on the address to look at one. `seasons-art.js` knows what each looks like.
+
+| Season | From | What changes |
+| --- | --- | --- |
+| spring | March 15 | Nothing. This is the town as painted |
+| summer | June 21 | Wildfire haze over the far ranges and in the sky, with fewer stars at night. No snow left on the peaks. Mount Sentinel and Mount Jumbo cure to gold and the leaves go a deeper green |
+| fall | September 15 | Every leaf tree turns gold, amber or red, with one in seven still turning, and drops leaves round its foot. Some of the conifers on the far slopes are larch and go gold. The hills and the meadow are tan |
+| winter | November 15 | Snow on the ground, the hills and the lawns. The walks, the avenue and the bridge are shoveled. Leaf trees are bare, pines carry snow on every bough, and snow lies along the top of every roof, awning, lamp, bench and bin. Ice along the river's edge, and a pale sky |
+
+A season does three things, all through `dressTown` in `town.js`, which knows nothing about seasons:
+
+1. `paint` swaps colors as the ground is painted. Each material that changes has three tones for the season, in `seasonTones`, swapped color for color, so the art itself isn't drawn twice. No tone it swaps is shared with another material, and `tests/seasons.test.mjs` checks that.
+2. `tree` draws each tree the season's way: `seasonTree`, with `bareTree` for a leaf tree in winter. A bare tree's limbs stay inside the crown it has in leaf, so it sorts and fades the same.
+3. `stand`, in winter only, finds the outline of each building and thing as it draws and lays snow along the top of it, deeper on a flat roof than a point and as thick down a slope as on the flat. The snow never goes outside the thing's own outline.
+
+The weather and the night can dress the town the same way: `dressTown` takes any record with `paint`, `tree` and `stand`. Anything that draws a standing thing itself, the way the town view draws the front of the carousel every frame, draws it through `dressed`. The sky leans toward a season's color through `airLight` in `seasons.js`, which takes any tint, so the weather can use it too.
+
+Not done yet: the rooftop and the house's windows still look out on spring, and nobody in town dresses for the weather but the tubers, who float in beanies in winter.
+
 ### the checks
 
 `tests/town.test.mjs` proves these rules against the real drawing:
@@ -190,9 +213,10 @@ Sources for where people fly: [Sport Flying in the Big Sky, Distinctly Montana](
 | `docs/screenshots/town-models-trees.png` | Every tree that isn't in the far forest rows, labeled with its id, whether it's a prop and whether the squirrel can climb it, then the far, middle and near pines at three sizes |
 | `docs/screenshots/town-models-things.png` | The lamps on the river walk and in the park, the street lamps at every size up the avenue, the benches, the bin, the mailbox, the planter, the flower pot, the camera on its tripod at the two photo spots and the carousel with its horses |
 | `docs/screenshots/town-models-animals.png` | Everything that can turn round is here facing right and then facing left. The bear walking, coming toward and going away in four frames, and standing, rearing, pouncing and with its fish in the water. The bull and the cow grazing, alert, running and walking. The squirrel eating, alert, running, climbing up and down and perched. Scout walking, toward and away, watching, paws up, asleep, awake on her bed, in a play bow and her ball. All six dogs on the leash |
-| `docs/screenshots/town-models-river.png` | Gus casting, hooked, landing a trout and putting it in his cooler, walking in, Dale casting, the cooler shut and open, Brennan's Wave, Kai, Mia and Leo riding, Jess in her kayak, paddling in, waiting a turn, the raft, all eight tubers and all six tube colors, the tube rack at the put-in full and with Taylor's tube out, and Taylor floating |
+| `docs/screenshots/town-models-river.png` | Gus casting, hooked, landing a trout and putting it in his cooler, walking in, Dale casting, the cooler shut and open, Brennan's Wave, Kai, Mia and Leo riding, Jess in her kayak, paddling in, waiting a turn, the raft, all eight tubers and all six tube colors, the tube rack at the put-in full and with Taylor's tube out, Taylor floating, and Taylor and all eight tubers in their winter beanies |
 | `docs/screenshots/town-models-birds.png` | Everything here faces right and then left. Hot Coco walking, sitting, washing, watching, stalking, pouncing and asleep, then every bird in every pose and wing beat: the robin, magpie, chickadee, osprey with its fish, heron, goose, mallards, eagle and swallow, and the ospreys' nest pole |
 | `docs/screenshots/town-models-bigfoot.png` | Bigfoot walking right and left in all four frames and stopped to look at you both ways, at four times so the fur and the faces show |
+| `docs/screenshots/town-models-seasons.png` | Summer, fall and winter one after another: the colors each one swaps with spring's above its own, its leaf trees and pines, the far, middle and near forest trees with the fall larch among them, and the park by the carousel wearing it. Then winter's bare trees before the snow, and the snow on Main Hall, two shops, the cabin, a lamp, a bench, the bin and a planter |
 | `docs/screenshots/wardrobe-styles.png` | Every style of top in every pose, from `wardrobe.html`: the flannel, tee, button up, stripes, Leah's fitted top, the vest, the jacket and the hoodie, standing, walking, from behind, both sides, on a bench and a chair, kneeling, at the pinball and the bar, reaching a shelf, jogging, riding, surfing and paddling |
 | `docs/screenshots/wardrobe-outfits.png` | Everyone in each of their outfits from the front, both sides and the back |
 | `docs/screenshots/town-models-cast.png` | Everyone in town, from `cast.html`: standing, walking both ways and from behind, then every activity they do in their week in the clothes they wear for it |
