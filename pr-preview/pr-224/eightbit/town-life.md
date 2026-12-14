@@ -1,0 +1,189 @@
+# town life
+
+Thirty people live their week in town. Each one has a job or a place in life, a home, the people they see, and a week that's different day to day. The week runs Monday to Sunday and then loops. A clock hour is about 7.5 real seconds in the day and 36 in the evening, so the evenings are long and busy and a walk across town takes most of an afternoon.
+
+Where everything lives in the code:
+
+| File | What's in it |
+| --- | --- |
+| `cast.js` | The thirty people: name, job, home, look, walking speed and the clothes they change into |
+| `week-plan.js` | Everyone's week, day by day, as outings of stops |
+| `week.js` | The places, the list of activities, the walkways and the engine that works out where everyone is at any moment |
+| `week-view.js` | Draws each person in the pose and clothes for what they're doing |
+| `weather.js` | The forecast: what the sky is doing at any moment of any week |
+| `weather-habits.js` | What each kind of weather calls off, and everyone's own way with it |
+| `scout-walks.js` | When Leah takes Scout out on the leash |
+| `leah-home.js` | Leah inside the cabin whenever she's home |
+| `river-life.js` | The river folk: Gus, Dale, the surfers, Jess, Bo and Cy |
+| `proof/cast.html` | The model sheet: everyone in every activity they do |
+
+## the people
+
+### Salad Taylor
+Runs Basal, the sandwich and salad place, with his wife Julie. They live upstairs. No relation to the Taylor who walks around town. Handsome, beard, blue shirt, and an apron at work. Basal is shut Mondays, so Monday he takes a coffee out to the bridge in the morning, watches the surfers with Julie in the afternoon and takes her to a movie at the Wilma at night. Tuesday to Saturday he's out front before opening, then in the kitchen. Tuesday, Thursday and Saturday at lunch he walks Walt his order down to the bench. Tuesday evening they watch the river from the bridge, Thursday they play at the arcade, Friday it's the Wilma. Sunday he opens for brunch, has lunch on the river bench with Julie, and watches the surfers from the far bank before dinner.
+Sees every day: Julie, Walt, Leah, Wren, Ivy, Sam and Steve when they come in.
+
+### Julie
+Runs Basal with Salad Taylor, does the books and the baking. Long brown hair. Sweeps the sidewalk out front every morning before opening, and takes a break out front Wednesday and Friday afternoons. Goes out with Salad Taylor most evenings: the movies, the bridge at sunset, the arcade, the surfers.
+Sees every day: Salad Taylor, Leah, Walt, the regulars.
+
+### Leah
+Taylor's wife. Long curly red hair with a side part and a copper shine, soft brows and a smile, fitted tops tucked into jeans with a belt and brown boots: a teal one, a cream one, and a mustard one for walking Scout. Really nice to everybody. She lives in the cabin on the hill with Taylor and Scout. Most mornings she's out by the door with Scout while Scout goes after her squirrel. Five evenings a week she takes Scout out on the leash, down the trail and off east toward the trailhead and back. Into town most days: coffee at Basal with Julie, the bookshop, SBG, lunch next to Walt on Wednesday, watching the surfers on Saturday and Sunday, a movie at the Wilma on Friday.
+Whenever she's home she's inside the cabin: in through the front door, then by the fire with a coffee, in the green armchair with a book, or on the sofa, a while in each, and out the door in time for wherever she's going next. She goes up to bed at midnight and comes down at half past five.
+Sees every day: Taylor, Scout, Julie. Often: Walt, Mina, Raven at the box office.
+
+### Steve
+The bike guy. A bigger guy in brown with long hair, a beard and glasses, and no helmet, ever. Fixes bikes out of his garage on the west side and rides out of town every day, east along the street toward the hills, and back in the afternoon. Tuesday and Friday he stops in at Basal on the way home. Thursday he goes out a second time after dinner.
+Sees every day: the road. Waves at Fern and Rob, buys lunch from Salad Taylor.
+
+### Shirley
+Retired math teacher, older and skinny, white hair, pink windbreaker. Lives in the Wilma apartments. Jogs the river path every single day in her own funny shuffle, elbows out behind her, tiny quick steps. Monday, Wednesday, Friday and Sunday she stops on the way back to talk to Walt. Tuesday and Saturday she goes round again in the evening. Thursday evening she leads the run club, and June and Ivy go at her pace. Friday she sees the movie.
+Sees every day: Walt. Thursdays: June and Ivy.
+
+### Walt
+Retired, a widower, white beard and a cane. He sits on the river bench all day and most of the night, and he's the one who ordered the pizza. Everybody stops by. His days are his own though: a coffee most mornings, a book some afternoons, and the lunch Salad Taylor brings him on Tuesday, Thursday and Saturday.
+Sees every day: Shirley, Salad Taylor with his lunch, Leah, anyone walking the river path.
+
+### Raven
+Works the Wilma box office and concessions at night, studies printmaking at the university by day. Goth, all black, pale, long black hair with a purple shine. Class up the hill Monday to Thursday, then on to work. Friday she sketches on the river bench by the Wilma before her shift, Saturday she looks in the bookshop window. Every show night she takes a break out front with a coffee, next to Dex. Sunday is her day off: lunch by the river and the arcade at night.
+Sees every day: Dex. Sells Leah, Shirley, Julie and Salad Taylor their tickets.
+
+### Dex
+Runs sound at the Wilma for the shows and movie nights. Dark hoodie, beard. Works Tuesday to Saturday from the afternoon to after midnight and takes his break out front with Raven. Monday he walks in with Sam and plays games all morning. Friday after the show he gets a last game in at the arcade. Sunday he watches the surfers from the far bank.
+Sees every day: Raven. Mondays: Sam.
+
+### Sam
+Opens the arcade and works the bar until the evening, apron on behind the bar. Tuesday he grabs a coffee and drinks it by the SBG window on the way in, Friday he stops at Basal. Wednesday is his day off and he watches the surfers. Sunday he works the whole day and closes early.
+Sees every day: Lou at shift change, the arcade regulars.
+
+### Lou
+Takes over the arcade bar for the late shift and closes up. Curly black hair. Works Monday to Saturday, and all day Wednesday when Sam's off. Thursday he eats a Basal takeout at the arcade window before his shift. Saturday he sits on the river bench by the Wilma first. Sunday off, reading on the river bench.
+Sees every day: Sam, the arcade regulars, Dev.
+
+### Wren
+Illustrator. Plum colored hair, teal shirt. Draws at Basal and on the benches and plays at the arcade most evenings. Monday it's coffee, then sketching next to Walt, then the arcade. Tuesday she draws on the river bench by the Wilma. Saturday she watches the surfers and Friday she goes to the movie.
+Sees often: Julie, Walt, Lou.
+
+### Mina
+Runs the front of Shakespeare Books. Married to Ray, mom to Pip and Theo. They live east along the river. Works the counter weekdays, takes a coffee out front on Wednesday, works the Sunday afternoon shift. Friday night is the movies with Ray. Saturday the four of them go to the park by the carousel and eat on the bench.
+Sees every day: Pip and Theo after school, Ray, Leah.
+
+### Ray
+Carpenter, works on houses out of town, Mina's husband. Leaves early every weekday heading east and comes home in the evening. Tuesday night he plays at the arcade, Wednesday he watches the surfers from the far bank on the way home, Friday it's the movies with Mina. Saturday is the park with the family. Sunday he takes a coffee to the bridge and watches the surfers in the evening.
+
+### Pip
+Mina and Ray's daughter, eight. After school she walks to the bookshop with her brother and does her homework in the back until Mina's done, then they all walk home. Wednesday they look in the bookshop windows first. Saturdays she plays at the plaza by the carousel. Sundays she goes to work with her mom.
+
+### Theo
+Mina and Ray's son, six. Goes everywhere a step behind Pip.
+
+### Lena
+Works at SBG. Lives along the river to the west with her dog Juniper, a little red dog with pointy ears. Walks Juniper on the river path every morning and every night, and Juniper goes to work with her. Wednesday is her day off and their long walk across town and back. Sunday lunch on the river bench by the Wilma.
+Sees every day: Juniper, and Walt as she passes.
+
+### June
+Manages Runner's Edge. Light hair, teal shirt at work, green running top and shorts to run. Runs the lower path every morning before she opens. Thursday she leads the run club from the Wilma lobby, at Shirley's pace. Sunday she watches the surfers.
+Sees Thursdays: Shirley and Ivy. Most days: Kai, who works her mornings.
+
+### Ivy
+University student. Studies at Basal, reads on the river benches and runs with the club on Thursdays. Saturday she shops at Runner's Edge. Friday night the movies.
+
+### Dev
+University student, computer science. Lives at the arcade. Eats a Basal takeout at the arcade window on Wednesday, shops at SBG on Thursday, stays until closing on Friday.
+
+### Nora
+University student, wildlife biology. Watches the river from the bridge in the mornings for the birds, and the surfers in the afternoons, from both banks. Friday the movies.
+
+### Fern
+Professor at the university, rides in along the lower path every weekday, over the bridge and out west, and home again. Helmet on. Saturday a short ride, Sunday off.
+Partner: Rob.
+
+### Rob
+Nurse at the hospital, Fern's partner. Rides out to his shifts, nights on Tuesday and Wednesday.
+
+### The river
+Their weeks are in `river-life.js`.
+
+**Gus** is retired and fly fishes nearly every day for most of the day at his spot west of the bridge, with a cooler for his trout. **Dale** is a mail carrier who fishes at the bend some afternoons and Sunday mornings and lets his go. **Kai** surfs Brennan's Wave most days and works mornings at Runner's Edge. **Mia**, a nursing student, and **Leo**, who bartends across the river, surf some evenings. **Jess** plays the wave in her kayak some mornings. **Bo** and **Cy** are brother and sister raft guides who float a trip down through town from nine to seven every day.
+
+### Up on the L
+Wednesday and Saturday evenings three pilots from the paragliding club hike up above the L, launch one after another around sunset, work the ridge and glide out west over town. Their evenings are in `paragliders.js`.
+
+### Inside the arcade
+Rae, Jo and Ash are the arcade regulars, at the cabinets and the pinball on their own hours. Rae comes after work most evenings and stays late Fridays, and has Tuesdays and Sundays off. Jo, a student, comes in the afternoons after class, late on Fridays, and skips Wednesdays and Saturdays. Ash plays evenings, all day Saturday and Sunday afternoon, and never Thursday or Friday. They're all in on Monday nights. When their hours are up they finish their game and walk out the door.
+
+## the weather
+
+The weather comes and goes by the town's clock, and it never rewrites anyone's week. Work, class, the shops, a show, a run, the dog's walk and the ride home all happen at their hour whatever the sky is doing. What the weather calls off is the stops outside that only make sense under a fair sky. Someone whose stop is called off skips it and goes on to the next stop of the same outing, setting off when they would have. The last stop of an outing is never called off, so everyone still ends up where their week says. People look at the sky before they sit down: a stop is off if the weather is there when they'd arrive, halfway through or before they'd leave. Someone walking with someone else skips what the one they follow skips, so they stay together.
+
+| Weather | When | What it calls off for most people |
+| --- | --- | --- |
+| rain | spring, summer and fall | Anything on a bench, eating outside, a coffee outside, standing at a shop window, stopping to talk, watching the wave or the river, playing at the plaza, sweeping, and the cabin porch |
+| snow | winter | Anything on a bench and eating outside. People still walk about in it, watch the wave and let the kids play |
+| wind | all year | Reading, sketching and eating outside, and sweeping |
+| fog | fall and winter mornings | Watching the wave and the river |
+
+In rain people put up an umbrella or a hood, and in snow a wool hat or a hood, each their own. Nobody holds an umbrella on a run, on a bike, with a leash in their hand or with their hands full: runners and riders go without, and a dog walker or someone carrying a coffee puts a hood up instead. Wind and fog are walked through as they are.
+
+Everyone's own way with it, which `weather-habits.js` holds and `tests/weather.test.mjs` checks against this list:
+
+* **Salad Taylor.** Takes Walt his lunch whatever the sky is doing: hood up in the rain, a blue wool hat in the snow. The evenings at the bridge and the wave wait for a night it isn't raining.
+* **Julie.** Carries a terracotta umbrella. Leaves the broom inside when it rains or blows, and sweeps the snow off the walk in front of Basal first thing.
+* **Leah.** Scout gets her walk in anything, hood up in the rain. Into town under a teal umbrella, a cream wool hat in the snow. Not out by the door on a wet morning.
+* **Steve.** Rides out of town every day there is, wet, white or into the wind. Says there is no bad weather, only bad tires.
+* **Shirley.** Has not missed a morning in years and is not going to start for rain. A pink wool hat in the snow. Still stops to say hello to Walt, dripping.
+* **Walt.** Stays on his bench through all of it under a big gray umbrella, with his coffee and the lunch Salad Taylor brings. The book stays in his coat when it is wet, snowing or windy.
+* **Raven.** A black umbrella, naturally, and her hood up in the snow. Sketches indoors when the paper would get wet or blow away. The break out front with Dex is under the marquee, rain or not.
+* **Dex.** Has never owned an umbrella. Hood up and hands in his pockets.
+* **Sam.** Hood up for the walk in to open the arcade, a red wool hat in the snow. His Wednesday at the wave waits for a day he can see it.
+* **Lou.** A yellow umbrella to match the shoes. Skips the bench before his shift when it is wet or snowed on and goes straight in.
+* **Wren.** Draws outside unless the page would get rained on, snowed on or blown away, and then goes straight to the arcade. Likes the fog: she will stand and draw what is left of the river.
+* **Mina.** A pink umbrella. Saturday at the park is off in the rain, and the whole family stays home. In the snow or the wind the kids still get their morning at the plaza, without the picnic.
+* **Ray.** His hat does for rain and snow both. Goes where Mina and the kids go.
+* **Pip.** Raincoat hood up on the walk from school, a yellow wool hat in the snow. A snow day at the plaza is the best day.
+* **Theo.** Hood up like his sister, a red wool hat in the snow, and every puddle on the way.
+* **Lena.** Juniper has to go out morning and night whatever it is doing, so Lena goes too: hood up in the rain, a lilac wool hat in the snow. Lunch on the bench waits for a dry Sunday.
+* **June.** Runs in everything and sells the shoes for it. The Thursday run club goes out in any weather, at Shirley's pace.
+* **Ivy.** A maroon umbrella between campus and Basal. Reads inside when the bench is wet, snowy or the pages would blow. Runs with the club regardless.
+* **Dev.** Hoodie up, head down, straight to the arcade. Eats inside when it is wet or windy.
+* **Nora.** A wildlife biologist does not stay in for rain: hood up at the rail and on the bank, counting what is on the water. Fog is the one thing that sends her to class early, because there is nothing to count.
+* **Fern.** Bikes in along the river in every kind of weather, and lectures in wet socks.
+* **Rob.** Rides to his shifts at the hospital whatever is coming down. The shift starts when it starts.
+
+Anyone new in town gets a line here and in `weather-habits.js` in the same change. Until they do: hood up in the rain and a wool hat in the snow, like most of town.
+
+The river folk and the arcade regulars don't change for the weather yet. The paragliders stay on the ground in anything but a fair sky.
+
+## the activities
+
+Everything anyone does, what it looks like, and what they wear for it. Inside ones take the person through a door or off the edge of town.
+
+| Activity | What it looks like | Clothes |
+| --- | --- | --- |
+| home, work, shop, coffee, class, games, show, away | Through a door or off the edge of town | An apron at Basal and the arcade, dark work clothes at the Wilma, a nicer shirt for a show |
+| stand, talk | Standing, facing whoever they're with |
+| window | Facing a shop window |
+| sit | On a bench, facing out |
+| read, sketch | On a bench with a book or a sketchbook held up |
+| cup | Standing with a coffee, carrying it there |
+| eat | On a bench with a Basal takeout box on the lap, taking bites, carrying the bag there |
+| eatStand | Standing with a sandwich, taking bites |
+| deliver | Holding out a Basal bag | Apron |
+| watchSurf | Standing on a bank looking at the wave |
+| watchRiver | At the bridge rail looking at the water |
+| sweep | Sweeping with a broom | Apron |
+| break | Out front of work with a coffee | Work clothes |
+| play | Hopping about at the plaza |
+| porch | By the cabin door watching Scout |
+| jog | Jogging, arms pumping. Shirley's is a shuffle with her elbows out | Running clothes |
+| bike | Riding the grid bike, in the bike lane at the front of the path | A helmet for Fern and Rob, none for Steve |
+| dog | Walking a dog on the leash, the dog out in front | Dog walking clothes |
+| scout | Leah walking Scout on the leash | Dog walking clothes |
+
+In the evening anyone with a jacket puts it on.
+
+## where people go
+
+Doors: the Wilma, Runner's Edge, Basal, Shakespeare Books, SBG, the arcade, the cabin and the university up University Avenue. Ways out of town: both ends of the sidewalk, the river path and the lower path. Spots: the shop windows, out front of Basal and the Wilma, the river benches including Walt's, the park benches, the grass bank above the water, the bridge rail, the far bank by the wave, the plaza, the cabin door and the ends of the river path where joggers turn round.
+
+People keep to the walkways: the sidewalk, the river path, the lower path, the bridge, University Avenue, the cabin trail and the park path. Each walkway has two lanes. On the sidewalk they're either side of the middle. On the river path and the lower path both lanes keep to the front, clear of the benches and the surfers waiting their turn. Bikes have their own lane at the front edge. Two people walking the same way close together step aside to pass or walk alongside.
