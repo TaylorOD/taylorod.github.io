@@ -42,6 +42,8 @@ export function loadProgress(storage) {
       pet, found,
       adopted: saved.adopted === true,
       stamps: Array.isArray(saved.stamps) ? [...new Set(saved.stamps.filter(id => projects.some(project => project.id === id)))] : [],
+      // the neighbors already said hello to
+      met: Array.isArray(saved.met) ? [...new Set(saved.met.filter(id => typeof id === 'string'))].slice(0, 60) : [],
       pizza: ['carrying', 'delivered'].includes(saved.pizza) ? saved.pizza : 'none',
       visited: saved.visited === true,
     };

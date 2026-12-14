@@ -12,6 +12,7 @@ import { projects } from './content.js';
 import { ArcadeLife } from './arcade-room.js';
 import { HouseLife } from './house-room.js';
 import { RoofLife } from './roof-room.js';
+import { neighborNear } from './neighbors.js';
 
 // Rooms drawn on the native grid keep their own people. Other scenes have none.
 const noLife = { busy: false, player: null, cancel() {}, release() {}, obstaclesFor: () => [] };
@@ -235,8 +236,11 @@ export class World {
       const stairs = this.life.player?.station; if (stairs?.enter !== 'climb' && stairs?.pose !== 'stepDown') followTrail(this.companion, this.trail, this.player, delta);
     }
     }
-    const nearest = this.scene.points.filter(point => Math.hypot(point.x - this.player.x, point.y - this.player.y) < 53).sort((a, b) => Math.hypot(a.x - this.player.x, a.y - this.player.y) - Math.hypot(b.x - this.player.x, b.y - this.player.y))[0];
+    const point = this.scene.points.filter(point => Math.hypot(point.x - this.player.x, point.y - this.player.y) < 53).sort((a, b) => Math.hypot(a.x - this.player.x, a.y - this.player.y) - Math.hypot(b.x - this.player.x, b.y - this.player.y))[0];
+    // In town, with nothing else in reach, the nearest neighbor is someone to say hello to.
+    const nearest = point || (this.id === 'town' ? neighborNear(this.player, this.reduced.matches ? 108000 : this.lifeTime) : null) || undefined;
     if (nearest?.id !== this.nearby?.id) { this.nearby = nearest; this.onNearby?.(nearest); }
+    else if (nearest) this.nearby = nearest;
     this.updateCamera(false, elapsed); this.onPosition?.(this.id, this.player, this.lifeTime); this.transition = Math.max(0, this.transition - elapsed * 3); this.draw(time);
     this.canvas.dataset.position = `${Math.round(this.player.x)},${Math.round(this.player.y)}`;
     this.canvas.dataset.room = this.id;
