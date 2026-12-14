@@ -32,6 +32,7 @@ export const careerStories = {
 };
 
 const SAVE_KEY = 'taylor-side-quest-v1';
+const whole = count => Number.isFinite(count) && count > 0 ? Math.floor(count) : 0;
 export function loadProgress(storage) {
   try {
     storage ||= globalThis.localStorage;
@@ -43,6 +44,8 @@ export function loadProgress(storage) {
       adopted: saved.adopted === true,
       stamps: Array.isArray(saved.stamps) ? [...new Set(saved.stamps.filter(id => projects.some(project => project.id === id)))] : [],
       pizza: ['carrying', 'delivered'].includes(saved.pizza) ? saved.pizza : 'none',
+      // rides taken on the carousel, and how many of them caught the brass ring
+      rides: whole(saved.rides), brass: Math.min(whole(saved.brass), whole(saved.rides)),
       visited: saved.visited === true,
     };
   } catch { return { pet: 'slice', found: [], adopted: false, stamps: [], pizza: 'none', visited: false }; }

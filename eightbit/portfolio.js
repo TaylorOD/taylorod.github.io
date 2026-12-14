@@ -4,6 +4,7 @@ import { places, carouselStory } from './places.js';
 import { createDemo, advanceDemo, renderDemo } from './demos.js';
 import { canEnter } from './navigation.js';
 import { World } from './world.js';
+import { takeRide, rideWords } from './carousel-ride.js';
 import { projects, pets, jobs, careerStories, loadProgress, saveProgress } from './content.js';
 import { scenes } from './scenes.js';
 import { pet, screen } from './art.js';
@@ -211,6 +212,7 @@ function handleAction(action) {
     wilma: () => openDialog('THE WILMA', 'a little downtown missoula.', '<p class="dialog-lead">a familiar marquee, a night of live music and the river just around the corner.</p><a class="text-link" href="https://logjampresents.com/venue/the-wilma/" target="_blank" rel="noopener noreferrer">see what is playing ↗</a>'),
     campus: () => openDialog('UNIVERSITY OF MONTANA', 'at the end of the street.', '<p class="dialog-lead">a little walk past the storefronts, with mount sentinel in the background.</p><button class="secondary" data-ui="close">back to exploring</button>'),
     river: () => openDialog('ON THE CLARK FORK', "Brennan's Wave", '<p class="dialog-lead">a standing wave in the middle of Missoula. stop along the riverwalk and watch surfers and paddlers take their turns.</p><a class="text-link" href="https://www.missouladowntown.com/caras-park/brennans-wave/" target="_blank" rel="noopener noreferrer">about the wave</a>'),
+    ride: () => { const turn = takeRide(progress), words = rideWords(turn); saveProgress(progress); if (turn.brass) sound.chime(); openDialog('A CAROUSEL FOR MISSOULA', words.title, `<p class="dialog-lead">${words.lead}</p><p class="small-note">${words.tally}</p><div class="dialog-actions"><button class="${turn.brass ? 'primary' : 'secondary'}" data-ui="ride">${words.again}</button><button class="secondary" data-ui="close">back to exploring</button></div>`); },
     books: () => openDialog('ON THE BOOKSHELF', 'away from the keyboard.', '<p class="dialog-lead">reading, games, bjj and poker. a few ways to spend the time between making things.</p><button class="secondary" data-ui="about">a bit more about me →</button>'),
     roof: () => progress.pizza === 'delivered' ? changeRoom('rooftop') : openDialog('A LOCKED ROOFTOP DOOR', 'someone has the key.', '<p class="dialog-lead">a note on the door: “ask the person waiting on a pizza. they know the way up.”</p><button class="secondary" data-room="arcade">check the coin counter →</button>'),
     view: () => openDialog('ABOVE IT ALL', 'a pretty good place to pause.', '<p class="dialog-lead">thanks for taking the long way around. hope you found something you liked.</p><button class="secondary" data-ui="contact">say hello before you go ↗</button>'),
