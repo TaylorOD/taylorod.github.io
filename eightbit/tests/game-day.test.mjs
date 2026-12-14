@@ -13,7 +13,7 @@ import { outfitFor } from '../week-view.js';
 import { townThings, townBuildings, stadiumShape } from '../proof/town.js';
 import { scenes, isWalkable } from '../scenes.js';
 import { gameDays, games, fans, fansOut, gameDay, gameDayActors, gameDayLights, stadiumGlow, stadiumCrowd, stadiumToday, stadiumLines, banner, towers } from '../game-day.js';
-import { pennant, lampFlag, streetBanner, stadiumLights, stadiumSeats, pressBox, stadiumClub, videoBoard, griz } from '../proof/game-day-art.js';
+import { pennant, lampFlag, streetBanner, stadiumLights, stadiumSeats, pressBox, stadiumClub, videoBoard, bowlReach, bowlRim, griz } from '../proof/game-day-art.js';
 import { textWidth } from '../proof/font.js';
 import { places, route } from '../week.js';
 import { campusScale } from '../campus-life.js';
@@ -232,19 +232,20 @@ test('the stadium is a place in town: next door to Main Hall, with a gate the fa
 });
 
 test('the stadium is drawn like the real one, seen from the campus side', () => {
-  const { x, w, rim, seats, club, press, board, towers } = stadiumShape, stadium = townBuildings.find(b => b.id === 'stadium');
+  const { x, w, rim, bowl, seats, club, press, board, towers } = stadiumShape, stadium = townBuildings.find(b => b.id === 'stadium');
   const inside = (bx, by, bw, bh) => bx >= stadium.box[0] && bx + bw <= stadium.box[0] + stadium.box[2] && by >= stadium.box[1] && by + bh <= stadium.box[1] + stadium.box[3];
   // what each row of the upper deck is painted, left to right
   const rows = new Map();
   const ctx = { fillStyle: '#000', globalAlpha: 1, fillRect(px, py, pw, ph) { if (ph !== 1) return; const row = rows.get(py) || rows.set(py, new Map()).get(py); for (let i = 0; i < pw; i++) row.set(px + i, this.fillStyle); } };
-  stadiumSeats(ctx, seats.x0, seats.x1, seats.top, seats.bottom, seats.spread);
+  stadiumSeats(ctx, bowl, seats.block, seats.top, seats.bottom);
   const maroon = new Set([griz.maroon, griz.dark]), silver = new Set(['#c9cbc8', '#a9adab']);
   for (const [, row] of rows) {
     const cells = [...row].sort((a, b) => a[0] - b[0]), block = cells.filter(([, c]) => maroon.has(c)).map(([px]) => px);
     // silver bleachers on both wings, the maroon seats only in the middle block
-    assert.ok(silver.has(cells[0][1]) && silver.has(cells.at(-1)[1]));
-    assert.ok(block[0] - cells[0][0] >= 12 && cells.at(-1)[0] - block.at(-1) >= 12, 'a wing of bleachers each side');
-    assert.ok(cells.filter(([, c]) => silver.has(c)).length >= 24);
+    assert.ok(cells[0][1] === '#b9b6ad' && cells.at(-1)[1] === '#b9b6ad', 'the rim of the bowl at each end of the row');
+    assert.ok(cells.filter(([, c]) => silver.has(c)).length >= 8);
+    assert.ok(block[0] - cells[0][0] >= 5 && cells.at(-1)[0] - block.at(-1) >= 5, 'a wing of bleachers each side');
+    assert.equal(block[0] - cells[0][0], cells.at(-1)[0] - block.at(-1), 'the two wings are the same');
     // the glass box sits over the maroon block, no wider than it
     assert.ok(press.x >= block[0] && press.x + press.w <= block.at(-1) + 1);
   }
@@ -253,20 +254,60 @@ test('the stadium is drawn like the real one, seen from the campus side', () => 
   assert.ok(textWidth('MONTANA GRIZZLIES') <= press.w - 2);
   assert.equal(press.y + 15, seats.top);
   // under the deck runs the row of glass, down to the top of the lower stand over the near rim
-  assert.equal(club.y, seats.bottom); assert.ok(club.y + 10 <= rim && club.x <= seats.x0 - seats.spread && club.x + club.w >= seats.x1 + seats.spread);
-  // the big screen stands at the south end, to the right of the deck, and the north end's stand
-  // has the room left of it
-  assert.ok(board.x >= club.x + club.w && board.y + 10 <= rim && club.x - x >= 14);
-  for (const [bx, by, bw, bh] of [[press.x, press.y, press.w, 15], [club.x, club.y, club.w, 10], [board.x, board.y, 11, 10], [seats.x0 - seats.spread, seats.top, seats.x1 - seats.x0 + seats.spread * 2, seats.bottom - seats.top]]) assert.ok(inside(bx, by, bw, bh), `${bx},${by}`);
+  assert.equal(club.y, seats.bottom); assert.ok(club.y + 10 <= rim);
+  for (const [bx, by, bw, bh] of [[press.x, press.y, press.w, 15], [board.x, board.y, 11, 10], [x, seats.top, w, rim - seats.top]]) assert.ok(inside(bx, by, bw, bh), `${bx},${by}`);
   // the two far poles stand behind the wings of the deck, the near two at the ends of the wall
   assert.ok(towers[1][0] < press.x && towers[2][0] > press.x + press.w && towers[1][1] === seats.top && towers[2][1] === seats.top);
-  assert.ok(towers[0][0] < club.x && towers[3][0] > club.x + club.w && towers[0][0] >= x && towers[3][0] <= x + w);
+  assert.equal(towers[1][0] + towers[2][0], bowl.mid * 2 - 1); assert.equal(towers[0][0] + towers[3][0], bowl.mid * 2 - 1);
+  assert.ok(towers[0][0] >= x && towers[3][0] <= x + w);
   // lit, the glass and the screen change and nothing else moves
   const paint = draw => { const out = []; draw({ fillStyle: '#000', fillRect(...r) { out.push([...r, this.fillStyle]); } }); return out; };
-  for (const draw of [lit => c => pressBox(c, press.x, press.y, press.w, lit), lit => c => stadiumClub(c, club.x, club.y, club.w, lit), lit => c => videoBoard(c, board.x, board.y, rim, lit)]) {
+  for (const draw of [lit => c => pressBox(c, press.x, press.y, press.w, lit), lit => c => stadiumClub(c, bowl, club.y, lit), lit => c => videoBoard(c, board.x, board.y, board.foot, lit)]) {
     const dark = paint(draw(false)), bright = paint(draw(true));
     assert.ok(bright.some(r => ['#f6c46e', '#2f6b4a'].includes(r[4])) && !dark.some(r => ['#f6c46e', '#2f6b4a'].includes(r[4])));
     assert.deepEqual(dark.map(r => r.slice(0, 4)), bright.slice(0, dark.length).map(r => r.slice(0, 4)));
+  }
+});
+
+test('the stadium is one bowl: both ends come round in the same curve', () => {
+  const { x, w, rim, bowl, seats, club, press, board } = stadiumShape;
+  // the oval is as wide as the stadium and sits in the middle of it
+  assert.equal(bowl.half * 2, w); assert.equal(x + bowl.half, bowl.mid); assert.equal(bowl.ends + bowl.sag, rim);
+  // the far side: every row is centred, the rows only get wider on the way down and never jump,
+  // so the edge is one curve from the top row round to the full width at each end
+  let last = 0;
+  for (let y = seats.top; y <= bowl.ends; y++) {
+    const reach = bowlReach(bowl, y);
+    assert.ok(reach >= last, `row ${y} is narrower than the one above`);
+    if (y > seats.top) assert.ok(reach - last <= 7, `row ${y} jumps out`);
+    last = reach;
+  }
+  assert.equal(bowlReach(bowl, bowl.ends), bowl.half);
+  // the top row is wide enough for the glass box and its two pylons, and no wider than the wall
+  assert.ok(bowl.mid - bowlReach(bowl, seats.top) <= press.x - 7 && bowl.mid + bowlReach(bowl, seats.top) >= press.x + press.w + 7);
+  // the curve is steep at the ends and flat at the top, like the end of an oval
+  assert.ok(bowlReach(bowl, bowl.ends - 6) >= bowl.half - 2 && bowlReach(bowl, seats.top + 4) <= bowl.half - 20);
+  // the near rim: lowest in the middle, coming up to meet the far side at each end, the same
+  // both sides and never more than a pixel at a step
+  assert.equal(bowlRim(bowl, bowl.mid), rim); assert.equal(bowlRim(bowl, bowl.mid - 1), rim);
+  for (let i = 0; i < bowl.half; i++) {
+    const left = bowlRim(bowl, x + i), right = bowlRim(bowl, x + w - 1 - i);
+    assert.equal(left, right, `the rim differs ${i} in from the ends`);
+    if (i) { const step = left - bowlRim(bowl, x + i - 1); assert.ok(step >= 0 && step <= 1, `the rim steps ${step} at ${i}`); }
+  }
+  assert.ok(bowlRim(bowl, x) <= bowl.ends + 1 && bowlRim(bowl, x) >= bowl.ends);
+  // nothing of the far side is painted in front of the near rim: the row of glass stops at it
+  const cells = [];
+  stadiumClub({ fillStyle: '#000', fillRect(px, py, pw, ph) { for (let i = 0; i < pw; i++) for (let j = 0; j < ph; j++) cells.push([px + i, py + j]); } }, bowl, club.y, true);
+  assert.ok(cells.length > 0 && cells.every(([px, py]) => py < bowlRim(bowl, px) && px >= x && px < x + w));
+  const columns = new Map(); for (const [px] of cells) columns.set(px, (columns.get(px) || 0) + 1);
+  assert.equal(columns.get(bowl.mid), 10); assert.ok(columns.get(Math.min(...columns.keys())) < 10, 'the rim comes up in front of the glass at the ends');
+  assert.equal(Math.min(...columns.keys()) + Math.max(...columns.keys()), bowl.mid * 2 - 1);
+  // the big screen stands over the south end, clear of the glass box, its legs down into the stand
+  assert.ok(board.x >= press.x + press.w + 7 && board.x + 11 <= x + w);
+  for (const leg of [board.x + 2, board.x + 8]) {
+    let top = seats.top; while (bowlReach(bowl, top) < Math.abs(leg + .5 - bowl.mid)) top++;
+    assert.ok(board.y + 10 <= top && board.foot >= top, `the leg at ${leg} does not stand in the stand`);
   }
 });
 
@@ -297,9 +338,9 @@ test('game day is drawn on whole pixels in flat colors', () => {
   streetBanner(ctx, banner.x0, banner.x1, banner.y);
   stadiumLights(ctx, 600, 210, true); stadiumLights(ctx, 600, 210, false);
   for (const [x, y, pole] of towers) stadiumLights(ctx, x, y, true, pole);
-  for (const crowd of [false, true]) stadiumSeats(ctx, stadiumShape.seats.x0, stadiumShape.seats.x1, stadiumShape.seats.top, stadiumShape.seats.bottom, stadiumShape.seats.spread, crowd);
+  for (const crowd of [false, true]) stadiumSeats(ctx, stadiumShape.bowl, stadiumShape.seats.block, stadiumShape.seats.top, stadiumShape.seats.bottom, crowd);
   pressBox(ctx, stadiumShape.press.x, stadiumShape.press.y, stadiumShape.press.w, true);
-  for (const lit of [false, true]) { stadiumClub(ctx, stadiumShape.club.x, stadiumShape.club.y, stadiumShape.club.w, lit); videoBoard(ctx, stadiumShape.board.x, stadiumShape.board.y, stadiumShape.rim, lit); }
+  for (const lit of [false, true]) { stadiumClub(ctx, stadiumShape.bowl, stadiumShape.club.y, lit); videoBoard(ctx, stadiumShape.board.x, stadiumShape.board.y, stadiumShape.board.foot, lit); }
   townBuildings.find(b => b.id === 'stadium').draw(ctx);
   for (const actor of gameDayActors(ctx, timeAt(5, 12))) actor.draw();
   gameDayLights(ctx, game.kickoff + 1000);

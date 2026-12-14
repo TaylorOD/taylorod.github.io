@@ -109,7 +109,7 @@ export function stadiumCrowd(time) {
 export function gameDayLights(ctx, time, reduced = false) {
   const on = reduced ? 0 : stadiumGlow(time);
   if (!on) return;
-  const opacity = ctx.globalAlpha, { seats, press, club, board, rim } = stadiumShape, crowd = stadiumCrowd(time);
+  const opacity = ctx.globalAlpha, { bowl, seats, press, club, board } = stadiumShape, crowd = stadiumCrowd(time);
   // the glow round each rack of lights, on one grid of four pixel squares so that where two
   // glows meet they add up square by square
   const heads = towers.map(([x, y, pole]) => [x, y - pole - 4]);
@@ -122,12 +122,14 @@ export function gameDayLights(ctx, time, reduced = false) {
     ctx.globalAlpha = opacity * on * Math.min(.45, glow);
     box(ctx, gx, gy, 4, 4, '#fff2cf');
   }
-  // the upper deck under the lights, with the crowd in once they're through the gate
+  // the big screen, then the upper deck under the lights in front of its legs, with the crowd
+  // in once they're through the gate
   ctx.globalAlpha = opacity * on;
-  stadiumSeats(ctx, seats.x0, seats.x1, seats.top, seats.bottom, seats.spread);
-  if (crowd) { ctx.globalAlpha = opacity * on * crowd; stadiumSeats(ctx, seats.x0, seats.x1, seats.top, seats.bottom, seats.spread, true); }
+  videoBoard(ctx, board.x, board.y, board.foot, true);
+  stadiumSeats(ctx, bowl, seats.block, seats.top, seats.bottom);
+  if (crowd) { ctx.globalAlpha = opacity * on * crowd; stadiumSeats(ctx, bowl, seats.block, seats.top, seats.bottom, true); }
   ctx.globalAlpha = opacity * on;
-  pressBox(ctx, press.x, press.y, press.w, true); stadiumClub(ctx, club.x, club.y, club.w, true); videoBoard(ctx, board.x, board.y, rim, true);
+  pressBox(ctx, press.x, press.y, press.w, true); stadiumClub(ctx, bowl, club.y, true);
   for (const [x, y, pole] of towers) stadiumLights(ctx, x, y, true, pole);
   ctx.globalAlpha = opacity;
 }
