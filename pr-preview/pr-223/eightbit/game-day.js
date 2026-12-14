@@ -1,22 +1,23 @@
 import { timeAt, weekLength } from './clock.js';
-import { townThings } from './proof/town.js';
+import { gameDays } from './game-schedule.js';
+import { townThings, stadiumShape } from './proof/town.js';
 import { box } from './proof/people.js';
 import { weeks, townsfolk, timeline, townWeek } from './week.js';
-import { lampFlag, streetBanner, stadiumLights } from './proof/game-day-art.js';
+import { lampFlag, streetBanner, stadiumLights, stadiumSeats, pressBox } from './proof/game-day-art.js';
 
 // Game day. The Griz play at home on Saturday night, under the lights. The flags and the banner
 // go up on University Avenue on Saturday morning. As the sun gets low the people in town whose
 // Saturday night is their own put on their maroon and walk up the avenue to campus, and for once
-// they take the whole road. They're in their seats by kickoff, the stadium lights glow over the
-// pines behind Main Hall through the game, and after the final whistle everybody walks back down
-// the avenue and home.
+// they take the whole road. At the top they turn along the front of Main Hall to the stadium gate.
+// They're in their seats by kickoff, the stadium is lit through the game, and after the final
+// whistle everybody walks back down the avenue and home.
 //
-// Who goes is in everyone's own week in week-plan.js, as a Saturday outing to the `game` at
-// campus, and what they wear to it is in wardrobe.js. Nothing here moves anybody. This is the
+// Who goes is in everyone's own week in week-plan.js, as a Saturday outing to the `game` at the
+// stadium. What everybody wears on game day, whether they go or not, is in wardrobe.js. Nothing here moves anybody. This is the
 // schedule, the avenue's decorations, the stadium lights and a look at who's out.
 //
-// A week of game days, Monday first, with null for the days there's no game.
-export const gameDays = [null, null, null, null, null, { kickoff: 21, final: 22.5 }, null];
+// The week of game days, Monday first, is in game-schedule.js.
+export { gameDays };
 // when the flags go up that morning, and the kickoff and the final whistle, within the town's week
 export const games = gameDays.flatMap((g, day) => g ? [{ day, up: timeAt(day, 8), kickoff: timeAt(day, g.kickoff), final: timeAt(day, g.final) }] : []);
 
@@ -54,6 +55,25 @@ export function gameDay(time) {
   return fansOut(time).some(m => m.act === 'game') ? 'crowd' : 'flags';
 }
 
+// What the stadium's card says at a moment of the town's week: what's going on, the hour of the
+// kickoff, and, while the game is on, the people from town who are in the stands.
+const hour = h => `${(Math.floor(h) + 11) % 12 + 1}${h % 1 ? `:${String(Math.round(h % 1 * 60)).padStart(2, '0')}` : ''}`;
+export function stadiumToday(time) {
+  const now = gameAt(time), state = gameDay(time), next = now?.game ?? games[0];
+  const crowd = state === 'game' ? townWeek(time).filter(m => m.inside && m.act === 'game').map(m => m.person.name) : [];
+  return { state, kickoff: hour(gameDays[next.day].kickoff), crowd };
+}
+const listed = names => names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`;
+const safe = words => words.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+export function stadiumLines(today) {
+  const at = `kickoff is at ${today.kickoff}`;
+  if (today.state === 'game') return ['<strong>the griz are playing right now</strong>, under the lights.', ...(today.crowd.length ? [`in the stands: ${safe(listed(today.crowd))}.`] : [])];
+  if (today.state === 'home') return ['the final whistle has gone, and everybody is walking home down the avenue.'];
+  if (today.state === 'crowd') return [`<strong>it's game night.</strong> the gates are open and the town is on its way up. ${at}.`];
+  if (today.state === 'flags') return [`<strong>it's game day.</strong> the flags are up on the avenue, and ${at} tonight.`];
+  return [`the griz play here every saturday night. ${at}.`, 'come back on a saturday to see the avenue fill up.'];
+}
+
 // The avenue's lamps, nearest pair first, from the town's own list of street things.
 const lampPosts = townThings.filter(item => /^street-lamp-\d+[lr]$/.test(item.id)).map(item => ({ x: item.box[0] + 8, base: item.base, h: item.box[3] - 4, f: item.id.endsWith('l') ? -1 : 1 }));
 export const banner = (() => { const [a, b] = lampPosts.filter(post => post.base === lampPosts[0].base).sort((p, q) => p.x - q.x); return { x0: a.x, x1: b.x, y: a.base - a.h + 1, base: a.base }; })();
@@ -68,29 +88,41 @@ export function gameDayActors(ctx, time, reduced = false) {
   ];
 }
 
-// The stadium is behind Main Hall at the foot of Mount Sentinel. From town all you see of it is
-// the tops of its light towers over the pines, and on game night their glow. They come on as the
-// crowd walks up and go off once the stands have emptied. This is drawn after the night falls
-// over the town, so the lights stay bright.
-export const towers = [[566, 214], [604, 206], [650, 210], [690, 204]];
+// The stadium stands next door to Main Hall, drawn with the rest of the town in proof/town.js.
+// On game night its lights come on as the crowd walks up and go off once the stands have
+// emptied, the press box is lit, and from kickoff to the final whistle the far stand is full.
+// This is drawn after the night falls over the town, so the lights stay bright.
+export const towers = stadiumShape.towers;
 export function stadiumGlow(time) {
   const now = gameAt(time);
   if (!now || now.since < -30000 || now.after > 9000) return 0;
   return Math.min(1, (now.since + 30000) / 6000, (9000 - now.after) / 6000);
 }
+// How full the stands are: they fill over the last minutes before kickoff and empty after the
+// final whistle.
+export function stadiumCrowd(time) {
+  const now = gameAt(time);
+  if (!now || now.since < -12000 || now.after > 3000) return 0;
+  return Math.min(1, (now.since + 12000) / 9000, (3000 - now.after) / 3000);
+}
 export function gameDayLights(ctx, time, reduced = false) {
   const on = reduced ? 0 : stadiumGlow(time);
   if (!on) return;
-  const opacity = ctx.globalAlpha;
-  for (const [x, y] of towers) {
+  const opacity = ctx.globalAlpha, { seats, press } = stadiumShape, crowd = stadiumCrowd(time);
+  for (const [x, y, pole] of towers) {
     for (let dy = -40; dy < 40; dy += 4) for (let dx = -40; dx < 40; dx += 4) {
       const falloff = Math.max(0, 1 - Math.hypot(dx + 2, dy + 2) / 40);
       if (!falloff) continue;
       ctx.globalAlpha = opacity * on * .3 * falloff * falloff;
-      box(ctx, x + dx, y - 18 + dy, 4, 4, '#fff2cf');
+      box(ctx, x + dx, y - pole - 4 + dy, 4, 4, '#fff2cf');
     }
   }
+  // the far stand under the lights, with the crowd in once they're through the gate
   ctx.globalAlpha = opacity * on;
-  for (const [x, y] of towers) stadiumLights(ctx, x, y);
+  stadiumSeats(ctx, seats.x0, seats.x1, seats.top, seats.bottom, seats.spread);
+  if (crowd) { ctx.globalAlpha = opacity * on * crowd; stadiumSeats(ctx, seats.x0, seats.x1, seats.top, seats.bottom, seats.spread, true); }
+  ctx.globalAlpha = opacity * on;
+  pressBox(ctx, press.x, press.y, press.w, true);
+  for (const [x, y, pole] of towers) stadiumLights(ctx, x, y, true, pole);
   ctx.globalAlpha = opacity;
 }

@@ -2,7 +2,8 @@ import { box } from './people.js';
 import { signText } from './font.js';
 
 // Game day in maroon and silver: the pennants the fans carry, the flags on the avenue's lamp
-// posts, the banner strung across the bottom of the avenue and the stadium's light towers.
+// posts, the banner strung across the bottom of the avenue, and the parts of the stadium that change on
+// game night: its light towers, the seats of the far stand and the press box.
 // Everything is flat color on whole pixels, and shrinks with distance up the avenue.
 export const griz = { maroon: '#7a2436', dark: '#5c1a29', light: '#96384a', silver: '#c9cbc8', cream: '#f1ece0', stick: '#d8c9a4', cord: '#3a3136' };
 
@@ -55,11 +56,36 @@ export function streetBanner(ctx, x0, x1, y, words = 'GO GRIZ') {
   signText(ctx, words, Math.round((left + right + 1) / 2), y + 3, griz.cream, { bold: true });
 }
 
-// One of the stadium's light towers, seen from town over the tops of the pines: a rack of lamps
-// on a pole. x is the pole and y the bottom of what shows above the trees.
-export function stadiumLights(ctx, x, y, lit = true) {
+// One of the stadium's light towers: a rack of lamps on a pole. x is the pole, y its foot and
+// pole how tall it stands under the rack.
+export function stadiumLights(ctx, x, y, lit = true, pole = 14) {
   const frame = '#39424a', lamp = lit ? '#fff6d6' : '#aab2b4';
-  box(ctx, x, y - 14, 1, 14, frame);
-  box(ctx, x - 6, y - 22, 13, 8, frame);
-  for (let row = 0; row < 2; row++) for (let col = 0; col < 4; col++) box(ctx, x - 5 + col * 3, y - 21 + row * 3, 2, 2, lamp);
+  box(ctx, x, y - pole, 1, pole, frame);
+  box(ctx, x - 6, y - pole - 8, 13, 8, frame);
+  for (let row = 0; row < 2; row++) for (let col = 0; col < 4; col++) box(ctx, x - 5 + col * 3, y - pole - 7 + row * 3, 2, 2, lamp);
+}
+
+// The far stand's seats, seen over the near stand's rim: rows of maroon with a silver aisle every
+// few seats. x0 to x1 is the top row and it widens by `spread` a side down to the bottom row.
+// With a crowd in, the rows fill with people in maroon, silver and white, the same every night.
+export function stadiumSeats(ctx, x0, x1, top, bottom, spread = 8, crowd = false) {
+  const walk = top + Math.round((bottom - top) * .45);
+  for (let y = top; y < bottom; y++) {
+    const out = Math.round(spread * (y - top) / (bottom - top)), left = x0 - out, w = x1 - x0 + out * 2, row = y - top;
+    // the walkway between the upper and lower rows, with the ways out to the concourse
+    if (y === walk) { box(ctx, left, y, w, 1, griz.silver); for (let x = left + 9; x < left + w - 6; x += 18) box(ctx, x - 1, y, 3, 1, '#3b2a2e'); continue; }
+    box(ctx, left, y, w, 1, row % 2 ? griz.dark : griz.maroon);
+    for (let x = left + 9; x < left + w - 4; x += 18) box(ctx, x, y, 1, 1, griz.silver);
+    if (crowd && row % 2 === 0) for (let x = left + 1; x < left + w - 1; x += 2) {
+      const n = (x * 7 + y * 13) % 11;
+      if (n < 8) box(ctx, x, y, 1, 1, n < 3 ? griz.light : n < 5 ? griz.cream : n < 6 ? griz.silver : '#3b2a2e');
+    }
+  }
+}
+
+// The press box on top of the far stand: a maroon roof over a strip of glass, lit on game night.
+export function pressBox(ctx, x, y, w, lit = false) {
+  box(ctx, x - 1, y, w + 2, 2, griz.dark); box(ctx, x - 1, y, w + 2, 1, griz.maroon);
+  box(ctx, x, y + 2, w, 8, '#39424a');
+  for (let wx = x + 2; wx + 5 <= x + w - 1; wx += 7) box(ctx, wx, y + 4, 5, 4, lit ? '#f6c46e' : '#5d6f68');
 }

@@ -166,7 +166,8 @@ test('no tree standing in front of a building covers its walls', () => {
       const ctx = recorder(); drawTree(ctx, tree);
       besideCabin = ![...ctx.pixels.keys()].some(k => { const [px, py] = k.split(',').map(Number); return py > 95 && py < 247 && Math.abs(px - 1413) < (py - 95) * 123 / 2 / 152; });
     }
-    const allowed = b.id.startsWith('house') || (b.id === 'main-hall' && tree.area === 'campus') || besideCabin;
+    // and the stadium rises behind the campus trees along its concourse
+    const allowed = b.id.startsWith('house') || (['main-hall', 'stadium'].includes(b.id) && tree.area === 'campus') || besideCabin;
     assert.ok(dx <= 3 || dy <= 3 || allowed, `${tree.id} at ${tree.x} covers ${b.id} by ${dx}x${dy}`);
   }
 });

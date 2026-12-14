@@ -1,10 +1,11 @@
 import { townWeek, townsfolk, activities, timeline } from './week.js';
 import { castById } from './cast.js';
 import { weekLength } from './clock.js';
+import { helloLine } from './hellos.js';
 
 // Saying hello to the people in town. Anyone out on the paths can be greeted when you walk up to
-// them: who they are, what they're doing right now and what's next in their week, all read from
-// the same week everyone is drawn from. Walt has his own conversation at his bench, so he isn't
+// them: something of their own to say, who they are, what they're doing right now and what's next
+// in their week, all read from the same week everyone is drawn from. Walt has his own conversation at his bench, so he isn't
 // one of them.
 export const neighbors = townsfolk.filter(person => person.id !== 'walt');
 export const helloReach = 46;
@@ -37,10 +38,11 @@ export function neighborStory(id, time) {
   return { name: person.name, about: person.job, now, next: next || saying('home') };
 }
 
-// The words for the dialog, and how many of the neighbors have been met so far.
-export function helloWords(id, time, met = []) {
+// The words for the dialog, and how many of the neighbors have been met so far. `turn` is which
+// hello this is with them: they say something of their own, and something else the next time.
+export function helloWords(id, time, met = [], turn = 0) {
   const story = neighborStory(id, time);
   if (!story) return null;
   const count = neighbors.filter(person => met.includes(person.id)).length;
-  return { ...story, count, line: `right now: ${story.now}. next: ${story.next}.`, tally: `neighbors met: ${count} of ${neighbors.length}.` };
+  return { ...story, count, says: helloLine(id, turn), line: `right now: ${story.now}. next: ${story.next}.`, tally: `neighbors met: ${count} of ${neighbors.length}.` };
 }

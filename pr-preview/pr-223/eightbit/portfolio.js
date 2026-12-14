@@ -1,5 +1,6 @@
 import { discoveries, discover } from './hunt.js';
 import { wilmaTonight, wilmaLines, catchShow } from './wilma-tonight.js';
+import { stadiumToday, stadiumLines } from './game-day.js';
 import { places, carouselStory } from './places.js';
 import { createDemo, advanceDemo, renderDemo } from './demos.js';
 import { helloWords } from './neighbors.js';
@@ -11,6 +12,7 @@ import { projects, pets, jobs, careerStories, loadProgress, saveProgress } from 
 import { scenes } from './scenes.js';
 import { pet } from './art.js';
 import { Sound } from './sound.js';
+import { stickerBook } from './sticker-book.js';
 
 const progress = loadProgress();
 const sound = new Sound();
@@ -51,6 +53,7 @@ function updateInventory() {
   root.querySelector('.pet-name').textContent = progress.adopted ? progress.pet : 'find a buddy';
   const icon = root.querySelector('.companion-button canvas'), ctx = icon.getContext('2d'); ctx.clearRect(0, 0, icon.width, icon.height); if(progress.adopted) pet(ctx, 14, 29, progress.pet);
   root.querySelector('.quest-note').hidden = progress.pizza !== 'carrying'; saveProgress(progress);
+  book.refresh();
 }
 
 function setRoute(value, replace = false) {
@@ -98,6 +101,8 @@ function closeDialog(updateRoute = true) {
   closingAnimation = dialog.animate([{ opacity: 1, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(.45)' }], { duration: 130, easing: 'ease-in' });
   closingAnimation.finished.then(finish).catch(() => {});
 }
+
+const book = stickerBook({ root, progress, toast, openDialog, room: () => world.id, save: () => saveProgress(progress) });
 
 function openProject(id, history = true) {
   const project = projects.find(item => item.id === id); if (!project) return;
@@ -189,21 +194,28 @@ function photo() {
   const postcard = world.postcard(postcardPose); postcard.setAttribute('role', 'img'); postcard.setAttribute('aria-label', 'Taylor and your pet on the rooftop, with the mountains behind them'); root.querySelector('.postcard-preview').append(postcard);
 }
 
-// Saying hello to someone in town: who they are, what they're up to and what's next in their week.
+// Saying hello to someone in town: something of their own to say, who they are, what they're up
+// to and what's next in their week. `hellosSaid` is how many times each neighbor has been greeted
+// since the page opened. Someone met on an earlier visit picks up after their first line, so
+// nobody introduces themselves twice.
+const hellosSaid = new Map();
 function hello(id) {
   const met = progress.met ||= [], first = !met.includes(id);
   if (first) met.push(id);
-  const words = helloWords(id, world.reduced.matches ? 108000 : world.lifeTime, met);
+  const turn = hellosSaid.get(id) ?? (first ? 0 : 1);
+  const words = helloWords(id, world.reduced.matches ? 108000 : world.lifeTime, met, turn);
   if (!words) return;
+  hellosSaid.set(id, turn + 1);
   if (first) { saveProgress(progress); sound.chime(); }
-  openDialog(first ? 'A NEW NEIGHBOR' : 'A NEIGHBOR', words.name, `<p class="dialog-lead">${words.about}.</p><p>${words.line}</p><p class="small-note">${words.tally}</p><button class="secondary" data-ui="close">back to exploring</button>`);
+  openDialog(first ? 'A NEW NEIGHBOR' : 'A NEIGHBOR', words.name, `${words.says ? `<p class="dialog-lead">“${words.says}”</p>` : ''}<p>${words.about}.</p><p>${words.line}</p><p class="small-note">${words.tally}</p><button class="secondary" data-ui="close">back to exploring</button>`);
 }
 
 function help() {
   openDialog('HOW TO PLAY', 'find the lilgotchi.', '<p class="dialog-lead">four friends are hidden around Missoula. look behind things, explore the house and arcade, and talk to the neighbor on the bench. found friends can walk with you.</p><p>click a place to walk there. use WASD or the arrow keys to move, then E or Enter to interact. on a phone, use the arrow buttons and the interaction button.</p><p>tap the found counter for hints and your collection. find everyone to unlock a Missoula postcard. your progress saves automatically.</p><button class="primary" data-ui="passport">see the collection</button>');
 }
 
-function handleAction(action) {
+function handleAction(action, spot) {
+  if (book.handle(action, spot)) return;
   if(action==='books'&&foundFriend('books')) return;
   if(action.startsWith('find:')) { if(!foundFriend(action)) toast('you already found this friend.'); return; }
   dismissWelcome();
@@ -221,7 +233,8 @@ function handleAction(action) {
     close: () => closeDialog(),
     carousel: () => openDialog('A CAROUSEL FOR MISSOULA', 'catch the brass ring.', carouselStory),
     wilma: () => { const night = wilmaTonight(world.reduced.matches ? 108000 : world.lifeTime); if (catchShow(progress, night)) { saveProgress(progress); sound.chime(); } openDialog('THE WILMA', 'a little downtown missoula.', `<p class="dialog-lead">a familiar marquee, a night of live music and the river just around the corner.</p>${wilmaLines(night, progress.shows).map(line => `<p>${line}</p>`).join('')}<a class="text-link" href="https://logjampresents.com/venue/the-wilma/" target="_blank" rel="noopener noreferrer">see what is playing ↗</a>`); },
-    campus: () => openDialog('UNIVERSITY OF MONTANA', 'at the end of the street.', '<p class="dialog-lead">a little walk past the storefronts, with mount sentinel in the background.</p><button class="secondary" data-ui="close">back to exploring</button>'),
+    campus: () => openDialog('UNIVERSITY OF MONTANA', 'at the end of the street.', '<p class="dialog-lead">a little walk past the storefronts, with mount sentinel in the background.</p><div class="dialog-actions"><button class="secondary" data-ui="stadium">the stadium next door →</button><button class="secondary" data-ui="close">back to exploring</button></div>'),
+    stadium: () => openDialog('WASHINGTON-GRIZZLY STADIUM', 'home of the griz.', `<p class="dialog-lead">next door to main hall, under mount sentinel. the whole town seems to turn up on saturday night.</p>${stadiumLines(stadiumToday(world.reduced.matches ? 108000 : world.lifeTime)).map(line => `<p>${line}</p>`).join('')}<button class="secondary" data-ui="close">back to exploring</button>`),
     river: () => openDialog('ON THE CLARK FORK', "Brennan's Wave", '<p class="dialog-lead">a standing wave in the middle of Missoula. stop along the riverwalk and watch surfers and paddlers take their turns.</p><a class="text-link" href="https://www.missouladowntown.com/caras-park/brennans-wave/" target="_blank" rel="noopener noreferrer">about the wave</a>'),
     ride: () => { const turn = takeRide(progress), words = rideWords(turn); saveProgress(progress); if (turn.brass) sound.chime(); openDialog('A CAROUSEL FOR MISSOULA', words.title, `<p class="dialog-lead">${words.lead}</p><p class="small-note">${words.tally}</p><div class="dialog-actions"><button class="${turn.brass ? 'primary' : 'secondary'}" data-ui="ride">${words.again}</button><button class="secondary" data-ui="close">back to exploring</button></div>`); },
     books: () => openDialog('ON THE BOOKSHELF', 'away from the keyboard.', '<p class="dialog-lead">reading, games, bjj and poker. a few ways to spend the time between making things.</p><button class="secondary" data-ui="about">a bit more about me →</button>'),

@@ -10,8 +10,8 @@ import { signText } from './font.js';
 
 // Everyone in town, a row each: standing, walking both ways, from behind, then every activity
 // they do in their week, in the clothes they wear for it, at game size and blown up three times.
-// Anyone who goes to the Griz game is here in their game day colors too, standing and on the walk
-// up, the kids with their pennants.
+// Everybody is here in their game day clothes too, and whoever goes to the Griz game is on the
+// walk up as well, the kids with their pennants.
 const cell = 56, rowH = 74, Z = 3, lead = 96;
 const done = (id, act) => (weeks[id] || []).some(day => day.some(o => o.chain.some(c => c[0] === act || c[3] === act)));
 const rows = townsfolk.map(person => {
@@ -19,7 +19,8 @@ const rows = townsfolk.map(person => {
   if (!fixed[person.id] && done(person.id, 'bike')) acts.push('bike');
   // Leah's walks with Scout come from Scout's own cycles, not her list
   if (person.id === 'leah') acts.push('scout');
-  if (done(person.id, 'game')) acts.push('game', 'to game');
+  acts.push('game');
+  if (done(person.id, 'game')) acts.push('to game');
   return { person, acts: [...new Set(acts)] };
 });
 const width = lead + cell * (4 + Math.max(...rows.map(r => r.acts.length))), height = 20 + rows.length * rowH;

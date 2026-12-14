@@ -13,8 +13,8 @@ import { fishers, crewLooks, kayakerLook } from '../river-life.js';
 
 // Everyone's clothes. First every style in every pose it can be drawn in, so a flannel or a vest
 // reads the same sitting, kneeling or at the pinball. Then everyone in each of their outfits from
-// the front, both sides and the back, at game size and blown up three times. Whoever goes to the
-// Griz game has their game day colors in the last four columns.
+// the front, both sides and the back, at game size and blown up three times. Everybody's game day
+// clothes are in the last four columns.
 const Z = 3, cell = 46, rowH = 64, lead = 80;
 const base = id => castById[id]?.look || looks[id] || { dale: fishers[1].look, mia: crewLooks[1], leo: crewLooks[2], jess: kayakerLook }[id];
 function sheet(title, columns, rows, draw) {
@@ -35,7 +35,7 @@ function sheet(title, columns, rows, draw) {
 
 // one outfit of each style, worn by whoever it belongs to
 const styles = new Map();
-for (const [id, w] of Object.entries(wardrobes)) for (const o of w.clothes) {
+for (const [id, w] of Object.entries(wardrobes)) for (const o of [...w.clothes, w.game]) {
   const style = o.style || (castById[id]?.look.fitted ? 'fitted' : 'hoodie');
   if (!styles.has(style)) styles.set(style, { label: style, look: dress(base(id), o) });
 }

@@ -1,13 +1,20 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { timeAt, weekLength } from '../clock.js';
-import { cast, castById } from '../cast.js';
+import { cast, castById, dressed } from '../cast.js';
 import { townWeek, townsfolk, weeks, activities } from '../week.js';
-import { wardrobes, gameOutfit, wearing } from '../wardrobe.js';
+import { readFileSync } from 'node:fs';
+import { wardrobes, gameOutfit, wearing, dress, bobcats } from '../wardrobe.js';
+import { gameClothesOn } from '../game-schedule.js';
+import { regularWeeks } from '../arcade-room.js';
+import { looks, drawPose } from '../proof/people.js';
 import { outfitFor } from '../week-view.js';
-import { townThings } from '../proof/town.js';
-import { gameDays, games, fans, fansOut, gameDay, gameDayActors, gameDayLights, stadiumGlow, banner, towers } from '../game-day.js';
-import { pennant, lampFlag, streetBanner, stadiumLights, griz } from '../proof/game-day-art.js';
+import { townThings, townBuildings, stadiumShape } from '../proof/town.js';
+import { scenes, isWalkable } from '../scenes.js';
+import { gameDays, games, fans, fansOut, gameDay, gameDayActors, gameDayLights, stadiumGlow, stadiumCrowd, stadiumToday, stadiumLines, banner, towers } from '../game-day.js';
+import { pennant, lampFlag, streetBanner, stadiumLights, stadiumSeats, pressBox, griz } from '../proof/game-day-art.js';
+import { places, route } from '../week.js';
+import { campusScale } from '../campus-life.js';
 
 const [game] = games, dayLength = weekLength / 7;
 const ids = people => people.map(p => p.id).sort();
@@ -76,25 +83,87 @@ test('they walk up the right side of the avenue and back down the left, across t
   assert.ok(down.size >= 3, `lanes coming down: ${[...down]}`);
 });
 
-test('fans wear their own maroon or silver to the game, and only on the way there and back', () => {
-  const colors = o => [o.shirt, o.vest, o.jacket, o.stripe, o.check].filter(Boolean);
-  for (const fan of fans) {
-    const o = gameOutfit(fan.id);
-    assert.ok(o, fan.id);
-    assert.ok(colors(o).some(c => griz_colors.has(c)), `${fan.id} has no Griz colors`);
-    // it's theirs: the same person underneath, and not one of the week's outfits
-    const look = wearing(fan.id, fan.look, game.kickoff, 'game');
-    assert.equal(look.skin, fan.look.skin); assert.equal(look.hair, fan.look.hair); assert.equal(look.shirt, o.shirt);
-    assert.ok(!wardrobes[fan.id].clothes.includes(o));
+test('everybody has game day clothes of their own: Griz colors, and Bobcat blue and gold for the three who went to Montana State', () => {
+  const everyone = [...cast.map(p => p.id), ...Object.keys(regularWeeks)];
+  const colors = o => [o.shirt, o.vest, o.jacket, o.stripe, o.check, o.trim, o.collar].filter(Boolean);
+  const rgb = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
+  const blueish = c => { const [r, g, b] = rgb(c); return b > r + 30 && b > g + 20; };
+  const over = o => o.jacket || o.vest || o.shirt;
+  const outfits = everyone.map(id => [id, gameOutfit(id)]);
+  for (const [id, o] of outfits) {
+    assert.ok(o, `${id} has nothing for game day`);
+    // it's theirs: not one of the week's outfits, and not the top they wear any other day
+    assert.ok(!wardrobes[id].clothes.includes(o) && !wardrobes[id].clothes.some(c => over(c) === over(o) && (c.style || 'hoodie') === (o.style || 'hoodie')), id);
+    if (bobcats.includes(id)) {
+      assert.ok(colors(o).some(blueish) && !colors(o).some(c => griz_colors.has(c)), `${id} is a Bobcat`);
+      // a dark blue, nothing like the visitor's own light blue hoodie
+      const [tr, tg, tb] = rgb(looks.taylor.shirt);
+      for (const c of colors(o)) { const [r, g, b] = rgb(c); assert.ok(Math.hypot(r - tr, g - tg, b - tb) > 80, `${id} ${c}`); }
+    } else {
+      assert.ok(colors(o).some(c => griz_colors.has(c)), `${id} has no Griz colors`);
+      assert.ok(!colors(o).some(blueish), `${id} is in blue`);
+    }
   }
-  // nobody without the game in their week has game clothes
-  for (const person of townsfolk) if (!fans.includes(person)) assert.equal(gameOutfit(person.id), null, person.id);
-  // the kids carry a pennant
-  assert.deepEqual(ids(fans.filter(p => gameOutfit(p.id).pennant)), ['pip', 'theo']);
-  // out of doors on the way up and the way home everyone who's a fan is dressed for it
-  for (const t of [game.kickoff - 12000, game.final + 8000]) for (const m of fansOut(t)) assert.equal(outfitFor(m), 'game', m.id);
-  // and on any other evening nobody is
-  for (const day of [0, 1, 2, 3, 4, 6]) every(timeAt(day, 19), timeAt(day, 23), 2000, t => { for (const m of townWeek(t)) if (!m.inside) assert.notEqual(outfitFor(m), 'game', `${m.id} day ${day}`); });
+  // no two alike
+  const key = o => JSON.stringify([o.style || 'hoodie', o.shirt, o.vest, o.jacket, o.stripe, o.check, o.trim, o.collar, o.number]);
+  assert.equal(new Set(outfits.map(([, o]) => key(o))).size, outfits.length);
+  // two or three Bobcats in the whole town, each with Montana State in their own story
+  assert.ok(bobcats.length >= 2 && bobcats.length <= 3);
+  const story = readFileSync(new URL('../town-life.md', import.meta.url), 'utf8');
+  for (const id of bobcats) {
+    const theirs = story.slice(story.indexOf(`### ${castById[id].name}\n`)).split('\n###')[0];
+    assert.match(theirs, /Montana State/, `${id}'s story`); assert.match(theirs, /Bobcat/, `${id}'s story`);
+  }
+  // a jersey has a number of its own, and the kids are the ones with a pennant
+  const jerseys = outfits.filter(([, o]) => o.style === 'jersey');
+  assert.ok(jerseys.length >= 5);
+  for (const [id, o] of jerseys) assert.ok(Number.isInteger(o.number) && o.number > 0 && o.number < 100 && o.trim, id);
+  assert.equal(new Set(jerseys.map(([, o]) => o.number)).size, jerseys.length);
+  assert.deepEqual(outfits.filter(([, o]) => o.pennant).map(([id]) => id).sort(), ['pip', 'theo']);
+});
+
+test('game day clothes are on all Saturday, whatever anyone is doing, and off again every other day', () => {
+  const sat = timeAt(5, 5), sun = timeAt(6, 5);
+  assert.ok(!gameClothesOn(sat - 1000) && gameClothesOn(sat + 1000) && gameClothesOn(timeAt(5, 23)) && gameClothesOn(timeAt(6, 2)) && !gameClothesOn(sun + 1000));
+  for (const day of [0, 1, 2, 3, 4]) assert.ok(!gameClothesOn(timeAt(day, 12)) && !gameClothesOn(timeAt(day, 23)), `day ${day}`);
+  const top = look => JSON.stringify([look.style || 'hoodie', look.shirt, look.jacket, look.vest]);
+  const gameTop = person => top(dress(person.look, gameOutfit(person.id)));
+  // out of doors on Saturday everyone is in them, except on a run or out with the dog
+  let seen = 0, runs = 0;
+  every(sat + 500, sun - 500, 1500, t => { for (const m of townWeek(t)) {
+    if (m.inside) continue;
+    const how = outfitFor(m), look = dressed(m.person, how, t);
+    if (how === 'jog' || how === 'dog') { runs++; assert.notEqual(top(look), gameTop(m.person), `${m.id} runs in them`); continue; }
+    seen++; assert.equal(top(look), gameTop(m.person), `${m.id} at ${t} doing ${m.act}`);
+    // the same person underneath
+    assert.equal(look.skin, m.person.look.skin); assert.equal(look.hair, m.person.look.hair);
+  } });
+  assert.ok(seen > 500 && runs > 0);
+  // an apron still goes over the top at work
+  const julie = dressed(castById.julie, 'work', timeAt(5, 12));
+  assert.ok(julie.apron && top(julie) === gameTop(castById.julie));
+  // the river folk and the arcade's regulars too
+  for (const id of ['gus', 'kai', 'jess', 'bo', 'rae', 'ash']) assert.equal(wearing(id, looks.taylor, timeAt(5, 12)).shirt, gameOutfit(id).shirt, id);
+  // all the way to the game and home, in the small hours of Sunday
+  for (const t of [game.kickoff - 12000, game.final + 8000]) for (const m of fansOut(t)) assert.equal(top(dressed(m.person, outfitFor(m), t)), gameTop(m.person), m.id);
+  // the riders keep the helmet for the Saturday ride and leave it at home for the walk to the game
+  for (const id of ['fern', 'rob']) {
+    assert.ok(dressed(castById[id], null, timeAt(5, 11)).helmet, `${id} rides in a helmet`);
+    assert.ok(!dressed(castById[id], 'game', game.kickoff - 12000).helmet, `${id} walks up without it`);
+  }
+  // and on any other day nobody is
+  for (const day of [0, 1, 2, 3, 4, 6]) every(timeAt(day, 7), timeAt(day, 23), 3000, t => { for (const m of townWeek(t)) if (!m.inside) assert.notEqual(top(dressed(m.person, outfitFor(m), t)), gameTop(m.person), `${m.id} day ${day}`); });
+});
+
+test('a jersey is drawn on whole pixels, with its bands and its number', () => {
+  const fills = [];
+  const ctx = { fillStyle: '#000', globalAlpha: 1, save() {}, restore() {}, translate() {}, scale() {}, fillRect(x, y, w, h) { assert.ok([x, y, w, h].every(Number.isInteger)); fills.push(this.fillStyle); } };
+  for (const id of ['pip', 'lou', 'rob']) for (const direction of ['down', 'up', 'left', 'right']) {
+    fills.length = 0;
+    const o = gameOutfit(id);
+    drawPose(ctx, dress(castById[id].look, o), { kind: 'stand', direction }, 0, 0);
+    assert.ok(fills.filter(c => c === o.trim).length >= 4, `${id} ${direction}`);
+  }
 });
 
 test('the stadium lights come on as the crowd walks up, stay on through the game and go off after', () => {
@@ -103,9 +172,56 @@ test('the stadium lights come on as the crowd walks up, stay on through the game
   assert.ok(stadiumGlow(game.kickoff - 27000) > 0 && stadiumGlow(game.kickoff - 27000) < 1);
   every(game.kickoff - 20000, game.final, 1000, t => assert.equal(stadiumGlow(t), 1));
   assert.equal(stadiumGlow(game.final + 10000), 0);
+  // a light tower at each corner of the stadium, inside its own outline and clear of the avenue
+  const { box } = townBuildings.find(b => b.id === 'stadium');
   assert.equal(towers.length, 4);
-  // behind Main Hall, over the pines, well clear of the avenue
-  for (const [x, y] of towers) assert.ok(x > 540 && y < 230, `${x},${y}`);
+  for (const [x, y, pole] of towers) assert.ok(x - 6 >= box[0] && x + 7 <= box[0] + box[2] && y - pole - 8 >= box[1] && y <= box[1] + box[3] && x > 540, `${x},${y}`);
+  // the stands fill as the crowd comes through the gate and are empty again soon after
+  assert.equal(stadiumCrowd(game.kickoff - 20000), 0);
+  every(game.kickoff, game.final, 1000, t => assert.equal(stadiumCrowd(t), 1));
+  assert.equal(stadiumCrowd(game.final + 4000), 0);
+});
+
+test('the stadium is a place in town: next door to Main Hall, with a gate the fans walk to', () => {
+  const stadium = townBuildings.find(b => b.id === 'stadium'), hall = townBuildings.find(b => b.id === 'main-hall');
+  assert.ok(stadium && stadium.box[0] >= hall.box[0] + hall.box[2], 'it stands clear of Main Hall');
+  assert.ok(stadium.box[0] + stadium.box[2] < 720, 'and well short of the cabin on the hill');
+  // the gate is in its front wall, and the walk to it runs from the top of the avenue
+  const gate = places.stadium, { x, w } = stadiumShape.gate;
+  assert.ok(gate.x >= x && gate.x <= x + w && Math.abs(gate.y - stadium.base) <= 2, 'the gate is at the foot of the wall');
+  const walk = route('basal', 'stadium').points;
+  assert.deepEqual([walk.at(-1).x, walk.at(-1).y], [gate.x, gate.y]);
+  assert.ok(walk.some(p => Math.abs(p.x - 434) < 3 && p.y > 300), 'up the avenue first');
+  // the fans who go are that far away by the time they reach it, so they're as small as at the steps
+  assert.equal(campusScale(gate.x, gate.y), .24);
+  assert.ok(Math.abs(campusScale(500, 289) - campusScale(432, 304)) < .01);
+  // the visitor looks at it from the top of the avenue, by tapping it, and the university is still
+  // what the E key finds there
+  const scene = scenes.town, point = scene.points.find(p => p.id === 'stadium'), campus = scene.points.find(p => p.id === 'campus');
+  assert.equal(point.action, 'stadium');
+  assert.ok(isWalkable(scene, point.x, point.y));
+  assert.ok(scene.points.indexOf(campus) < scene.points.indexOf(point));
+  const [hx, hy, hw, hh] = point.hit, [cx, cy, cw, ch] = campus.hit;
+  assert.ok(hx >= cx + cw || hx + hw <= cx || hy >= cy + ch || hy + hh <= cy, 'its tap area is its own');
+  assert.ok(hx >= stadium.box[0] && hx + hw <= stadium.box[0] + stadium.box[2] && hy >= stadium.box[1] && hy + hh <= stadium.box[1] + stadium.box[3]);
+  // the visitor can't walk the gate walk: it's a few pixels deep, for the neighbors only
+  assert.ok(!isWalkable(scene, 500, 289));
+});
+
+test('the stadium\'s card says what is going on there', () => {
+  const quiet = stadiumToday(timeAt(2, 14));
+  assert.deepEqual({ state: quiet.state, kickoff: quiet.kickoff, crowd: quiet.crowd }, { state: '', kickoff: '9:15', crowd: [] });
+  assert.match(stadiumLines(quiet)[0], /every saturday night\. kickoff is at 9:15\./);
+  assert.match(stadiumLines(stadiumToday(timeAt(5, 12)))[0], /game day.*kickoff is at 9:15 tonight/);
+  assert.match(stadiumLines(stadiumToday(game.kickoff - 12000))[0], /gates are open/);
+  const playing = stadiumToday(game.kickoff + 4000);
+  assert.deepEqual([...playing.crowd].sort(), fans.map(p => p.name).sort());
+  const lines = stadiumLines(playing);
+  assert.match(lines[0], /playing right now/);
+  for (const fan of fans) assert.ok(lines[1].includes(fan.name), fan.name);
+  assert.match(stadiumLines(stadiumToday(game.final + 8000))[0], /walking home/);
+  // nothing from a name can break the card
+  assert.equal(stadiumLines({ state: 'game', kickoff: '9:15', crowd: ['A <b>'] })[1], 'in the stands: A &lt;b&gt;.');
 });
 
 test('game day is drawn on whole pixels in flat colors', () => {
@@ -118,6 +234,10 @@ test('game day is drawn on whole pixels in flat colors', () => {
   for (const item of townThings.filter(item => /^street-lamp-\d+[lr]$/.test(item.id))) for (const f of [1, -1]) lampFlag(ctx, item.box[0] + 8, item.base, item.box[3] - 4, f);
   streetBanner(ctx, banner.x0, banner.x1, banner.y);
   stadiumLights(ctx, 600, 210, true); stadiumLights(ctx, 600, 210, false);
+  for (const [x, y, pole] of towers) stadiumLights(ctx, x, y, true, pole);
+  for (const crowd of [false, true]) stadiumSeats(ctx, stadiumShape.seats.x0, stadiumShape.seats.x1, stadiumShape.seats.top, stadiumShape.seats.bottom, stadiumShape.seats.spread, crowd);
+  pressBox(ctx, stadiumShape.press.x, stadiumShape.press.y, stadiumShape.press.w, true);
+  townBuildings.find(b => b.id === 'stadium').draw(ctx);
   for (const actor of gameDayActors(ctx, timeAt(5, 12))) actor.draw();
   gameDayLights(ctx, game.kickoff + 1000);
   assert.deepEqual([...new Set(problems)], []);

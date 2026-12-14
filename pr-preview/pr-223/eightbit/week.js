@@ -1,4 +1,5 @@
 import { lowPathTop } from './proof/river-shape.js';
+import { parkPathKnots } from './proof/park-shape.js';
 import { timeAt, weekLength, clock } from './clock.js';
 import { cast, castById, dressed } from './cast.js';
 import { scoutWalksIn } from './scout-walks.js';
@@ -25,6 +26,8 @@ const seat = (x, base, on) => ({ x, y: base, face: 'down', seat: true, sortY: ba
 export const places = {
   wilma: door(150, 574), runners: door(607, 574), basal: door(795, 574), books: door(907, 574), sbg: door(1072, 574),
   arcade: door(1304, 576), cabin: door(1416, 264, ['trail', [1416, 264]]), campus: door(434, 304, ['campus', [434, 304]]),
+  // the stadium's main gate, along the walk from the top of the avenue past the front of Main Hall
+  stadium: door(567, 289, ['gate', [567, 289]]),
   west: edge(-40, 579, ['street', -40]), east: edge(1576, 579, ['street', 1576]), westRiver: edge(-40, 656, ['river', -40]), eastRiver: edge(1576, 656, ['river', 1576]),
   westLow: edge(-40, low(-40), ['lower', -40]), eastLow: edge(1576, low(1576), ['lower', 1576]),
   // on the sidewalk, close to the shop windows or out front, clear of the walking lanes
@@ -36,7 +39,7 @@ export const places = {
   // the river benches, Walt's included, and the two in the park by the carousel
   bench0a: seat(180, 648, ['river', 180]), bench0b: seat(212, 648, ['river', 212]), bench1a: seat(552, 648, ['river', 552]),
   bench1b: seat(584, 648, ['river', 584]), bench2a: seat(1214, 648, ['river', 1214]), bench2b: seat(1250, 648, ['river', 1250]),
-  bench3a: seat(133, 988, ['park', [133, 978]]), bench3b: seat(163, 988, ['park', [163, 978]]),
+  bench3a: seat(415, 906, ['park', [430, 960]]), bench3b: seat(441, 906, ['park', [430, 960]]),
   // on the grass bank below the river path, looking at the water and the wave
   bank250: spot(250, 678, 'down', ['river', 250]), bank1020: spot(1020, 678, 'down', ['river', 1020]),
   bank1150: spot(1150, 678, 'down', ['river', 1150]), bank1180: spot(1180, 678, 'down', ['river', 1180]), bank1390: spot(1390, 678, 'down', ['river', 1390]),
@@ -46,7 +49,13 @@ export const places = {
   bridge1: spot(856, 690, 'left', ['bridge', [912, 690]]), bridge2: spot(856, 744, 'left', ['bridge', [912, 744]]),
   low1346: spot(1346, 818, 'up', ['lower', 1346]), low1374: spot(1374, 818, 'up', ['lower', 1374]), low1402: spot(1402, 818, 'up', ['lower', 1402]), low640: spot(640, 820, 'up', ['lower', 640]),
   // the plaza by the carousel
-  plaza1: spot(470, 935, 'up', ['park', [470, 952]]), plaza2: spot(416, 940, 'right', ['park', [430, 966]]), plaza3: spot(452, 966, 'left', ['park', [430, 966]]), plaza4: spot(396, 964, 'right', ['park', [430, 966]]),
+  plaza1: spot(470, 935, 'up', ['park', [470, 940]]), plaza2: spot(416, 940, 'right', ['park', [430, 960]]), plaza3: spot(452, 966, 'left', ['park', [430, 960]]), plaza4: spot(396, 964, 'right', ['park', [430, 960]]),
+  // the Saturday market on the lawn by the carousel: behind each of the three stalls, where
+  // whoever runs it stands and sorts just in front of the tree, and the places in front of them
+  marketBread: { ...spot(527, 872, 'down', ['market', [527, 892]]), sortY: 885 }, marketPrints: { ...spot(569, 872, 'down', ['market', [569, 892]]), sortY: 885 },
+  marketFarm: { ...spot(611, 872, 'down', ['market', [611, 892]]), sortY: 885 },
+  marketA: spot(516, 894, 'up', ['market', [527, 892]]), marketB: spot(540, 901, 'up', ['market', [548, 906]]), marketC: spot(564, 894, 'up', ['market', [569, 892]]),
+  marketD: spot(588, 901, 'up', ['market', [590, 906]]), marketE: spot(612, 894, 'up', ['market', [611, 892]]), marketF: spot(576, 908, 'up', ['market', [590, 906]]),
   // by the cabin door, watching Scout
   porch: spot(1446, 274, 'left', ['trail', [1416, 264]]),
   // the far ends of the paths, where joggers turn round
@@ -84,6 +93,8 @@ export const activities = {
   sweep: { label: 'sweeping the sidewalk', pose: 'stand', hold: 'broom', outfit: 'work' },
   break: { label: 'a break out front', pose: 'stand', hold: 'cup', outfit: 'work' },
   play: { label: 'playing at the plaza', pose: 'play' },
+  vend: { label: 'running a stall at the Saturday market', pose: 'stand', outfit: 'work' },
+  browse: { label: 'looking round the Saturday market', pose: 'stand' },
   porch: { label: 'by the door with Scout', pose: 'stand' },
   jog: { label: 'jogging', pose: 'stand', move: 'jog', outfit: 'jog' },
   bike: { label: 'riding a bike', move: 'bike', inside: true },
@@ -100,10 +111,12 @@ export const fixed = {};
 
 // ---------- the walkways ----------
 // People keep to the town's walkways: the sidewalk along the shops, the river path, the lower
-// path along the far bank, the bridge that joins all three, the street up to campus, the trail
+// path along the far bank, the bridge that joins all three, the street up to campus, the walk
+// from the top of it along the front of Main Hall to the stadium gate, the trail
 // up to the cabin and the path down through the park to the carousel. Each is a line through
 // the middle of the walkway, and places hang off the nearest point. Routes are the shortest way
-// along them.
+// along them. Two short ways step off the park path to the Saturday market and meet along
+// the front of the stalls.
 const xsOn = (y, extra) => [...new Set([-40, 1576, ...extra])].sort((a, b) => a - b).map(x => [x, typeof y === 'function' ? y(x) : y]);
 const stops = kind => Object.values(places).filter(p => p.on?.[0] === kind).map(p => p.on[1]);
 let network = null;
@@ -115,8 +128,11 @@ function walkways() {
     xsOn(low, [766, 912, ...Array.from({ length: 41 }, (_, i) => i * 40), ...stops('lower')]),
     [[912, 579], [912, 656], [912, 690], [912, 744], [912, low(912)]],
     [[434, 579], [434, 304]],
+    [[434, 304], [434, 289], [567, 289]],
     [[1468, 579], [1468, 550], [1470, 500], [1458, 450], [1436, 420], [1416, 400], [1398, 380], [1374, 352], [1370, 336], [1376, 320], [1390, 300], [1406, 280], [1416, 264]],
-    [[766, low(766)], [740, 832], [716, 860], [694, 884], [664, 912], [624, 928], [560, 936], [470, 952], [430, 966], [300, 974], [163, 978], [133, 978]],
+    // down the middle of the park path, then out across the plaza
+    [...parkPathKnots, [470, 940], [430, 960]],
+    [[560, 927], [548, 906], [548, 892]], [[622, 925], [590, 906], [590, 892]], [[527, 892], [548, 892], [569, 892], [590, 892], [611, 892]],
   ];
   const key = ([x, y]) => `${x},${y}`, nodes = new Map();
   const node = p => { if (!nodes.has(key(p))) nodes.set(key(p), { x: p[0], y: p[1], next: [] }); return nodes.get(key(p)); };
@@ -265,8 +281,10 @@ function laneAt(r, d, index, bike = false, crowd = false) {
   // campus street they're side by side
   const raw = s => {
     const p = along(r, s), lane = (bike ? bikeLanes : lanes)(p.y);
+    // the walk to the stadium gate is far off and a few pixels deep: three rows, both ways
+    if (!bike && Math.abs(p.y - 289) < 2 && p.x > 440 && Math.abs(p.dx) > Math.abs(p.dy) * 2) return [0, sub * 2];
     if (lane && Math.abs(p.dx) > Math.abs(p.dy) * 2) return [0, (p.dx > 0 ? lane[0] : lane[1]) + sub];
-    if (crowd && Math.abs(p.dy) > Math.abs(p.dx) * 2 && Math.abs(p.x - 434) < 3) return [(p.dy > 0 ? -1 : 1) * crowdLanes[index % crowdLanes.length] * (p.y - 222) / 338, 0];
+    if (crowd && p.y < 586 && Math.abs(p.dy) > Math.abs(p.dx) * 2 && Math.abs(p.x - 434) < 3) return [(p.dy > 0 ? -1 : 1) * crowdLanes[index % crowdLanes.length] * (p.y - 222) / 338, 0];
     if (Math.abs(p.dy) > Math.abs(p.dx) * 2 && (Math.abs(p.x - 912) < 3 || Math.abs(p.x - 434) < 3)) return [(p.dy > 0 ? -4 : 4) + sub, 0];
     return [0, 0];
   };
@@ -294,11 +312,14 @@ export function barKeeper(time) {
 // Two people walking the same way close together: the one further down the cast list eases a
 // few pixels toward the front to pass or walk alongside, and back once they're apart. People
 // going opposite ways are already in different lanes.
+const onGateWalk = m => m.x > 440 && m.y < 296 && m.x < 600;
 export function townWeek(time) {
   const all = townsfolk.map(p => personMoment(p.id, time)), moving = all.filter(m => m.moving && !m.inside);
   // in cast order, so everyone moves aside for people already placed, never more than once
   for (let j = 1; j < moving.length; j++) {
     const b = moving[j]; let shift = 0;
+    // the walk to the stadium gate is a few pixels deep that far away: there they keep their rows
+    if (onGateWalk(b)) continue;
     for (let i = 0; i < j; i++) {
       const a = moving[i], dx = Math.abs(a.x - b.x), gap = b.y - a.y, k = Math.max(0, Math.min(1, (46 - dx) / 20));
       if (a.direction !== b.direction || dx >= 46 || Math.abs(gap) >= 8) continue;
