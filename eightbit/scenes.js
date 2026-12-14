@@ -1,4 +1,4 @@
-import { townPaths, insidePolygon } from './town-layout.js';
+import { townPaths, townObstacles, insidePolygon } from './town-layout.js';
 import { house, houseStations, houseObstacles } from './proof/house.js';
 import { roof, roofStations, roofObstacles } from './proof/roof.js';
 import { room as arcadeRoom, objects as arcadeObjects, stations as arcadeStations, obstacles as arcadeObstacles } from './proof/room.js';
@@ -22,7 +22,7 @@ export const scenes = {
   town: {
     name: 'main street', subtitle: 'missoula, montana · sunset', width: 1536, height: 1024,
     spawn: { x: 896, y: 576 }, bounds: [0, 240, 1536, 1000], grid: 8,
-    paths: townPaths, obstacles: [[174,870,218,85]],
+    paths: townPaths, obstacles: townObstacles,
     points: [
       point('hidden-original','look behind the tree',336,656,'find:original',{hit:[322,626,28,30]}),
       point('carousel', 'the carousel', 424, 944, 'carousel', { hit: [172,812,222,145] }),

@@ -1,4 +1,5 @@
 import { lowPathTop } from './proof/river-shape.js';
+import { bridge, plazaShape, plazaPath, parkPaths, townThings } from './proof/town.js';
 
 // World coordinates match the approved 1536 by 1024 painting.
 export const townLayout = {
@@ -8,6 +9,12 @@ export const townLayout = {
   campus: { x: 432, y: 304 },
 };
 
+// How far east and west anyone's feet go on the bridge and on the walk down to it. A person is
+// 30 wide and the walkable test already keeps their feet 7 inside every edge.
+// The inside test counts a shape's left edge and not its right, hence the 1.
+const halfPerson = 15, feet = 7;
+export const bridgeWalk = [bridge.x0 + bridge.rail + halfPerson - feet, bridge.x1 - bridge.rail - halfPerson + feet + 1];
+
 // The roads are unions of polygons, so the player cannot cut through the block,
 // river or trees. Adjacent surfaces overlap at their entrances.
 export const townPaths = [
@@ -15,14 +22,36 @@ export const townPaths = [
   [[0,641],[1536,641],[1536,672],[0,672]],
   // the lower path follows the river's bends
   lowerPath(),
-  [[847,580],[947,580],[947,660],[972,660],[972,813],[824,813],[824,660],[847,660]],
+  // the stone walk down from the sidewalk and the bridge's deck, one straight strip. It stops
+  // half a person short of the rails, so nobody stands over them.
+  [[bridgeWalk[0],580],[bridgeWalk[1],580],[bridgeWalk[1],813],[bridgeWalk[0],813]],
   // University Avenue, up the road to Main Hall's door
   [[386,580],[482,580],[443,291],[425,291]],
   [[1438,580],[1498,580],[1486,478],[1467,427],[1408,369],[1386,344],[1385,328],[1421,281],[1432,248],[1400,248],[1394,274],[1357,321],[1356,350],[1380,387],[1435,442],[1454,485]],
-  [[743,790],[815,790],[751,842],[715,917],[660,947],[565,963],[556,923],[635,907],[669,879],[696,821]],
-  // the plaza by the carousel, in front of the low wall round its back
-  [[84,948],[94,928],[108,919],[139,907],[178,898],[225,892],[510,890],[620,886],[632,935],[564,991],[80,991]],
+  // the park path down to the plaza, the paved way in, and the plaza's own paving
+  parkPaths.branch, plazaPath, plazaFloor(),
 ];
+
+// The plaza's paving, traced from the same shape it is painted from: square along the back and
+// the right, round at the left and along the front. The left side stops a little short of the
+// low wall, so nobody's boots end up on top of it.
+function plazaFloor() {
+  const { cx, cy, rx, ry, back, right } = plazaShape, points = [[right, back], [cx, back]];
+  for (let a = 96; a <= 360; a += 6) {
+    const r = a < 270 ? rx - 8 : rx;
+    points.push([Math.round(cx + r * Math.cos(a * Math.PI / 180)), Math.round(cy - ry * Math.sin(a * Math.PI / 180))]);
+  }
+  return [...points, [right, cy]];
+}
+
+// What stands on the ground and can't be walked through: the carousel, and the foot of every
+// lamp, bench, bin, planter and post. A person passes in front of them or behind them.
+const footOf = ({ kind, box: [x, , w], base }) => ['bench', 'bin', 'planter', 'post'].includes(kind) ? [x + 1, base - 8, w - 2, 8] : [x + w / 2 - 3, base - 4, 6, 4];
+// The bridge's rails count too, each with half a person's room beside it, so nobody rounds the
+// corner onto the deck with a shoulder over the rail.
+const beside = halfPerson - feet, span = bridge.bottom - bridge.top;
+const rails = [[bridge.x0, bridge.top, bridge.rail + beside, span], [bridge.x1 - bridge.rail - beside, bridge.top, bridge.rail + beside, span]];
+export const townObstacles = [[174,870,218,85], ...townThings.map(footOf), ...rails];
 
 function lowerPath() {
   const xs = []; for (let x = 0; x <= 1536; x += 16) xs.push(x);
