@@ -46,8 +46,10 @@ export function loadProgress(storage) {
       stamps: Array.isArray(saved.stamps) ? [...new Set(saved.stamps.filter(id => projects.some(project => project.id === id)))] : [],
       pizza: ['carrying', 'delivered'].includes(saved.pizza) ? saved.pizza : 'none',
       visited: saved.visited === true,
+      // where the town's week had got to when the last visit ended
+      clock: Number.isFinite(saved.clock) && saved.clock > 0 ? saved.clock : 0,
     };
-  } catch { return { pet: 'slice', found: [], adopted: false, stamps: [], pizza: 'none', visited: false }; }
+  } catch { return { pet: 'slice', found: [], adopted: false, stamps: [], pizza: 'none', visited: false, clock: 0 }; }
 }
 
 export function saveProgress(progress) {

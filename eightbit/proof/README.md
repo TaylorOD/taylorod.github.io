@@ -95,7 +95,7 @@ The squirrel on a trunk sorts just in front of its tree. The elk sort by their o
 
 `river-shape.js` is the Clark Fork's shape: a smooth curve that comes in a little high on the west, bends down past the fisherman, eases back toward the middle, runs level under the bridge, and bends once more at the east end. The banks, the stones at the water's edge, the lower path, the edge of the park, the walkable lower path, the joggers' line, the raft, the tubers and the bear all read it.
 
-`clock.js` is the town's week. A day is the six minute light cycle, mapped so sunset is 8 pm, dawn is 6 and daytime runs 7 to 7. The game starts Monday at sunset and the week is 42 minutes long.
+`clock.js` is the town's week. A day is the six minute light cycle, mapped so sunset is 8 pm, dawn is 6 and daytime runs 7 to 7. A first visit starts Monday at sunset and the week is 42 minutes long. The game saves where the week had got to, so the next visit picks up from there, and `day-line.js` puts the day and the part of the day in the place label.
 
 ### Brennan's Wave
 
