@@ -109,6 +109,7 @@ test('news of a sticker names one and counts several', () => {
   const progress = load({});
   assert.equal(stickerNews([]), '');
   assert.equal(stickerNews(collect(progress, { spot: 'town:river' })), "new sticker: Brennan's Wave.");
+  assert.equal(stickerNews(collect(progress, { spot: 'town:shakespeare' })), 'new sticker: Shakespeare & Co.');
   progress.stamps.push('relay', 'fight');
   assert.equal(stickerNews(collect(progress)), '2 new stickers in your book.');
 });
