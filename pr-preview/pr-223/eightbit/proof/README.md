@@ -97,6 +97,10 @@ The squirrel on a trunk sorts just in front of its tree. The elk sort by their o
 
 `park-shape.js` is the park path's shape, done the same way: one smooth curve with a width, down from the lower path, round the tree and into the open side of the carousel's plaza. The gravel, the ground the player can walk on and the line the neighbors walk all read it. The plaza's bench sits against its back wall, and the path's bench is on the near verge facing the path and the river, so it's drawn from behind.
 
+The bridge runs from the front edge of the river path to the back edge of the lower path, so both paths pass its ends. Both ends are built the same: a flat landing between two posts, with the steps between the landings and a rail down each side. The stone walk down from the sidewalk is as wide as the deck and in line with it. The four posts sort with the people, so someone on the river path passes behind the two at the top.
+
+`../town-layout.js` is where Taylor's feet can go. The footing on the bridge stops half a person short of each rail, the plaza's footing is traced from the same shape its paving is painted from, and the foot of every lamp, bench, bin, planter and post is solid. The one patch of grass anyone walks on is the market lawn, the corner between the plaza and the park path, up to the front of the three stalls. `tests/footing.test.mjs` checks all of it a pixel at a time.
+
 `clock.js` is the town's week. A day is the six minute light cycle, mapped so sunset is 8 pm, dawn is 6 and daytime runs 7 to 7. A first visit starts Monday at sunset and the week is 42 minutes long. The game saves where the week had got to, so the next visit picks up from there, and `day-line.js` puts the day and the part of the day in the place label.
 
 ### Brennan's Wave
@@ -196,9 +200,66 @@ A season does three things, all through `dressTown` in `town.js`, which knows no
 2. `tree` draws each tree the season's way: `seasonTree`, with `bareTree` for a leaf tree in winter. A bare tree's limbs stay inside the crown it has in leaf, so it sorts and fades the same.
 3. `stand`, in winter only, finds the outline of each building and thing as it draws and lays snow along the top of it, deeper on a flat roof than a point and as thick down a slope as on the flat. The snow never goes outside the thing's own outline.
 
-The weather and the night can dress the town the same way: `dressTown` takes any record with `paint`, `tree` and `stand`. Anything that draws a standing thing itself, the way the town view draws the front of the carousel every frame, draws it through `dressed`. The sky leans toward a season's color through `airLight` in `seasons.js`, which takes any tint, so the weather can use it too.
+The weather can dress the town the same way: `dressTown` takes any record with `paint`, `tree` and `stand`. The night doesn't dress the town. It works on the town as it's already painted, see below. Anything that draws a standing thing itself, the way the town view draws the front of the carousel every frame, draws it through `dressed`. The sky leans toward a season's color through `airLight` in `seasons.js`, which takes any tint, so the weather can use it too.
 
-Not done yet: the rooftop and the house's windows still look out on spring, and nobody in town dresses for the weather but the tubers, who float in beanies in winter.
+Not done yet: the rooftop and the house's windows still look out on spring.
+
+### the weather
+
+`weather.js` in the game folder is the forecast. It works the week's weather out from the town's clock alone, so the same moment of the same week always has the same sky and no two weeks run alike. Each week of a season gets each of that season's kinds once or twice, a spell to a day, and a spell comes in and clears over a few seconds. `?weather=` on the address holds one kind to look at.
+
+| Weather | When | What it looks like |
+| --- | --- | --- |
+| rain | spring to fall. In summer it's an afternoon thunderstorm | The sky goes gray under layers of cloud and the sun dims to a pale disc. The town darkens a little. Slanted streaks come down out of the east, with small splashes on the ground |
+| snow | winter | A paler gray sky and cloud. Flakes come down slowly and sway, single ones far off and bigger ones near, each with a gray pixel under it so it shows against the snow on the ground |
+| wind | all year, in the afternoon | Out of the Hellgate canyon, east to west, in gusts: long pale streaks across the town, and whatever is loose going with them. Blossom in spring, cottonwood fluff in summer, leaves in fall and snow off the roofs in winter |
+| fog | fall and winter, before dawn until mid morning | An inversion: the fog lies in the valley level as a lake, in flat bands like the sky's, thickest over the trees and the roofs and never more than half, so the town still shows through it. The peaks, the M, the L and the cabin stand above it under a clear sky |
+
+`weather-art.js` draws all of it, and `weather-view.js` puts it into the town: the cloud goes on after the sky and before the mountains, and what falls and blows and the fog go over everything once everyone's drawn, under the night's lighting. Nothing in the painted town is redrawn for the weather. Everything that falls is worked out from the time alone, so a moment always looks the same, and with reduced motion it holds still.
+
+What people put up or on is drawn over them where every pose keeps the head: `umbrella`, `hood` and `woolHat`. An umbrella is held up in the hand that would carry a coffee, in its owner's color. Who has what, and what the weather does to everyone's day, is in `weather-habits.js` and in words in `town-life.md`. The paragliders don't fly in anything but a fair sky.
+
+`tests/weather.test.mjs` checks the forecast gives every season its kinds each week and the same week twice, that the weather only ever drops a stop outside and never the last stop of an outing, that people who walk together still do, that everyone has a habit written down, and that all the drawing is on whole pixels in flat colors. It also checks who is on the river under each kind, that the Saturday market stays up and only the rain thins out who comes to look, and the roof's and the cabin's hooks.
+
+The river has its own part in it. `rainRings` puts the rings the rain leaves on the water, under everyone on it. The river folk each have kinds of weather they won't go out in, in `riverHabits` in `weather-habits.js`: `river-life.js` asks once for a whole session at the wave, a whole day's fishing or a whole trip down the river, so nobody packs up half way.
+
+The rooms that show the outdoors get the same weather through three hooks on a room, `sky`, `over` and `wear`, which `room-life.js` calls with the town's weather for the moment. Up on the roof the cloud comes over the sky behind the mountains, what falls and blows goes over the deck and everyone on it, Taylor's hood or wool hat goes on, and fog is `mist`: flat bands over the valley floor with the peaks standing out of it. The cabin is painted with its windows and the woods round the A-frame left clear (`paintHouse(ctx, { outside: false })`), and `houseOutside` goes on behind it every frame with the weather over it, so the rain falls past the glass and not into the room.
+
+The arcade's two small windows get it too: `paintRoom(ctx, { outside: false })` leaves both panes clear, `roomOutside` paints the pines behind them, and the weather is drawn clipped to `roomWindows`.
+
+Not done yet: nothing in the painted town gets wet or bends in the wind.
+
+### the night
+
+The clock in `daylight.js` already took the town through sunset, blue hour, night and dawn by laying a dark blue over it. `night.js` in the game folder says which lights are on at any moment, and `night-art.js` draws them. Nobody's week changes for it: the lights follow the people.
+
+| Light | When it's on |
+| --- | --- |
+| A shop's ground floor, the Wilma's lobby and the arcade with its sign | While anyone is inside for work or a visit: `floorLit` |
+| The cabin | While Leah is home and up. She goes to bed at midnight and gets up at half past five, as her story says |
+| The three windows over Basal | While Salad Taylor or Julie is home and up. Once Basal shuts at half past nine, whoever is still in the building has gone upstairs |
+| Wren's, Raven's and Shirley's windows in the Wilma | While each is home and up: `bedtimes` has everyone's hours. Walt's window never lights, since he's out on his bench |
+| Every other window: the Wilma's other apartments, the rooms over the shops, the houses up the avenue and Main Hall | Hours of its own from `neighborLit`, the same every week and a quarter of an hour either way from night to night. About one in five is out for the evening, one in twelve stays up half the night, and three in ten are up before dawn |
+| The Wilma's marquee and blade sign | From doors at eight until midnight |
+| The carousel | From 9 in the morning until half past 10 at night: `carouselHours`. Shut, its bulbs and the cupola's lamp are off, the horses stand parked, and its card offers no ride |
+| The lamps, the arcade's two wall lamps and Main Hall's clock | All night |
+
+Someone who comes home after their bedtime keeps a light on for about half an hour before turning in.
+
+How it's drawn:
+
+1. Nothing is painted twice. Each building is drawn once more off screen and every window opening is read off it: the pixels inside the window that aren't its rim or a flower box. A dark window is those pixels in three tones of night glass. A lit one is the window as painted, with any cool pane swapped for warm glass, left out of the dark. So it holds in every season, snow on the sills included.
+2. The dark is one flat blue, the same one as before, with every glow cut out of it as flat shapes on whole pixels: `townGlows`. A lamp is its lantern, two rings round it and three on the ground at its foot. Lit fronts on the street throw one pool of light over the sidewalk between them, and the open carousel lights the plaza.
+3. Everyone who moves is drawn on a sheet of their own after dark, `nightStage`, and the dark goes over that sheet without the windows cut out of it. So someone walking past a lit window is a dark figure against it, and someone under a lamp is lit by it. The buildings people walk behind rub them out of that sheet in their turn, through `nightFront`. By day the sheet is the town itself and everything draws exactly as it did.
+4. `nightStars` adds a full sky to the stars the dusk already had: faint ones in three tones, ten that twinkle, the Big Dipper over the north end of town and a shooting star about every half minute. They keep clear of the moon and the clouds, thin out in summer's haze with the rest, and hold still for reduced motion.
+5. `lampsOnWater` puts each river walk lamp in the water below it.
+6. The weather goes with it. The clouds are drawn over the stars. Rain, snow, wind and fog are drawn on the people's sheet after everyone on it, so the dark goes over them too and the lamps and windows glow through. The river and everyone on it, tubers and Taylor's tube included, are drawn on the town, so they dim with it.
+
+`hush` in `night.js` turns the music down to under half between ten and half past eleven and back up between half past five and seven. Reduced motion holds the lights at the same sunset the sky is held at, and leaves the music alone.
+
+`tests/night.test.mjs` checks over a whole week: the carousel's hours, that every window is counted once however often its building is drawn, that the whole town is dark at half past four and mostly lit at nine, that the cabin, the shops, the rooms over Basal and the Wilma's windows are only lit with the right person in, that Walt's never is, the marquee's hours, the neighbors' share of lit windows through the night, every glow, star and reflection on whole pixels in flat colors, that the shut carousel is the same drawing with only its bulbs changed, that the music keeps its tune, and that by day nothing is drawn differently.
+
+Not done yet: the rooftop and the house's windows keep their own evening look, and nobody carries a light.
 
 ### the checks
 
@@ -227,8 +288,10 @@ Not done yet: the rooftop and the house's windows still look out on spring, and 
 | `docs/screenshots/town-models-birds.png` | Everything here faces right and then left. Hot Coco walking, sitting, washing, watching, stalking, pouncing and asleep, then every bird in every pose and wing beat: the robin, magpie, chickadee, osprey with its fish, heron, goose, mallards, eagle and swallow, and the ospreys' nest pole |
 | `docs/screenshots/town-models-bigfoot.png` | Bigfoot walking right and left in all four frames and stopped to look at you both ways, at four times so the fur and the faces show |
 | `docs/screenshots/town-models-seasons.png` | Summer, fall and winter one after another: the colors each one swaps with spring's above its own, its leaf trees and pines, the far, middle and near forest trees with the fall larch among them, and the park by the carousel wearing it. Then winter's bare trees before the snow, and the snow on Main Hall, two shops, the cabin, a lamp, a bench, the bin and a planter |
+| `docs/screenshots/town-models-weather.png` | The umbrella alone and in each owner's color, facing right and then left, and each owner walking under theirs both ways and going away. Walt on his bench under his in the rain and the snow. The hood from the front, both sides and behind, and the wool hat, then on Dex and Sam from every side, Leah with Scout and the kids. Everyone in town in the rain and in the snow. The cloud that comes over with rain and with snow, rain and snow falling on the walk, the wind in each season with what it carries, and the fog in the valley, against the cabin's hill and down on the walk |
 | `docs/screenshots/town-models-market.png` | The Saturday market: the bread, prints and farm stalls laid out, each one bare for setting up and packing away, and the board |
-| `docs/screenshots/town-models-game-day.png` | Game day: the pennant both ways at every size up the avenue in both frames, the flag on a lamp post of every size on either side, the GO GRIZ banner between its two posts, the stadium's light racks on each height of tower dark and lit, its stand empty and full, the press box dark and lit, and the stadium on game night |
+| `docs/screenshots/town-models-night.png` | The night's colors, then seven corners of town as the game draws them at a quarter past ten on a Friday and at one on a Wednesday morning: the Wilma, the avenue, Main Street, the arcade, the cabin, the river walk and the carousel. Then a house, Basal, the Wilma and the cabin with every window dark and every window lit, every glow by the carousel and along Main Street as the shapes cut from the dark, the Big Dipper, a shooting star, the stars keeping clear of the moon, summer's haze, a lamp on the water at both beats and the carousel shut |
+| `docs/screenshots/town-models-game-day.png` | Game day: the pennant both ways at every size up the avenue in both frames, the flag on a lamp post of every size on either side, the GO GRIZ banner between its two posts, the stadium's light racks on each height of pole dark and lit, its upper deck empty and full, the glass box, the row of glass under the deck and the big screen dark and lit, and the stadium on game night |
 | `docs/screenshots/wardrobe-styles.png` | Every style of top in every pose, from `wardrobe.html`: the flannel, tee, button up, stripes, Leah's fitted top, the vest, the jacket, the jersey and the hoodie, standing, walking, from behind, both sides, on a bench and a chair, kneeling, at the pinball and the bar, reaching a shelf, jogging, riding, surfing and paddling |
 | `docs/screenshots/wardrobe-outfits.png` | Everyone in each of their outfits from the front, both sides and the back, with everybody's game day clothes in the last four columns |
 | `docs/screenshots/town-models-cast.png` | Everyone in town, from `cast.html`: standing, walking both ways and from behind, then every activity they do in their week in the clothes they wear for it. Everybody is there in their game day clothes too, and whoever goes to the Griz game is on the walk up as well |

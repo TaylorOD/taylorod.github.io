@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { timeAt, weekLength } from '../clock.js';
 import { cast, castById, dressed } from '../cast.js';
-import { townWeek, townsfolk, weeks, activities } from '../week.js';
+import { townWeek, townsfolk, weeks, activities, timeline } from '../week.js';
+import { holdWeather } from '../weather.js';
 import { readFileSync } from 'node:fs';
 import { wardrobes, gameOutfit, wearing, dress, bobcats } from '../wardrobe.js';
 import { gameClothesOn } from '../game-schedule.js';
@@ -12,7 +13,8 @@ import { outfitFor } from '../week-view.js';
 import { townThings, townBuildings, stadiumShape } from '../proof/town.js';
 import { scenes, isWalkable } from '../scenes.js';
 import { gameDays, games, fans, fansOut, gameDay, gameDayActors, gameDayLights, stadiumGlow, stadiumCrowd, stadiumToday, stadiumLines, banner, towers } from '../game-day.js';
-import { pennant, lampFlag, streetBanner, stadiumLights, stadiumSeats, pressBox, griz } from '../proof/game-day-art.js';
+import { pennant, lampFlag, streetBanner, stadiumLights, stadiumSeats, pressBox, stadiumClub, videoBoard, griz } from '../proof/game-day-art.js';
+import { textWidth } from '../proof/font.js';
 import { places, route } from '../week.js';
 import { campusScale } from '../campus-life.js';
 
@@ -72,6 +74,27 @@ test('every fan is in their seat from kickoff to the final whistle, and only fan
   // they walk up in the last half minute and are all out again soon after the whistle
   assert.ok(fansOut(game.kickoff - 12000).length >= 4);
   assert.ok(fansOut(game.final + 8000).length >= 6);
+});
+
+test('the game is on in any weather: every fan is through the gate when they would be under a clear sky', () => {
+  const gate = id => timeline(id, 0).find(s => s.act === 'game' && s.day === 5);
+  const dry = Object.fromEntries(fans.map(f => [f.id, gate(f.id).arrive]));
+  for (const [kind, season] of [['rain', 'summer'], ['rain', 'fall'], ['snow', 'winter'], ['wind', 'fall'], ['fog', 'winter']]) {
+    holdWeather(kind, season);
+    try {
+      // whatever the weather called off on the way, nobody is early, late or missing
+      // (someone walking a step behind someone else sets off after them from wherever they were,
+      // so they can be a few seconds either way)
+      for (const fan of fans) assert.ok(Math.abs(gate(fan.id).arrive - dry[fan.id]) < (weeks[fan.id][5].some(o => o.with) ? 3000 : 1), `${fan.id} is through the gate ${Math.round(gate(fan.id).arrive - dry[fan.id])} off in the ${kind}`);
+      every(game.kickoff, game.final, 1500, t => {
+        const town = townWeek(t);
+        for (const fan of fans) { const m = town.find(p => p.id === fan.id); assert.ok(m.act === 'game' && m.inside && !m.moving, `${fan.id} at ${t} in the ${kind} is ${m.act}`); }
+        assert.deepEqual(ids(town.filter(m => m.act === 'game')), ids(fans));
+      });
+      // and something was called off for somebody, or this checks nothing
+      if (kind === 'rain') assert.ok(fans.some(f => timeline(f.id, 0).gone.some(s => s.day === 5 && s.fan)), 'rain calls off a stop on the way to the game');
+    } finally { holdWeather('clear'); }
+  }
 });
 
 test('they walk up the right side of the avenue and back down the left, across the whole road', () => {
@@ -172,7 +195,7 @@ test('the stadium lights come on as the crowd walks up, stay on through the game
   assert.ok(stadiumGlow(game.kickoff - 27000) > 0 && stadiumGlow(game.kickoff - 27000) < 1);
   every(game.kickoff - 20000, game.final, 1000, t => assert.equal(stadiumGlow(t), 1));
   assert.equal(stadiumGlow(game.final + 10000), 0);
-  // a light tower at each corner of the stadium, inside its own outline and clear of the avenue
+  // a light pole at each corner of the stadium, inside its own outline and clear of the avenue
   const { box } = townBuildings.find(b => b.id === 'stadium');
   assert.equal(towers.length, 4);
   for (const [x, y, pole] of towers) assert.ok(x - 6 >= box[0] && x + 7 <= box[0] + box[2] && y - pole - 8 >= box[1] && y <= box[1] + box[3] && x > 540, `${x},${y}`);
@@ -208,6 +231,45 @@ test('the stadium is a place in town: next door to Main Hall, with a gate the fa
   assert.ok(!isWalkable(scene, 500, 289));
 });
 
+test('the stadium is drawn like the real one, seen from the campus side', () => {
+  const { x, w, rim, seats, club, press, board, towers } = stadiumShape, stadium = townBuildings.find(b => b.id === 'stadium');
+  const inside = (bx, by, bw, bh) => bx >= stadium.box[0] && bx + bw <= stadium.box[0] + stadium.box[2] && by >= stadium.box[1] && by + bh <= stadium.box[1] + stadium.box[3];
+  // what each row of the upper deck is painted, left to right
+  const rows = new Map();
+  const ctx = { fillStyle: '#000', globalAlpha: 1, fillRect(px, py, pw, ph) { if (ph !== 1) return; const row = rows.get(py) || rows.set(py, new Map()).get(py); for (let i = 0; i < pw; i++) row.set(px + i, this.fillStyle); } };
+  stadiumSeats(ctx, seats.x0, seats.x1, seats.top, seats.bottom, seats.spread);
+  const maroon = new Set([griz.maroon, griz.dark]), silver = new Set(['#c9cbc8', '#a9adab']);
+  for (const [, row] of rows) {
+    const cells = [...row].sort((a, b) => a[0] - b[0]), block = cells.filter(([, c]) => maroon.has(c)).map(([px]) => px);
+    // silver bleachers on both wings, the maroon seats only in the middle block
+    assert.ok(silver.has(cells[0][1]) && silver.has(cells.at(-1)[1]));
+    assert.ok(block[0] - cells[0][0] >= 12 && cells.at(-1)[0] - block.at(-1) >= 12, 'a wing of bleachers each side');
+    assert.ok(cells.filter(([, c]) => silver.has(c)).length >= 24);
+    // the glass box sits over the maroon block, no wider than it
+    assert.ok(press.x >= block[0] && press.x + press.w <= block.at(-1) + 1);
+  }
+  assert.equal(rows.size, seats.bottom - seats.top);
+  // the box is wide enough for the words on it, and sits on the top row
+  assert.ok(textWidth('MONTANA GRIZZLIES') <= press.w - 2);
+  assert.equal(press.y + 15, seats.top);
+  // under the deck runs the row of glass, down to the top of the lower stand over the near rim
+  assert.equal(club.y, seats.bottom); assert.ok(club.y + 10 <= rim && club.x <= seats.x0 - seats.spread && club.x + club.w >= seats.x1 + seats.spread);
+  // the big screen stands at the south end, to the right of the deck, and the north end's stand
+  // has the room left of it
+  assert.ok(board.x >= club.x + club.w && board.y + 10 <= rim && club.x - x >= 14);
+  for (const [bx, by, bw, bh] of [[press.x, press.y, press.w, 15], [club.x, club.y, club.w, 10], [board.x, board.y, 11, 10], [seats.x0 - seats.spread, seats.top, seats.x1 - seats.x0 + seats.spread * 2, seats.bottom - seats.top]]) assert.ok(inside(bx, by, bw, bh), `${bx},${by}`);
+  // the two far poles stand behind the wings of the deck, the near two at the ends of the wall
+  assert.ok(towers[1][0] < press.x && towers[2][0] > press.x + press.w && towers[1][1] === seats.top && towers[2][1] === seats.top);
+  assert.ok(towers[0][0] < club.x && towers[3][0] > club.x + club.w && towers[0][0] >= x && towers[3][0] <= x + w);
+  // lit, the glass and the screen change and nothing else moves
+  const paint = draw => { const out = []; draw({ fillStyle: '#000', fillRect(...r) { out.push([...r, this.fillStyle]); } }); return out; };
+  for (const draw of [lit => c => pressBox(c, press.x, press.y, press.w, lit), lit => c => stadiumClub(c, club.x, club.y, club.w, lit), lit => c => videoBoard(c, board.x, board.y, rim, lit)]) {
+    const dark = paint(draw(false)), bright = paint(draw(true));
+    assert.ok(bright.some(r => ['#f6c46e', '#2f6b4a'].includes(r[4])) && !dark.some(r => ['#f6c46e', '#2f6b4a'].includes(r[4])));
+    assert.deepEqual(dark.map(r => r.slice(0, 4)), bright.slice(0, dark.length).map(r => r.slice(0, 4)));
+  }
+});
+
 test('the stadium\'s card says what is going on there', () => {
   const quiet = stadiumToday(timeAt(2, 14));
   assert.deepEqual({ state: quiet.state, kickoff: quiet.kickoff, crowd: quiet.crowd }, { state: '', kickoff: '9:15', crowd: [] });
@@ -237,6 +299,7 @@ test('game day is drawn on whole pixels in flat colors', () => {
   for (const [x, y, pole] of towers) stadiumLights(ctx, x, y, true, pole);
   for (const crowd of [false, true]) stadiumSeats(ctx, stadiumShape.seats.x0, stadiumShape.seats.x1, stadiumShape.seats.top, stadiumShape.seats.bottom, stadiumShape.seats.spread, crowd);
   pressBox(ctx, stadiumShape.press.x, stadiumShape.press.y, stadiumShape.press.w, true);
+  for (const lit of [false, true]) { stadiumClub(ctx, stadiumShape.club.x, stadiumShape.club.y, stadiumShape.club.w, lit); videoBoard(ctx, stadiumShape.board.x, stadiumShape.board.y, stadiumShape.rim, lit); }
   townBuildings.find(b => b.id === 'stadium').draw(ctx);
   for (const actor of gameDayActors(ctx, timeAt(5, 12))) actor.draw();
   gameDayLights(ctx, game.kickoff + 1000);

@@ -28,7 +28,7 @@ The arcade has seven project cabinets, pinball and a Poker Seater table. It is d
 | `town-view.js` | The town drawn from `proof/town.js`, depth and outdoor activity |
 | `room-life.js` | Shared base for rooms drawn on the grid: stations, regulars and the player's moves |
 | `house-room.js` | The house drawn from `proof/house.js` |
-| `roof-room.js` | The rooftop drawn from `proof/roof.js`, with the town clock's sky |
+| `roof-room.js` | The rooftop drawn from `proof/roof.js`, with the town clock's sky and the town's weather |
 | `arcade-room.js` | The arcade drawn from `proof/` at 2x, its regulars and the player's own station moves |
 | `cast.js` | The thirty one people in town: who they are and their looks |
 | `wardrobe.js` | Everyone's two or three outfits and which one they wear each day, and what each of them wears on game day |
@@ -48,12 +48,20 @@ The arcade has seven project cabinets, pinball and a Poker Seater table. It is d
 | `birds.js` | Hot Coco's rounds and the birds: ospreys, the heron, mallards, magpies, chickadees, robins, swallows, geese and the eagle |
 | `daylight.js` | Six minute outdoor clock |
 | `seasons.js` | Which season it is in Missoula today, and what it does to the sky |
+| `weather.js` | The forecast by the town's clock: rain, snow, wind and valley fog |
+| `weather-habits.js` | What the weather calls off, and what each person does about it |
+| `weather-view.js` | Draws the weather over the town and the umbrellas, hoods and hats on people |
+| `night.js` | Which lights are on after dark, when the carousel runs and how quiet the music gets |
 | `companions.js` | Real lilgotchi sprites and recorded footstep following |
 | `proof/` | The art system: people, props, the arcade room and the people sim, see its README |
 
 The clock moves through sunset, blue hour, night, dawn and daytime. It continues between rooms and pauses with dialogs or hidden tabs. Reduced motion holds a warm sunset and still wildlife poses.
 
 The town follows the real calendar, read in Missoula's time zone: snow from November 15, spring green from March 15, smoke haze from June 21 and fall color from September 15. Add `?season=winter`, `spring`, `summer` or `fall` to the address to see one any day. The rooftop and the views through the windows don't change yet.
+
+The town has weather, by its own clock: rain from spring to fall, snow in winter, wind any time of year and the fog of a valley inversion on fall and winter mornings. Every week has each kind its season gets, on days that change week to week, and the first evening of a first visit has a short spell of it. The place label says the weather after the day. Add `?weather=rain`, `snow`, `wind`, `fog` or `clear` to the address to hold one. Nobody's week is rewritten for it: people skip the stops outside that the weather spoils and carry on, each in their own way, written out in `town-life.md`. The river folk each have weather they won't go out in, the rain leaves rings on the river, and the rooftop and the cabin's windows show the same weather as the street.
+
+After dark the town's lights follow the people in it. Nobody's week changes. A shop is lit while someone's in it for work or a visit and dark once it's empty. The cabin is lit while Leah is home and up, the rooms over Basal while Salad Taylor or Julie are, and Wren's, Raven's and Shirley's windows in the Wilma while each of them is. The neighbors nobody's met keep hours of their own, so most windows are lit at nine, a few at three and none at five. The Wilma's marquee burns from doors until midnight. The carousel runs from 9 in the morning until half past 10 at night, then its bulbs go off, the horses park and its card offers no ride until morning. Every lamp throws a pool of light, there are more stars with the Big Dipper among them, and the music drops to under half from ten o'clock and comes back with the light. Reduced motion holds the lights at the same sunset as the sky. The rooftop and the house keep their own evening look.
 
 Progress stays in local storage with a fallback when storage is unavailable. Old adopted companions and completed pizza deliveries become discoveries. Project visit stamps remain saved separately from the hunt.
 
@@ -64,6 +72,8 @@ The source photos used for the house and Scout are private and are not published
 Serve the repository with a static server. Run `node --test eightbit/tests/*.test.mjs` and `git diff --check`.
 
 Every person in town has a week mapped out day by day and doesn't do the same thing every day. Anyone new gets a week in the same change, in `week-plan.js`, `river-life.js` or `arcade-room.js`, and `tests/weeks.test.mjs` checks everyone has one.
+
+Everyone who walks about town has their own way with the weather, in `weather-habits.js` and in words in `town-life.md`. Anyone new gets one in the same change, and `tests/weather.test.mjs` checks it.
 
 Everyone wears two or three outfits a week, from their own wardrobe in `wardrobe.js`, and hardly anyone wears blue since that's Taylor's color. Anyone new gets a wardrobe in the same change, and `tests/wardrobe.test.mjs` checks it.
 

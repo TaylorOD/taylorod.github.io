@@ -1,11 +1,13 @@
 import { discoveries, discover } from './hunt.js';
 import { wilmaTonight, wilmaLines, catchShow } from './wilma-tonight.js';
 import { stadiumToday, stadiumLines } from './game-day.js';
-import { places, carouselStory } from './places.js';
+import { places, carouselStory, carouselShut } from './places.js';
+import { carouselOpen, heldEvening, hush } from './night.js';
 import { createDemo, advanceDemo, renderDemo } from './demos.js';
 import { helloWords } from './neighbors.js';
 import { canEnter } from './navigation.js';
 import { dayLine, stillMoment } from './day-line.js';
+import { weatherLine } from './weather.js';
 import { World } from './world.js';
 import { takeRide, rideWords } from './carousel-ride.js';
 import { projects, pets, jobs, careerStories, loadProgress, saveProgress } from './content.js';
@@ -164,6 +166,8 @@ function work() {
   openDialog('ABOUT / WORK HISTORY', 'the day job.', `<p class="dialog-lead">from finding engineers to being one.</p><div class="jobs">${jobs.map(job => `<article><small>${job.when}</small><h3>${job.title}</h3>${job.url ? `<a href="${job.url}">${job.company} ↗</a>` : `<p>${job.company}</p>`}${careerStories[job.story] ? `<p class="job-story"><button class="text-link" data-ui="${job.story}">${careerStories[job.story].object} →</button></p>` : ''}</article>`).join('')}</div><button class="secondary" data-ui="contact">get in touch ↗</button>`);
 }
 
+// the carousel runs by the town's clock, and all day long for anyone who's asked for less motion
+const carouselRuns = () => carouselOpen(world.reduced.matches ? heldEvening : world.lifeTime);
 function career(id) {
   const story = careerStories[id];
   openDialog(`THE WORKSHOP / ${story.object.toUpperCase()}`, story.name, `<p class="dialog-lead">${story.text}</p><p>${story.detail}</p><button class="secondary" data-ui="work">work history ↗</button>`);
@@ -220,6 +224,8 @@ function handleAction(action, spot) {
   if(action==='books'&&foundFriend('books')) return;
   if(action.startsWith('find:')) { if(!foundFriend(action)) toast('you already found this friend.'); return; }
   dismissWelcome();
+  // no rides once the carousel has shut for the night, even from a card left open
+  if (action === 'ride' && !carouselRuns()) action = 'carousel';
   if (action.startsWith('room:')) { changeRoom(action.slice(5)); return; }
   if (action.startsWith('afloat:')) { toast(floatWords[action.slice(7)]); return; }
   if (action.startsWith('place:')) { const place = places[action.slice(6)]; if (place) openDialog('AROUND MISSOULA', place.name, `<p class="dialog-lead">${place.text}</p><a class="text-link" href="${place.url}" target="_blank" rel="noopener noreferrer">visit their website</a>`); return; }
@@ -235,7 +241,7 @@ function handleAction(action, spot) {
     enter: () => { dismissWelcome(); toast('four friends are hiding. tap the found counter for hints.'); canvas.focus(); },
     dismiss: () => { dismissWelcome(); canvas.focus(); },
     close: () => closeDialog(),
-    carousel: () => openDialog('A CAROUSEL FOR MISSOULA', 'catch the brass ring.', carouselStory),
+    carousel: () => carouselRuns() ? openDialog('A CAROUSEL FOR MISSOULA', 'catch the brass ring.', carouselStory) : openDialog('A CAROUSEL FOR MISSOULA', 'shut for the night.', carouselShut),
     wilma: () => { const night = wilmaTonight(world.reduced.matches ? 108000 : world.lifeTime); if (catchShow(progress, night)) { saveProgress(progress); sound.chime(); } openDialog('THE WILMA', 'a little downtown missoula.', `<p class="dialog-lead">a familiar marquee, a night of live music and the river just around the corner.</p>${wilmaLines(night, progress.shows).map(line => `<p>${line}</p>`).join('')}<a class="text-link" href="https://logjampresents.com/venue/the-wilma/" target="_blank" rel="noopener noreferrer">see what is playing ↗</a>`); },
     campus: () => openDialog('UNIVERSITY OF MONTANA', 'at the end of the street.', '<p class="dialog-lead">a little walk past the storefronts, with mount sentinel in the background.</p><div class="dialog-actions"><button class="secondary" data-ui="stadium">the stadium next door →</button><button class="secondary" data-ui="close">back to exploring</button></div>'),
     stadium: () => openDialog('WASHINGTON-GRIZZLY STADIUM', 'home of the griz.', `<p class="dialog-lead">next door to main hall, under mount sentinel. the whole town seems to turn up on saturday night.</p>${stadiumLines(stadiumToday(world.reduced.matches ? 108000 : world.lifeTime)).map(line => `<p>${line}</p>`).join('')}<button class="secondary" data-ui="close">back to exploring</button>`),
@@ -254,11 +260,13 @@ function handleAction(action, spot) {
   actions[action]?.();
 }
 
-// Outdoors the place label says what day it is in town and what part of the day.
+// Outdoors the place label says what day it is in town, what part of the day, and the weather.
 let sky = 'sunset', dayShown = '';
 function showDay(id, time) {
   if (id !== 'town' && id !== 'rooftop') return;
-  const line = dayLine(world?.reduced.matches ? stillMoment : time, sky);
+  // the label says the weather too, in town and up on the roof where it's the same weather
+  const still = world?.reduced.matches, day = dayLine(still ? stillMoment : time, sky);
+  const line = weatherLine(day, still ? 108000 : time);
   if (line === dayShown) return;
   // on a narrow screen the label wraps before the day, never in the middle of it
   dayShown = line; root.querySelector('.place-subtitle').textContent = `missoula, montana · ${line.replaceAll(' ', '\u00a0')}`;
@@ -270,7 +278,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) keepC
 
 world = new World(canvas, {
   progress, onAction: handleAction,
-  onPosition: (id, player, time) => { sound.position(id, player, time); progress.clock = Math.round(time); showDay(id, time); },
+  onPosition: (id, player, time) => { sound.position(id, player, time, world.reduced.matches ? 1 : hush(time)); progress.clock = Math.round(time); showDay(id, time); },
   onDaylight: (id, label) => { sky = label; showDay(id, progress.clock); },
   onRoom: (id, scene) => { dayShown = ''; sound.setRoom(id); root.dataset.room = id; root.querySelector('.place-name').textContent = scene.name; root.querySelector('.place-subtitle').textContent = scene.subtitle; root.querySelector('.footer-location').textContent = id === 'town' ? 'a little visit to missoula.' : 'take your time. look around.'; root.querySelector('.interact').disabled = true; },
   onNearby: point => { const button = root.querySelector('.interact'); button.disabled = !point; button.querySelector('span').textContent = point?.label || 'walk up to something'; },

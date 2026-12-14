@@ -3,7 +3,7 @@ import { gameDays } from './game-schedule.js';
 import { townThings, stadiumShape } from './proof/town.js';
 import { box } from './proof/people.js';
 import { weeks, townsfolk, timeline, townWeek } from './week.js';
-import { lampFlag, streetBanner, stadiumLights, stadiumSeats, pressBox } from './proof/game-day-art.js';
+import { lampFlag, streetBanner, stadiumLights, stadiumSeats, pressBox, stadiumClub, videoBoard } from './proof/game-day-art.js';
 
 // Game day. The Griz play at home on Saturday night, under the lights. The flags and the banner
 // go up on University Avenue on Saturday morning. As the sun gets low the people in town whose
@@ -90,7 +90,8 @@ export function gameDayActors(ctx, time, reduced = false) {
 
 // The stadium stands next door to Main Hall, drawn with the rest of the town in proof/town.js.
 // On game night its lights come on as the crowd walks up and go off once the stands have
-// emptied, the press box is lit, and from kickoff to the final whistle the far stand is full.
+// emptied, the glass boxes and the big screen are lit, and from kickoff to the final whistle the
+// upper deck is full.
 // This is drawn after the night falls over the town, so the lights stay bright.
 export const towers = stadiumShape.towers;
 export function stadiumGlow(time) {
@@ -108,21 +109,25 @@ export function stadiumCrowd(time) {
 export function gameDayLights(ctx, time, reduced = false) {
   const on = reduced ? 0 : stadiumGlow(time);
   if (!on) return;
-  const opacity = ctx.globalAlpha, { seats, press } = stadiumShape, crowd = stadiumCrowd(time);
-  for (const [x, y, pole] of towers) {
-    for (let dy = -40; dy < 40; dy += 4) for (let dx = -40; dx < 40; dx += 4) {
-      const falloff = Math.max(0, 1 - Math.hypot(dx + 2, dy + 2) / 40);
-      if (!falloff) continue;
-      ctx.globalAlpha = opacity * on * .3 * falloff * falloff;
-      box(ctx, x + dx, y - pole - 4 + dy, 4, 4, '#fff2cf');
-    }
+  const opacity = ctx.globalAlpha, { seats, press, club, board, rim } = stadiumShape, crowd = stadiumCrowd(time);
+  // the glow round each rack of lights, on one grid of four pixel squares so that where two
+  // glows meet they add up square by square
+  const heads = towers.map(([x, y, pole]) => [x, y - pole - 4]);
+  const x0 = Math.floor((Math.min(...heads.map(h => h[0])) - 40) / 4) * 4, x1 = Math.max(...heads.map(h => h[0])) + 40;
+  const y0 = Math.floor((Math.min(...heads.map(h => h[1])) - 40) / 4) * 4, y1 = Math.max(...heads.map(h => h[1])) + 40;
+  for (let gy = y0; gy < y1; gy += 4) for (let gx = x0; gx < x1; gx += 4) {
+    let glow = 0;
+    for (const [hx, hy] of heads) { const falloff = Math.max(0, 1 - Math.hypot(gx + 2 - hx, gy + 2 - hy) / 40); glow += .3 * falloff * falloff; }
+    if (glow < .004) continue;
+    ctx.globalAlpha = opacity * on * Math.min(.45, glow);
+    box(ctx, gx, gy, 4, 4, '#fff2cf');
   }
-  // the far stand under the lights, with the crowd in once they're through the gate
+  // the upper deck under the lights, with the crowd in once they're through the gate
   ctx.globalAlpha = opacity * on;
   stadiumSeats(ctx, seats.x0, seats.x1, seats.top, seats.bottom, seats.spread);
   if (crowd) { ctx.globalAlpha = opacity * on * crowd; stadiumSeats(ctx, seats.x0, seats.x1, seats.top, seats.bottom, seats.spread, true); }
   ctx.globalAlpha = opacity * on;
-  pressBox(ctx, press.x, press.y, press.w, true);
+  pressBox(ctx, press.x, press.y, press.w, true); stadiumClub(ctx, club.x, club.y, club.w, true); videoBoard(ctx, board.x, board.y, rim, true);
   for (const [x, y, pole] of towers) stadiumLights(ctx, x, y, true, pole);
   ctx.globalAlpha = opacity;
 }

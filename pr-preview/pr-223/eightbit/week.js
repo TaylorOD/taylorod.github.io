@@ -4,6 +4,8 @@ import { timeAt, weekLength, clock } from './clock.js';
 import { cast, castById, dressed } from './cast.js';
 import { scoutWalksIn } from './scout-walks.js';
 import { weeks } from './week-plan.js';
+import { weatherKey } from './weather.js';
+import { calledOffAt } from './weather-habits.js';
 
 // The town's week. Everyone in cast.js has a set week: where they go, when, and what they do
 // there, a little different every day. This works out where each of them is at any moment from
@@ -198,10 +200,11 @@ function speedFor(person, act, how) {
 }
 const at = (day, hour) => hour >= 24 ? timeAt((day + 1) % 7, hour - 24) : timeAt(day, hour);
 const lines = new Map();
-export function timeline(id, week = 0) {
-  const key = id === 'leah' ? `${id}:${week}` : id;
+export function timeline(id, week = 0, clear = false) {
+  // under a clear sky every week is the same week. Under the forecast each has its own weather.
+  const sky = clear ? '' : weatherKey(week), key = (id === 'leah' ? `${id}:${week}` : id) + (sky ? `/${sky}` : '');
   if (lines.has(key)) return lines.get(key);
-  if (lines.size > 80) lines.clear();
+  if (lines.size > 160) lines.clear();
   const person = castById[id], steps = [];
   for (let day = 0; day < 7; day++) for (const outing of weeks[id][day]) outing.chain.forEach(([act, place, stay, move], link) => steps.push({
     day, hour: link ? null : outing.hour, outing: outing.hour, link, act, place, move, wait: link ? (outing.chain[link - 1][2] || 0) * 1000 : 0, with: outing.with, behind: outing.behind,
@@ -225,22 +228,38 @@ export function timeline(id, week = 0) {
     order.push({ ...s });
     for (let j = i + 1; j < steps.length && steps[j].start0 === null; j++) order.push({ ...steps[j] });
   });
-  let from = order.at(-1).place, prev = null;
-  for (const s of order) {
+  // The weather can call a stop off (weather-habits.js). They skip it and go on to the next stop
+  // of the outing, setting off when they would have for the one they skipped. The last stop of
+  // an outing is never called off: that's where they end up. Someone walking with someone else
+  // skips what the one they follow skips, so they stay together.
+  // The Griz game is never called off and nobody gets there early for the rain: whatever a fan
+  // skipped on the way, they stay where they were and set off in time to be through the gate
+  // when they would have been under a clear sky.
+  const dry = sky ? timeline(id, week, true) : null;
+  let from = order.at(-1).place, prev = null, skipped = null;
+  const kept = [], gone = [];
+  for (const [i, s] of order.entries()) {
     let leader = null;
     if (s.with) {
-      const theirs = timeline(s.with, week).filter(o => o.day === s.day && o.link === s.link && o.outing !== undefined);
+      const line = timeline(s.with, week, clear), theirs = [...line, ...line.gone].filter(o => o.day === s.day && o.link === s.link && o.outing !== undefined);
       leader = theirs.sort((x, y) => Math.abs(x.outing - s.outing) - Math.abs(y.outing - s.outing))[0];
     }
+    if (skipped) { s.start0 = skipped.start0; s.wait = skipped.wait; skipped = null; }
+    const next = order[i + 1], more = sky && s.link !== undefined && next?.link === s.link + 1 && next.day === s.day && next.outing === s.outing;
+    if (leader?.off && !more) leader = null;
     s.from = from;
     s.route = route(s.from, s.place);
     s.speed = leader ? leader.speed : speedFor(person, s.act, s.move);
     s.start = leader ? leader.start + s.behind : s.start0 !== null ? s.start0 : s.arriveBy !== undefined ? s.arriveBy - s.route.length / s.speed : prev.arrive + (s.wait || 0);
+    const kickoff = dry && !leader && s.act === 'game' ? dry.find(o => o.act === 'game' && o.day === s.day && o.outing === s.outing) : null;
+    if (kickoff) s.start = kickoff.arrive - s.route.length / s.speed;
     s.arrive = s.start + s.route.length / s.speed;
-    from = s.place; prev = s;
+    if (more && (leader ? leader.off : calledOffAt(id, s.act, week * weekLength + s.arrive, next.wait))) { s.off = true; skipped = s; gone.push(s); continue; }
+    from = s.place; prev = s; kept.push(s);
   }
-  lines.set(key, order);
-  return order;
+  kept.gone = gone;
+  lines.set(key, kept);
+  return kept;
 }
 
 // ---------- where someone is ----------

@@ -25,8 +25,17 @@ import { cocoWalk, cocoSit, cocoStalk, cocoPounce, cocoSleep, birdModels, drawBi
 import { bigfoot } from './bigfoot-art.js';
 import { paintTownWithProps } from './town.js';
 import { seasonColors, seasonTree, bareTree, seasonDressing, dressTownFor } from './seasons-art.js';
+import { umbrella, hood, woolHat, rainfall, snowfall, gusts, fogBank, cloudDeck, rainRings, mist } from './weather-art.js';
+import { habits, gearFor } from '../weather-habits.js';
+import { blown } from '../weather-view.js';
+import { drawPerson } from '../week-view.js';
+import { castById } from '../cast.js';
 import { marketStall, marketBoard, stallKinds } from './market-art.js';
-import { pennant, lampFlag, streetBanner, stadiumLights, stadiumSeats, pressBox } from './game-day-art.js';
+import { paintTown, townProps, townOccluders, dressed, t } from './town.js';
+import { nightTones, townWindows, townGlows, glowShape, nightNow, nightGround, nightStage, nightFront, nightOver, lampsOnWater, nightStars, nightSky, shutCarousel } from './night-art.js';
+import { daylight } from '../daylight.js';
+import { timeAt } from '../clock.js';
+import { pennant, lampFlag, streetBanner, stadiumLights, stadiumSeats, pressBox, stadiumClub, videoBoard } from './game-day-art.js';
 import { games, gameDayLights } from '../game-day.js';
 
 // Every model in town, each drawn alone at game size on its own tile, then blown up.
@@ -180,6 +189,42 @@ sheets.push(sheet('seasons', ['summer', 'fall', 'winter'].flatMap(season => {
   ];
 })));
 
+// The weather: what people put up and on, alone and then on the people who own them, everyone
+// in town out in the rain and in the snow, what falls, blows and fills the valley, the rings the
+// rain leaves on the river, and the fog as it looks from the roof and out of a window
+const out = (id, extra) => ({ id, person: castById[id], act: 'stand', pose: 'stand', direction: 'down', scale: 1, ...extra });
+const inWeather = (label, id, kind, extra, w = 60, h = 84) => foot(label, w, h, (ctx, x, y) => drawPerson(ctx, { ...out(id, extra), x, y }, 0, 12, { kind, amount: 1 }));
+const carriers = Object.keys(habits).filter(id => habits[id].rain === 'umbrella');
+const over = (label, box, season, draw) => at(label, box, ctx => { dressTownFor(season); paintTownWithProps(ctx); dressTownFor('spring'); draw(ctx, ...box); });
+sheets.push(sheet('weather', [
+  ...bothWays(f => [
+    foot('umbrella', 48, 76, (ctx, x, y) => umbrella(ctx, x - f * 4, y, f)),
+    ...carriers.map(id => foot(`${id} umbrella`, 60, 84, (ctx, x, y) => { ctx.fillStyle = '#2c3d38'; umbrella(ctx, x - f * 4, y, f, habits[id].umbrella); })),
+    ...carriers.map(id => inWeather(`${id} walking`, id, 'rain', { moving: 'walk', direction: f > 0 ? 'right' : 'left' })),
+  ]),
+  ...carriers.map(id => inWeather(`${id} away`, id, 'rain', { moving: 'walk', direction: 'up' })),
+  inWeather('walt on his bench', 'walt', 'rain', { act: 'sit', pose: 'sit' }, 64, 84),
+  inWeather('walt in the snow', 'walt', 'snow', { act: 'sit', pose: 'sit' }, 64, 84),
+  ...['down', 'left', 'right', 'up'].map(direction => foot(`hood ${direction}`, 36, 64, (ctx, x, y) => hood(ctx, x, y, direction))),
+  foot('wool hat', 36, 64, (ctx, x, y) => woolHat(ctx, x, y)),
+  ...['down', 'left', 'right', 'up'].flatMap(direction => [inWeather(`dex ${direction}`, 'dex', 'rain', { direction }), inWeather(`sam snow ${direction}`, 'sam', 'snow', { direction })]),
+  inWeather('leah with scout', 'leah', 'rain', { moving: 'scout', act: 'scout', direction: 'right' }, 110, 84),
+  inWeather('pip', 'pip', 'rain', {}), inWeather('theo in snow', 'theo', 'snow', {}),
+  ...Object.keys(habits).map(id => inWeather(`${id} rain${gearFor(id, 'rain') ? '' : ' bare'}`, id, 'rain', {})),
+  ...Object.keys(habits).map(id => inWeather(`${id} snow${gearFor(id, 'snow') ? '' : ' bare'}`, id, 'snow', {})),
+  { label: 'cloud deck rain', w: 360, h: 120, draw: (ctx, x, y) => { ctx.fillStyle = '#75818e'; ctx.fillRect(x, y, 360, 120); ctx.translate(x, y); cloudDeck(ctx, 360, 0, 1, '#75818e'); } },
+  { label: 'cloud deck snow', w: 360, h: 120, draw: (ctx, x, y) => { ctx.fillStyle = '#b4bec9'; ctx.fillRect(x, y, 360, 120); ctx.translate(x, y); cloudDeck(ctx, 360, 0, 1, '#b4bec9'); } },
+  over('rain on the walk', [380, 470, 360, 220], 'spring', (ctx, ...box) => rainfall(ctx, ...box, 0, 1)),
+  over('snow on the walk', [380, 470, 360, 220], 'winter', (ctx, ...box) => snowfall(ctx, ...box, 0, 1)),
+  ...Object.entries(blown).map(([season, bits]) => over(`${season} wind`, [380, 470, 360, 220], season, (ctx, ...box) => gusts(ctx, ...box, 0, 1, bits))),
+  over('fog in the valley', [760, 100, 420, 300], 'fall', (ctx, ...box) => fogBank(ctx, ...box, 0, 1)),
+  over('fog against the hill', [1160, 60, 376, 340], 'winter', (ctx, ...box) => fogBank(ctx, ...box, 0, 1)),
+  over('rain on the river', [1000, 660, 420, 140], 'spring', ctx => rainRings(ctx, 0, 1)),
+  { label: 'mist from the roof', w: 240, h: 120, draw: (ctx, x, y) => { ctx.fillStyle = '#7fb0d8'; ctx.fillRect(x, y, 240, 30); ctx.fillStyle = '#2f6a4a'; ctx.fillRect(x, y + 30, 240, 90); mist(ctx, x, y, 240, 120, y + 22, .5, .12); } },
+  { label: 'mist out of a window', w: 240, h: 120, draw: (ctx, x, y) => { ctx.fillStyle = '#f0b08f'; ctx.fillRect(x, y, 240, 60); ctx.fillStyle = '#2f6a4a'; ctx.fillRect(x, y + 60, 240, 60); mist(ctx, x, y, 240, 120, y + 12, .62, .34); } },
+  over('fog on the walk', [380, 470, 360, 220], 'fall', (ctx, ...box) => fogBank(ctx, ...box, 0, 1)),
+]));
+
 // the Saturday market: each stall laid out, each one bare for setting up and packing away, and the board
 sheets.push(sheet('saturday market', [
   ...Object.keys(stallKinds).map(kind => foot(`${kind} stall`, 52, 88, (ctx, x, y) => marketStall(ctx, x, y, kind, true))),
@@ -187,20 +232,62 @@ sheets.push(sheet('saturday market', [
   foot('market board', 40, 44, (ctx, x, y) => marketBoard(ctx, x, y)),
 ], 480, 4));
 
+// The night. First its colors, then the town the way the game draws it at two moments, cut into
+// tiles: a Friday at a quarter past ten, with the show on at the Wilma and the carousel still
+// turning, and a Wednesday at one in the morning. Then four buildings out of the town with every
+// window dark and with every window lit, every glow as a flat shape, the stars, the lamps on the water and the
+// carousel shut.
+const deep = { night: .48, lights: 1, stars: 1, moon: { x: .5, y: 400 } };
+const nightAt = (day, hour, light) => { const time = timeAt(day, hour); return nightNow(time, light ?? daylight(time), null); };
+const everyWindow = on => ({ ...nightAt(2, 1, deep), lit: townWindows().map(() => on), marquee: on, arcade: on, carousel: on });
+function townAtNight(night) {
+  const c = document.createElement('canvas'); c.width = 1536; c.height = 1024;
+  const view = c.getContext('2d');
+  paintTown(view); nightGround(view, night);
+  dressed(view, 'carousel', night.carousel ? carouselFront : shutCarousel);
+  const ctx = nightStage(view, night);
+  const fronts = townOccluders().map(o => ({ y: o.y, draw: g => nightFront(g, o) }));
+  for (const thing of [...townProps, ...fronts].sort((a, b) => a.y - b.y)) thing.draw(ctx);
+  nightOver(view, night, ctx);
+  return c;
+}
+const allLit = townAtNight(everyWindow(true)), allDark = townAtNight(everyWindow(false));
+const moments = [['fri 10 15 pm', townAtNight(nightAt(4, 22.25))], ['wed 1 am', townAtNight(nightAt(2, 1))]];
+const corners = [['the wilma', [40, 160, 240, 440]], ['the avenue', [330, 150, 210, 400]], ['main street', [520, 270, 640, 320]], ['the arcade', [1150, 370, 386, 250]], ['the cabin', [1340, 85, 160, 180]], ['the river walk', [700, 540, 210, 190]], ['the carousel', [150, 770, 330, 240]]];
+const swatches = [...nightTones.glass, nightTones.dark, nightTones.lamp, ...nightTones.stars, nightTones.bulb, nightTones.cupola];
+const glowTone = glow => glow.cut >= 1 ? '#fff0c0' : glow.cut >= .3 ? '#d9b274' : glow.cut >= .2 ? '#8f7a5a' : '#57503f';
+sheets.push(sheet('night', [
+  { label: 'night colors', w: swatches.length * 8, h: 16, draw: (ctx, x, y) => swatches.forEach((color, i) => { ctx.fillStyle = color; ctx.fillRect(x + i * 8, y, 8, 16); }) },
+  ...corners.flatMap(([name, box]) => moments.map(([when, town]) => at(`${name} ${when}`, box, ctx => ctx.drawImage(town, 0, 0)))),
+  ...townBuildings.filter(b => ['wilma', 'basal', 'cabin', 'house-l1'].includes(b.id)).flatMap(b => [false, true].map(on =>
+    at(`${b.id} ${on ? 'lit' : 'dark'}`, b.box, ctx => ctx.drawImage(on ? allLit : allDark, 0, 0)))),
+  at('every glow by the carousel', [150, 770, 330, 240], ctx => { ctx.fillStyle = '#1b2433'; ctx.fillRect(150, 770, 330, 240); for (const glow of townGlows(everyWindow(true))) glowShape(ctx, glow, glowTone(glow)); }),
+  at('every glow on main street', [520, 440, 640, 160], ctx => { ctx.fillStyle = '#1b2433'; ctx.fillRect(520, 440, 640, 160); for (const glow of townGlows(everyWindow(true))) glowShape(ctx, glow, glowTone(glow)); }),
+  at('the big dipper', [940, 0, 200, 90], ctx => { ctx.fillStyle = '#0b1730'; ctx.fillRect(940, 0, 200, 90); nightStars(ctx, 0); }),
+  at('a shooting star', [150, 0, 200, 90], ctx => { ctx.fillStyle = '#0b1730'; ctx.fillRect(150, 0, 200, 90); nightStars(ctx, 4200); }),
+  at('stars round the moon', [280, 0, 200, 90], ctx => { ctx.fillStyle = '#0b1730'; ctx.fillRect(280, 0, 200, 90); nightSky(ctx, { stars: 1, moon: { x: .25, y: 40 } }, 0, true); }),
+  at('summer haze', [280, 0, 200, 90], ctx => { ctx.fillStyle = '#0b1730'; ctx.fillRect(280, 0, 200, 90); nightSky(ctx, { stars: .35, moon: { x: .25, y: 400 } }, 0, true); }),
+  ...[0, 520].map((time, i) => at(`lamp on the water ${i}`, [782, 700, 40, 28], ctx => { ctx.fillStyle = t.river[1]; ctx.fillRect(782, 700, 40, 28); lampsOnWater(ctx, time); })),
+  at('carousel shut', [160, 780, 250, 190], ctx => { carouselBack(ctx); [[-1, 0], [1, 1], [-1, 2], [1, 3]].forEach(([f, i]) => carouselHorse(ctx, 230 + i * 34, 934, f, ['#e8d7ad', '#aa7351', '#d7d4bd', '#795a47'][i], ['#ac5e58', '#668e86', '#bd9551', '#8b7895'][i])); shutCarousel(ctx); }),
+]));
+
 // Game day: the pennant at every size up the avenue and both its frames, the lamp flags on a
-// lamp of every size, the banner between its two posts, a light tower of each height dark and
-// lit, the far stand empty and full, the press box dark and lit, and the stadium on game night
+// lamp of every size, the banner between its two posts, a light pole of each height dark and
+// lit, the upper deck empty and full, the glass box, the row of glass under the deck and the big
+// screen dark and lit, and the stadium on game night
 const avenueLamps = townThings.filter(item => /^street-lamp-\d+l$/.test(item.id)).map(item => item.box[3] - 4);
 sheets.push(sheet('game day', [
   ...bothWays(f => [1, .75, .5, .25].flatMap(k => frames(2, i => foot(`pennant ${k} ${i}`, 44, 46, (ctx, x, y) => pennant(ctx, x - f * 8, y, f, k, i))))),
   ...bothWays(f => avenueLamps.map(h => foot(`flag ${h}`, 40, h + 8, (ctx, x, y) => { streetLamp(ctx, x, y, h); lampFlag(ctx, x, y, h, f); }))),
   foot('banner', 120, avenueLamps[0] + 8, (ctx, x, y) => { streetLamp(ctx, x - 51, y, avenueLamps[0]); streetLamp(ctx, x + 51, y, avenueLamps[0]); streetBanner(ctx, x - 51, x + 51, y - avenueLamps[0] + 1); }),
-  ...[14, 28, 44].flatMap(pole => [false, true].map(lit => foot(`lights ${pole} ${lit ? 'on' : 'off'}`, 24, pole + 16, (ctx, x, y) => stadiumLights(ctx, x, y, lit, pole)))),
-  ...[false, true].map(crowd => ({ label: crowd ? 'stand full' : 'stand empty', w: 130, h: 26, draw: (ctx, x, y) => stadiumSeats(ctx, x + 12, x + 118, y + 4, y + 22, 8, crowd) })),
-  ...[false, true].map(lit => ({ label: lit ? 'press box lit' : 'press box', w: 52, h: 18, draw: (ctx, x, y) => pressBox(ctx, x + 4, y + 4, 44, lit) })),
+  ...[14, 20, 46].flatMap(pole => [false, true].map(lit => foot(`lights ${pole} ${lit ? 'on' : 'off'}`, 24, pole + 16, (ctx, x, y) => stadiumLights(ctx, x, y, lit, pole)))),
+  ...[false, true].map(crowd => ({ label: crowd ? 'deck full' : 'deck empty', w: 130, h: 26, draw: (ctx, x, y) => stadiumSeats(ctx, x + 10, x + 120, y + 4, y + 22, 4, crowd) })),
+  ...[false, true].map(lit => ({ label: lit ? 'glass box lit' : 'glass box', w: 75, h: 23, draw: (ctx, x, y) => pressBox(ctx, x + 4, y + 4, 67, lit) })),
+  ...[false, true].map(lit => ({ label: lit ? 'club lit' : 'club', w: 126, h: 18, draw: (ctx, x, y) => stadiumClub(ctx, x + 4, y + 4, 118, lit) })),
+  ...[false, true].map(lit => foot(`screen ${lit ? 'on' : 'off'}`, 24, 30, (ctx, x, y) => videoBoard(ctx, x - 5, y - 24, y, lit))),
   at('stadium on game night', townBuildings.find(b => b.id === 'stadium').box, ctx => { townBuildings.find(b => b.id === 'stadium').draw(ctx); gameDayLights(ctx, games[0].kickoff + 1000); }),
 ], 760));
 
 window.ready = true;
-window.saveSheets = () => Promise.all(sheets.map((c, i) => fetch(`/__save?name=arcade-models-${['buildings', 'trees', 'things', 'animals', 'river', 'birds', 'bigfoot', 'seasons', 'market', 'game-day'][i]}.png&scratch=1`, { method: 'POST', body: c.toDataURL() }).then(r => r.text())));
+window.saveSheets = () => Promise.all(sheets.map((c, i) => fetch(`/__save?name=arcade-models-${['buildings', 'trees', 'things', 'animals', 'river', 'birds', 'bigfoot', 'seasons', 'weather', 'market', 'night', 'game-day'][i]}.png&scratch=1`, { method: 'POST', body: c.toDataURL() }).then(r => r.text())));
 </script>

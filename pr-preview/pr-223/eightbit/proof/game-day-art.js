@@ -1,9 +1,9 @@
 import { box } from './people.js';
-import { signText } from './font.js';
+import { signText, pixelText } from './font.js';
 
 // Game day in maroon and silver: the pennants the fans carry, the flags on the avenue's lamp
 // posts, the banner strung across the bottom of the avenue, and the parts of the stadium that change on
-// game night: its light towers, the seats of the far stand and the press box.
+// game night: its light poles, the upper deck of the east side, the glass boxes and the screen.
 // Everything is flat color on whole pixels, and shrinks with distance up the avenue.
 export const griz = { maroon: '#7a2436', dark: '#5c1a29', light: '#96384a', silver: '#c9cbc8', cream: '#f1ece0', stick: '#d8c9a4', cord: '#3a3136' };
 
@@ -56,7 +56,7 @@ export function streetBanner(ctx, x0, x1, y, words = 'GO GRIZ') {
   signText(ctx, words, Math.round((left + right + 1) / 2), y + 3, griz.cream, { bold: true });
 }
 
-// One of the stadium's light towers: a rack of lamps on a pole. x is the pole, y its foot and
+// One of the stadium's light poles: a rack of lamps on a pole. x is the pole, y its foot and
 // pole how tall it stands under the rack.
 export function stadiumLights(ctx, x, y, lit = true, pole = 14) {
   const frame = '#39424a', lamp = lit ? '#fff6d6' : '#aab2b4';
@@ -65,27 +65,52 @@ export function stadiumLights(ctx, x, y, lit = true, pole = 14) {
   for (let row = 0; row < 2; row++) for (let col = 0; col < 4; col++) box(ctx, x - 5 + col * 3, y - pole - 7 + row * 3, 2, 2, lamp);
 }
 
-// The far stand's seats, seen over the near stand's rim: rows of maroon with a silver aisle every
-// few seats. x0 to x1 is the top row and it widens by `spread` a side down to the bottom row.
-// With a crowd in, the rows fill with people in maroon, silver and white, the same every night.
+// The upper deck of the east side, seen over the near stand's rim: silver bleachers on the two
+// wings and the maroon seats of the middle block between them, with the steps in lighter lines.
+// x0 to x1 is the top row and it widens by `spread` a side down to the bottom row. With a crowd
+// in, every row fills with people in maroon, silver and white, the same every night.
+const bleacher = { row: '#c9cbc8', shade: '#a9adab', step: '#e6e6e1', wall: '#b9b6ad' };
 export function stadiumSeats(ctx, x0, x1, top, bottom, spread = 8, crowd = false) {
-  const walk = top + Math.round((bottom - top) * .45);
+  const wing = Math.round((x1 - x0) * .15), m0 = x0 + wing, m1 = x1 - wing;
   for (let y = top; y < bottom; y++) {
     const out = Math.round(spread * (y - top) / (bottom - top)), left = x0 - out, w = x1 - x0 + out * 2, row = y - top;
-    // the walkway between the upper and lower rows, with the ways out to the concourse
-    if (y === walk) { box(ctx, left, y, w, 1, griz.silver); for (let x = left + 9; x < left + w - 6; x += 18) box(ctx, x - 1, y, 3, 1, '#3b2a2e'); continue; }
-    box(ctx, left, y, w, 1, row % 2 ? griz.dark : griz.maroon);
-    for (let x = left + 9; x < left + w - 4; x += 18) box(ctx, x, y, 1, 1, griz.silver);
+    box(ctx, left, y, w, 1, row % 2 ? bleacher.shade : bleacher.row);
+    box(ctx, m0, y, m1 - m0, 1, row % 2 ? griz.dark : griz.maroon);
+    // the steps up each wing and through the middle block, and the low walls between them
+    for (let x = left + 5; x < m0 - 2; x += 8) box(ctx, x, y, 1, 1, bleacher.step);
+    for (let x = left + w - 6; x > m1 + 1; x -= 8) box(ctx, x, y, 1, 1, bleacher.step);
+    for (let x = m0 + 13; x < m1 - 6; x += 13) box(ctx, x, y, 1, 1, griz.silver);
+    box(ctx, m0 - 1, y, 1, 1, bleacher.wall); box(ctx, m1, y, 1, 1, bleacher.wall);
     if (crowd && row % 2 === 0) for (let x = left + 1; x < left + w - 1; x += 2) {
       const n = (x * 7 + y * 13) % 11;
-      if (n < 8) box(ctx, x, y, 1, 1, n < 3 ? griz.light : n < 5 ? griz.cream : n < 6 ? griz.silver : '#3b2a2e');
+      if (n < 9) box(ctx, x, y, 1, 1, n < 3 ? griz.light : n < 5 ? griz.cream : n < 7 ? griz.maroon : '#3b2a2e');
     }
   }
 }
 
-// The press box on top of the far stand: a maroon roof over a strip of glass, lit on game night.
+// The glass box on top of the upper deck: the white board that says MONTANA GRIZZLIES in maroon
+// over two rows of glass, lit on game night. It is as wide as the words.
 export function pressBox(ctx, x, y, w, lit = false) {
-  box(ctx, x - 1, y, w + 2, 2, griz.dark); box(ctx, x - 1, y, w + 2, 1, griz.maroon);
-  box(ctx, x, y + 2, w, 8, '#39424a');
-  for (let wx = x + 2; wx + 5 <= x + w - 1; wx += 7) box(ctx, wx, y + 4, 5, 4, lit ? '#f6c46e' : '#5d6f68');
+  box(ctx, x, y, w, 7, '#ecebe6'); box(ctx, x, y + 6, w, 1, griz.silver);
+  pixelText(ctx, 'MONTANA GRIZZLIES', x + Math.floor(w / 2), y + 1, griz.maroon);
+  box(ctx, x, y + 7, w, 8, '#d9d9d4');
+  for (let row = 0; row < 2; row++) for (let wx = x + 1; wx + 4 <= x + w; wx += 5) box(ctx, wx, y + 8 + row * 4, 4, 3, lit ? '#f6c46e' : '#3b4a4d');
+}
+
+// The level under the upper deck: a concrete beam, a maroon band and the long row of glass along
+// the stadium club and the boxes, lit on game night.
+export function stadiumClub(ctx, x, y, w, lit = false) {
+  box(ctx, x, y, w, 2, bleacher.wall); box(ctx, x, y + 1, w, 1, '#97958d');
+  box(ctx, x, y + 2, w, 2, griz.maroon); box(ctx, x, y + 3, w, 1, griz.dark);
+  box(ctx, x, y + 4, w, 6, '#39424a');
+  for (let wx = x + 1; wx + 6 <= x + w; wx += 7) box(ctx, wx, y + 5, 6, 4, lit ? '#f6c46e' : '#7fa39a');
+}
+
+// The big screen at the south end, on its two legs. x, y is its top left corner and foot is
+// where the legs stand. On game night it shows the score.
+export function videoBoard(ctx, x, y, foot, lit = false) {
+  box(ctx, x + 2, y + 9, 1, foot - y - 9, '#39424a'); box(ctx, x + 8, y + 9, 1, foot - y - 9, '#39424a');
+  box(ctx, x, y, 11, 10, griz.dark); box(ctx, x, y, 11, 1, griz.maroon);
+  box(ctx, x + 1, y + 2, 9, 6, lit ? '#2f6b4a' : '#2c3338');
+  if (lit) { box(ctx, x + 1, y + 2, 9, 1, griz.maroon); box(ctx, x + 2, y + 4, 2, 3, griz.cream); box(ctx, x + 5, y + 5, 1, 1, griz.cream); box(ctx, x + 7, y + 4, 2, 3, griz.cream); }
 }
