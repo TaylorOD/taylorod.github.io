@@ -1,4 +1,4 @@
-import { townBuildings, parts, carouselBack, carouselFront, carouselHorse, brassRing, wilmaMarquee, mailbox } from './proof/town.js';
+import { townBuildings, parts, carouselBack, carouselFront, carouselHorse, brassRing, wilmaMarquee, mailbox, bench } from './proof/town.js';
 import { objects, roomLayers } from './proof/room.js';
 import { drawCabinet } from './proof/props.js';
 import { paintHouse, houseLayers } from './proof/house.js';
@@ -11,10 +11,16 @@ import { drawCompanion } from './companions.js';
 import { daylight, paintSky } from './daylight.js';
 import { wave, drawWave, drawRider } from './river-life.js';
 import { riverCenter } from './proof/river-shape.js';
+import { activities } from './week.js';
+import { drawPerson } from './week-view.js';
+import { stalls } from './market.js';
+import { marketStall } from './proof/market-art.js';
+import { hellos } from './hellos.js';
 import { stickers } from './stickers.js';
 
 // The pictures in the sticker book. Nothing is drawn here. Every sticker is one of the game's
-// own models drawn alone, sized to fit a page and given the white edge of a cut sticker.
+// own models drawn alone, sized to fit a page and given the white edge of a cut sticker. The
+// neighbors are each pictured at their own thing, from hellos.js.
 const blank = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 
 // A model drawn alone on a clear canvas. `box` is where it sits in its own scene.
@@ -37,7 +43,25 @@ function building(id) {
 const furniture = (layers, box) => alone(box, g => { for (const layer of [...layers].sort((a, b) => a.y - b.y)) layer.draw(g); });
 // People are all drawn four times their size and the machines three, so they match each other.
 const person = (look, pose) => [alone([-32, -70, 64, 80], g => drawPose(g, look, pose, 0, 0)), { zoom: 4 }];
-const neighbor = id => person(dressed(castById[id], null, 0), { kind: 'stand', direction: 'down' });
+// A neighbor at their own thing, drawn the way the town draws them in their week: on the bike,
+// out with the dog, sweeping, on a bench with a book, behind their stall at the market. Someone
+// sitting gets a bench under them, and whoever runs a stall gets the stall, which stands in
+// front of them the way it does on the lawn.
+const stride = 150;
+function atTheirThing(id, { at, going, facing = 'down' }) {
+  const a = activities[at], stall = at === 'vend' && stalls.find(item => item.who === id);
+  const m = { id, person: castById[id], act: at, moving: going ? a.move || 'walk' : null, direction: going || facing, pose: a.pose, hold: a.hold, carry: a.carry, x: 0, y: stall ? -14 : 0, scale: 1 };
+  const art = trim(alone([-60, -96, 120, 108], g => {
+    if (a.pose === 'sit') bench(g, -20, 0, 40);
+    drawPerson(g, m, going ? stride : 0);
+    if (stall) marketStall(g, 0, 0, stall.kind, true);
+  }));
+  // Whole pixels, as big as the page allows and no bigger than anyone else in the book. A hat or
+  // a head of curls may stand a little over the top, so nobody shrinks for being tall.
+  const room = stickerSize - stickerRim * 2;
+  return [art, { zoom: Math.max(2, Math.min(4, Math.floor(room / art.width), Math.floor((room + 24) / art.height))) }];
+}
+const neighbor = id => hellos[id] ? atTheirThing(id, hellos[id]) : person(dressed(castById[id], null, 0), { kind: 'stand', direction: 'down' });
 
 const recipes = {
   wilma: () => building('wilma'), campus: () => building('main-hall'), runners: () => building('runners-edge'),
@@ -60,7 +84,8 @@ const recipes = {
   // the ring is small, so it grows more than most to sit well beside the horse
   brass: () => [alone([-10, -10, 20, 20], g => brassRing(g, 0, 0)), { zoom: 9 }],
   scout: () => alone([-20, -40, 40, 44], g => scoutFront(g, 0, 0, 0)),
-  walt: () => neighbor('walt'),
+  // Walt is where he always is
+  walt: () => atTheirThing('walt', { at: 'benchCup' }),
 };
 
 function recipe(sticker) {

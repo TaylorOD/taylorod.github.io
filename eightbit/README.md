@@ -4,7 +4,7 @@ A small explorable Missoula at `/8-bit-missoula/`. The portfolio links to it as 
 
 Find four lilgotchi around town and inside the house and arcade. Some are hiding in the scenery. One needs a pizza delivered to a neighbor. Tap the found counter for hints. Found friends become walking companions, and finding everyone unlocks a Missoula postcard.
 
-A sticker book fills along the way. Walking up to a place, opening a machine, finding a lilgotchi, saying hello to a neighbor, catching a show at the Wilma, riding the carousel and catching its brass ring each leave a sticker, and the sticker counter beside the found counter opens the book. Every sticker is one of the game's own models with a white cut edge, so nothing is drawn twice. A new thing to find gets its sticker by adding one line to `stickers.js` and a picture in `sticker-art.js`.
+A sticker book fills along the way. Walking up to a place, opening a machine, finding a lilgotchi, saying hello to a neighbor, catching a show at the Wilma, riding the carousel and catching its brass ring each leave a sticker, and the sticker counter beside the found counter opens the book. Every sticker is one of the game's own models with a white cut edge, so nothing is drawn twice. Each neighbor's sticker shows them at their own thing from their week: Julie sweeping, Steve on his bike, Hazel behind her stall. A hello is different with each of them too: everyone has lines of their own in `hellos.js`, the first for the first meeting and the rest in turn, so no two hellos running are the same. A new thing to find gets its sticker by adding one line to `stickers.js` and a picture in `sticker-art.js`.
 
 Click a place to walk there, or use WASD and the arrow keys. E or Enter interacts. Phone visitors have direction buttons. The project menu opens the portfolio projects without walking.
 
@@ -21,6 +21,7 @@ The arcade has seven project cabinets, pinball and a Poker Seater table. It is d
 | `hunt-art.js` | Hidden friends drawn separately from backgrounds |
 | `stickers.js` | The sticker book: every sticker, the spot or saved progress that earns it, and what is in the book |
 | `sticker-art.js` | Each sticker's picture, cut from the game's own models with a white edge |
+| `hellos.js` | What each neighbor says when you say hello, and the thing from their week they're pictured doing on their sticker |
 | `sticker-book.js` | The sticker counter, the book's pages and the note when a sticker lands |
 | `world.js` | Movement, camera and scene rendering |
 | `scenes.js` | Rooms, collision areas and reachable interactions |

@@ -193,14 +193,20 @@ function photo() {
   const postcard = world.postcard(postcardPose); postcard.setAttribute('role', 'img'); postcard.setAttribute('aria-label', 'Taylor and your pet on the rooftop, with the mountains behind them'); root.querySelector('.postcard-preview').append(postcard);
 }
 
-// Saying hello to someone in town: who they are, what they're up to and what's next in their week.
+// Saying hello to someone in town: something of their own to say, who they are, what they're up
+// to and what's next in their week. `hellosSaid` is how many times each neighbor has been greeted
+// since the page opened. Someone met on an earlier visit picks up after their first line, so
+// nobody introduces themselves twice.
+const hellosSaid = new Map();
 function hello(id) {
   const met = progress.met ||= [], first = !met.includes(id);
   if (first) met.push(id);
-  const words = helloWords(id, world.reduced.matches ? 108000 : world.lifeTime, met);
+  const turn = hellosSaid.get(id) ?? (first ? 0 : 1);
+  const words = helloWords(id, world.reduced.matches ? 108000 : world.lifeTime, met, turn);
   if (!words) return;
+  hellosSaid.set(id, turn + 1);
   if (first) { saveProgress(progress); sound.chime(); }
-  openDialog(first ? 'A NEW NEIGHBOR' : 'A NEIGHBOR', words.name, `<p class="dialog-lead">${words.about}.</p><p>${words.line}</p><p class="small-note">${words.tally}</p><button class="secondary" data-ui="close">back to exploring</button>`);
+  openDialog(first ? 'A NEW NEIGHBOR' : 'A NEIGHBOR', words.name, `${words.says ? `<p class="dialog-lead">“${words.says}”</p>` : ''}<p>${words.about}.</p><p>${words.line}</p><p class="small-note">${words.tally}</p><button class="secondary" data-ui="close">back to exploring</button>`);
 }
 
 function help() {
