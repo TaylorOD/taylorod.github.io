@@ -125,58 +125,110 @@ export function elk(ctx, x, y, f = 1, pose = 'graze', frame = 0, bull = true) {
   if (bull) { antler(r, 13 + reach, hy - 1, c.antlerDark); antler(r, 15 + reach, hy - 1, c.antler); }
 }
 // ---------- black bear ----------
-const bear = { fur: '#3a2a22', light: '#55402f', dark: '#22170f', muzzle: '#a47b58', nose: '#141010', eye: '#0e0c0a', claw: '#cdbfa6', fish: '#c9d6d8', fishLight: '#e8f0f0', fishDark: '#7d9296', water: '#106363', shade: '#0b4f4f', ripple: '#3f8c88', foam: '#d6ece6' };
+const bear = { fur: '#2f2724', light: '#4c3f39', dark: '#1b1513', muzzle: '#a47b58', muzzleLight: '#c29a74', muzzleDark: '#7d5a3f', shadow: '#120e0d', nose: '#141010', eye: '#0e0c0a', claw: '#cdbfa6', fish: '#c9d6d8', fishLight: '#e8f0f0', fishDark: '#7d9296', water: '#106363', shade: '#0b4f4f', ripple: '#3f8c88', foam: '#d6ece6' };
 
-// Side on, facing right with the feet on y. A big round rump, a shoulder hump, the head carried
-// a little low. headDrop lowers the head toward the water.
-function bearSide(r, headDrop = 0) {
-  r(-26, -22, 3, 3, bear.fur);                                                       // stubby tail
-  r(-24, -27, 6, 14, bear.fur); r(-22, -29, 6, 2, bear.fur);                        // rump
-  r(-18, -30, 32, 19, bear.fur); r(2, -33, 13, 3, bear.fur); r(14, -29, 4, 15, bear.fur); // body and hump
-  r(-21, -30, 22, 1, bear.light); r(2, -34, 11, 1, bear.light); r(-23, -26, 1, 9, bear.light);
-  r(-20, -12, 34, 1, bear.dark);
-  bearHead(r, 15, -29 + headDrop);
+// A rounded shape a column at a time: tops[i] is the top of the column at x0 + i, and bottom is
+// where every column ends, or a list with one end for each.
+function columns(r, x0, tops, bottom, color) { tops.forEach((top, i) => { const end = Array.isArray(bottom) ? bottom[i] : bottom; if (end > top) r(x0 + i, top, 1, end - top, color); }); }
+// the same a row at a time: sides[i] is [left, right] of the row at y0 + i
+function rows(r, y0, sides, color) { sides.forEach(([left, right], i) => r(left, y0 + i, right - left, 1, color)); }
+// rows written as runs: [count, left, right] is that many rows with the same sides
+const runs = list => list.flatMap(([count, left, right]) => Array.from({ length: count }, () => [left, right]));
+
+// Side on, facing right with the feet on y. A black bear's shape: the rump the highest point and
+// round behind, the back running down a little to the shoulders, a deep chest, and the head
+// carried low on a thick neck. `drop` lowers the head toward the water.
+const sideTop = [-24, -27, -29, -30, -31, -31, -32, -32, -32, -32, -32, -32, -32, -32, -32, -32, -31, -31, -31, -31, -31, -31, -31, -31, -31, -30, -30, -30, -30, -30, -30, -30, -30, -30, -29, -29, -29, -29, -29, -29, -28, -28, -28];
+const sideBottom = [-18, -15, -13, -12, -12, -12, -12, -12, -12, -12, -12, -11, -11, -11, -11, -11, -11, -10, -10, -10, -10, -10, -10, -10, -10, -10, -10, -10, -11, -11, -11, -11, -12, -12, -12, -12, -12, -12, -12, -12, -13, -14, -15];
+function bearSide(r, drop = 0) {
+  columns(r, -27, sideTop, sideBottom, bear.fur);
+  r(-29, -24, 2, 3, bear.fur);                                                       // stubby tail
+  // light along the top of the back, the rump rounding into shade behind, shade under the belly
+  columns(r, -23, sideTop.slice(4, 40), sideTop.slice(4, 40).map(top => top + 1), bear.light);
+  r(-19, -30, 9, 1, bear.light); r(-26, -24, 1, 7, bear.dark); r(-25, -18, 1, 4, bear.dark);
+  r(-15, -12, 19, 1, bear.dark); r(-9, -11, 12, 1, bear.dark);
+  r(-12, -26, 1, 3, bear.dark); r(-11, -23, 1, 4, bear.dark); r(-10, -19, 1, 4, bear.dark);   // the curve of the haunch
+  r(6, -25, 1, 2, bear.dark); r(5, -23, 1, 5, bear.dark); r(6, -18, 1, 3, bear.dark);         // behind the shoulder
+  // the neck, thick from the shoulders to the back of the skull
+  r(11, -28 + Math.round(drop / 2), 6, 15, bear.fur); r(12, -29 + Math.round(drop / 2), 4, 1, bear.light);
+  bearHead(r, 14, -28 + drop);
 }
+// The head side on, with its top left corner at x, y: a round skull, round ears set well apart,
+// a straight profile running down to a long tan muzzle, a black nose and a small dark eye.
 function bearHead(r, x, y) {
-  r(x, y, 13, 11, bear.fur); r(x + 1, y - 3, 4, 3, bear.fur); r(x + 6, y - 3, 4, 3, bear.fur);
-  r(x + 2, y - 2, 2, 2, bear.dark); r(x + 1, y - 1, 9, 1, bear.light);
-  r(x + 12, y + 4, 7, 6, bear.muzzle); r(x + 12, y + 3, 4, 1, bear.fur);
-  r(x + 18, y + 4, 2, 2, bear.nose); r(x + 13, y + 9, 5, 1, bear.dark); r(x + 9, y + 3, 2, 1, bear.eye);
+  r(x + 7, y - 2, 4, 3, bear.dark); r(x + 8, y - 3, 2, 1, bear.dark);                // the far ear
+  rows(r, y, [[x + 2, x + 11], [x + 1, x + 13], [x, x + 14], [x, x + 14], [x, x + 14], [x, x + 14], [x, x + 14], [x, x + 14], [x, x + 14], [x, x + 13], [x + 1, x + 13], [x + 2, x + 12], [x + 3, x + 11]], bear.fur);
+  r(x + 2, y, 9, 1, bear.light); r(x + 1, y + 1, 2, 1, bear.light);
+  r(x + 1, y - 3, 5, 4, bear.fur); r(x + 2, y - 4, 3, 1, bear.fur); r(x + 2, y - 4, 2, 1, bear.light); r(x + 2, y - 2, 3, 2, bear.dark);   // the near ear
+  // the muzzle: lit on top, the nose at its end, the mouth and the chin under it
+  r(x + 13, y + 3, 2, 2, bear.fur); r(x + 12, y + 5, 9, 6, bear.muzzle); r(x + 13, y + 4, 6, 1, bear.muzzle);
+  r(x + 14, y + 4, 5, 1, bear.muzzleLight); r(x + 13, y + 5, 5, 1, bear.muzzleLight);
+  r(x + 18, y + 4, 3, 3, bear.nose); r(x + 13, y + 9, 7, 1, bear.dark); r(x + 13, y + 10, 6, 1, bear.muzzleDark); r(x + 12, y + 11, 5, 1, bear.fur);
+  r(x + 9, y + 4, 2, 2, bear.eye); r(x + 9, y + 3, 3, 1, bear.light);
+}
+// One leg side on, its paw flat on the ground at `lift` above y: `far` legs are in shade. The
+// hind legs have a thigh, the front ones come straight down from the shoulder.
+function bearLeg(r, x, lift, far, hind) {
+  const fur = far ? bear.dark : bear.fur, foot = lift;
+  if (hind && !far) r(x - 2, -18, 10, 8, fur);
+  r(x, -13, 6, 12 + foot, fur); r(x - (hind ? 1 : 0), -3 + foot, 8, 3, fur);
+  r(x - (hind ? 1 : 0), -1 + foot, 8, 1, bear.dark);
+  if (!far) { r(x + 7, -2 + foot, 1, 1, bear.claw); r(x + 5, -1 + foot, 1, 1, bear.claw); r(x, -12, 1, 9 + foot, bear.light); }
 }
 
-// Walking side on: four heavy legs stepping in pairs.
+// Walking side on: four heavy legs stepping in pairs, each swinging forward as it lifts.
 export function bearWalk(ctx, x, y, f = 1, frame = 0) {
-  const r = mirrored(ctx, x, y, f), s = [0, 2, 0, -2][frame % 4];
-  for (const [lx, o, far] of [[-21, s, 1], [-14, -s, 0], [6, -s, 1], [13, s, 0]]) {
-    const lift = Math.min(0, o);
-    r(lx, -13, 6, 13 + lift, far ? bear.dark : bear.fur); r(lx, -1 + lift, 7, 1, bear.dark);
-    if (!far) r(lx + 6, -1 + lift, 1, 1, bear.claw);
-  }
+  const r = mirrored(ctx, x, y, f), k = frame % 4, a = [0, -2, 0, 0][k], b = [0, 0, 0, -2][k], swing = [-1, 1, 1, -1][k];
+  bearLeg(r, -19 - swing, b, true, true); bearLeg(r, 8 + swing, a, true, false);
+  bearLeg(r, -22 + swing, a, false, true); bearLeg(r, 3 - swing, b, false, false);
   bearSide(r);
 }
 
-// Walking toward the camera, down the bank into the water.
+// Walking toward the camera, down the bank into the water: the round head low between the
+// shoulders, the body broad behind it, the front legs stepping.
 export function bearFront(ctx, x, y, frame = 0) {
   const r = (vx, vy, w, h, color) => box(ctx, x + vx, y + vy, w, h, color), s = [0, 2, 0, -2][frame % 4];
-  r(-14, -24, 28, 15, bear.fur); r(-12, -26, 24, 2, bear.fur); r(-11, -27, 22, 1, bear.light);
-  r(-12, -11, 8, 11 + s, bear.fur); r(4, -11, 8, 11 - s, bear.fur);
-  r(-12, -1 + s, 8, 1, bear.dark); r(4, -1 - s, 8, 1, bear.dark);
-  for (const cx of [-11, -8, -5]) r(cx, s, 1, 1, bear.claw);
-  for (const cx of [5, 8, 11]) r(cx, -s, 1, 1, bear.claw);
-  r(-9, -37, 18, 14, bear.fur); r(-11, -40, 5, 5, bear.fur); r(6, -40, 5, 5, bear.fur);
-  r(-10, -39, 2, 2, bear.dark); r(8, -39, 2, 2, bear.dark); r(-8, -38, 16, 1, bear.light);
-  r(-4, -30, 8, 6, bear.muzzle); r(-2, -30, 4, 2, bear.nose); r(-1, -25, 2, 1, bear.dark);
-  r(-5, -33, 2, 2, bear.eye); r(3, -33, 2, 2, bear.eye);
+  // the rump and back beyond the shoulders, then the shoulders
+  rows(r, -31, [[-9, 9], [-12, 12], [-13, 13], [-14, 14]], bear.dark);
+  rows(r, -27, [[-14, 14], [-15, 15], [-15, 15], [-15, 15], [-15, 15], [-15, 15], [-15, 15], [-15, 15], [-15, 15], [-15, 15], [-14, 14], [-14, 14], [-13, 13], [-12, 12], [-11, 11], [-10, 10]], bear.fur);
+  r(-12, -27, 24, 1, bear.light); r(-15, -25, 1, 8, bear.dark); r(14, -25, 1, 8, bear.dark);
+  // front legs, the one stepping drawn shorter, paws and claws
+  for (const [lx, o] of [[-13, s], [5, -s]]) {
+    const lift = Math.min(0, -Math.abs(o) * (o > 0 ? 1 : 0));
+    r(lx, -13, 8, 13 + lift, bear.fur); r(lx - 1, -3 + lift, 10, 3, bear.fur); r(lx - 1, -1 + lift, 10, 1, bear.dark);
+    for (const cx of [lx, lx + 3, lx + 6]) r(cx, lift, 1, 1, bear.claw);
+    r(lx, -13, 1, 10 + lift, bear.light);
+  }
+  r(-5, -12, 10, 6, bear.dark);                                                      // the chest in shade between the legs
+  // the head: round, ears out to the sides, the muzzle and nose in the middle
+  rows(r, -40, [[-6, 6], [-8, 8], [-9, 9], [-10, 10], [-10, 10], [-10, 10], [-10, 10], [-10, 10], [-10, 10], [-10, 10], [-10, 10], [-9, 9], [-8, 8], [-7, 7], [-5, 5]], bear.fur);
+  for (const side of [-1, 1]) { const ex = side < 0 ? -12 : 8; r(ex, -42, 4, 5, bear.fur); r(ex + 1, -43, 2, 1, bear.fur); r(ex + 1, -41, 2, 2, bear.dark); }
+  r(-6, -40, 12, 1, bear.light); r(-12, -43, 1, 1, bear.light); r(9, -43, 1, 1, bear.light);
+  rows(r, -33, [[-3, 3], [-4, 4], [-5, 5], [-5, 5], [-5, 5], [-4, 4], [-3, 3]], bear.muzzle);
+  r(-3, -33, 6, 1, bear.muzzleLight); r(-2, -32, 4, 3, bear.nose); r(-1, -29, 2, 1, bear.dark); r(-3, -28, 6, 1, bear.dark); r(-2, -27, 4, 1, bear.muzzleDark);
+  r(-7, -35, 2, 2, bear.eye); r(5, -35, 2, 2, bear.eye); r(-7, -36, 3, 1, bear.light); r(4, -36, 3, 1, bear.light);
 }
 
-// Walking away up the bank: rump, stubby tail, the head beyond the shoulders.
+// Walking away up the bank: the broad round rump with its stubby tail, the hind legs stepping,
+// the shoulders and the ears beyond.
 export function bearBack(ctx, x, y, frame = 0) {
   const r = (vx, vy, w, h, color) => box(ctx, x + vx, y + vy, w, h, color), s = [0, 2, 0, -2][frame % 4];
-  r(-8, -36, 16, 10, bear.dark); r(-10, -39, 5, 5, bear.fur); r(5, -39, 5, 5, bear.fur);
-  r(-14, -27, 28, 18, bear.fur); r(-12, -29, 24, 2, bear.fur); r(-11, -30, 22, 1, bear.light);
-  r(-12, -11, 8, 11 + s, bear.fur); r(4, -11, 8, 11 - s, bear.fur);
-  r(-12, -1 + s, 8, 1, bear.dark); r(4, -1 - s, 8, 1, bear.dark);
-  r(-2, -21, 4, 3, bear.light); r(-1, -12, 2, 3, bear.dark);
+  // the head beyond the shoulders
+  rows(r, -40, [[-5, 5], [-7, 7], [-8, 8], [-8, 8], [-8, 8], [-8, 8], [-8, 8]], bear.dark);
+  for (const ex of [-10, 7]) { r(ex, -42, 4, 4, bear.fur); r(ex + 1, -43, 2, 1, bear.fur); }
+  rows(r, -34, [[-9, 9], [-11, 11], [-12, 12]], bear.dark);
+  // the rump
+  rows(r, -31, [[-11, 11], [-13, 13], [-14, 14], [-15, 15], [-15, 15], [-15, 15], [-15, 15], [-15, 15], [-15, 15], [-15, 15], [-15, 15], [-15, 15], [-15, 15], [-15, 15], [-15, 15], [-14, 14], [-14, 14], [-13, 13], [-12, 12]], bear.fur);
+  r(-10, -31, 20, 1, bear.light); r(-12, -30, 3, 1, bear.light); r(-15, -27, 1, 9, bear.dark); r(14, -27, 1, 9, bear.dark);
+  // hind legs with the soles showing as they lift
+  for (const [lx, o] of [[-14, s], [6, -s]]) {
+    const lift = o > 0 ? -2 : 0;
+    r(lx, -13, 8, 13 + lift, bear.fur); r(lx, -1 + lift, 8, 1, bear.dark);
+    if (lift) r(lx + 1, -3 + lift, 6, 2, bear.muzzleDark);
+  }
+  r(-6, -13, 12, 5, bear.dark);                                                      // between the legs
+  r(-2, -24, 4, 4, bear.fur); r(-2, -24, 4, 1, bear.light); r(-2, -20, 4, 1, bear.dark);   // the tail
+  r(-1, -15, 2, 3, bear.dark);
 }
 
 // Standing in the river up to the belly. Mode: 'stand' (head down, watching the water), 'raise'
@@ -185,26 +237,44 @@ export function bearBack(ctx, x, y, frame = 0) {
 export function bearWade(ctx, x, y, f = 1, mode = 'stand', frame = 0) {
   const r = mirrored(ctx, x, y, f), line = -9, k = frame % 4;
   if (mode === 'raise') {
-    r(-14, -14, 7, 14, bear.dark); r(-8, -14, 7, 14, bear.fur);
-    r(-14, -22, 20, 12, bear.fur); r(-12, -36, 18, 16, bear.fur); r(-10, -38, 14, 2, bear.fur);
-    r(-8, -46, 14, 9, bear.fur); r(-13, -34, 1, 12, bear.light); r(-9, -44, 1, 7, bear.light);
-    r(4, -43, 8, 5, bear.dark); r(10, -42, 4, 5, bear.dark);                        // far paw
+    // up on the hind legs: the back a long curve from the haunches to the shoulders, the belly
+    // out in front, both front legs held out over the water with the paws hanging, the far one
+    // a little higher
+    r(8, -41, 13, 4, bear.dark); r(18, -41, 6, 8, bear.dark); r(19, -33, 5, 1, bear.shadow);     // far front leg and paw
+    for (const cx of [19, 21, 23]) r(cx, -32, 1, 2, bear.claw);
+    rows(r, -45, runs([[1, -6, 4], [1, -8, 6], [1, -10, 7], [1, -11, 8], [2, -12, 9], [2, -13, 9], [3, -14, 9], [3, -15, 9], [3, -15, 10], [3, -16, 10], [3, -16, 11], [3, -16, 12], [3, -17, 13], [5, -17, 14], [3, -18, 13], [8, -18, 12]]), bear.fur);
+    rows(r, -43, runs([[1, -10, -8], [1, -11, -9], [2, -12, -11], [2, -13, -12], [3, -14, -13], [6, -15, -14], [6, -16, -15]]), bear.light);   // light down the back
+    rows(r, -25, runs([[3, 10, 11], [3, 11, 12], [3, 12, 13], [5, 13, 14]]), bear.dark);                // the belly in shade
+    // the near haunch, a round thigh with the knee forward
+    rows(r, -24, runs([[1, -9, 2], [1, -11, 4], [2, -12, 5], [8, -13, 6], [3, -12, 6]]), bear.fur);
+    r(-9, -24, 11, 1, bear.light); r(-11, -23, 2, 1, bear.light); r(6, -21, 1, 11, bear.dark); r(4, -23, 2, 2, bear.dark);
+    r(-6, -45, 11, 4, bear.fur);                                                          // the neck
     bearHead(r, -4, -56);
-    r(4, -38, 9, 5, bear.fur); r(10, -37, 5, 7, bear.fur);                          // near paw hanging
-    for (const cx of [10, 12, 14]) r(cx, -30, 1, 1, bear.claw);
+    // near front leg: out from the shoulder, the paw hanging with its claws showing
+    rows(r, -39, runs([[1, 0, 14], [1, -1, 20], [4, -2, 21], [1, -1, 21], [1, 1, 21]]), bear.fur);
+    r(13, -31, 8, 6, bear.fur); r(14, -25, 6, 1, bear.dark);
+    r(1, -39, 12, 1, bear.light); r(13, -38, 6, 1, bear.light); r(1, -31, 12, 1, bear.dark);
+    for (const cx of [14, 16, 18]) r(cx, -24, 1, 2, bear.claw);
   } else if (mode === 'slam') {
-    r(-26, -26, 3, 3, bear.fur); r(-24, -32, 8, 16, bear.fur); r(-18, -34, 14, 20, bear.fur);
-    r(-22, -16, 6, 16, bear.fur); r(-14, -14, 6, 14, bear.dark); r(10, -14, 6, 14, bear.fur); r(4, -14, 6, 14, bear.dark);
-    r(-6, -31, 12, 17, bear.fur); r(4, -27, 10, 13, bear.fur); r(-22, -35, 14, 1, bear.light); r(-6, -32, 8, 1, bear.light);
-    bearHead(r, 12, -24);
-    r(8, -18, 7, 4, bear.fur);
+    // pounced: the rump high, the back running down to the shoulders, the head and the front
+    // legs driven into the water
+    for (const [lx, far] of [[-19, 1], [-23, 0]]) bearLeg(r, lx, 0, far, true);
+    const top = [-26, -30, -33, -35, -36, -37, -38, -38, -38, -38, -38, -38, -38, -38, -37, -37, -37, -36, -36, -36, -35, -35, -34, -34, -33, -33, -32, -32, -31, -31, -30, -30, -30, -30, -30, -30, -29, -28, -27, -25, -23, -21];
+    columns(r, -28, top, -11, bear.fur);
+    columns(r, -24, top.slice(4, 38), top.slice(4, 38).map(t => t + 1), bear.light);
+    r(-30, -27, 2, 3, bear.fur); r(-27, -26, 1, 8, bear.dark); r(-18, -12, 22, 1, bear.dark);
+    r(-12, -32, 1, 3, bear.dark); r(-11, -29, 1, 4, bear.dark); r(-10, -25, 1, 5, bear.dark);   // the haunch
+    r(4, -25, 1, 2, bear.dark); r(3, -23, 1, 6, bear.dark);                                     // behind the shoulder
+    r(6, -18, 9, 18, bear.fur);                                                           // the near front leg, straight down
+    r(9, -26, 9, 16, bear.fur);                                                           // the neck, bent down
+    bearHead(r, 13, -20);
   } else {
-    for (const [lx, far] of [[-21, 1], [-14, 0], [6, 1], [13, 0]]) r(lx, -13, 6, 13, far ? bear.dark : bear.fur);
-    bearSide(r, mode === 'stand' ? 5 : 0);
+    bearLeg(r, -19, 0, true, true); bearLeg(r, 8, 0, true, false); bearLeg(r, -22, 0, false, true); bearLeg(r, 3, 0, false, false);
+    bearSide(r, mode === 'stand' ? 6 : 0);
     if (mode === 'fish') {
       const flop = frame % 2;
-      r(30, -21, 7, 3, bear.fish); r(30, -21, 7, 1, bear.fishLight); r(36, -19, 3, 3, bear.fish); r(37, -16 - flop, 2, 2, bear.fish);
-      r(38, -14 - flop, 3, 1, bear.fishDark); r(36, -13 - flop, 2, 1, bear.fishDark); r(32, -20, 1, 1, bear.fishDark);
+      r(30, -20, 7, 3, bear.fish); r(30, -20, 7, 1, bear.fishLight); r(36, -18, 3, 3, bear.fish); r(37, -15 - flop, 2, 2, bear.fish);
+      r(38, -13 - flop, 3, 1, bear.fishDark); r(36, -12 - flop, 2, 1, bear.fishDark); r(32, -19, 1, 1, bear.fishDark);
     }
   }
   // the river comes up over the belly, a dark band right under the waterline, ripples round it
