@@ -27,6 +27,7 @@ import { habits, gearFor } from '../weather-habits.js';
 import { blown } from '../weather-view.js';
 import { drawPerson } from '../week-view.js';
 import { castById } from '../cast.js';
+import { marketStall, marketBoard, stallKinds } from './market-art.js';
 
 // Every model in town, each drawn alone at game size on its own tile, then blown up.
 // A tile is { label, w, h, draw(ctx, x, y) } where x, y is the tile's top left corner.
@@ -203,6 +204,13 @@ sheets.push(sheet('weather', [
   over('fog on the walk', [380, 470, 360, 220], 'fall', (ctx, ...box) => fogBank(ctx, ...box, 0, 1)),
 ]));
 
+// the Saturday market: each stall laid out, each one bare for setting up and packing away, and the board
+sheets.push(sheet('saturday market', [
+  ...Object.keys(stallKinds).map(kind => foot(`${kind} stall`, 52, 88, (ctx, x, y) => marketStall(ctx, x, y, kind, true))),
+  ...Object.keys(stallKinds).map(kind => foot(`${kind} setting up`, 52, 88, (ctx, x, y) => marketStall(ctx, x, y, kind, false))),
+  foot('market board', 40, 44, (ctx, x, y) => marketBoard(ctx, x, y)),
+], 480, 4));
+
 window.ready = true;
-window.saveSheets = () => Promise.all(sheets.map((c, i) => fetch(`/__save?name=arcade-models-${['buildings', 'trees', 'things', 'animals', 'river', 'birds', 'bigfoot', 'seasons', 'weather'][i]}.png&scratch=1`, { method: 'POST', body: c.toDataURL() }).then(r => r.text())));
+window.saveSheets = () => Promise.all(sheets.map((c, i) => fetch(`/__save?name=arcade-models-${['buildings', 'trees', 'things', 'animals', 'river', 'birds', 'bigfoot', 'seasons', 'weather', 'market'][i]}.png&scratch=1`, { method: 'POST', body: c.toDataURL() }).then(r => r.text())));
 </script>
