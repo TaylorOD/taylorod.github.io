@@ -97,6 +97,10 @@ The squirrel on a trunk sorts just in front of its tree. The elk sort by their o
 
 `park-shape.js` is the park path's shape, done the same way: one smooth curve with a width, down from the lower path, round the tree and into the open side of the carousel's plaza. The gravel, the ground the player can walk on and the line the neighbors walk all read it. The plaza's bench sits against its back wall, and the path's bench is on the near verge facing the path and the river, so it's drawn from behind.
 
+The bridge runs from the front edge of the river path to the back edge of the lower path, so both paths pass its ends. Both ends are built the same: a flat landing between two posts, with the steps between the landings and a rail down each side. The stone walk down from the sidewalk is as wide as the deck and in line with it. The four posts sort with the people, so someone on the river path passes behind the two at the top.
+
+`../town-layout.js` is where Taylor's feet can go. The footing on the bridge stops half a person short of each rail, the plaza's footing is traced from the same shape its paving is painted from, and the foot of every lamp, bench, bin, planter and post is solid. The one patch of grass anyone walks on is the market lawn, the corner between the plaza and the park path, up to the front of the three stalls. `tests/footing.test.mjs` checks all of it a pixel at a time.
+
 `clock.js` is the town's week. A day is the six minute light cycle, mapped so sunset is 8 pm, dawn is 6 and daytime runs 7 to 7. A first visit starts Monday at sunset and the week is 42 minutes long. The game saves where the week had got to, so the next visit picks up from there, and `day-line.js` puts the day and the part of the day in the place label.
 
 ### Brennan's Wave

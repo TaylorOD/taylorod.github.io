@@ -853,7 +853,10 @@ export const avenueTrees = [1.25, 2.25, 3.25, 4.25].map(k => ({ k, y: Math.round
 // ---------- the river walk ----------
 // the straight bands north of the water. The river, its far bank and the lower path curve, see river-shape.js
 export const riverWalk = { sidewalk: [556, 600], strip: [600, 641], path: [641, 672], bank: [672, 704] };
-export const bridge = { x0: 818, x1: 978, top: 645, bottom: 806 };
+// The bridge runs from the front edge of the river path to the back edge of the lower path, so
+// both paths pass its ends, and both ends are built the same: a flat landing between two posts.
+// The deck is the part between the rails.
+export const bridge = { x0: 818, x1: 978, top: 672, bottom: 784, rail: 12, landing: 20, post: 38 };
 
 function speckle(ctx, x0, y0, x1, y1, tones, n, seed) {
   const rng = rand(seed);
@@ -894,28 +897,40 @@ function ground(ctx) {
     const yy = y > 680 ? Math.min(y, riverTop(x) - 2) : y;
     if (kind === 'f') flowers(ctx, x, yy, t.flower[0], x); else tuft(ctx, x, yy, t.flower[2], x);
   }
-  for (let x = 8; x < w; x += 26 + (x % 23)) tuft(ctx, x, lowPathTop(x), t.flower[2], x + 3);
-  // the paved landing between the sidewalk and the top of the bridge stairs, in the same stone
-  // as the sidewalk so the walk down to the river reads as one path
-  box(ctx, 848, 600, 98, 41, t.sidewalk[1]);
-  for (let y = 610; y < 641; y += 10) box(ctx, 848, y, 98, 1, t.sidewalk[2]);
-  for (let y = 600, k = 0; y < 641; y += 10, k++) for (let x = 848 + (k % 2 ? 12 : 24); x < 946; x += 24) box(ctx, x, y, 1, 10, t.sidewalk[2]);
-  box(ctx, 848, 600, 1, 41, t.sidewalk[2]); box(ctx, 945, 600, 1, 41, t.sidewalk[2]);
-  for (let x = 849; x < 945; x += 24) box(ctx, x + 1, 601, 11, 1, t.sidewalk[0]);
+  for (let x = 8; x < w; x += 26 + (x % 23)) if (x < bridge.x0 - 8 || x > bridge.x1 + 8) tuft(ctx, x, lowPathTop(x), t.flower[2], x + 3);
+  // the paved walk from the sidewalk down to the river path, as wide as the bridge's deck and in
+  // line with it, in the same stone as the sidewalk so the way down to the river reads as one path
+  const sx0 = bridge.x0 + bridge.rail, sw = bridge.x1 - bridge.x0 - bridge.rail * 2;
+  box(ctx, sx0, 600, sw, 41, t.sidewalk[1]);
+  for (let y = 610; y < 641; y += 10) box(ctx, sx0, y, sw, 1, t.sidewalk[2]);
+  for (let y = 600, k = 0; y < 641; y += 10, k++) for (let x = sx0 + (k % 2 ? 10 : 22); x < sx0 + sw - 2; x += 24) box(ctx, x, y, 1, Math.min(10, 641 - y), t.sidewalk[2]);
+  box(ctx, sx0, 600, 1, 41, t.sidewalk[2]); box(ctx, sx0 + sw - 1, 600, 1, 41, t.sidewalk[2]);
+  for (let x = sx0 + 1; x < sx0 + sw - 12; x += 24) box(ctx, x + 1, 601, 11, 1, t.sidewalk[0]);
 }
 
-// The wooden stairs down across the river to the park side.
+// The wooden stairs down across the river to the park side: a landing at each end, the steps
+// between them, and a rail down each side. The four posts stand up, so they sort with the people,
+// see townThings.
 function bridgeStairs(ctx) {
-  const { x0, x1, top, bottom } = bridge;
-  box(ctx, x0 + 10, top + 4, x1 - x0 - 20, bottom - top - 4, t.plank[2]);
-  for (let y = top + 30, i = 0; y < bottom - 4; y += 7.5, i++) {
-    box(ctx, x0 + 12, Math.round(y), x1 - x0 - 24, 6, t.plank[1]); box(ctx, x0 + 12, Math.round(y), x1 - x0 - 24, 1, t.plank[0]); box(ctx, x0 + 12, Math.round(y) + 6, x1 - x0 - 24, 1, t.plank[2]);
+  const { x0, x1, top, bottom, rail, landing } = bridge, dx = x0 + rail, dw = x1 - x0 - rail * 2;
+  box(ctx, dx - 2, top, dw + 4, bottom - top, t.plank[2]);
+  for (let i = 0, n = Math.round((bottom - top - landing * 2) / 7.2); i < n; i++) {
+    const y = Math.round(top + landing + i * (bottom - top - landing * 2) / n);
+    box(ctx, dx, y, dw, 6, t.plank[1]); box(ctx, dx, y, dw, 1, t.plank[0]);
   }
-  box(ctx, x0 + 12, top + 4, x1 - x0 - 24, 26, t.plank[1]); for (let x = x0 + 14; x < x1 - 12; x += 12) box(ctx, x, top + 4, 1, 26, t.plank[2]);
-  for (const sx of [x0, x1 - 12]) {
-    box(ctx, sx + 2, top + 30, 8, bottom - top - 34, t.trunk[1]); box(ctx, sx + 2, top + 30, 2, bottom - top - 34, t.trunk[0]);
-    for (const [py, ph] of [[top - 6, 40], [bottom - 48, 48]]) { box(ctx, sx, py, 12, ph, t.trunk[1]); box(ctx, sx, py, 3, ph, t.trunk[0]); box(ctx, sx + 10, py, 2, ph, t.trunk[2]); box(ctx, sx - 1, py - 2, 14, 4, t.plank[0]); }
+  for (const y of [top, bottom - landing]) {
+    box(ctx, dx, y, dw, landing, t.plank[1]); box(ctx, dx, y, dw, 1, t.plank[0]); box(ctx, dx, y + landing - 1, dw, 1, t.plank[2]);
+    for (let x = dx + 2; x < dx + dw; x += 12) box(ctx, x, y + 1, 1, landing - 2, t.plank[2]);
   }
+  for (const sx of [x0, x1 - rail]) { box(ctx, sx + 2, top, 8, bottom - top, t.trunk[1]); box(ctx, sx + 2, top, 2, bottom - top, t.trunk[0]); }
+}
+// A post at each corner of the bridge. `foot` is where it stands.
+export const bridgePosts = [[bridge.x0, bridge.top + 6], [bridge.x1 - bridge.rail, bridge.top + 6], [bridge.x0, bridge.bottom], [bridge.x1 - bridge.rail, bridge.bottom]]
+  .map(([x, foot], i) => ({ id: `bridge-post-${'nw ne sw se'.split(' ')[i]}`, x, foot }));
+function bridgePost(ctx, x, foot) {
+  const { rail: w, post: h } = bridge;
+  box(ctx, x, foot - h, w, h, t.trunk[1]); box(ctx, x, foot - h, 3, h, t.trunk[0]); box(ctx, x + w - 2, foot - h, 2, h, t.trunk[2]);
+  box(ctx, x - 1, foot - h - 2, w + 2, 4, t.plank[0]);
 }
 
 // ---------- the park ----------
@@ -923,7 +938,7 @@ function bridgeStairs(ctx) {
 // the front, square along the back where the low wall stands, and open on the right where the
 // park path comes in. The path itself is in park-shape.js.
 export const plazaShape = { cx: 275, cy: 946, rx: 196, ry: 58, back: 888, right: 500 };
-function onPlaza(x, y) {
+export function onPlaza(x, y) {
   const { cx, cy, rx, ry, back, right } = plazaShape;
   if (x >= right) return false;
   if (((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1) return true;
@@ -1011,7 +1026,7 @@ function park(ctx) {
   for (let i = 0; i < 160; i++) box(ctx, Math.round(rng() * town.width), 820 + Math.round(rng() * 200), 1, 1, t.flower[2]);
   // the path that winds down to the plaza, the plaza itself and the wall round the back of it
   parkPath(ctx); plaza(ctx); stoneWall(ctx);
-  // flowers, tufts and stones over the lawn
+  // flowers, tufts and stones over the lawn, none of them on the paving or the paths
   for (const [x, y, kind] of [[150, 872, 'f'], [132, 1012, 'f'], [470, 856, 'f'], [520, 846, 'f'], [636, 984, 'f'], [640, 882, 'y'], [868, 958, 'f'], [900, 962, 'f'], [930, 966, 'y'], [1110, 960, 'y'], [1240, 968, 'f'], [1300, 966, 'y'], [1350, 982, 'y'], [1450, 970, 'y'], [64, 980, 'y'], [240, 1010, 'y'], [700, 1006, 'y'], [990, 1004, 'y'], [1180, 1004, 'y'], [1400, 1010, 'y']]) {
     if (kind === 'f') flowers(ctx, x, y, t.flower[0], x); else tuft(ctx, x, y, t.flower[2], x);
   }
@@ -1188,6 +1203,8 @@ export const townThings = [
   // the mailbox where visitors say hello, beside the path up to the cabin door
   thing('mailbox', 'mailbox', [1412, 266, 24, 38], 304, ctx => mailbox(ctx, 1412, 304)),
   thing('plaza-planter', 'planter', [473, 883, 24, 22], 905, ctx => planter(ctx, 473, 905, 24, t.white[0], 31)),
+  // the bridge's four posts: someone on the river path passes behind the two at the top
+  ...bridgePosts.map(({ id, x, foot }) => thing(id, 'post', [x - 1, foot - bridge.post - 2, bridge.rail + 2, bridge.post + 2], foot, ctx => bridgePost(ctx, x, foot))),
   // the ospreys' nest pole on the north bank, west of the bridge
   thing('osprey-pole', 'pole', [437, 601, 32, 108], 708, ctx => { ospreyPole(ctx, 452, 708, 608); ospreyNest(ctx, 452, 608); }),
 ];
