@@ -21,6 +21,7 @@ import { paragliders, drawParaglider } from './paragliders.js';
 import { season, seasonLight } from './seasons.js';
 import { dressTownFor } from './proof/seasons-art.js';
 import { dressed } from './proof/town.js';
+import { marketActors } from './market.js';
 import { heldEvening } from './night.js';
 import { nightNow, nightSky, nightGround, nightStage, nightFront, nightOver, shutCarousel } from './proof/night-art.js';
 
@@ -111,6 +112,8 @@ export function drawTown(world,time) {
 
   // everyone in town, where their week has them right now
   const actors=weekActors(ctx,moment,reduced);
+  // the Saturday market's stalls stand while the people who run them are there
+  if(!reduced) actors.push(...marketActors(ctx,moment));
   // the elk graze in a clearing and sort by their own feet, so Scout passing in front of them
   // is drawn in front, and pines in front of them while they run are drawn over them
   actors.push(...herd.map(({x,y,m,bull})=>({y,draw:()=>elk(ctx,Math.round(x-m.offset),y,m.offset||m.mode==='run'?m.facing:bull?1:-1,m.mode,
