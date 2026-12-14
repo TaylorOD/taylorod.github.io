@@ -11,6 +11,7 @@ Where everything lives in the code:
 | `week.js` | The places, the list of activities, the walkways and the engine that works out where everyone is at any moment |
 | `week-view.js` | Draws each person in the pose and clothes for what they're doing |
 | `market.js` | The Saturday market's stalls, up while whoever runs each one is behind it |
+| `hellos.js` | What each neighbor says when you say hello, and what they're pictured doing on their sticker |
 | `scout-walks.js` | When Leah takes Scout out on the leash |
 | `leah-home.js` | Leah inside the cabin whenever she's home |
 | `river-life.js` | The river folk: Gus, Dale, the surfers, Jess, Bo and Cy |

@@ -43,6 +43,8 @@ export function loadProgress(storage) {
     const pet = pets.some(pet => pet.id === saved.pet) ? saved.pet : ({ sprout: 'lilgotchi', pixel: 'cypunk' }[saved.pet] || 'slice');
     const found = restoreDiscoveries(saved,pet);
     return {
+      // the sticker book, in the order the stickers went in
+      stickers: Array.isArray(saved.stickers) ? [...new Set(saved.stickers.filter(id => typeof id === 'string'))].slice(0, 200) : [],
       pet, found,
       adopted: saved.adopted === true,
       // the bands caught at the Wilma by stopping by while the show was on
