@@ -47,6 +47,12 @@ export const places = {
   low1346: spot(1346, 818, 'up', ['lower', 1346]), low1374: spot(1374, 818, 'up', ['lower', 1374]), low1402: spot(1402, 818, 'up', ['lower', 1402]), low640: spot(640, 820, 'up', ['lower', 640]),
   // the plaza by the carousel
   plaza1: spot(470, 935, 'up', ['park', [470, 952]]), plaza2: spot(416, 940, 'right', ['park', [430, 966]]), plaza3: spot(452, 966, 'left', ['park', [430, 966]]), plaza4: spot(396, 964, 'right', ['park', [430, 966]]),
+  // the Saturday market on the lawn by the carousel: behind each of the three stalls, where
+  // whoever runs it stands and sorts just in front of the tree, and the places in front of them
+  marketBread: { ...spot(527, 872, 'down', ['market', [527, 892]]), sortY: 885 }, marketPrints: { ...spot(569, 872, 'down', ['market', [569, 892]]), sortY: 885 },
+  marketFarm: { ...spot(611, 872, 'down', ['market', [611, 892]]), sortY: 885 },
+  marketA: spot(516, 894, 'up', ['market', [527, 892]]), marketB: spot(540, 901, 'up', ['market', [548, 906]]), marketC: spot(564, 894, 'up', ['market', [569, 892]]),
+  marketD: spot(588, 901, 'up', ['market', [590, 906]]), marketE: spot(612, 894, 'up', ['market', [611, 892]]), marketF: spot(576, 908, 'up', ['market', [590, 906]]),
   // by the cabin door, watching Scout
   porch: spot(1446, 274, 'left', ['trail', [1416, 264]]),
   // the far ends of the paths, where joggers turn round
@@ -83,6 +89,8 @@ export const activities = {
   sweep: { label: 'sweeping the sidewalk', pose: 'stand', hold: 'broom', outfit: 'work' },
   break: { label: 'a break out front', pose: 'stand', hold: 'cup', outfit: 'work' },
   play: { label: 'playing at the plaza', pose: 'play' },
+  vend: { label: 'running a stall at the Saturday market', pose: 'stand', outfit: 'work' },
+  browse: { label: 'looking round the Saturday market', pose: 'stand' },
   porch: { label: 'by the door with Scout', pose: 'stand' },
   jog: { label: 'jogging', pose: 'stand', move: 'jog', outfit: 'jog' },
   bike: { label: 'riding a bike', move: 'bike', inside: true },
@@ -102,7 +110,8 @@ export const fixed = {};
 // path along the far bank, the bridge that joins all three, the street up to campus, the trail
 // up to the cabin and the path down through the park to the carousel. Each is a line through
 // the middle of the walkway, and places hang off the nearest point. Routes are the shortest way
-// along them.
+// along them. Two short ways step off the park path to the Saturday market and meet along
+// the front of the stalls.
 const xsOn = (y, extra) => [...new Set([-40, 1576, ...extra])].sort((a, b) => a - b).map(x => [x, typeof y === 'function' ? y(x) : y]);
 const stops = kind => Object.values(places).filter(p => p.on?.[0] === kind).map(p => p.on[1]);
 let network = null;
@@ -116,6 +125,7 @@ function walkways() {
     [[434, 579], [434, 304]],
     [[1468, 579], [1468, 550], [1470, 500], [1458, 450], [1436, 420], [1416, 400], [1398, 380], [1374, 352], [1370, 336], [1376, 320], [1390, 300], [1406, 280], [1416, 264]],
     [[766, low(766)], [740, 832], [716, 860], [694, 884], [664, 912], [624, 928], [560, 936], [470, 952], [430, 966], [300, 974], [163, 978], [133, 978]],
+    [[560, 936], [548, 906], [548, 892]], [[624, 928], [590, 906], [590, 892]], [[527, 892], [548, 892], [569, 892], [590, 892], [611, 892]],
   ];
   const key = ([x, y]) => `${x},${y}`, nodes = new Map();
   const node = p => { if (!nodes.has(key(p))) nodes.set(key(p), { x: p[0], y: p[1], next: [] }); return nodes.get(key(p)); };

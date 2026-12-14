@@ -25,6 +25,7 @@ import { cocoWalk, cocoSit, cocoStalk, cocoPounce, cocoSleep, birdModels, drawBi
 import { bigfoot } from './bigfoot-art.js';
 import { paintTownWithProps } from './town.js';
 import { seasonColors, seasonTree, bareTree, seasonDressing, dressTownFor } from './seasons-art.js';
+import { marketStall, marketBoard, stallKinds } from './market-art.js';
 
 // Every model in town, each drawn alone at game size on its own tile, then blown up.
 // A tile is { label, w, h, draw(ctx, x, y) } where x, y is the tile's top left corner.
@@ -175,6 +176,13 @@ sheets.push(sheet('seasons', ['summer', 'fall', 'winter'].flatMap(season => {
   ];
 })));
 
+// the Saturday market: each stall laid out, each one bare for setting up and packing away, and the board
+sheets.push(sheet('saturday market', [
+  ...Object.keys(stallKinds).map(kind => foot(`${kind} stall`, 52, 88, (ctx, x, y) => marketStall(ctx, x, y, kind, true))),
+  ...Object.keys(stallKinds).map(kind => foot(`${kind} setting up`, 52, 88, (ctx, x, y) => marketStall(ctx, x, y, kind, false))),
+  foot('market board', 40, 44, (ctx, x, y) => marketBoard(ctx, x, y)),
+], 480, 4));
+
 window.ready = true;
-window.saveSheets = () => Promise.all(sheets.map((c, i) => fetch(`/__save?name=arcade-models-${['buildings', 'trees', 'things', 'animals', 'river', 'birds', 'bigfoot', 'seasons'][i]}.png&scratch=1`, { method: 'POST', body: c.toDataURL() }).then(r => r.text())));
+window.saveSheets = () => Promise.all(sheets.map((c, i) => fetch(`/__save?name=arcade-models-${['buildings', 'trees', 'things', 'animals', 'river', 'birds', 'bigfoot', 'seasons', 'market'][i]}.png&scratch=1`, { method: 'POST', body: c.toDataURL() }).then(r => r.text())));
 </script>
