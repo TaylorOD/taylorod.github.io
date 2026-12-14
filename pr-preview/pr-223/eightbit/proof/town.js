@@ -1,5 +1,5 @@
 import { box } from './people.js';
-import { griz, stadiumLights, stadiumSeats, pressBox, stadiumClub, videoBoard } from './game-day-art.js';
+import { griz, stadiumLights, stadiumSeats, pressBox, stadiumClub, videoBoard, bowlReach, bowlRim } from './game-day-art.js';
 import { fill } from './room.js';
 import { signText, signWidth, pixelText } from './font.js';
 import { riverTop, riverBottom, riverCenter, lowPathTop, lowPathBottom } from './river-shape.js';
@@ -688,59 +688,62 @@ function mainHall(ctx) {
 }
 
 // Washington-Grizzly Stadium, next door to Main Hall at the foot of Mount Sentinel, seen from the
-// campus side as the town sees the hill. In front is the back of the west stand: a concrete wall
-// of bays with a maroon band along the top, the main gate at the campus end, the ends raked the
-// way the seats climb, and the long low press box with its white roof on the rim. Over it rises
-// the east side: the row of glass along the stadium club, the upper deck with silver bleachers
-// on its wings and maroon seats in the middle, and the glass box that says MONTANA GRIZZLIES
-// with a white pylon each side. The north end's stand shows at the left, the big screen stands
-// at the south end on the right, and a light pole stands at each corner.
+// campus side as the town sees the hill. It is one bowl: its rim is an oval seen from a little
+// above, so the far stands rise to the top half of the oval, the near wall's rim is the bottom
+// half, and both ends come round in the same curve from the top row down to the wall.
+// In front is the back of the west stand: a concrete wall of bays with a maroon band under the
+// rim, the main gate at the campus end and the long low press box with its white roof on the
+// rim. Over it is the east side: the row of glass along the stadium club, the upper deck with
+// silver bleachers that come round both ends and maroon seats in the middle, and the glass box
+// that says MONTANA GRIZZLIES with a white pylon each side. The big screen stands over the south
+// end on the right, and a light pole stands at each corner.
 // Everything that changes on game night is in game-day-art.js and drawn here unlit.
 export const stadiumShape = {
-  x: 548, w: 158, base: 288, rim: 244, shoulder: 262, rake: 12,
-  // the east side's upper deck over the rim: its top row and how far the rows widen on the way down
-  seats: { x0: 570, x1: 680, top: 211, bottom: 229, spread: 4 },
+  x: 548, w: 158, base: 288, rim: 244,
+  // the oval of the rim: the far stands reach its top half and the near rim is its bottom half
+  bowl: { mid: 627, half: 79, ends: 236, crown: 30, sag: 8 },
+  // the east side's upper deck: its top and bottom rows, and half the width of the maroon block
+  seats: { top: 211, bottom: 229, block: 38 },
   // the row of glass under the upper deck, and the glass box on top of it
-  club: { x: 566, y: 229, w: 118 },
-  press: { x: 592, y: 196, w: 67 },
-  // the big screen at the south end
-  board: { x: 686, y: 225 },
+  club: { y: 229 },
+  press: { x: 594, y: 196, w: 67 },
+  // the big screen over the south end, and the row its legs stand in
+  board: { x: 680, y: 202, foot: 219 },
   // each light pole: x, foot and height. The two far ones stand behind the upper deck.
-  towers: [[555, 252, 46], [576, 211, 20], [674, 211, 20], [699, 252, 46]],
+  towers: [[555, 252, 46], [578, 211, 20], [675, 211, 20], [698, 252, 46]],
   gate: { x: 562, w: 11, h: 15 },
 };
 function stadium(ctx) {
-  const { x, w, base, rim, shoulder, rake, seats, club, press, board, towers, gate } = stadiumShape, x1 = x + w, c = t.rock;
-  // the far poles, then the east side: its upper deck, the glass under it and the box on top
+  const { x, w, base, rim, bowl, seats, club, press, board, towers, gate } = stadiumShape, x1 = x + w, c = t.rock;
+  const rimAt = col => bowlRim(bowl, col);
+  // the far poles and the big screen, then the east side: its upper deck, the glass under it and
+  // the box on top
   for (const [tx, ty, pole] of towers.slice(1, 3)) stadiumLights(ctx, tx, ty, false, pole);
-  stadiumSeats(ctx, seats.x0, seats.x1, seats.top, seats.bottom, seats.spread);
-  part('window', club.x, club.y + 4, club.w, 6); stadiumClub(ctx, club.x, club.y, club.w);
+  videoBoard(ctx, board.x, board.y, board.foot);
+  stadiumSeats(ctx, bowl, seats.block, seats.top, seats.bottom);
+  const reach = bowlReach(bowl, club.y);
+  part('window', bowl.mid - reach, club.y + 4, reach * 2, 6); stadiumClub(ctx, bowl, club.y);
   part('window', press.x, press.y + 7, press.w, 8); part('sign', press.x, press.y, press.w, 7); pressBox(ctx, press.x, press.y, press.w);
   // a white pylon with the bear's head each side of the box
   for (const px of [press.x - 7, press.x + press.w + 2]) { box(ctx, px, seats.top - 12, 5, 12, '#ecebe6'); box(ctx, px + 4, seats.top - 12, 1, 12, griz.silver); box(ctx, px + 1, seats.top - 10, 3, 3, griz.maroon); }
-  // the top rows of the east side's lower stand under the glass, and the north end's stand at the
-  // left, its silver bleachers climbing away from the field
-  for (let row = 0; row < 5; row++) box(ctx, club.x, club.y + 10 + row, club.w, 1, row % 2 ? '#a9adab' : '#c9cbc8');
-  for (let row = 0; row < 15; row++) {
-    const reach = Math.min(club.x - x - 2, 4 + row * 2);
-    box(ctx, x + 2, rim - 15 + row, reach, 1, row % 2 ? '#a9adab' : '#c9cbc8'); box(ctx, x + 2 + reach - 1, rim - 15 + row, 1, 1, c[2]);
-    if (reach > 8) box(ctx, x + 7, rim - 15 + row, 1, 1, '#e6e6e1');
+  // the top rows of the east side's lower stand, between the glass and the near rim
+  for (let col = x; col < x1; col++) for (let y = club.y + 10; y < rimAt(col); y++) box(ctx, col, y, 1, 1, (y - club.y) % 2 ? '#a9adab' : '#c9cbc8');
+  // the west stand's back wall under the near rim, which dips in the middle and comes up round
+  // each end to meet the far side; the south end is in shade
+  for (let col = x; col < x1; col++) {
+    const top = rimAt(col);
+    box(ctx, col, top, 1, base - top, col >= x1 - 4 ? c[2] : c[1]);
+    box(ctx, col, top, 1, 1, c[0]);
+    // the rail under the rim and the maroon band under that
+    box(ctx, col, top + 2, 1, 1, c[2]);
+    box(ctx, col, top + 5, 1, 6, griz.maroon); box(ctx, col, top + 5, 1, 1, griz.light); box(ctx, col, top + 9, 1, 1, griz.silver); box(ctx, col, top + 10, 1, 1, griz.dark);
   }
-  // the big screen at the south end
-  videoBoard(ctx, board.x, board.y, rim);
-  // the west stand's back wall, its ends cut to the rake of the seats
-  fill(ctx, [[x, base], [x, shoulder], [x + rake, rim], [x1 - rake, rim], [x1, shoulder], [x1, base]], c[1]);
-  fill(ctx, [[x1 - rake, rim], [x1, shoulder], [x1, base], [x1 - 4, base], [x1 - 4, shoulder], [x1 - rake - 3, rim]], c[2]);
-  line(ctx, x, shoulder, x + rake, rim, c[0]); box(ctx, x + rake, rim, w - rake * 2, 1, c[0]);
   // the press box along the top of the west stand, from behind: a white roof over a plain wall
   box(ctx, 590, rim - 4, 74, 4, c[1]); box(ctx, 590, rim - 4, 74, 1, '#ecebe6'); box(ctx, 590, rim - 1, 74, 1, c[2]);
   for (let vx = 596; vx < 660; vx += 12) box(ctx, vx, rim - 2, 3, 1, c[2]);
-  // the rail along the rim and the maroon band under it
-  box(ctx, x + rake, rim + 2, w - rake * 2, 1, c[2]);
-  box(ctx, x + rake - 2, rim + 5, w - rake * 2 + 4, 6, griz.maroon); box(ctx, x + rake - 2, rim + 5, w - rake * 2 + 4, 1, griz.light); box(ctx, x + rake - 2, rim + 9, w - rake * 2 + 4, 1, griz.silver); box(ctx, x + rake - 2, rim + 10, w - rake * 2 + 4, 1, griz.dark);
   // the bays: a rib between each, and a dark way in at the foot of every other one
   const bays = [];
-  for (let bx = x + rake + 18; bx < x1 - rake - 4; bx += 16) { bays.push(bx); box(ctx, bx, rim + 12, 1, base - rim - 12, c[2]); box(ctx, bx + 1, rim + 12, 1, base - rim - 12, c[0]); }
+  for (let bx = x + 30; bx < x1 - 16; bx += 16) { bays.push(bx); const top = rimAt(bx) + 11; box(ctx, bx, top, 1, base - top, c[2]); box(ctx, bx + 1, top, 1, base - top, c[0]); }
   bays.forEach((bx, i) => { if (i % 2 === 0 && bx + 13 < x1 - 6) { part('door', bx + 5, base - 11, 7, 11); fill(ctx, archShape(bx + 8.5, base - 11, 7, 3), '#3d3a3c'); box(ctx, bx + 5, base - 8, 7, 8, '#3d3a3c'); } });
   // the name on the wall
   part('sign', 633, rim + 16, 39, 9);

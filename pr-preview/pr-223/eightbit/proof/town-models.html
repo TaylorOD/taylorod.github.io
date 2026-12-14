@@ -31,11 +31,11 @@ import { blown } from '../weather-view.js';
 import { drawPerson } from '../week-view.js';
 import { castById } from '../cast.js';
 import { marketStall, marketBoard, stallKinds } from './market-art.js';
-import { paintTown, townProps, townOccluders, dressed, t } from './town.js';
+import { paintTown, townProps, townOccluders, dressed, t, stadiumShape } from './town.js';
 import { nightTones, townWindows, townGlows, glowShape, nightNow, nightGround, nightStage, nightFront, nightOver, lampsOnWater, nightStars, nightSky, shutCarousel } from './night-art.js';
 import { daylight } from '../daylight.js';
 import { timeAt } from '../clock.js';
-import { pennant, lampFlag, streetBanner, stadiumLights, stadiumSeats, pressBox, stadiumClub, videoBoard } from './game-day-art.js';
+import { pennant, lampFlag, streetBanner, stadiumLights, stadiumSeats, pressBox, stadiumClub, videoBoard, bowlReach, bowlRim } from './game-day-art.js';
 import { games, gameDayLights } from '../game-day.js';
 
 // Every model in town, each drawn alone at game size on its own tile, then blown up.
@@ -124,7 +124,7 @@ sheets.push(sheet('river', [
   fisherTile('gus casting', gus, 'cast'), fisherTile('gus hooked', gus, 'hooked'), fisherTile('gus landing', gus, 'landing'), fisherTile('gus to the cooler', gus, 'cooler'),
   foot('gus walking in', 60, 60, (ctx, x, y) => drawFisher(ctx, gus, { x, y: y - 4, mode: 'walk', dir: 'right' }, 110)),
   fisherTile('dale casting', dale, 'cast'), foot('cooler', 24, 24, (ctx, x, y) => cooler(ctx, x, y - 2)), foot('cooler open', 24, 26, (ctx, x, y) => cooler(ctx, x, y - 2, true)),
-  at('brennans wave', [wave.west - 4, Math.round(riverCenter(wave.crest)) - 40, wave.east - wave.west + 12, 80], ctx => { ctx.fillStyle = '#106266'; ctx.fillRect(wave.west - 4, riverCenter(wave.crest) - 40, 200, 80); drawWave(ctx, 0); }),
+  at('brennans wave', [wave.west - 4, Math.round(riverCenter(wave.crest)) - 40, wave.east - wave.west + 12, 80], ctx => { ctx.fillStyle = '#106266'; ctx.fillRect(wave.west - 4, riverCenter(wave.crest) - 40, wave.east - wave.west + 12, 80); drawWave(ctx, 0); }),
   ...['Kai', 'Mia', 'Leo'].map((name, i) => foot(`${name} riding`, 50, 56, (ctx, x, y) => drawRider(ctx, { look: i ? makeLook(name, { skin: ['#c89c76', '#e7bd99', '#bd8d68'][i], hair: ['#38433a', '#2a2430', '#d9a648'][i], shirt: ['#b85e48', '#2f6f8f', '#4a4a52'][i], legs: '#2a2d3a', long: i === 1 }) : surferLook, board: ['#e1ad56', '#7fc0d8', '#e88a98'][i], x, y: y - 6 }, 0))),
   foot('jess in the kayak', 50, 46, (ctx, x, y) => drawRider(ctx, { kayak: true, look: makeLook('Jess', { skin: '#efc3a0', hair: '#8c4738', shirt: '#e2483d', legs: '#2a2d3a', helmet: '#f2c230' }), x, y: y - 6 }, 0)),
   foot('paddling in', 44, 22, (ctx, x, y) => drawPaddler(ctx, { look: surferLook, board: '#e1ad56', x, y: y - 6 }, 0)),
@@ -273,7 +273,7 @@ sheets.push(sheet('night', [
 
 // Game day: the pennant at every size up the avenue and both its frames, the lamp flags on a
 // lamp of every size, the banner between its two posts, a light pole of each height dark and
-// lit, the upper deck empty and full, the glass box, the row of glass under the deck and the big
+// lit, the outline of the stadium's bowl, the upper deck empty and full, the glass box, the row of glass under the deck and the big
 // screen dark and lit, and the stadium on game night
 const avenueLamps = townThings.filter(item => /^street-lamp-\d+l$/.test(item.id)).map(item => item.box[3] - 4);
 sheets.push(sheet('game day', [
@@ -281,9 +281,17 @@ sheets.push(sheet('game day', [
   ...bothWays(f => avenueLamps.map(h => foot(`flag ${h}`, 40, h + 8, (ctx, x, y) => { streetLamp(ctx, x, y, h); lampFlag(ctx, x, y, h, f); }))),
   foot('banner', 120, avenueLamps[0] + 8, (ctx, x, y) => { streetLamp(ctx, x - 51, y, avenueLamps[0]); streetLamp(ctx, x + 51, y, avenueLamps[0]); streetBanner(ctx, x - 51, x + 51, y - avenueLamps[0] + 1); }),
   ...[14, 20, 46].flatMap(pole => [false, true].map(lit => foot(`lights ${pole} ${lit ? 'on' : 'off'}`, 24, pole + 16, (ctx, x, y) => stadiumLights(ctx, x, y, lit, pole)))),
-  ...[false, true].map(crowd => ({ label: crowd ? 'deck full' : 'deck empty', w: 130, h: 26, draw: (ctx, x, y) => stadiumSeats(ctx, x + 10, x + 120, y + 4, y + 22, 4, crowd) })),
+  // the outline of the bowl: the far side's curve round each end, and the near rim under it
+  { label: 'bowl', w: 166, h: 42, draw: (ctx, x, y) => {
+    const bowl = { ...stadiumShape.bowl, mid: x + 83, ends: y + 29 }, top = bowl.ends - (stadiumShape.bowl.ends - stadiumShape.seats.top);
+    ctx.fillStyle = '#b9b6ad';
+    for (let row = top; row <= bowl.ends; row++) { const out = bowlReach(bowl, row); ctx.fillRect(bowl.mid - out, row, row === top ? out * 2 : 1, 1); ctx.fillRect(bowl.mid + out - 1, row, 1, 1); }
+    ctx.fillStyle = '#8f8f8a';
+    for (let col = bowl.mid - bowl.half; col < bowl.mid + bowl.half; col++) ctx.fillRect(col, bowlRim(bowl, col), 1, 1);
+  } },
+  ...[false, true].map(crowd => ({ label: crowd ? 'deck full' : 'deck empty', w: 166, h: 26, draw: (ctx, x, y) => stadiumSeats(ctx, { ...stadiumShape.bowl, mid: x + 83, ends: y + 4 + stadiumShape.bowl.ends - stadiumShape.seats.top }, stadiumShape.seats.block, y + 4, y + 4 + stadiumShape.seats.bottom - stadiumShape.seats.top, crowd) })),
   ...[false, true].map(lit => ({ label: lit ? 'glass box lit' : 'glass box', w: 75, h: 23, draw: (ctx, x, y) => pressBox(ctx, x + 4, y + 4, 67, lit) })),
-  ...[false, true].map(lit => ({ label: lit ? 'club lit' : 'club', w: 126, h: 18, draw: (ctx, x, y) => stadiumClub(ctx, x + 4, y + 4, 118, lit) })),
+  ...[false, true].map(lit => ({ label: lit ? 'club lit' : 'club', w: 166, h: 18, draw: (ctx, x, y) => stadiumClub(ctx, { ...stadiumShape.bowl, mid: x + 83, ends: y + 4 + stadiumShape.bowl.ends - stadiumShape.club.y }, y + 4, lit) })),
   ...[false, true].map(lit => foot(`screen ${lit ? 'on' : 'off'}`, 24, 30, (ctx, x, y) => videoBoard(ctx, x - 5, y - 24, y, lit))),
   at('stadium on game night', townBuildings.find(b => b.id === 'stadium').box, ctx => { townBuildings.find(b => b.id === 'stadium').draw(ctx); gameDayLights(ctx, games[0].kickoff + 1000); }),
 ], 760));

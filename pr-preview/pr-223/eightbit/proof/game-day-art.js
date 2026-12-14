@@ -65,26 +65,43 @@ export function stadiumLights(ctx, x, y, lit = true, pole = 14) {
   for (let row = 0; row < 2; row++) for (let col = 0; col < 4; col++) box(ctx, x - 5 + col * 3, y - pole - 7 + row * 3, 2, 2, lamp);
 }
 
-// The upper deck of the east side, seen over the near stand's rim: silver bleachers on the two
-// wings and the maroon seats of the middle block between them, with the steps in lighter lines.
-// x0 to x1 is the top row and it widens by `spread` a side down to the bottom row. With a crowd
-// in, every row fills with people in maroon, silver and white, the same every night.
+// The stadium is a bowl, and from the campus side its rim is an oval seen from a little above:
+// the far stands rise to the top half of it and the near wall's rim is the bottom half, so each
+// end comes round in one curve from the top row down to the wall. mid is the middle of the oval
+// and half its half width, ends the height where the two halves meet at either end, crown how
+// far the top half would rise over that and sag how far the near rim dips under it.
+// bowlReach is how far each side of the middle the far stands reach in row y, and bowlRim is
+// the height of the near rim in column x.
+export function bowlReach({ half, ends, crown }, y) {
+  return y >= ends ? half : Math.round(half * Math.sqrt(Math.max(0, 1 - ((ends - y) / crown) ** 2)));
+}
+export function bowlRim({ mid, half, ends, sag }, x) {
+  const d = Math.min(1, Math.abs(x + .5 - mid) / half);
+  return Math.round(ends + sag * Math.sqrt(1 - d * d));
+}
+
+// The far side of the bowl over the near rim, from row `top` down to `bottom`: silver bleachers
+// that come round both ends with the curve of the bowl, and the maroon seats of the middle
+// block, `block` wide each side of the middle, with the steps in lighter lines. With a crowd in,
+// every row fills with people in maroon, silver and white, the same every night.
 const bleacher = { row: '#c9cbc8', shade: '#a9adab', step: '#e6e6e1', wall: '#b9b6ad' };
-export function stadiumSeats(ctx, x0, x1, top, bottom, spread = 8, crowd = false) {
-  const wing = Math.round((x1 - x0) * .15), m0 = x0 + wing, m1 = x1 - wing;
+export function stadiumSeats(ctx, bowl, block, top, bottom, crowd = false) {
+  const m0 = bowl.mid - block, m1 = bowl.mid + block;
   for (let y = top; y < bottom; y++) {
-    const out = Math.round(spread * (y - top) / (bottom - top)), left = x0 - out, w = x1 - x0 + out * 2, row = y - top;
+    const out = bowlReach(bowl, y), left = bowl.mid - out, w = out * 2, row = y - top;
     box(ctx, left, y, w, 1, row % 2 ? bleacher.shade : bleacher.row);
     box(ctx, m0, y, m1 - m0, 1, row % 2 ? griz.dark : griz.maroon);
     // the steps up each wing and through the middle block, and the low walls between them
-    for (let x = left + 5; x < m0 - 2; x += 8) box(ctx, x, y, 1, 1, bleacher.step);
-    for (let x = left + w - 6; x > m1 + 1; x -= 8) box(ctx, x, y, 1, 1, bleacher.step);
+    for (let x = m0 - 9; x > left; x -= 8) box(ctx, x, y, 1, 1, bleacher.step);
+    for (let x = m1 + 8; x < left + w - 1; x += 8) box(ctx, x, y, 1, 1, bleacher.step);
     for (let x = m0 + 13; x < m1 - 6; x += 13) box(ctx, x, y, 1, 1, griz.silver);
     box(ctx, m0 - 1, y, 1, 1, bleacher.wall); box(ctx, m1, y, 1, 1, bleacher.wall);
     if (crowd && row % 2 === 0) for (let x = left + 1; x < left + w - 1; x += 2) {
       const n = (x * 7 + y * 13) % 11;
       if (n < 9) box(ctx, x, y, 1, 1, n < 3 ? griz.light : n < 5 ? griz.cream : n < 7 ? griz.maroon : '#3b2a2e');
     }
+    // the concrete rim where the stand ends, round the curve
+    if (!crowd) { box(ctx, left, y, 1, 1, bleacher.wall); box(ctx, left + w - 1, y, 1, 1, bleacher.wall); }
   }
 }
 
@@ -98,12 +115,16 @@ export function pressBox(ctx, x, y, w, lit = false) {
 }
 
 // The level under the upper deck: a concrete beam, a maroon band and the long row of glass along
-// the stadium club and the boxes, lit on game night.
-export function stadiumClub(ctx, x, y, w, lit = false) {
-  box(ctx, x, y, w, 2, bleacher.wall); box(ctx, x, y + 1, w, 1, '#97958d');
-  box(ctx, x, y + 2, w, 2, griz.maroon); box(ctx, x, y + 3, w, 1, griz.dark);
-  box(ctx, x, y + 4, w, 6, '#39424a');
-  for (let wx = x + 1; wx + 6 <= x + w; wx += 7) box(ctx, wx, y + 5, 6, 4, lit ? '#f6c46e' : '#7fa39a');
+// the stadium club and the boxes, lit on game night. It runs the width of the bowl at its row,
+// and where the near rim comes up in front of it at either end it stops at the rim.
+export function stadiumClub(ctx, bowl, y, lit = false) {
+  const out = bowlReach(bowl, y), x = bowl.mid - out, w = out * 2;
+  const rows = [bleacher.wall, '#97958d', griz.maroon, griz.dark, '#39424a', '#39424a', '#39424a', '#39424a', '#39424a', '#39424a'];
+  const glass = lit ? '#f6c46e' : '#7fa39a', pad = Math.floor(((w - 1) % 7) / 2);
+  for (let col = x; col < x + w; col++) {
+    const rim = bowlRim(bowl, col), pane = (col - x - 1 - pad) % 7, inPane = col - x - 1 - pad >= 0 && pane < 6 && col - pane + 6 <= x + w - 1;
+    for (let row = 0; row < 10 && y + row < rim; row++) box(ctx, col, y + row, 1, 1, inPane && row >= 5 && row < 9 ? glass : rows[row]);
+  }
 }
 
 // The big screen at the south end, on its two legs. x, y is its top left corner and foot is
