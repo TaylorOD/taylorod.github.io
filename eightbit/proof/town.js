@@ -1028,6 +1028,19 @@ export function carouselFront(ctx, time = 0) {
   for (let x = cx - half + 3, i = 0; x < cx + half - 3; x += 6, i++) box(ctx, x, 871 - eaveLift(x, half), 2, 2, (i + on) % 2 ? '#fff0b8' : '#f2b860');
 }
 
+// ---------- how the town is dressed ----------
+// The town is painted the way it looks in spring unless something dresses it: a season, and
+// later the weather or the night. A dressing is a record of up to three things. paint takes the
+// canvas the whole town is painted on and gives back the one to paint through, tree draws a tree
+// its own way and says so, and stand draws anything else that stands up, a building, a lamp or
+// a bench, and can finish it once it's drawn. Nothing here knows what a dressing does:
+// seasons-art.js holds the seasons.
+let dressing = {};
+export function dressTown(next = {}) { dressing = next; sprites = null; }
+// One thing that stands up, drawn dressed. Whatever draws such a thing itself, the way the town
+// view draws the front of the carousel every frame, draws it through here.
+export const dressed = (ctx, id, draw) => dressing.stand ? dressing.stand(ctx, id, draw) : draw(ctx);
+
 // ---------- every tree in town ----------
 // Each tree is a record: where its foot is, how tall and wide it is, and what it is drawn with.
 // Its box is what it covers on screen. Trees anyone can walk behind are props: they sort with
@@ -1098,6 +1111,7 @@ export const townTrees = [
   .map((tree, i) => ({ ...tree, id: `${tree.area}-${i}`, kind: 'tree', box: treeBox(tree) }));
 
 export function drawTree(ctx, tree) {
+  if (dressing.tree?.(ctx, tree)) return;
   if (tree.shape === 'pine') pine(ctx, tree.x, tree.base, tree.h, tree.w, t[tree.tones || 'pine'], tree.seed);
   else leafTree(ctx, tree.x, tree.base, tree.h, tree.w, tree.seed);
 }
@@ -1106,7 +1120,7 @@ export function hillPine(ctx, tree) { drawTree(ctx, townTrees.find(item => item.
 // ---------- everything else that stands up ----------
 // Buildings own their windows and doors, recorded as parts while they draw. Each one has a box
 // and the y of its foot, so it sorts with the trees in front of and behind it.
-const building = (id, box, base, draw) => ({ id, kind: 'building', box, base, draw: ctx => { owner = id; draw(ctx); owner = null; } });
+const building = (id, box, base, draw) => ({ id, kind: 'building', box, base, draw: ctx => dressed(ctx, id, c => { owner = id; draw(c); owner = null; }) });
 export const townBuildings = [
   building('main-hall', [336, 156, 184, 131], 286, mainHall),
   // the houses lining both sides of the avenue, far ones first, and the corner building
@@ -1125,7 +1139,7 @@ export const townBuildings = [
   building('wilma', [52, 170, 214, 386], 556, wilma),
   building('cabin', [1352, 93, 131, 155], 247, cabin),
 ];
-const thing = (id, kind, box, base, draw) => ({ id, kind, box, base, draw });
+const thing = (id, kind, box, base, draw) => ({ id, kind, box, base, draw: ctx => dressed(ctx, id, draw) });
 export const townThings = [
   // lamps up the avenue in pairs, one at each curb, smaller with distance
   ...avenueLamps.flatMap(({ y }, i) => [-1, 1].map(side => {
@@ -1172,6 +1186,7 @@ export function townOccluders() {
 }
 
 export function paintTown(ctx) {
+  ctx = dressing.paint?.(ctx) ?? ctx;
   parts.length = 0;
   // the flat ground first, far to near
   mountains(ctx);
@@ -1187,7 +1202,7 @@ export function paintTown(ctx) {
 // For the proof page: the whole town with its props in place and the carousel closed up.
 export function paintTownWithProps(ctx) {
   paintTown(ctx);
-  carouselFront(ctx);
+  dressed(ctx, 'carousel', carouselFront);
   for (const prop of [...townProps].sort((a, b) => a.y - b.y)) prop.draw(ctx);
 }
 
