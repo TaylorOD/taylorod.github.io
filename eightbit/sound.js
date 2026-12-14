@@ -19,7 +19,9 @@ export class Sound {
     this.ambientGain.gain.setTargetAtTime(room === 'town' ? .014 : room === 'arcade' ? .004 : .002, this.context.currentTime, .4);
     this.ambientFilter.frequency.setTargetAtTime(room === 'town' ? 700 : 180, this.context.currentTime, .4);
   }
-  position(room, player, lifeTime = 0) {
+  // hush is how loud the music plays, from 1 by day down to what night.js allows late at night
+  position(room, player, lifeTime = 0, hush = 1) {
+    this.hush = hush;
     if (!this.enabled || !this.ambientGain) return;
     this.playMusic();
     this.scoutVoice(room, player, lifeTime);
@@ -29,7 +31,8 @@ export class Sound {
   }
   playMusic() {
     if (this.context.state !== 'running' || this.context.currentTime < (this.nextBeat || 0)) return;
-    musicBeat(this.musicIndex || 0, (...args) => this.note(...args));
+    const hush = this.hush ?? 1;
+    musicBeat(this.musicIndex || 0, (frequency, duration, gain, ...rest) => this.note(frequency, duration, gain * hush, ...rest));
     this.musicIndex = ((this.musicIndex || 0) + 1) % 32;
     this.nextBeat = this.context.currentTime + beatLength;
   }
