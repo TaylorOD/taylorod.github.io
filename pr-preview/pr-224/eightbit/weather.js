@@ -92,14 +92,18 @@ export function weatherAt(time, { pin = held.pin, season: name = held.season } =
   return fair;
 }
 
+// The kinds of weather that come through between one moment and another. The river folk ask
+// before they go down to the water: each has kinds they won't go out in.
+export function weatherThrough(from, to, { pin = held.pin, season: name = held.season } = held) {
+  if (pin === 'clear') return [];
+  if (pin) return [pin];
+  const found = new Set();
+  for (const week of new Set([clock(from).week, clock(to).week])) for (const s of forecast(week, name)) if (s.start < to && s.end > from) found.add(s.kind);
+  return [...found];
+}
 // Whether the sky stays fair the whole way from one moment to another. The paragliders ask
 // before they hike up: they don't launch into weather that's on its way.
-export function fairThrough(from, to, { pin = held.pin, season: name = held.season } = held) {
-  if (pin === 'clear') return true;
-  if (pin) return false;
-  for (const week of new Set([clock(from).week, clock(to).week])) for (const s of forecast(week, name)) if (s.start < to && s.end > from) return false;
-  return true;
-}
+export const fairThrough = (from, to, sky) => !weatherThrough(from, to, sky).length;
 
 // What each kind does to the air: the color the sky leans toward under it, how far, and how many
 // stars still show. Wind leaves the sky alone, and so does fog: an inversion sits in the valley

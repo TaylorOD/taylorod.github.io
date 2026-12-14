@@ -6,6 +6,7 @@ import { followTrail } from './companions.js';
 import { scenes, findSmoothPath as findPath, isWalkable } from './scenes.js';
 import { person, pet, box, text } from './art.js';
 import { drawTown } from './town-view.js';
+import { weatherAt } from './weather.js';
 import { ArcadeLife } from './arcade-room.js';
 import { HouseLife } from './house-room.js';
 import { RoofLife } from './roof-room.js';
@@ -107,10 +108,10 @@ export class World {
   // counter or climb, and the action fires once they are in place. A locked roof just says so.
   arrive(point) {
     if (this.rooms[this.id] && point.station && !(point.id === 'roof' && !canEnter('rooftop', this.progress))) {
-      this.life.use(this.player, point, () => this.onAction(point.action));
+      this.life.use(this.player, point, () => this.onAction(point.action, point));
       return;
     }
-    this.onAction(point.action);
+    this.onAction(point.action, point);
   }
 
   key(event, down) {
@@ -180,7 +181,7 @@ export class World {
 
   interact() {
     if (this.paused || !this.nearby || this.life.busy) return;
-    if (this.nearby.station) this.goTo(this.nearby.id); else this.onAction(this.nearby.action);
+    if (this.nearby.station) this.goTo(this.nearby.id); else this.onAction(this.nearby.action, this.nearby);
   }
 
   // UI panels grow from the object the visitor actually approached.
@@ -276,6 +277,9 @@ export class World {
       // Town visitors who wander in are counted inside, the room shows its own regulars.
       const extra = actors.filter(actor => !actor.person);
       this.life.light = light;
+      // the rooms that show the outdoors get the town's weather for this moment
+      const still = this.reduced.matches;
+      this.life.weather = { sky: weatherAt(still ? 108000 : this.lifeTime), time: still ? 0 : this.lifeTime, night: light.night };
       this.life.draw(ctx, { ...this.player, direction: this.direction, walking: this.walking, carry: this.progress.pizza === 'carrying' }, time, this.reduced.matches || this.paused, extra);
     } else actors.sort((a, b) => a.y - b.y).forEach(actor => actor.draw());
     if (outdoors) { ctx.save(); ctx.globalAlpha = light.night; box(ctx,0,0,768,512,'#07162f'); ctx.restore(); }

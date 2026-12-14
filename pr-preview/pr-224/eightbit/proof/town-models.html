@@ -8,7 +8,7 @@
 <div id="sheets"></div>
 <script type="module">
 import { tripodCamera } from './room.js';
-import { townBuildings, townTrees, townThings, drawTree, lamp, streetLamp, bench, trashCan, mailbox, planter, flowerPot, carouselBack, carouselFront, carouselHorse } from './town.js';
+import { townBuildings, townTrees, townThings, drawTree, lamp, streetLamp, bench, benchBack, trashCan, mailbox, planter, flowerPot, carouselBack, carouselFront, carouselHorse, brassRing } from './town.js';
 import { bearWalk, bearFront, bearBack, bearWade, elk, squirrelSit, squirrelRun, squirrelClimbUp, squirrelClimbDown, squirrelPerch } from './critters.js';
 import { scoutWalking, scoutFront, scoutBack, scoutWatch, scoutPawsUp, scoutSleeping, scoutAwake, scoutPlayBow, scoutBall } from './dog.js';
 import { dogWalk } from './townsfolk.js';
@@ -22,11 +22,12 @@ import { cocoWalk, cocoSit, cocoStalk, cocoPounce, cocoSleep, birdModels, drawBi
 import { bigfoot } from './bigfoot-art.js';
 import { paintTownWithProps } from './town.js';
 import { seasonColors, seasonTree, bareTree, seasonDressing, dressTownFor } from './seasons-art.js';
-import { umbrella, hood, woolHat, rainfall, snowfall, gusts, fogBank, cloudDeck } from './weather-art.js';
+import { umbrella, hood, woolHat, rainfall, snowfall, gusts, fogBank, cloudDeck, rainRings, mist } from './weather-art.js';
 import { habits, gearFor } from '../weather-habits.js';
 import { blown } from '../weather-view.js';
 import { drawPerson } from '../week-view.js';
 import { castById } from '../cast.js';
+import { marketStall, marketBoard, stallKinds } from './market-art.js';
 
 // Every model in town, each drawn alone at game size on its own tile, then blown up.
 // A tile is { label, w, h, draw(ctx, x, y) } where x, y is the tile's top left corner.
@@ -71,11 +72,13 @@ sheets.push(sheet('street things', [
   ...[96, 108, 90].map(h => foot(`lamp ${h}`, 24, h + 10, (ctx, x, y) => lamp(ctx, x, y, h))),
   // the avenue's lamps at the height each pair stands
   ...townThings.filter(item => /^street-lamp-\d+l$/.test(item.id)).map(item => item.box[3] - 4).map(h => foot(`street lamp ${h}`, 24, h + 10, (ctx, x, y) => streetLamp(ctx, x, y, h))),
-  ...[56, 64, 68, 72, 80].map(w => foot(`bench ${w}`, w + 12, 36, (ctx, x, y) => bench(ctx, x - w / 2, y, w))),
+  ...[52, 64, 68, 80].map(w => foot(`bench ${w}`, w + 12, 36, (ctx, x, y) => bench(ctx, x - w / 2, y, w))),
+  foot('bench from behind', 68, 36, (ctx, x, y) => benchBack(ctx, x - 28, y, 56)),
   foot('bin', 34, 40, (ctx, x, y) => trashCan(ctx, x - 12, y)), foot('mailbox', 34, 44, (ctx, x, y) => mailbox(ctx, x - 12, y)),
   foot('planter', 40, 32, (ctx, x, y) => planter(ctx, x - 14, y, 28)), foot('flower pot', 36, 30, (ctx, x, y) => flowerPot(ctx, x, y, 24, '#f4f0e2')),
   foot('photo spot camera', 40, 46, tripodCamera),
   at('carousel', [160, 780, 250, 190], ctx => { carouselBack(ctx); [[-1, 0], [1, 1], [-1, 2], [1, 3]].forEach(([f, i]) => carouselHorse(ctx, 230 + i * 34, 934, f, ['#e8d7ad', '#aa7351', '#d7d4bd', '#795a47'][i], ['#ac5e58', '#668e86', '#bd9551', '#8b7895'][i])); carouselFront(ctx, 0); }),
+  foot('brass ring', 24, 26, (ctx, x, y) => brassRing(ctx, x, y - 9)),
 ]));
 
 const frames = (n, make) => Array.from({ length: n }, (_, i) => make(i));
@@ -172,7 +175,8 @@ sheets.push(sheet('seasons', ['summer', 'fall', 'winter'].flatMap(season => {
 })));
 
 // The weather: what people put up and on, alone and then on the people who own them, everyone
-// in town out in the rain and in the snow, and what falls, blows and fills the valley
+// in town out in the rain and in the snow, what falls, blows and fills the valley, the rings the
+// rain leaves on the river, and the fog as it looks from the roof and out of a window
 const out = (id, extra) => ({ id, person: castById[id], act: 'stand', pose: 'stand', direction: 'down', scale: 1, ...extra });
 const inWeather = (label, id, kind, extra, w = 60, h = 84) => foot(label, w, h, (ctx, x, y) => drawPerson(ctx, { ...out(id, extra), x, y }, 0, 12, { kind, amount: 1 }));
 const carriers = Object.keys(habits).filter(id => habits[id].rain === 'umbrella');
@@ -200,9 +204,19 @@ sheets.push(sheet('weather', [
   ...Object.entries(blown).map(([season, bits]) => over(`${season} wind`, [380, 470, 360, 220], season, (ctx, ...box) => gusts(ctx, ...box, 0, 1, bits))),
   over('fog in the valley', [760, 100, 420, 300], 'fall', (ctx, ...box) => fogBank(ctx, ...box, 0, 1)),
   over('fog against the hill', [1160, 60, 376, 340], 'winter', (ctx, ...box) => fogBank(ctx, ...box, 0, 1)),
+  over('rain on the river', [1000, 660, 420, 140], 'spring', ctx => rainRings(ctx, 0, 1)),
+  { label: 'mist from the roof', w: 240, h: 120, draw: (ctx, x, y) => { ctx.fillStyle = '#7fb0d8'; ctx.fillRect(x, y, 240, 30); ctx.fillStyle = '#2f6a4a'; ctx.fillRect(x, y + 30, 240, 90); mist(ctx, x, y, 240, 120, y + 22, .5, .12); } },
+  { label: 'mist out of a window', w: 240, h: 120, draw: (ctx, x, y) => { ctx.fillStyle = '#f0b08f'; ctx.fillRect(x, y, 240, 60); ctx.fillStyle = '#2f6a4a'; ctx.fillRect(x, y + 60, 240, 60); mist(ctx, x, y, 240, 120, y + 12, .62, .34); } },
   over('fog on the walk', [380, 470, 360, 220], 'fall', (ctx, ...box) => fogBank(ctx, ...box, 0, 1)),
 ]));
 
+// the Saturday market: each stall laid out, each one bare for setting up and packing away, and the board
+sheets.push(sheet('saturday market', [
+  ...Object.keys(stallKinds).map(kind => foot(`${kind} stall`, 52, 88, (ctx, x, y) => marketStall(ctx, x, y, kind, true))),
+  ...Object.keys(stallKinds).map(kind => foot(`${kind} setting up`, 52, 88, (ctx, x, y) => marketStall(ctx, x, y, kind, false))),
+  foot('market board', 40, 44, (ctx, x, y) => marketBoard(ctx, x, y)),
+], 480, 4));
+
 window.ready = true;
-window.saveSheets = () => Promise.all(sheets.map((c, i) => fetch(`/__save?name=arcade-models-${['buildings', 'trees', 'things', 'animals', 'river', 'birds', 'bigfoot', 'seasons', 'weather'][i]}.png&scratch=1`, { method: 'POST', body: c.toDataURL() }).then(r => r.text())));
+window.saveSheets = () => Promise.all(sheets.map((c, i) => fetch(`/__save?name=arcade-models-${['buildings', 'trees', 'things', 'animals', 'river', 'birds', 'bigfoot', 'seasons', 'weather', 'market'][i]}.png&scratch=1`, { method: 'POST', body: c.toDataURL() }).then(r => r.text())));
 </script>

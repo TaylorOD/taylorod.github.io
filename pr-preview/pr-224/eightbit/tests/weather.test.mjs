@@ -1,10 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { kinds, fair, seasonWeather, ramp, forecast, weatherFor, holdWeather, weatherKey, weatherAt, fairThrough, weatherAir, weatherLight, weatherWords, weatherLine } from '../weather.js';
-import { callsOff, habits, anyone, habitOf, calledOff, calledOffAt, gearFor } from '../weather-habits.js';
-import { blown, wearing, flyingWeather } from '../weather-view.js';
-import { umbrella, hood, woolHat, rainfall, snowfall, gusts, fogBank, cloudDeck } from '../proof/weather-art.js';
+import { kinds, fair, seasonWeather, ramp, momentOf, forecast, weatherFor, holdWeather, weatherKey, weatherAt, weatherThrough, fairThrough, weatherAir, weatherLight, weatherWords, weatherLine } from '../weather.js';
+import { callsOff, habits, anyone, habitOf, calledOff, calledOffAt, gearFor, riverHabits, onTheRiver } from '../weather-habits.js';
+import { blown, wearing, flyingWeather, viewSky, viewOver, weatherOnRiver } from '../weather-view.js';
+import { umbrella, hood, woolHat, rainfall, snowfall, gusts, fogBank, cloudDeck, rainRings, mist } from '../proof/weather-art.js';
+import { riverTop, riverBottom } from '../proof/river-shape.js';
+import { fishers, fisherMoment, waveMoment, waveSessions, raftPosition, raftDays, tubers, tubeDays } from '../river-life.js';
+import { roofRoom } from '../roof-room.js';
+import { houseRoom } from '../house-room.js';
+import { roof } from '../proof/roof.js';
 import { weeks, activities, timeline, personMoment, townsfolk, fixed } from '../week.js';
 import { gettingAbout } from '../week-view.js';
 import { castById } from '../cast.js';
@@ -185,7 +190,7 @@ test('the weather only calls off things done outside, standing or sitting about'
   assert.equal(calledOff('walt', 'sit', 'rain'), false, 'Walt stays on his bench');
   assert.equal(calledOff('walt', 'read', 'rain'), true, 'but the book stays dry');
   assert.equal(calledOff('nora', 'watchRiver', 'rain'), false); assert.equal(calledOff('nora', 'watchRiver', 'fog'), true);
-  assert.equal(calledOff('wren', 'watchSurf', 'fog'), false);
+  assert.equal(calledOff('wren', 'sketch', 'fog'), false, 'Wren draws in the fog'); assert.equal(calledOff('wren', 'sketch', 'wind'), true);
   assert.equal(calledOff('anyone', 'sit', 'fair'), false);
   // people look at the sky before they sit down: weather on the way in before they'd leave counts
   const sky = time => ({ kind: time >= 1000 ? 'rain' : 'fair' });
@@ -394,7 +399,10 @@ test('the fog lies in the valley in flat bands and leaves the peaks, the L and t
     // the cabin stands at about 1340 to 1480, 100 to 245, on a hill that rises out of the fog
     assert.ok(!(x >= 1340 && y < 245), `fog over the cabin at ${x},${y}`);
   }
-  for (const a of ctx.alphas) assert.ok(a > 0 && a <= .72, `alpha ${a}`);
+  // never thick enough to hide the town: half at its thickest, over the trees and the roofs,
+  // and thin along the river walk in front where people are
+  for (const a of ctx.alphas) assert.ok(a > 0 && a <= .5, `alpha ${a}`);
+  assert.ok(Math.min(...ctx.alphas) <= .2, 'thin in front');
   assert.ok(ctx.alphas.size > 6, 'thicker and thinner by depth');
   assert.equal(ctx.globalAlpha, 1, 'it puts the alpha back');
   // level as a lake: the same top all the way across the valley
@@ -452,4 +460,182 @@ test('umbrellas, hoods and wool hats sit on the head, on whole pixels', () => {
   assert.deepEqual(hat.problems, []);
   for (const [x, y] of spots(hat)) assert.ok(Math.abs(x - 100) <= 10 && y >= 200 - 57 && y <= 200 - 44, `hat at ${x - 100},${y - 200}`);
   assert.ok(new Set(hat.pixels.values()).size === 3, 'three tones of wool');
+});
+
+test('the Saturday market goes up in any weather, and only the rain thins out who comes to look', () => {
+  // the stalls are under canvas: running one is never called off, and nobody holds anything up behind one
+  for (const kind of kinds) for (const p of walkers) assert.equal(calledOff(p.id, 'vend', kind), false, `${kind} shuts ${p.id}'s stall`);
+  assert.equal(gettingAbout({ act: 'vend', moving: null }), 'cover');
+  for (const id of ['julie', 'wren', 'hazel']) {
+    assert.equal(gearFor(id, 'rain', 'cover'), null, `${id} under the canvas`);
+    assert.equal(gearFor(id, 'snow', 'cover'), habits[id].snow === 'hat' ? 'hat' : null, `${id} in the snow`);
+    assert.ok(weeks[id][5].some(outing => outing.chain.some(([act]) => act === 'vend')), `${id} has a stall on Saturday`);
+  }
+  // looking round the stalls is off in the rain for most, and on in everything else
+  const lookers = walkers.filter(p => weeks[p.id][5].some(outing => outing.chain.some(([act]) => act === 'browse')));
+  assert.ok(lookers.length >= 5, 'people come to the market');
+  const keen = lookers.filter(p => !calledOff(p.id, 'browse', 'rain')).map(p => p.id).sort();
+  assert.deepEqual(keen, ['raven', 'salad', 'shirley']);
+  for (const kind of ['snow', 'wind', 'fog']) for (const p of lookers) assert.equal(calledOff(p.id, 'browse', kind), false, `${kind} keeps ${p.id} from the market`);
+  // on a wet Saturday the stall holders are behind their stalls all the same, and the keen three still turn up
+  const at = (id, hour) => personMoment(id, timeAt(5, hour));
+  under('rain', 'spring', () => {
+    for (const id of ['julie', 'wren', 'hazel']) assert.equal(at(id, 11).act, 'vend', `${id} at 11 in the rain`);
+    const seen = new Set();
+    for (let hour = 8; hour < 21; hour += .25) for (const p of lookers) if (at(p.id, hour)?.act === 'browse') seen.add(p.id);
+    assert.deepEqual([...seen].sort(), keen);
+  });
+  under('snow', 'winter', () => {
+    const seen = new Set();
+    for (let hour = 8; hour < 21; hour += .25) for (const p of lookers) if (at(p.id, hour)?.act === 'browse') seen.add(p.id);
+    assert.deepEqual([...seen].sort(), lookers.map(p => p.id).sort(), 'everyone still comes in the snow');
+  });
+});
+
+test('the kinds of weather between two moments', () => {
+  assert.deepEqual(weatherThrough(0, weekLength), [], 'clear away from a page');
+  under('fog', 'fall', () => assert.deepEqual(weatherThrough(0, 10), ['fog']));
+  assert.deepEqual(weatherThrough(0, 10, { pin: 'snow', season: 'winter' }), ['snow']);
+  // under the forecast, a stretch has a kind exactly when a spell of it overlaps
+  for (const name of seasons) for (let week = 0; week < 3; week++) {
+    const spells = forecast(week, name);
+    for (const s of spells) {
+      assert.ok(weatherThrough(s.start + 1, s.start + 2, { pin: null, season: name }).includes(s.kind));
+      assert.ok(weatherThrough(s.start - 5000, s.start + 1, { pin: null, season: name }).includes(s.kind), 'on its way in counts');
+    }
+    const monday = momentOf(week, 0, 0), whole = weatherThrough(monday, monday + weekLength - 1, { pin: null, season: name });
+    assert.deepEqual([...whole].sort(), [...new Set(spells.map(s => s.kind))].sort());
+    assert.equal(fairThrough(monday, monday + weekLength - 1, { pin: null, season: name }), false);
+  }
+});
+
+test('the river folk each have weather they won\'t go out in, written down', () => {
+  const written = readFileSync(new URL('../town-life.md', import.meta.url), 'utf8');
+  const names = { gus: 'Gus', dale: 'Dale', kai: 'Kai', mia: 'Mia', leo: 'Leo', jess: 'Jess' };
+  assert.deepEqual(Object.keys(riverHabits).sort(), ['dale', 'gus', 'jess', 'kai', 'leo', 'mia', 'raft', 'tubers']);
+  assert.deepEqual(fishers.map(f => f.id).sort(), ['dale', 'gus']);
+  for (const [id, habit] of Object.entries(riverHabits)) {
+    assert.ok(habit.words.length > 40, id);
+    assert.ok(written.includes(`* **${habit.who || names[id]}.** ${habit.words}`), `${id}'s way with the weather isn't in town-life.md as written`);
+    assert.ok(habit.not.length && habit.not.every(kind => kinds.includes(kind)), id);
+    for (const kind of kinds) under(kind, 'fall', () => assert.equal(onTheRiver(id, 0, 10), !habit.not.includes(kind), `${id} in ${kind}`));
+    assert.equal(onTheRiver(id, 0, 10), true, `${id} on a fair day`);
+  }
+  assert.equal(onTheRiver('someone else', 0, 10), true);
+});
+
+test('who is on the river under each kind of weather', () => {
+  const gus = fishers.find(f => f.id === 'gus'), dale = fishers.find(f => f.id === 'dale');
+  const week = fn => { const out = []; for (let day = 0; day < 7; day++) for (let hour = 0; hour < 24; hour += .25) out.push(fn(timeAt(day, hour), day, hour)); return out; };
+  const fair = {
+    gus: week(t => !!fisherMoment(gus, t)), dale: week(t => !!fisherMoment(dale, t)),
+    wave: week(t => { const w = waveMoment(t); return [w.rider?.who, ...w.waiting.map(x => x.who)].filter(Boolean).sort().join(); }),
+    raft: week(t => raftPosition(t).x < 1640), tubes: week(t => tubers(t).length),
+  };
+  assert.ok(fair.gus.some(Boolean) && fair.dale.some(Boolean) && fair.raft.some(Boolean) && fair.tubes.some(Boolean));
+  for (const kind of kinds) under(kind, kind === 'snow' ? 'winter' : 'fall', () => {
+    const no = id => riverHabits[id].not.includes(kind);
+    assert.deepEqual(week(t => !!fisherMoment(gus, t)), no('gus') ? fair.gus.map(() => false) : fair.gus, `Gus in ${kind}`);
+    assert.deepEqual(week(t => !!fisherMoment(dale, t)), fair.dale.map(() => false), `Dale in ${kind}`);
+    assert.deepEqual(week(t => raftPosition(t).x < 1640), no('raft') ? fair.raft.map(() => false) : fair.raft, `the raft in ${kind}`);
+    assert.deepEqual(week(t => tubers(t).length), fair.tubes.map(() => 0), `tubers in ${kind}`);
+    // on the wave, exactly the ones who go out in this, and nobody who wasn't coming anyway
+    const out = new Set();
+    week(t => { const w = waveMoment(t); for (const who of [w.rider?.who, ...w.waiting.map(x => x.who)]) if (who) out.add(who); });
+    const expected = [['kai', 'Kai'], ['mia', 'Mia'], ['leo', 'Leo'], ['jess', 'Jess']].filter(([id]) => !no(id)).map(([, name]) => name).sort();
+    assert.deepEqual([...out].sort(), expected, `the wave in ${kind}`);
+  });
+  // under the forecast everyone decides once for a whole session: there all of it or not at all
+  for (const name of seasons) under(null, name, () => {
+    for (let wk = 1; wk < 3; wk++) for (let day = 0; day < 7; day++) {
+      for (const [from, to, crew] of waveSessions[day]) {
+        const who = hour => { const w = waveMoment(momentOf(wk, day, hour)); return new Set([w.rider?.who, ...w.waiting.map(x => x.who), ...w.paddlers.map(p => p.look.name)].filter(Boolean)); };
+        const start = who(from + .05), end = who(to - .05);
+        assert.deepEqual([...start].sort(), [...end].sort(), `${name} week ${wk} day ${day} session ${from}`);
+        assert.ok(start.size <= crew.length);
+      }
+      const hours = gus.hours[day];
+      if (hours) {
+        const t = hour => momentOf(wk, day, hour);
+        assert.equal(!!fisherMoment(gus, t(hours[0] + .1)), !!fisherMoment(gus, t(hours[1] - .1)), `Gus ${name} week ${wk} day ${day}`);
+      }
+    }
+  });
+  assert.equal(raftDays.length, 7); assert.equal(tubeDays.length, 7);
+});
+
+test('rain leaves rings on the river, on whole pixels, clear of the bridge', () => {
+  const ctx = recorder(); rainRings(ctx, 0, 1);
+  assert.deepEqual(ctx.problems, []);
+  const all = spots(ctx);
+  assert.ok(all.length > 150, 'rings all along the river');
+  for (const [x, y] of all) {
+    assert.ok(x >= -6 && x <= 1542, `ring at ${x}`);
+    const px = Math.max(0, Math.min(1536, x));
+    assert.ok(y >= riverTop(px) + 2 && y <= riverBottom(px) - 2, `ring out of the river at ${x},${y}`);
+    assert.ok(!(x > 812 && x < 986), `ring under the bridge at ${x}`);
+  }
+  assert.ok(new Set(ctx.pixels.values()).size === 3, 'a drop, then a ring, then a wider fainter one');
+  const later = recorder(); rainRings(later, 5000, 1);
+  assert.notDeepEqual([...later.pixels.keys()].sort(), [...ctx.pixels.keys()].sort(), 'they come and go');
+  const light = recorder(); rainRings(light, 0, .3);
+  assert.ok(light.pixels.size < ctx.pixels.size / 2, 'fewer in a light rain');
+  // only rain makes them
+  for (const kind of ['snow', 'wind', 'fog', 'fair']) { const none = recorder(); weatherOnRiver(none, { kind, amount: 1 }, 0); assert.equal(none.pixels.size, 0, kind); }
+  const rain = recorder(); weatherOnRiver(rain, { kind: 'rain', amount: 1 }, 0); assert.equal(rain.pixels.size, ctx.pixels.size);
+});
+
+test('fog from the roof and out of a window is flat bands below its top', () => {
+  const ctx = recorder({ alpha: true }); mist(ctx, 0, 0, 384, 256, 40, .5, .12, 1);
+  assert.deepEqual(ctx.problems, []);
+  const all = spots(ctx);
+  assert.ok(all.every(([x, y]) => x >= 0 && x < 384 && y >= 40 && y < 256), 'only below the top of the bank');
+  assert.equal(all.length, 384 * 216);
+  for (const a of ctx.alphas) assert.ok(a > 0 && a <= .5, `alpha ${a}`);
+  assert.ok(Math.min(...ctx.alphas) < .2, 'thin by the bottom');
+  assert.equal(ctx.globalAlpha, 1);
+  assert.equal(new Set(ctx.pixels.values()).size, 1, 'one flat color');
+  const thin = recorder({ alpha: true }); mist(thin, 0, 0, 384, 256, 40, .5, .12, .3);
+  assert.ok(Math.max(...thin.alphas) < .2);
+});
+
+test('the rooftop and the cabin get the town\'s weather', () => {
+  // each has the hooks the room drawing calls: the outdoors behind, and on the roof what falls over everyone
+  assert.equal(typeof roofRoom.sky, 'function'); assert.equal(typeof roofRoom.over, 'function'); assert.equal(typeof roofRoom.wear, 'function');
+  assert.equal(typeof houseRoom.sky, 'function'); assert.equal(houseRoom.over, undefined, 'indoors nothing falls on anyone');
+  // what goes over the roof stays on the roof's own picture
+  for (const kind of kinds) {
+    const ctx = recorder({ alpha: true });
+    ctx.beginPath = ctx.rect = ctx.clip = () => {};
+    roofRoom.over(ctx, { sky: { kind, amount: 1 }, time: 0, night: 0 });
+    assert.deepEqual(ctx.problems, [], kind);
+    assert.ok(ctx.pixels.size > 0, `${kind} shows on the roof`);
+    for (const [x, y] of spots(ctx)) assert.ok(x >= -40 && x < roof.width + 40 && y >= -40 && y < roof.height + 40, `${kind} at ${x},${y}`);
+    assert.equal(ctx.globalAlpha, 1, kind);
+    // from the roof the peaks stand out of the fog
+    if (kind === 'fog') assert.ok(Math.min(...spots(ctx).map(p => p[1])) >= 40);
+  }
+  const none = recorder({ alpha: true }); roofRoom.over(none, { sky: fair, time: 0, night: 0 });
+  assert.equal(none.pixels.size, 0, 'nothing on a fair day');
+  // the cloud comes over the roof's sky only under rain and snow, and stays above the skyline
+  for (const kind of [...kinds, 'fair']) {
+    const ctx = recorder({ alpha: true }); ctx.beginPath = ctx.rect = ctx.clip = () => {};
+    viewSky(ctx, { kind, amount: kind === 'fair' ? 0 : 1 }, 0, roof.width, roof.skyline + 30);
+    assert.equal(ctx.pixels.size > 0, kind === 'rain' || kind === 'snow', kind);
+  }
+  for (const kind of kinds) {
+    const ctx = recorder({ alpha: true }); viewOver(ctx, { kind, amount: 1 }, 0, 384, 256, { fogTop: 26 });
+    assert.ok(ctx.pixels.size > 0, kind);
+  }
+  // Taylor's hood goes up in the rain and a wool hat on in the snow, and nothing in wind, fog or a fair sky
+  const worn = kind => roofRoom.wear({ sky: { kind, amount: kind === 'fair' ? 0 : 1 }, time: 0, night: 0 }, { direction: 'down' }, null, { x: 100, y: 150 });
+  for (const kind of ['rain', 'snow']) {
+    const w = worn(kind); assert.equal(w.y, 150);
+    const ctx = recorder(); w.draw(ctx);
+    assert.deepEqual(ctx.problems, [], kind);
+    for (const [x, y] of spots(ctx)) assert.ok(Math.abs(x - 100) <= 12 && y >= 150 - 57 && y <= 150 - 26, `${kind} at ${x - 100},${y - 150}`);
+  }
+  for (const kind of ['wind', 'fog', 'fair']) assert.equal(worn(kind), null, kind);
+  // sitting down or on the stairs the hood stays off rather than float
+  assert.equal(roofRoom.wear({ sky: { kind: 'rain', amount: 1 }, time: 0, night: 0 }, { direction: 'down' }, { kind: 'seatFront', direction: 'down' }, { x: 100, y: 150 }), null);
 });

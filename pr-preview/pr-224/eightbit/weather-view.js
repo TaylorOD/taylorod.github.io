@@ -2,7 +2,7 @@
 // and blows and the fog over everything once everyone's drawn, and the umbrellas, hoods and wool
 // hats on the people who are out in it.
 import { box } from './proof/people.js';
-import { umbrella, hood, woolHat, rainfall, snowfall, gusts, fogBank, cloudDeck } from './proof/weather-art.js';
+import { umbrella, hood, woolHat, rainfall, snowfall, gusts, fogBank, cloudDeck, rainRings, mist } from './proof/weather-art.js';
 import { weatherAir, fairThrough } from './weather.js';
 import { sessions, sessionLength } from './paragliders.js';
 import { weekLength } from './clock.js';
@@ -34,6 +34,30 @@ export function weatherOver(ctx, sky, view, time, night = 0, name = season) {
   else if (sky.kind === 'snow') { wash('#e3e9f0', .14 * sky.amount * day); snowfall(ctx, x, y, w, h, time, sky.amount); }
   else if (sky.kind === 'wind') gusts(ctx, x, y, w, h, time, sky.amount, blown[name]);
   else if (sky.kind === 'fog') fogBank(ctx, x, y, w, h, time, sky.amount);
+}
+
+// On the river, before anyone on it is drawn: the rings the rain leaves.
+export function weatherOnRiver(ctx, sky, time) {
+  if (sky.kind === 'rain' && sky.amount) rainRings(ctx, time, sky.amount);
+}
+
+// The same weather from somewhere that isn't down in the street: up on the arcade roof, and out
+// of the windows of the cabin and the arcade. A view is a room's own picture, width by height.
+// The cloud over a view's sky, down to where its skyline is. Goes on before the view is painted.
+export function viewSky(ctx, sky, time, width, height) {
+  const air = weatherAir[sky.kind];
+  if (!air || !sky.amount) return;
+  ctx.save(); ctx.beginPath(); ctx.rect(0, 0, width, height); ctx.clip();
+  ctx.globalAlpha = .6 * sky.amount; box(ctx, 0, 0, width, height, deck[sky.kind]); ctx.globalAlpha = 1;
+  cloudDeck(ctx, width, time, sky.amount, deck[sky.kind]);
+  ctx.restore();
+}
+// What's falling, blowing or lying over a view. fogTop is how far down the view the top of the
+// fog is: from the roof the peaks stand out of it, and out of a window it's all there is.
+export function viewOver(ctx, sky, time, width, height, { night = 0, name = season, fogTop = 0, far = .5, near = .15 } = {}) {
+  if (!sky.amount) return;
+  if (sky.kind === 'fog') mist(ctx, 0, 0, width, height, fogTop, far, near, sky.amount);
+  else weatherOver(ctx, sky, [0, 0, width, height], time, night, name);
 }
 
 // What someone has up or on right now: an umbrella, a hood or a wool hat, and its color.

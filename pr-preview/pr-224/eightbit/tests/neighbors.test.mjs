@@ -11,7 +11,7 @@ import { neighbors, neighborNear, neighborStory, helloWords, helloReach } from '
 const outside = time => townWeek(time).filter(m => !m.inside);
 
 test('everyone in town but Walt can be met somewhere in the week', () => {
-  assert.equal(neighbors.length, 21);
+  assert.equal(neighbors.length, 22);
   assert.ok(!neighbors.some(person => person.id === 'walt'), 'Walt has his own conversation at the bench');
   const met = new Set();
   for (let time = 0; time < weekLength; time += 3000) for (const m of outside(time)) {
@@ -49,12 +49,12 @@ test('every hello says who they are, what they are doing and something different
     if (m.moving) assert.ok(moving.includes(story.now), `${m.id} at ${time}: ${story.now}`);
     else assert.ok(story.now !== 'walking' && story.now !== 'riding by', `${m.id} at ${time}: ${story.now}`);
     assert.doesNotMatch(words.line + words.tally, /undefined|null/);
-    assert.equal(words.tally, 'neighbors met: 1 of 21.', 'only real neighbors count');
+    assert.equal(words.tally, 'neighbors met: 1 of 22.', 'only real neighbors count');
   }
   assert.ok(count > 1000);
   const shirley = helloWords('shirley', timeAt(0, 6.7));
   assert.equal(shirley.line, 'right now: out for a run. next: talking with a friend.');
-  assert.equal(shirley.tally, 'neighbors met: 0 of 21.');
+  assert.equal(shirley.tally, 'neighbors met: 0 of 22.');
   assert.equal(neighborStory('nobody', 0), null);
 });
 
