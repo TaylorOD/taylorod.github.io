@@ -145,7 +145,7 @@ export function drawFisher(ctx, f, m, time, watching = false) {
 // East of the bridge the river piles up into a standing wave: smooth green water rising to a
 // lip, a churning pile of foam tumbling back over it, and whitewater trailing off downstream to
 // the west. It stands across the near two thirds of the river, the far third runs calm.
-export const wave = { crest: 1196, west: 1086, east: 1240, farGap: 16, above: 12, below: 14 };
+export const wave = { crest: 1196, west: 1074, east: 1282, farGap: 16, above: 20, below: 24 };
 // the wave sits in the middle of the channel with calm water between it and both banks
 const waveTop = x => Math.round(riverCenter(x) - wave.above), waveBottom = x => Math.round(riverCenter(x) + wave.below);
 const hash = (a, b, c) => { let h = (a * 374761393 + b * 668265263 + c * 2147483647) | 0; h = (h ^ (h >>> 13)) * 1274126177; return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
@@ -160,8 +160,10 @@ const waveColors = {
   face: ['#7cc4b8', '#69b8ad', '#4ea39a', '#378f88', '#257d7a', '#1b7072'], glint: '#a9dccf', shade: '#1d6668',
   pile: ['#ffffff', '#e3efe9', '#b9d8d2', '#8fc0ba'], churn: ['#e3efe9', '#b9d8d2', '#7fb8b2', '#3f918c'], run: ['#d6ece6', '#9cc7c2', '#5fa39e'], glass: '#2b8581',
 };
+// how long and how high each part of it is, in pixels at the middle of the channel
+const waveSize = { face: 60, faceHigh: 12, pile: 16, pileHigh: 17, churn: 22, run: 66, tail: 112, glass: 82 };
 export function drawWave(ctx, time) {
-  const c = waveColors, slow = Math.floor(time / 420), drift = Math.floor(time / 45), crest = wave.crest + Math.round(Math.sin(time / 900));
+  const c = waveColors, s = waveSize, slow = Math.floor(time / 420), drift = Math.floor(time / 45), crest = wave.crest + Math.round(Math.sin(time / 900));
   const cy = riverCenter(crest), swell = (y, a, b) => Math.sin(y * a + time / b);
   // one point of the wave, standing z above its place on the water: its near side, then its top
   const column = (x, y, z, color, side = color) => { if (z > 0) px(ctx, x, y - z + 1, 1, z, side); px(ctx, x, y - z, 1, 1, color); };
@@ -172,37 +174,40 @@ export function drawWave(ctx, time) {
     if (w < .15) continue;
     // the lip bows downstream in the middle, and the near end sits a little further east
     const lip = crest + Math.round((y - cy) * .18 + 3 - 5 * w), d = x - lip;
-    // how much of its height the wave has here: all of it to the far end, easing down to the near one
-    const stand = Math.min(1, (1 - u) * 2.2, .4 + (1 + u) * 1.6), high = k => Math.round(k * stand);
-    const face = Math.round(30 * w), front = Math.round(swell(y, .9, 260) * 1.2 * w), back = -Math.round((8 + 2.5 * swell(y, .55, 380)) * w);
+    // how much of its height the wave has here: all of it across the middle, easing down to both
+    // ends, and sooner at the far one so the top of it stays in the water
+    const stand = Math.min(1, (1 - u) * 1.6, .12 + (1 + u) * 1.5), high = k => Math.round(k * stand);
+    const face = Math.round(s.face * w), front = Math.round(swell(y, .9, 260) * 1.6 * w), back = -Math.round((s.pile + 3 * swell(y, .55, 380)) * w);
     if (d > face) {
       // glassy water running in: long thin lines sliding toward the wave
-      if (d < Math.round(48 * w) && (y % 3 === 0) && hash(Math.floor((x + drift * 2) / 11), y, 5) < .45 && (x + drift * 2) % 11 < 7) column(x, y, 0, c.glass);
+      if (d < Math.round(s.glass * w) && (y % 3 === 0) && hash(Math.floor((x + drift * 2) / 11), y, 5) < .45 && (x + drift * 2) % 11 < 7) column(x, y, 0, c.glass);
     }
     else if (d > front + 2) {
       // the face, easing up out of the river and lighter as it climbs, with glints running up it
-      const k = Math.min(1, (d - front) / face), z = high(5 * Math.pow(1 - k, 1.6));
-      const glint = y % 2 === 1 && k > .12 && k < .8 && hash(Math.floor((x + drift) / 9), y, 6) < .4 && (x + drift) % 9 < 3;
-      column(x, y, z, glint ? c.glint : c.face[k < .16 ? 1 : k < .36 ? 2 : k < .6 ? 3 : k < .82 ? 4 : 5]);
+      const k = Math.min(1, (d - front) / face), z = high(s.faceHigh * Math.pow(1 - k, 1.6));
+      const glint = y % 2 === 1 && k > .1 && k < .8 && hash(Math.floor((x + drift) / 9), y, 6) < .4 && (x + drift) % 9 < 3;
+      column(x, y, z, glint ? c.glint : c.face[k < .14 ? 0 : k < .26 ? 1 : k < .42 ? 2 : k < .62 ? 3 : k < .82 ? 4 : 5]);
     }
-    else if (d > front) column(x, y, high(5), c.shade);                     // the pile's shadow on the face
+    else if (d > front) column(x, y, high(s.faceHigh), c.shade);            // the pile's shadow on the face
     else if (d >= back) {
-      // the pile: lumps of white water, brightest on top, shaded where it tumbles onto the face
-      const lump = high(7.5 + swell(y * .6 + x, .5, 340)), dab = hash(x >> 1, y >> 1, slow);
-      column(x, y, lump, d >= front - 1 ? c.pile[d === front ? 3 : 2] : d === back ? c.pile[1] : dab < .12 ? c.pile[2] : dab < .3 ? c.pile[1] : c.pile[0], c.pile[1]);
+      // the pile: lumps of white water rolling back, highest just behind the lip, brightest on
+      // top, shaded where it tumbles onto the face and where it falls away behind
+      const into = (front - d) / Math.max(1, front - back), round = Math.sin(Math.min(1, into * 1.1 + .2) * Math.PI);
+      const lump = high((s.pileHigh - s.faceHigh) * Math.max(.25, round) + s.faceHigh * (1 - .45 * into) + 1.5 * swell(y * .6 + x * .7, .5, 340)), dab = hash(x >> 1, y >> 1, slow);
+      column(x, y, lump, d >= front - 1 ? c.pile[d === front ? 3 : 2] : into > .82 ? c.pile[dab < .5 ? 2 : 1] : dab < .1 ? c.pile[2] : dab < .3 ? c.pile[1] : c.pile[0], c.pile[1]);
     }
     else {
       const behind = back - d, sx = x + drift;
-      const churnEnd = Math.round(11 * w), runEnd = Math.round(48 * Math.pow(w, 1.2)), tailEnd = Math.round(104 * w * w);
+      const churnEnd = Math.round(s.churn * w), runEnd = Math.round(s.run * Math.pow(w, 1.2)), tailEnd = Math.round(s.tail * w * w);
       if (behind <= churnEnd) {
         // churned white water sliding out from under the pile
         const r = hash((sx + y) >> 1, y, slow >> 1), k = behind / Math.max(1, churnEnd);
-        column(x, y, high(5 * (1 - k) * (1 - k)), r < .5 - .25 * k ? c.churn[0] : r < .8 ? c.churn[1] : r < .93 ? c.churn[2] : c.churn[3], c.churn[1]);
+        column(x, y, high(s.faceHigh * .55 * (1 - k) * (1 - k)), r < .5 - .25 * k ? c.churn[0] : r < .8 ? c.churn[1] : r < .93 ? c.churn[2] : c.churn[3], c.churn[1]);
       }
       else if (behind <= runEnd) {
         // foam breaking up into lines, each row's a little out of step with the next
         const at = sx + y * 5, r = hash(Math.floor(at / 9), y, 3), k = (behind - churnEnd) / Math.max(1, runEnd - churnEnd);
-        if (at % 9 < 3 + Math.floor(r * 10) % 4 && r < .6 - .42 * k) column(x, y, 0, r < .18 ? c.run[0] : r < .4 ? c.run[1] : c.run[2]);
+        if (at % 9 < 3 + Math.floor(r * 10) % 4 && r < .62 - .42 * k) column(x, y, 0, r < .18 ? c.run[0] : r < .4 ? c.run[1] : c.run[2]);
       }
       else if (behind <= tailEnd && y % 2 === 0) {
         // the last of it trailing off down the middle of the channel
@@ -212,9 +217,9 @@ export function drawWave(ctx, time) {
     }
   }
   // spray off the top of the pile
-  for (let i = 0; i < 7; i++) {
-    const y = Math.round(cy - 10 + hash(i, slow, 9) * 18), x = crest - 3 - Math.round(hash(slow, i, 4) * 6) + Math.round((y - cy) * .18);
-    px(ctx, x, y - 9 - Math.round(hash(i, Math.floor(time / 140), 2) * 4), 1, 1, '#ffffff');
+  for (let i = 0; i < 13; i++) {
+    const y = Math.round(cy - 1 + hash(i, slow, 9) * 16), x = crest - 4 - Math.round(hash(slow, i, 4) * 9) + Math.round((y - cy) * .18);
+    px(ctx, x, y - s.pileHigh - 1 - Math.round(hash(i, Math.floor(time / 140), 2) * 5), 1, 1, '#ffffff');
   }
 }
 
@@ -265,6 +270,8 @@ export function waveMoment(time) {
   return { rider: { who: surfers[riderIndex].name, look: surfers[riderIndex], board: boards[riderIndex], ...rideSpot(time) }, waiting, paddlers };
 }
 // on the face just upstream of the lip, carving across it
+// The face stands well up out of the river where they ride it, so that's how far up they're drawn.
+export const riderLift = 6;
 function rideSpot(time) {
   const cy = riverCenter(wave.crest);
   return { x: Math.round(wave.crest + 14 + Math.sin(time / 700) * 3), y: Math.round(cy + 3 + Math.sin(time / 1300) * 7) };
@@ -345,7 +352,7 @@ export function tubers(time) {
     // beside the raft they draw into single file a little further over, so it has the near side to itself
     const beside = clamp(1 - (Math.abs(x - raft.x) - 70) / 50, 0, 1), file = Math.max(near, beside);
     // round the far side when the wave is taken, over the lip when it isn't
-    const lane = -14 - Math.max(busy ? 7 * near : 0, 2 * beside), lift = busy ? 0 : Math.round(3 * clamp(1 - Math.abs(x - wave.crest) / 14, 0, 1));
+    const lane = -14 - Math.max(busy ? 7 * near : 0, 2 * beside), lift = busy ? 0 : Math.round(5 * clamp(1 - Math.abs(x - wave.crest) / 14, 0, 1));
     return { x, y: Math.round(riverCenter(x) + lane + [0, 3, -2, 4, 1][i] * (1 - file) + Math.sin(time / 650 + i * 1.7)) - lift, look: tuberLooks[(trip * 3 + i) % tuberLooks.length], color: tubeColors[(trip + i * 2) % tubeColors.length], i, trip, around: busy && near > 0 };
   }).filter(tuber => tuber.x > -40 && tuber.x < 1580);
 }
@@ -394,7 +401,7 @@ export function drawRiverLife(ctx, time, reduced = false, others = [], cold = fa
   // everything on the water, back to front by how far out it is
   const w = reduced ? { rider: { look: surferLook, board: boards[0], ...rideSpot(5200) }, waiting: [], paddlers: [] } : waveMoment(time), raft = raftPosition(t);
   const afloat = [
-    ...(w.rider ? [{ y: w.rider.y, draw: () => drawRider(ctx, w.rider, t) }] : []),
+    ...(w.rider ? [{ y: w.rider.y, draw: () => drawRider(ctx, { ...w.rider, y: w.rider.y - riderLift }, t) }] : []),
     ...w.paddlers.map(p => ({ y: p.y, draw: () => drawPaddler(ctx, p, t) })),
     { y: raft.y, draw: () => drawRaft(ctx, Math.round(raft.x), Math.round(raft.y), t) },
     ...(reduced ? [] : tubers(time)).map(tb => ({ y: tb.y, draw: () => drawTuber(ctx, Math.round(tb.x), tb.y, cold ? winterLook(tb.look) : tb.look, tb.color, t + tb.i * 230) })),
