@@ -151,7 +151,7 @@ function head(ctx, look, direction, side, facing) {
     }
   }
   hair(ctx, look, direction);
-  if (look.hat) hat(ctx, look);
+  if (look.beanie) beanie(ctx, look); else if (look.hat) hat(ctx, look);
   if (look.helmet) { b(ctx, -9, -51, 19, 6, look.helmet); b(ctx, -7, -52, 15, 1, look.helmet); b(ctx, -10, -46, 21, 2, mixDark(look.helmet)); b(ctx, -5, -50, 6, 1, '#ffffff'); }
   if (look.glasses && direction !== 'up') glasses(ctx, look, direction);
 }
@@ -171,6 +171,16 @@ function hat(ctx, look) {
   const c = look.hat === true ? '#daa34d' : look.hat;
   b(ctx, -8, -53, 17, 7, c); b(ctx, -6, -54, 13, 1, c); b(ctx, -8, -48, 17, 2, look.hatBand || '#8a5a32');
   b(ctx, -14, -46, 29, 3, c); b(ctx, -14, -44, 29, 1, '#b8873a');
+}
+
+// A knit beanie pulled down to the brows, with a folded cuff and a pom on top, the same from every
+// side. It goes on over the hair, so long hair and curls still show below it, and it takes the
+// place of a sun hat.
+function beanie(ctx, look) {
+  const c = look.beanie === true ? '#c8453d' : look.beanie, cuff = look.beanieCuff || mixDark(c);
+  b(ctx, -9, -50, 19, 6, c); b(ctx, -7, -52, 15, 2, c); b(ctx, -4, -53, 9, 1, c);
+  b(ctx, -9, -45, 19, 3, cuff);
+  b(ctx, -2, -55, 5, 2, look.beaniePom || '#f4f0e2');
 }
 
 // A cane in the near hand, its crook under the palm.
@@ -555,19 +565,56 @@ export function kneel(ctx, look, direction = 'right', frame = 0) {
 
 // Sitting down in an inner tube on the river, facing the camera. The body sinks into the hole so
 // the tube's near rim covers the hips, the arms rest out along the rim, and the shins and feet
-// stick out over the front (drawn by tubeFeet after the rim).
+// stick out over the front (drawn by tubeFeet after the rim). A look with a swim suit floats in it,
+// with bare arms unless the suit has sleeves; anyone else floats in what they have on.
 export function tube(ctx, look, frame = 0) {
-  const lean = frame % 2;
+  const lean = frame % 2, arm = look.swim && look.swim !== 'sunshirt' ? look.skin : look.sleeve;
   ctx.save(); ctx.translate(0, 13);
-  hoodie(ctx, look, 'down', false);
+  if (look.swim) swimsuit(ctx, look); else hoodie(ctx, look, 'down', false);
   // arms out and resting along the top of the tube
-  b(ctx, -15, -27, 5, 5, look.sleeve); b(ctx, 11, -27, 5, 5, look.sleeve);
-  b(ctx, -20, -24, 7, 3, look.sleeve); b(ctx, 14, -24, 7, 3, look.sleeve);
+  b(ctx, -15, -27, 5, 5, arm); b(ctx, 11, -27, 5, 5, arm);
+  b(ctx, -20, -24, 7, 3, arm); b(ctx, 14, -24, 7, 3, arm);
   hb(ctx, -23, -24 + lean, 3, 3, look); hb(ctx, 21, -24 - lean, 3, 3, look);
   head(ctx, look, 'down', false, 1);
   if (look.shades) b(ctx, -6, -37, 13, 3, '#1a1d22');
   ctx.restore();
 }
+
+// Swimwear from the front, on the torso's own rectangle. look.swim is the cut and look.suit its
+// color (the shirt's color when there is none):
+//   trunks    a bare chest and swim trunks with a drawstring
+//   onepiece  a one piece suit with straps and a scooped neck
+//   twopiece  a swim top and bottoms with the middle bare
+//   sunshirt  a long sleeved swim shirt (the look's shirt) over trunks
+// Only the waistband of trunks or bottoms shows above the tube.
+function swimsuit(ctx, look) {
+  const g = girth(look), left = -10 - g, width = 21 + g * 2, right = left + width;
+  const suit = look.suit || look.shirt, light = mixLight(suit, .3), dark = mixDark(suit), shade = mixSkin(look.skin);
+  const bare = () => { b(ctx, left, -29, width, 18, look.skin); b(ctx, left + 1, -26, 4, 2, look.skinLight); b(ctx, right - 2, -26, 2, 14, shade); };
+  const waist = c => { b(ctx, left, -18, width, 7, c); b(ctx, left, -18, width, 1, mixLight(c, .3)); b(ctx, right - 2, -17, 2, 6, mixDark(c)); };
+  if (look.swim === 'sunshirt') {
+    b(ctx, left, -29, width, 18, look.shirt); b(ctx, left + 1, -27, 6, 4, look.shirtLight); b(ctx, right - 2, -26, 2, 14, look.shirtDark);
+    b(ctx, -3, -29, 7, 2, look.skin);
+    waist(suit); b(ctx, -1, -17, 3, 2, '#f4f0e2');
+  } else if (look.swim === 'onepiece') {
+    bare();
+    b(ctx, left, -25, width, 14, suit); b(ctx, left + 1, -24, 5, 3, light); b(ctx, right - 2, -24, 2, 12, dark);
+    b(ctx, left + 3, -29, 3, 4, suit); b(ctx, right - 6, -29, 3, 4, suit);
+    b(ctx, -3, -25, 7, 2, look.skin); b(ctx, -2, -23, 5, 1, look.skin);
+  } else if (look.swim === 'twopiece') {
+    bare();
+    b(ctx, left, -26, width, 4, suit); b(ctx, left + 1, -25, 5, 2, light); b(ctx, right - 2, -25, 2, 3, dark);
+    b(ctx, left + 3, -29, 2, 3, suit); b(ctx, right - 5, -29, 2, 3, suit);
+    b(ctx, -2, -26, 5, 2, look.skin);
+    waist(suit);
+  } else {
+    bare();
+    b(ctx, -1, -23, 3, 1, shade);
+    waist(suit); b(ctx, -1, -17, 3, 2, '#f4f0e2');
+  }
+}
+// Skin a little in shadow, for the far side of a bare chest.
+const mixSkin = c => '#' + [1, 3, 5].map(i => Math.round(parseInt(c.slice(i, i + 2), 16) * .88).toString(16).padStart(2, '0')).join('');
 export function tubeFeet(ctx, look, frame = 0) {
   const kick = frame % 2;
   b(ctx, -8, -2, 5, 5, legColor(look)); b(ctx, 4, -2, 5, 5, legColor(look));
