@@ -269,15 +269,20 @@ export const raftScale = 1;
 export const raftTrip = 1750 * 36;
 export const raftDays = [[9, 19], [10, 17], null, [9, 19], [9, 19.5], [8, 20], [9, 18]];
 export const raftRuns = time => { const c = clock(time), hours = raftDays[c.day]; return !!hours && between(c, hours[0], hours[1]); };
+// The raft keeps to the near side with a few pixels of water between it and the bank, bends included.
+export const raftLane = 22;
 export function raftPosition(time) {
   const start = Math.floor(time / raftTrip) * raftTrip;
   const x = raftRuns(start) ? 1630 - (time / 36 % 1750) : 1700;
-  return { x, y: riverCenter(x) + 27 + Math.sin(time / 2700) };
+  return { x, y: riverCenter(x) + raftLane + Math.sin(time / 2700) };
 }
 export function drawRaft(ctx, rx, ry, t) {
   fill(ctx, [[rx - 31, ry], [rx - 26, ry - 6], [rx + 22, ry - 6], [rx + 28, ry], [rx + 22, ry + 5], [rx - 26, ry + 5]], '#ba6749');
   fill(ctx, [[rx - 26, ry - 3], [rx + 21, ry - 3], [rx + 24, ry + 1], [rx - 28, ry + 1]], '#344e4d');
+  // the crew sit inside the raft, so nothing of them shows below its near side
+  ctx.save(); ctx.beginPath(); ctx.rect(rx - 40, ry - 60, 80, 65); ctx.clip();
   for (const [offset, look] of [[-12, wearing('bo', rafterLooks[0], t)], [10, wearing('cy', rafterLooks[1], t)]]) drawPose(ctx, look, { kind: 'paddle', frame: Math.floor(t / 420 + offset) }, rx + offset, ry + 1);
+  ctx.restore();
   px(ctx, rx - 29, ry + 1, 55, 4, '#ba6749'); px(ctx, rx - 29, ry + 1, 55, 1, '#d0805e'); px(ctx, rx - 27, ry + 4, 51, 1, '#8f4a34');
 }
 
@@ -296,13 +301,15 @@ export function tubers(time) {
   if (!Number.isFinite(time) || time < start) return [];
   const trip = Math.floor((time - start) / every), t = (time - start) % every;
   if (trip % 4 === 3 || !tubesPutIn(start + trip * every)) return [];
-  const size = groupSizes[trip * 3 % groupSizes.length], lead = 1580 - t * speed, w = waveMoment(time), busy = !!w.rider || w.paddlers.length > 0;
+  const size = groupSizes[trip * 3 % groupSizes.length], lead = 1580 - t * speed, w = waveMoment(time), busy = !!w.rider || w.paddlers.length > 0, raft = raftPosition(time);
   return Array.from({ length: size }, (_, i) => {
     // fully over to the far side well before reaching whoever is riding, easing back after
     const x = lead + i * spacing, near = clamp(1 - (Math.abs(x - (wave.crest + 14)) - 60) / 100, 0, 1);
+    // beside the raft they draw into single file a little further over, so it has the near side to itself
+    const beside = clamp(1 - (Math.abs(x - raft.x) - 70) / 50, 0, 1), file = Math.max(near, beside);
     // round the far side when the wave is taken, over the lip when it isn't
-    const lane = busy ? -14 - 7 * near : -14, lift = busy ? 0 : Math.round(3 * clamp(1 - Math.abs(x - wave.crest) / 14, 0, 1));
-    return { x, y: Math.round(riverCenter(x) + lane + [0, 3, -2, 4, 1][i] * (1 - near) + Math.sin(time / 650 + i * 1.7)) - lift, look: tuberLooks[(trip * 3 + i) % tuberLooks.length], color: tubeColors[(trip + i * 2) % tubeColors.length], i, trip, around: busy && near > 0 };
+    const lane = -14 - Math.max(busy ? 7 * near : 0, 2 * beside), lift = busy ? 0 : Math.round(3 * clamp(1 - Math.abs(x - wave.crest) / 14, 0, 1));
+    return { x, y: Math.round(riverCenter(x) + lane + [0, 3, -2, 4, 1][i] * (1 - file) + Math.sin(time / 650 + i * 1.7)) - lift, look: tuberLooks[(trip * 3 + i) % tuberLooks.length], color: tubeColors[(trip + i * 2) % tubeColors.length], i, trip, around: busy && near > 0 };
   }).filter(tuber => tuber.x > -40 && tuber.x < 1580);
 }
 // In winter everyone in a tube wears a beanie, each their own color, and any sun hat stays home.
