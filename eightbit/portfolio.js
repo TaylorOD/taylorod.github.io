@@ -1,4 +1,5 @@
 import { discoveries, discover } from './hunt.js';
+import { wilmaTonight, wilmaLines, catchShow } from './wilma-tonight.js';
 import { places, carouselStory } from './places.js';
 import { createDemo, advanceDemo, renderDemo } from './demos.js';
 import { helloWords } from './neighbors.js';
@@ -218,7 +219,7 @@ function handleAction(action) {
     dismiss: () => { dismissWelcome(); canvas.focus(); },
     close: () => closeDialog(),
     carousel: () => openDialog('A CAROUSEL FOR MISSOULA', 'catch the brass ring.', carouselStory),
-    wilma: () => openDialog('THE WILMA', 'a little downtown missoula.', '<p class="dialog-lead">a familiar marquee, a night of live music and the river just around the corner.</p><a class="text-link" href="https://logjampresents.com/venue/the-wilma/" target="_blank" rel="noopener noreferrer">see what is playing ↗</a>'),
+    wilma: () => { const night = wilmaTonight(world.reduced.matches ? 108000 : world.lifeTime); if (catchShow(progress, night)) { saveProgress(progress); sound.chime(); } openDialog('THE WILMA', 'a little downtown missoula.', `<p class="dialog-lead">a familiar marquee, a night of live music and the river just around the corner.</p>${wilmaLines(night, progress.shows).map(line => `<p>${line}</p>`).join('')}<a class="text-link" href="https://logjampresents.com/venue/the-wilma/" target="_blank" rel="noopener noreferrer">see what is playing ↗</a>`); },
     campus: () => openDialog('UNIVERSITY OF MONTANA', 'at the end of the street.', '<p class="dialog-lead">a little walk past the storefronts, with mount sentinel in the background.</p><button class="secondary" data-ui="close">back to exploring</button>'),
     river: () => openDialog('ON THE CLARK FORK', "Brennan's Wave", '<p class="dialog-lead">a standing wave in the middle of Missoula. stop along the riverwalk and watch surfers and paddlers take their turns.</p><a class="text-link" href="https://www.missouladowntown.com/caras-park/brennans-wave/" target="_blank" rel="noopener noreferrer">about the wave</a>'),
     books: () => openDialog('ON THE BOOKSHELF', 'away from the keyboard.', '<p class="dialog-lead">reading, games, bjj and poker. a few ways to spend the time between making things.</p><button class="secondary" data-ui="about">a bit more about me →</button>'),

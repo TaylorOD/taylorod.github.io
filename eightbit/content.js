@@ -1,4 +1,5 @@
 import { restoreDiscoveries } from './hunt.js';
+import { wilmaBands } from './wilma-bands.js';
 // Portfolio copy lives here. Scene geometry and drawing stay in their own files.
 export const projects = [
   { id: 'lilgotchi', name: 'lilgotchi', category: 'a little company', color: '#a7dfaa', repo: 'lilgotchi', url: '/lilgotchi/', stack: 'javascript · web components · canvas', description: 'a little pixel pet that lives on your website. feed it, play games with it and watch it grow.', detail: 'a reusable web component, with pet care, games and saved progress. add it to a website with one line.', action: 'meet the pets', screen: 'pet' },
@@ -43,6 +44,8 @@ export function loadProgress(storage) {
     return {
       pet, found,
       adopted: saved.adopted === true,
+      // the bands caught at the Wilma by stopping by while the show was on
+      shows: Array.isArray(saved.shows) ? [...new Set(saved.shows.filter(band => wilmaBands.includes(band)))] : [],
       stamps: Array.isArray(saved.stamps) ? [...new Set(saved.stamps.filter(id => projects.some(project => project.id === id)))] : [],
       // the neighbors already said hello to
       met: Array.isArray(saved.met) ? [...new Set(saved.met.filter(id => typeof id === 'string'))].slice(0, 60) : [],
