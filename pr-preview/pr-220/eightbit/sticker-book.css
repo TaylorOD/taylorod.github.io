@@ -17,7 +17,9 @@
 #eightbit .sticker.fresh span::before { content: 'new · '; color: #a1392f; }
 @keyframes sticker-stuck { from { transform: rotate(var(--tilt, 0deg)) scale(1.35); opacity: 0; } to { transform: rotate(var(--tilt, 0deg)); opacity: 1; } }
 
-#eightbit .sticker-news { display: flex; align-items: center; gap: 12px; width: 100%; margin-bottom: 20px; padding: 8px 14px; background: #dcc195; color: #3a3426; border: 1px solid #f0dcba; box-shadow: 3px 3px #10252b88; font-size: 11px; font-weight: 700; text-align: left; animation: sticker-stuck .45s ease-out; }
+#eightbit .sticker-news { display: flex; align-items: center; gap: 12px; width: 100%; margin-bottom: 20px; padding: 8px 14px; background: #dcc195; color: #3a3426; border: 1px solid #f0dcba; box-shadow: 3px 3px #10252b88; font-size: 11px; font-weight: 700; text-align: left; animation: sticker-news-in .35s ease-out; }
+/* The ribbon is as wide as its card, so it drops in rather than shrinking in, which would push the card wider for a moment. */
+@keyframes sticker-news-in { from { transform: translateY(-6px); opacity: 0; } to { transform: none; opacity: 1; } }
 #eightbit .sticker-news:hover { background: #e6cfa6; color: #1f2a26; }
 #eightbit .sticker-news canvas { max-height: 46px; width: auto !important; flex: none; filter: drop-shadow(1px 2px 0 #6b552f66); transform: rotate(-3deg); }
 #eightbit .sticker-news b { margin-left: auto; font-size: 10px; color: #4a3d28; white-space: nowrap; }
