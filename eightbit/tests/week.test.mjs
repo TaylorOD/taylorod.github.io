@@ -59,10 +59,12 @@ test('nobody stands where someone else is, and nobody walks on top of anyone for
       if (!a.moving && !b.moving) assert.notEqual(a.place, b.place, `${a.id} and ${b.id} both at ${a.place}`);
       // close enough in depth that one doesn't read as in front of the other: only ever for a
       // moment, and a little longer for two people walking the same way side by side
-      const wide = a.moving === 'bike' || b.moving === 'bike' ? 40 : 24, key = `${a.id}+${b.id}`, dx = Math.abs(a.x - b.x);
-      if (dx < wide && Math.abs((a.sortY ?? a.y) - (b.sortY ?? b.y)) < 6) {
+      // on the walk to the stadium gate everyone is a quarter the size, so a quarter the room does
+      const far = [a, b].every(m => m.x > 440 && m.x < 600 && m.y < 296) ? .25 : 1;
+      const wide = (a.moving === 'bike' || b.moving === 'bike' ? 40 : 24) * far, key = `${a.id}+${b.id}`, dx = Math.abs(a.x - b.x);
+      if (dx < wide && Math.abs((a.sortY ?? a.y) - (b.sortY ?? b.y)) < 6 * far) {
         seen.add(key); runs.set(key, (runs.get(key) || 0) + 1);
-        const together = a.moving && b.moving && a.direction === b.direction && dx >= 8;
+        const together = a.moving && b.moving && a.direction === b.direction && dx >= 8 * far;
         assert.ok(runs.get(key) <= (together ? 16 : 7), `${key} on top of each other at ${t}`);
       }
     }

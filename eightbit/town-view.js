@@ -27,6 +27,7 @@ import { weatherSky, weatherOver, weatherOnRiver, wearing, wearOn, flyingWeather
 import { marketActors } from './market.js';
 import { heldEvening } from './night.js';
 import { nightNow, nightSky, nightGround, nightStage, nightFront, nightOver, shutCarousel } from './proof/night-art.js';
+import { gameDay, gameDayActors, gameDayLights } from './game-day.js';
 
 // The town wears the season before anything of it is painted or kept.
 dressTownFor(season);
@@ -141,6 +142,9 @@ export function drawTown(world,time) {
   canvas.dataset.bigfoot=sas?(sas.look?'looking':'walking'):'';
   if(sas) actors.push({y:sas.y,draw:()=>drawBigfoot(ctx,sas)});
   actors.push(...scoutActors(ctx,'town',moment,reduced,townLayout));
+  // on game day the avenue is dressed in maroon and the fans walk up to campus and home again
+  canvas.dataset.gameday=reduced?'':gameDay(moment);
+  actors.push(...gameDayActors(ctx,moment,reduced));
   // The pet's sprite pixels land one to one on the town grid, half the size they are indoors,
   // the same as Taylor, so the two keep their size together everywhere.
   if(progress.adopted) actors.push({y:companion.y,draw:()=>pet(ctx,Math.round(companion.x),Math.round(companion.y),progress.pet,reduced?0:moment,false,.5*Math.round(campusScale(companion.x,companion.y)*4)/4,companion.direction)});
@@ -187,6 +191,8 @@ export function drawTown(world,time) {
   // so the lamps and windows glow through it
   weatherOver(ctx,sky,[Math.round(world.camera.x),Math.round(world.camera.y),canvas.width,canvas.height],reduced?0:moment,light.night);
   nightOver(view,night,ctx);
+  // the stadium lights go on over the dark, so they stay as bright as they are
+  gameDayLights(view,moment,reduced);
   for(const point of world.scene.points) if(point.id===world.hovered?.id) {
     const y=point.hit?point.hit[1]-12:point.y-60, width=point.label.length*7+16;
     box(view,point.x-width/2,y-20,width,23,'#142d35');text(view,point.label,point.x,y-9,11,'#f3dfb6');

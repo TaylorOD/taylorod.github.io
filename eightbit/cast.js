@@ -26,7 +26,7 @@ export const cast = [
       flowing: true, hairLight: '#d9683a', hairDark: '#8e3220', eyes: 'tall', brows: '#a8503a', lips: '#c4505a', blush: '#efae9c', nose: 'small', fitted: true, build: 'slim' }),
     outfits: {} },
   // ---------- the regulars on the paths ----------
-  { id: 'steve', name: 'Steve', speed: .09, home: 'west', job: 'bike guy, fixes bikes out of his garage and rides out of town every day',
+  { id: 'steve', name: 'Steve', speed: .09, walk: .03, home: 'west', job: 'bike guy, fixes bikes out of his garage and rides out of town every day',
     look: makeLook('Steve', { skin: '#e2b38f', hair: '#6a5040', shirt: '#7a5a3a', legs: '#5a4030', shoes: '#3a2a22', long: true, glasses: true, build: 'big', beard: '#6a5040' }),
     outfits: {} },
   { id: 'shirley', name: 'Shirley', speed: .032, jog: .046, home: 'wilma', job: 'retired math teacher, jogs the river path every single day',
@@ -67,8 +67,8 @@ export const cast = [
   { id: 'dev', name: 'Dev', speed: .038, home: 'campus', job: 'university student, computer science, lives at the arcade', look: dev, outfits: {} },
   { id: 'nora', name: 'Nora', speed: .035, home: 'campus', job: 'university student, wildlife biology, watches the river birds and the surfers', look: nora, outfits: {} },
   // ---------- on bikes ----------
-  { id: 'fern', name: 'Fern', speed: .085, home: 'eastLow', job: 'professor at the university, bikes in along the river every day', look: fern, outfits: {} },
-  { id: 'rob', name: 'Rob', speed: .085, home: 'west', job: 'nurse at the hospital, Fern\'s partner, bikes to his shifts', look: rob, outfits: {} },
+  { id: 'fern', name: 'Fern', speed: .085, walk: .034, home: 'eastLow', job: 'professor at the university, bikes in along the river every day', look: fern, outfits: {} },
+  { id: 'rob', name: 'Rob', speed: .085, walk: .036, home: 'west', job: 'nurse at the hospital, Fern\'s partner, bikes to his shifts', look: rob, outfits: {} },
   // ---------- the Saturday market ----------
   { id: 'hazel', name: 'Hazel', speed: .034, home: 'westLow', job: 'grows vegetables and cut flowers out west of town, sells them at the Saturday market',
     look: makeLook('Hazel', { skin: '#d9a57e', hair: '#9a8a78', shirt: '#a8503a', legs: '#5a4030', shoes: '#4a3a2e', hat: '#dcc48a', hatBand: '#8a4a3a', long: true }),

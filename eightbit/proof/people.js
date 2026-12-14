@@ -214,7 +214,9 @@ function hoodie(ctx, look, direction, side) {
 
 // What goes over a plain top, on the torso's own rectangle so it reads the same in every pose: a
 // flannel's check, stripes, a quilted vest with the shirt's sleeves showing, an open jacket over the
-// shirt, or a button up's collar. Fronts, zips and collars only show from the front.
+// shirt, a button up's collar, or a jersey's bands and its number. Fronts, zips and collars only
+// show from the front. A jersey's number shows front and back, and side on it's a block on the sleeve.
+const jerseyDigits = ['111101101101111', '010110010010111', '110001010100111', '110001010001110', '101101111001001', '111100110001110', '011100111101111', '111001010010010', '111101111101111', '111101111001110'];
 const mixLight = (c, k = .25) => '#' + [1, 3, 5].map(i => { const v = parseInt(c.slice(i, i + 2), 16); return Math.round(v + (255 - v) * k).toString(16).padStart(2, '0'); }).join('');
 function garment(ctx, look, left, top, width, height, direction) {
   const front = direction === 'down', right = left + width, style = look.style;
@@ -235,6 +237,14 @@ function garment(ctx, look, left, top, width, height, direction) {
     const j = look.jacket, dark = mixDark(j);
     b(ctx, left, top, width, height, j); b(ctx, left + 1, top + 2, 5, 4, mixLight(j, .2)); b(ctx, right - 2, top + 3, 2, height - 3, dark);
     if (front) { b(ctx, -3, top, 7, height, look.shirt); b(ctx, -4, top + 2, 1, height - 2, dark); b(ctx, 4, top + 2, 1, height - 2, dark); }
+  } else if (style === 'jersey') {
+    // a team jersey: a band at each shoulder and round the hem, and the number front and back
+    const trim = look.trim || mixLight(look.shirt, .6), mid = left + (width >> 1);
+    b(ctx, left, top + 1, 3, 2, trim); b(ctx, right - 3, top + 1, 3, 2, trim); b(ctx, left, top + height - 3, width, 1, trim);
+    if (direction === 'down' || direction === 'up') {
+      const digits = String(look.number ?? ''), x0 = mid - Math.floor((digits.length * 4 - 1) / 2);
+      [...digits].forEach((d, n) => { for (let i = 0; i < 15; i++) if (jerseyDigits[d][i] === '1') b(ctx, x0 + n * 4 + (i % 3), top + 5 + Math.floor(i / 3), 1, 1, trim); });
+    } else b(ctx, mid - 1, top + 5, 3, 5, trim);
   } else if (style === 'collar' && front) {
     const collar = look.collar || mixLight(look.shirt, .45);
     b(ctx, -4, top + 2, 3, 2, collar); b(ctx, 2, top + 2, 3, 2, collar); b(ctx, 0, top + 3, 1, height - 4, look.shirtDark);

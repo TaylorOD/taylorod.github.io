@@ -31,10 +31,12 @@ import { blown } from '../weather-view.js';
 import { drawPerson } from '../week-view.js';
 import { castById } from '../cast.js';
 import { marketStall, marketBoard, stallKinds } from './market-art.js';
-import { paintTown, townProps, townOccluders, dressed, t } from './town.js';
+import { paintTown, townProps, townOccluders, dressed, t, stadiumShape } from './town.js';
 import { nightTones, townWindows, townGlows, glowShape, nightNow, nightGround, nightStage, nightFront, nightOver, lampsOnWater, nightStars, nightSky, shutCarousel } from './night-art.js';
 import { daylight } from '../daylight.js';
 import { timeAt } from '../clock.js';
+import { pennant, lampFlag, streetBanner, stadiumLights, stadiumSeats, pressBox, stadiumClub, videoBoard, bowlReach, bowlRim } from './game-day-art.js';
+import { games, gameDayLights } from '../game-day.js';
 
 // Every model in town, each drawn alone at game size on its own tile, then blown up.
 // A tile is { label, w, h, draw(ctx, x, y) } where x, y is the tile's top left corner.
@@ -269,6 +271,31 @@ sheets.push(sheet('night', [
   at('carousel shut', [160, 780, 250, 190], ctx => { carouselBack(ctx); [[-1, 0], [1, 1], [-1, 2], [1, 3]].forEach(([f, i]) => carouselHorse(ctx, 230 + i * 34, 934, f, ['#e8d7ad', '#aa7351', '#d7d4bd', '#795a47'][i], ['#ac5e58', '#668e86', '#bd9551', '#8b7895'][i])); shutCarousel(ctx); }),
 ]));
 
+// Game day: the pennant at every size up the avenue and both its frames, the lamp flags on a
+// lamp of every size, the banner between its two posts, a light pole of each height dark and
+// lit, the outline of the stadium's bowl, the upper deck empty and full, the glass box, the row of glass under the deck and the big
+// screen dark and lit, and the stadium on game night
+const avenueLamps = townThings.filter(item => /^street-lamp-\d+l$/.test(item.id)).map(item => item.box[3] - 4);
+sheets.push(sheet('game day', [
+  ...bothWays(f => [1, .75, .5, .25].flatMap(k => frames(2, i => foot(`pennant ${k} ${i}`, 44, 46, (ctx, x, y) => pennant(ctx, x - f * 8, y, f, k, i))))),
+  ...bothWays(f => avenueLamps.map(h => foot(`flag ${h}`, 40, h + 8, (ctx, x, y) => { streetLamp(ctx, x, y, h); lampFlag(ctx, x, y, h, f); }))),
+  foot('banner', 120, avenueLamps[0] + 8, (ctx, x, y) => { streetLamp(ctx, x - 51, y, avenueLamps[0]); streetLamp(ctx, x + 51, y, avenueLamps[0]); streetBanner(ctx, x - 51, x + 51, y - avenueLamps[0] + 1); }),
+  ...[14, 20, 46].flatMap(pole => [false, true].map(lit => foot(`lights ${pole} ${lit ? 'on' : 'off'}`, 24, pole + 16, (ctx, x, y) => stadiumLights(ctx, x, y, lit, pole)))),
+  // the outline of the bowl: the far side's curve round each end, and the near rim under it
+  { label: 'bowl', w: 166, h: 42, draw: (ctx, x, y) => {
+    const bowl = { ...stadiumShape.bowl, mid: x + 83, ends: y + 29 }, top = bowl.ends - (stadiumShape.bowl.ends - stadiumShape.seats.top);
+    ctx.fillStyle = '#b9b6ad';
+    for (let row = top; row <= bowl.ends; row++) { const out = bowlReach(bowl, row); ctx.fillRect(bowl.mid - out, row, row === top ? out * 2 : 1, 1); ctx.fillRect(bowl.mid + out - 1, row, 1, 1); }
+    ctx.fillStyle = '#8f8f8a';
+    for (let col = bowl.mid - bowl.half; col < bowl.mid + bowl.half; col++) ctx.fillRect(col, bowlRim(bowl, col), 1, 1);
+  } },
+  ...[false, true].map(crowd => ({ label: crowd ? 'deck full' : 'deck empty', w: 166, h: 26, draw: (ctx, x, y) => stadiumSeats(ctx, { ...stadiumShape.bowl, mid: x + 83, ends: y + 4 + stadiumShape.bowl.ends - stadiumShape.seats.top }, stadiumShape.seats.block, y + 4, y + 4 + stadiumShape.seats.bottom - stadiumShape.seats.top, crowd) })),
+  ...[false, true].map(lit => ({ label: lit ? 'glass box lit' : 'glass box', w: 75, h: 23, draw: (ctx, x, y) => pressBox(ctx, x + 4, y + 4, 67, lit) })),
+  ...[false, true].map(lit => ({ label: lit ? 'club lit' : 'club', w: 166, h: 18, draw: (ctx, x, y) => stadiumClub(ctx, { ...stadiumShape.bowl, mid: x + 83, ends: y + 4 + stadiumShape.bowl.ends - stadiumShape.club.y }, y + 4, lit) })),
+  ...[false, true].map(lit => foot(`screen ${lit ? 'on' : 'off'}`, 24, 30, (ctx, x, y) => videoBoard(ctx, x - 5, y - 24, y, lit))),
+  at('stadium on game night', townBuildings.find(b => b.id === 'stadium').box, ctx => { townBuildings.find(b => b.id === 'stadium').draw(ctx); gameDayLights(ctx, games[0].kickoff + 1000); }),
+], 760));
+
 window.ready = true;
-window.saveSheets = () => Promise.all(sheets.map((c, i) => fetch(`/__save?name=arcade-models-${['buildings', 'trees', 'things', 'animals', 'river', 'birds', 'bigfoot', 'seasons', 'weather', 'market', 'night'][i]}.png&scratch=1`, { method: 'POST', body: c.toDataURL() }).then(r => r.text())));
+window.saveSheets = () => Promise.all(sheets.map((c, i) => fetch(`/__save?name=arcade-models-${['buildings', 'trees', 'things', 'animals', 'river', 'birds', 'bigfoot', 'seasons', 'weather', 'market', 'night', 'game-day'][i]}.png&scratch=1`, { method: 'POST', body: c.toDataURL() }).then(r => r.text())));
 </script>

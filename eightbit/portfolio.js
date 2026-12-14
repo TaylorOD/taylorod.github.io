@@ -1,5 +1,6 @@
 import { discoveries, discover } from './hunt.js';
 import { wilmaTonight, wilmaLines, catchShow } from './wilma-tonight.js';
+import { stadiumToday, stadiumLines } from './game-day.js';
 import { places, carouselStory, carouselShut } from './places.js';
 import { carouselOpen, heldEvening, hush } from './night.js';
 import { createDemo, advanceDemo, renderDemo } from './demos.js';
@@ -242,7 +243,8 @@ function handleAction(action, spot) {
     close: () => closeDialog(),
     carousel: () => carouselRuns() ? openDialog('A CAROUSEL FOR MISSOULA', 'catch the brass ring.', carouselStory) : openDialog('A CAROUSEL FOR MISSOULA', 'shut for the night.', carouselShut),
     wilma: () => { const night = wilmaTonight(world.reduced.matches ? 108000 : world.lifeTime); if (catchShow(progress, night)) { saveProgress(progress); sound.chime(); } openDialog('THE WILMA', 'a little downtown missoula.', `<p class="dialog-lead">a familiar marquee, a night of live music and the river just around the corner.</p>${wilmaLines(night, progress.shows).map(line => `<p>${line}</p>`).join('')}<a class="text-link" href="https://logjampresents.com/venue/the-wilma/" target="_blank" rel="noopener noreferrer">see what is playing ↗</a>`); },
-    campus: () => openDialog('UNIVERSITY OF MONTANA', 'at the end of the street.', '<p class="dialog-lead">a little walk past the storefronts, with mount sentinel in the background.</p><button class="secondary" data-ui="close">back to exploring</button>'),
+    campus: () => openDialog('UNIVERSITY OF MONTANA', 'at the end of the street.', '<p class="dialog-lead">a little walk past the storefronts, with mount sentinel in the background.</p><div class="dialog-actions"><button class="secondary" data-ui="stadium">the stadium next door →</button><button class="secondary" data-ui="close">back to exploring</button></div>'),
+    stadium: () => openDialog('WASHINGTON-GRIZZLY STADIUM', 'home of the griz.', `<p class="dialog-lead">next door to main hall, under mount sentinel. the whole town seems to turn up on saturday night.</p>${stadiumLines(stadiumToday(world.reduced.matches ? 108000 : world.lifeTime)).map(line => `<p>${line}</p>`).join('')}<button class="secondary" data-ui="close">back to exploring</button>`),
     river: () => openDialog('ON THE CLARK FORK', "Brennan's Wave", '<p class="dialog-lead">a standing wave in the middle of Missoula. stop along the riverwalk and watch surfers and paddlers take their turns.</p><a class="text-link" href="https://www.missouladowntown.com/caras-park/brennans-wave/" target="_blank" rel="noopener noreferrer">about the wave</a>'),
     ride: () => { const turn = takeRide(progress), words = rideWords(turn); saveProgress(progress); if (turn.brass) sound.chime(); openDialog('A CAROUSEL FOR MISSOULA', words.title, `<p class="dialog-lead">${words.lead}</p><p class="small-note">${words.tally}</p><div class="dialog-actions"><button class="${turn.brass ? 'primary' : 'secondary'}" data-ui="ride">${words.again}</button><button class="secondary" data-ui="close">back to exploring</button></div>`); },
     books: () => openDialog('ON THE BOOKSHELF', 'away from the keyboard.', '<p class="dialog-lead">reading, games, bjj and poker. a few ways to spend the time between making things.</p><button class="secondary" data-ui="about">a bit more about me →</button>'),

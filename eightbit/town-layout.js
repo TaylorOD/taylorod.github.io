@@ -32,6 +32,10 @@ export const townPaths = [
   [[bridgeWalk[0],580],[bridgeWalk[1],580],[bridgeWalk[1],813],[bridgeWalk[0],813]],
   // University Avenue, up the road to Main Hall's door
   [[386,580],[482,580],[443,291],[425,291]],
+  // the walk from the top of the avenue along the front of Main Hall to the stadium gate. It's
+  // only a few pixels deep that far away, so the neighbors keep to it and the visitor stops at
+  // the top of the avenue.
+  [[427,284],[570,284],[570,293],[427,293]],
   [[1438,580],[1498,580],[1486,478],[1467,427],[1408,369],[1386,344],[1385,328],[1421,281],[1432,248],[1400,248],[1394,274],[1357,321],[1356,350],[1380,387],[1435,442],[1454,485]],
   // the park path, down from the lower path to the plaza, and the plaza's own paving
   parkPathOutline(), plazaFloor(),

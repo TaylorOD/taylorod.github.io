@@ -35,6 +35,8 @@ export const scenes = {
       point('float', 'float the river', 1440, 800, 'float', {hit:[1422,802,37,50]}),
       ...[['runners',"Runner's Edge",608],['basal','Basal',744],['shakespeare','Shakespeare Books',904],['sbg','SBG Missoula',1072]].map(([id,label,x]) => point(id,label,x,576,`place:${id}`,{hit:[x-64,434,128,122]})),
       point('campus', 'the university', 432, 304, 'campus', { hit: [337,158,166,132] }),
+      // the stadium is looked at from the top of the avenue: only the neighbors walk on to the gate
+      point('stadium', 'the stadium', 432, 304, 'stadium', { hit: [548,196,158,92] }),
     ],
   },
   // The arcade is the proof room at two world pixels per native pixel. Every point comes

@@ -31,12 +31,13 @@ The arcade has seven project cabinets, pinball and a Poker Seater table. It is d
 | `roof-room.js` | The rooftop drawn from `proof/roof.js`, with the town clock's sky and the town's weather |
 | `arcade-room.js` | The arcade drawn from `proof/` at 2x, its regulars and the player's own station moves |
 | `cast.js` | The thirty one people in town: who they are and their looks |
-| `wardrobe.js` | Everyone's two or three outfits and which one they wear each day |
+| `wardrobe.js` | Everyone's two or three outfits and which one they wear each day, and what each of them wears on game day |
 | `week-plan.js` | Everyone's week, day by day |
 | `week.js` | Places, activities, walkways and where everyone is at any moment |
 | `week-view.js` | Draws everyone in the pose and clothes for what they're doing |
 | `market.js` | The Saturday market: which stalls are up, and when they're laid out, from the week of whoever runs each one |
 | `scout-walks.js` | When Leah walks Scout |
+| `game-day.js` | The Griz game on Saturday night: the flags and banner on University Avenue, the stadium's lights and crowd and what its card says, drawn by `proof/game-day-art.js`. The schedule is in `game-schedule.js`, and who goes is in their own week |
 | `leah-home.js` | Leah inside the cabin whenever she's home |
 | `town-life.md` | Everyone's story, the list of activities and the places |
 | `scout.js` | Long squirrel chases, safe tree endings and occasional elk flight |

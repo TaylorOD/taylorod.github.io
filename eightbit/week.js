@@ -28,6 +28,8 @@ const seat = (x, base, on) => ({ x, y: base, face: 'down', seat: true, sortY: ba
 export const places = {
   wilma: door(150, 574), runners: door(607, 574), basal: door(795, 574), books: door(907, 574), sbg: door(1072, 574),
   arcade: door(1304, 576), cabin: door(1416, 264, ['trail', [1416, 264]]), campus: door(434, 304, ['campus', [434, 304]]),
+  // the stadium's main gate, along the walk from the top of the avenue past the front of Main Hall
+  stadium: door(567, 289, ['gate', [567, 289]]),
   west: edge(-40, 579, ['street', -40]), east: edge(1576, 579, ['street', 1576]), westRiver: edge(-40, 656, ['river', -40]), eastRiver: edge(1576, 656, ['river', 1576]),
   westLow: edge(-40, low(-40), ['lower', -40]), eastLow: edge(1576, low(1576), ['lower', 1576]),
   // on the sidewalk, close to the shop windows or out front, clear of the walking lanes
@@ -75,6 +77,7 @@ export const activities = {
   class: { label: 'in class at the university', inside: true },
   show: { label: 'a show or a movie at the Wilma', inside: true },
   games: { label: 'playing at the arcade', inside: true },
+  game: { label: 'at the Griz game', inside: true, outfit: 'game' },
   away: { label: 'out of town', inside: true },
   stand: { label: 'standing about', pose: 'stand' },
   talk: { label: 'talking with a friend', pose: 'stand' },
@@ -110,7 +113,8 @@ export const fixed = {};
 
 // ---------- the walkways ----------
 // People keep to the town's walkways: the sidewalk along the shops, the river path, the lower
-// path along the far bank, the bridge that joins all three, the street up to campus, the trail
+// path along the far bank, the bridge that joins all three, the street up to campus, the walk
+// from the top of it along the front of Main Hall to the stadium gate, the trail
 // up to the cabin and the path down through the park to the carousel. Each is a line through
 // the middle of the walkway, and places hang off the nearest point. Routes are the shortest way
 // along them. Two short ways step off the park path to the Saturday market and meet along
@@ -126,6 +130,7 @@ function walkways() {
     xsOn(low, [766, 912, ...Array.from({ length: 41 }, (_, i) => i * 40), ...stops('lower')]),
     [[912, 579], [912, 656], [912, 690], [912, 744], [912, low(912)]],
     [[434, 579], [434, 304]],
+    [[434, 304], [434, 289], [567, 289]],
     [[1468, 579], [1468, 550], [1470, 500], [1458, 450], [1436, 420], [1416, 400], [1398, 380], [1374, 352], [1370, 336], [1376, 320], [1390, 300], [1406, 280], [1416, 264]],
     // down the middle of the park path, then out across the plaza
     [...parkPathKnots, [470, 940], [430, 960]],
@@ -188,17 +193,23 @@ function along(r, distance) {
 // The week of the town loops, so the timeline runs from the first step of Monday round to the
 // same step a week later. Someone walking with someone else sets off a moment behind them at
 // their pace.
-function speedFor(person, act, how) { const move = how || activities[act].move; return move === 'jog' ? person.jog : person.speed * (move === 'dog' ? .9 : 1); }
+// The ones who ride everywhere have a walking pace of their own for the times they go on foot.
+function speedFor(person, act, how) {
+  const move = how || activities[act].move;
+  return move === 'jog' ? person.jog : move === 'bike' ? person.speed : (person.walk || person.speed) * (move === 'dog' ? .9 : 1);
+}
 const at = (day, hour) => hour >= 24 ? timeAt((day + 1) % 7, hour - 24) : timeAt(day, hour);
 const lines = new Map();
-export function timeline(id, week = 0) {
+export function timeline(id, week = 0, clear = false) {
   // under a clear sky every week is the same week. Under the forecast each has its own weather.
-  const sky = weatherKey(week), key = (id === 'leah' ? `${id}:${week}` : id) + (sky ? `/${sky}` : '');
+  const sky = clear ? '' : weatherKey(week), key = (id === 'leah' ? `${id}:${week}` : id) + (sky ? `/${sky}` : '');
   if (lines.has(key)) return lines.get(key);
   if (lines.size > 160) lines.clear();
   const person = castById[id], steps = [];
   for (let day = 0; day < 7; day++) for (const outing of weeks[id][day]) outing.chain.forEach(([act, place, stay, move], link) => steps.push({
-    day, hour: link ? null : outing.hour, outing: outing.hour, link, act, place, move, wait: link ? (outing.chain[link - 1][2] || 0) * 1000 : 0, with: outing.with, behind: outing.behind }));
+    day, hour: link ? null : outing.hour, outing: outing.hour, link, act, place, move, wait: link ? (outing.chain[link - 1][2] || 0) * 1000 : 0, with: outing.with, behind: outing.behind,
+    // an outing to the game is a fan's from the door to home again: game day clothes all the way
+    fan: outing.chain.some(([what]) => what === 'game') }));
   for (const s of steps) s.start0 = s.hour !== null && s.hour !== undefined ? at(s.day, s.hour) : null;
   // the clock puts Monday morning at the end of its loop: anything before the first step is next week
   const first = steps.find(s => s.start0 !== null).start0;
@@ -221,12 +232,16 @@ export function timeline(id, week = 0) {
   // of the outing, setting off when they would have for the one they skipped. The last stop of
   // an outing is never called off: that's where they end up. Someone walking with someone else
   // skips what the one they follow skips, so they stay together.
+  // The Griz game is never called off and nobody gets there early for the rain: whatever a fan
+  // skipped on the way, they stay where they were and set off in time to be through the gate
+  // when they would have been under a clear sky.
+  const dry = sky ? timeline(id, week, true) : null;
   let from = order.at(-1).place, prev = null, skipped = null;
   const kept = [], gone = [];
   for (const [i, s] of order.entries()) {
     let leader = null;
     if (s.with) {
-      const line = timeline(s.with, week), theirs = [...line, ...line.gone].filter(o => o.day === s.day && o.link === s.link && o.outing !== undefined);
+      const line = timeline(s.with, week, clear), theirs = [...line, ...line.gone].filter(o => o.day === s.day && o.link === s.link && o.outing !== undefined);
       leader = theirs.sort((x, y) => Math.abs(x.outing - s.outing) - Math.abs(y.outing - s.outing))[0];
     }
     if (skipped) { s.start0 = skipped.start0; s.wait = skipped.wait; skipped = null; }
@@ -236,6 +251,8 @@ export function timeline(id, week = 0) {
     s.route = route(s.from, s.place);
     s.speed = leader ? leader.speed : speedFor(person, s.act, s.move);
     s.start = leader ? leader.start + s.behind : s.start0 !== null ? s.start0 : s.arriveBy !== undefined ? s.arriveBy - s.route.length / s.speed : prev.arrive + (s.wait || 0);
+    const kickoff = dry && !leader && s.act === 'game' ? dry.find(o => o.act === 'game' && o.day === s.day && o.outing === s.outing) : null;
+    if (kickoff) s.start = kickoff.arrive - s.route.length / s.speed;
     s.arrive = s.start + s.route.length / s.speed;
     if (more && (leader ? leader.off : calledOffAt(id, s.act, week * weekLength + s.arrive, next.wait))) { s.off = true; skipped = s; gone.push(s); continue; }
     from = s.place; prev = s; kept.push(s);
@@ -259,7 +276,7 @@ export function personMoment(id, time) {
   const s = line[i], a = activities[s.act];
   if (t < s.arrive) {
     const travelled = (t - s.start) * s.speed, p = along(s.route, travelled), dir = Math.abs(p.dx) >= Math.abs(p.dy) ? (p.dx >= 0 ? 'right' : 'left') : p.dy >= 0 ? 'down' : 'up';
-    const [lx, ly] = laneAt(s.route, travelled, cast.indexOf(person), a.move === 'bike' || s.move === 'bike');
+    const [lx, ly] = laneAt(s.route, travelled, cast.indexOf(person), a.move === 'bike' || s.move === 'bike', s.fan);
     return { id, person, x: p.x + lx, y: p.y + ly, act: s.act, moving: s.move || a.move || 'walk', direction: dir, carry: a.carry, step: s, t };
   }
   const place = places[s.place];
@@ -273,13 +290,20 @@ export function personMoment(id, time) {
 const lanes = y => Math.abs(y - 579) < 6 ? [-4, 4] : Math.abs(y - 656) < 6 ? [0, 7] : y > 760 && y < 820 ? [2, 7] : null;
 // bikes keep to the front edge of the sidewalk and the lower path, out of everyone's way
 const bikeLanes = y => Math.abs(y - 579) < 6 ? [11, 11] : y > 760 && y < 820 ? [9, 9] : lanes(y);
-function laneAt(r, d, index, bike = false) {
+// A game day crowd takes the whole of University Avenue: four lanes up the right half of the road
+// and four down the left, counted out from the middle and closing in toward Main Hall the way
+// the avenue does.
+export const crowdLanes = [9, 19, 29, 39];
+function laneAt(r, d, index, bike = false, crowd = false) {
   const sub = bike ? 0 : (index % 3) - 1;
   // across the walkways the lanes are rows in front and behind, up and down the bridge and the
   // campus street they're side by side
   const raw = s => {
     const p = along(r, s), lane = (bike ? bikeLanes : lanes)(p.y);
+    // the walk to the stadium gate is far off and a few pixels deep: three rows, both ways
+    if (!bike && Math.abs(p.y - 289) < 2 && p.x > 440 && Math.abs(p.dx) > Math.abs(p.dy) * 2) return [0, sub * 2];
     if (lane && Math.abs(p.dx) > Math.abs(p.dy) * 2) return [0, (p.dx > 0 ? lane[0] : lane[1]) + sub];
+    if (crowd && p.y < 586 && Math.abs(p.dy) > Math.abs(p.dx) * 2 && Math.abs(p.x - 434) < 3) return [(p.dy > 0 ? -1 : 1) * crowdLanes[index % crowdLanes.length] * (p.y - 222) / 338, 0];
     if (Math.abs(p.dy) > Math.abs(p.dx) * 2 && (Math.abs(p.x - 912) < 3 || Math.abs(p.x - 434) < 3)) return [(p.dy > 0 ? -4 : 4) + sub, 0];
     return [0, 0];
   };
@@ -307,11 +331,14 @@ export function barKeeper(time) {
 // Two people walking the same way close together: the one further down the cast list eases a
 // few pixels toward the front to pass or walk alongside, and back once they're apart. People
 // going opposite ways are already in different lanes.
+const onGateWalk = m => m.x > 440 && m.y < 296 && m.x < 600;
 export function townWeek(time) {
   const all = townsfolk.map(p => personMoment(p.id, time)), moving = all.filter(m => m.moving && !m.inside);
   // in cast order, so everyone moves aside for people already placed, never more than once
   for (let j = 1; j < moving.length; j++) {
     const b = moving[j]; let shift = 0;
+    // the walk to the stadium gate is a few pixels deep that far away: there they keep their rows
+    if (onGateWalk(b)) continue;
     for (let i = 0; i < j; i++) {
       const a = moving[i], dx = Math.abs(a.x - b.x), gap = b.y - a.y, k = Math.max(0, Math.min(1, (46 - dx) / 20));
       if (a.direction !== b.direction || dx >= 46 || Math.abs(gap) >= 8) continue;
