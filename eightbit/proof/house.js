@@ -98,7 +98,8 @@ function windowView(ctx) {
   const x0 = 104, x1 = 280, y1 = 75;
   const bands = [0, 18, 32, 44, 54, 75];
   t.sky.slice(0, 5).forEach((color, i) => box(ctx, x0, bands[i], x1 - x0, bands[i + 1] - bands[i], color));
-  box(ctx, 212, 27, 9, 9, '#fbe6a6'); box(ctx, 213, 26, 7, 1, '#fbe6a6'); box(ctx, 213, 36, 7, 1, '#fbe6a6');   // the sun
+  // the sun, a round disc
+  for (let dy = -5; dy <= 5; dy++) { const half = Math.round(Math.sqrt(30 - dy * dy)); box(ctx, 216 - half, 31 + dy, half * 2 + 1, 1, '#fbe6a6'); }
   for (const [cx, cy, w] of [[122, 44, 30], [262, 46, 26]]) fill(ctx, [[cx - w, y1], [cx, cy], [cx + w, y1]], t.far[1]);
   fill(ctx, [[146, y1], [194, 33], [244, y1]], t.hill[0]);   // Mount Sentinel with the L
   fill(ctx, [[194, 33], [204, 41], [190, 45]], '#6f9a72');

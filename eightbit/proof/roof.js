@@ -1,5 +1,5 @@
 import { box } from './people.js';
-import { fill } from './room.js';
+import { fill, tripodCamera } from './room.js';
 import { pixelText } from './font.js';
 
 // The rooftop on the same native grid as the arcade and the house: 384 by 256, 2x in the game.
@@ -25,8 +25,17 @@ const t = {
   red: ['#c8453d', '#a8352f', '#7d2622'],
 };
 const rect = (ctx, x, y, w, h, [light, base, dark]) => { box(ctx, x, y, w, h, base); box(ctx, x, y, w, 1, light); box(ctx, x, y + h - 1, w, 1, dark); };
-function pine(ctx, x, y, h, color, light) {
-  for (let i = 0; i < h; i += 2) { const w = Math.round(1 + i * .42); box(ctx, x - w, y + i, w * 2 + 1, 2, color); if (light && i % 6 === 2) box(ctx, x - w, y + i, Math.max(1, w - 1), 1, light); }
+// A pine in stepped tiers, lit from the left: each tier widens, then the next starts narrower,
+// with the tier's dark underside and a shaded right half.
+function pine(ctx, x, y, h, [light, base, dark]) {
+  const tiers = Math.max(3, Math.round(h / 8)), th = h / tiers;
+  for (let i = 0; i < h; i++) {
+    const k = Math.floor(i / th), within = i - k * th;
+    const w = Math.round(1 + k * th * .26 + within * .6);
+    box(ctx, x - w, y + i, w * 2 + 1, 1, base);
+    box(ctx, x + 1, y + i, w, 1, dark);
+    if (within < 1 && k) box(ctx, x - w, y + i, Math.max(1, w - 1), 1, light);
+  }
 }
 
 // ---------- objects that own their interactions ----------
@@ -53,6 +62,7 @@ const furniture = [
   [66, 136, 50, 12],   // bench
   [244, 136, 68, 22],  // table and chairs
   [10, 168, 36, 26],   // yellow planter at the front left
+  [229, 185, 14, 4],   // the camera at the photo spot
 ];
 export const roofStations = roofObjects.flatMap(o => o.stations.map(s => ({ ...s, object: o.id })));
 export const roofObstacles = () => [...roofObjects.map(o => o.collision), ...furniture];
@@ -62,7 +72,12 @@ function mountains(ctx) {
   // far ranges with snow on the peaks
   for (const [cx, cy, w] of [[18, 22, 44], [90, 19, 40], [210, 30, 40], [295, 19, 52], [358, 34, 34], [250, 42, 36]]) {
     fill(ctx, [[cx - w, 64], [cx, cy], [cx + w, 64]], t.far[(cx / 10 | 0) % 3]);
-    fill(ctx, [[cx - 6, cy + 7], [cx, cy], [cx + 6, cy + 7]], t.snow);
+    // snow to the edges of the peak, with a ragged lower edge
+    const slope = w / (64 - cy);
+    for (let i = 0; i < 10; i++) {
+      const half = Math.floor((i + .5) * slope);
+      for (let dx = -half; dx <= half; dx++) if (i < 6 + [0, 1, 3, 1][(dx + 16) % 4]) box(ctx, cx + dx, cy + i, 1, 1, t.snow);
+    }
   }
   fill(ctx, [[220, 64], [300, 40], [384, 50], [384, 70], [220, 70]], t.hill[2]);
   // Mount Sentinel with the M and the trail zigzagging down
@@ -76,9 +91,13 @@ function mountains(ctx) {
 }
 
 function forest(ctx) {
-  box(ctx, 0, 70, 384, 140, t.pine[2]);
-  for (let i = 0; i < 46; i++) { const x = (i * 37) % 392 - 4, y = 56 + (i * 13) % 26; pine(ctx, x, y, 26 + (i % 4) * 4, t.pine[i % 2], t.pine[0]); }
-  for (let i = 0; i < 30; i++) { const x = (i * 53 + 11) % 392 - 4, y = 82 + (i * 7) % 20; pine(ctx, x, y, 24, t.pine[1 + (i % 2)], t.pine[0]); }
+  box(ctx, 0, 70, 384, 140, t.pine[3]);
+  // two rows of pines, the far row lighter than the near one, drawn from the back to the front
+  const trees = [];
+  for (let i = 0; i < 46; i++) trees.push({ x: (i * 37) % 392 - 4, y: 56 + (i * 13) % 26, h: 26 + (i % 4) * 4, tones: [t.pine[0], t.pine[1], t.pine[2]] });
+  for (let i = 0; i < 30; i++) trees.push({ x: (i * 53 + 11) % 392 - 4, y: 82 + (i * 7) % 20, h: 24, tones: [t.pine[1], t.pine[2], t.pine[3]] });
+  trees.sort((a, b) => a.y + a.h - b.y - b.h || a.x - b.x);
+  for (const tree of trees) pine(ctx, tree.x, tree.y, tree.h, tree.tones);
 }
 
 function campus(ctx) {
@@ -226,8 +245,10 @@ function frontEdge(ctx) {
   rect(ctx, 0, 198, 384, 8, t.coping); box(ctx, 0, 204, 384, 2, t.coping[2]);
 }
 
-export function roofLayers() {
+// The postcard is the photo the camera takes, so it's drawn without the camera.
+export function roofLayers(camera = true) {
   return [
+    ...(camera ? [{ y: 188, draw: ctx => tripodCamera(ctx, 236, 188) }] : []),
     { y: 130, draw: ctx => planter(ctx, 44, 148, 20, '#f4f0e6') },
     { y: 130, draw: ctx => planter(ctx, 120, 147, 20, '#f0a0a8') },
     { y: 130, draw: ctx => planter(ctx, 314, 145, 26, '#f4f0e6') },

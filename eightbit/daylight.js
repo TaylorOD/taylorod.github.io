@@ -30,6 +30,10 @@ export function daylight(time, reduced = false) {
     moon: { x: .5 - Math.sin(angle) * .38, y: 190 + Math.cos(angle) * 170 } };
 }
 
+// The sun and the moon are round, built a row at a time so the edge steps evenly all the way round.
+function orb(ctx, cx, cy, r, color) {
+  for (let y = -r; y < r; y++) { const half = Math.round(Math.sqrt(r * r - (y + .5) ** 2)); box(ctx, Math.round(cx) - half, Math.round(cy) + y, half * 2, 1, color); }
+}
 export function paintSky(ctx, width, height, light) {
   box(ctx,0,0,width,height,light.colors[3]);
   const colors = light.colors.map(color => color.match(/\d+/g).map(Number));
@@ -44,16 +48,18 @@ export function paintSky(ctx, width, height, light) {
   ctx.restore();
   if (light.sun.y < 220) {
     glow(ctx,width*light.sun.x,light.sun.y,'#f5ba8a',70,light.warmth*.23);
-    box(ctx,width*light.sun.x-13,light.sun.y-16,26,32,'#f8d49c'); box(ctx,width*light.sun.x-17,light.sun.y-9,34,18,'#f8d49c');
+    orb(ctx,width*light.sun.x,light.sun.y,17,'#f8d49c');
   }
   if (light.moon.y < 190 && light.stars > 0) {
     ctx.save(); ctx.globalAlpha=light.stars;
-    box(ctx,width*light.moon.x-9,light.moon.y-12,18,24,'#e2e5d0'); box(ctx,width*light.moon.x-12,light.moon.y-8,24,16,'#e2e5d0');
+    orb(ctx,width*light.moon.x,light.moon.y,12,'#e2e5d0');
     box(ctx,width*light.moon.x-4,light.moon.y-6,5,4,'#b6c4c5'); box(ctx,width*light.moon.x+3,light.moon.y+3,4,5,'#b6c4c5'); ctx.restore();
   }
   ctx.save(); ctx.globalAlpha=.24 + light.warmth;
   for(const [x,y,w] of [[.09,38,115],[.34,19,90],[.63,82,160],[.82,54,110]]) {
-    box(ctx,width*x,y,w,4,light.colors[2]); box(ctx,width*x+17,y-4,w-37,4,light.colors[2]);
+    // a long flat base, two shorter steps heaped on it and a wisp trailing under one end
+    box(ctx,width*x,y,w,4,light.colors[2]); box(ctx,width*x+14,y-4,w-34,4,light.colors[2]);
+    box(ctx,width*x+30,y-8,Math.round(w*.4),4,light.colors[2]); box(ctx,width*x+Math.round(w*.45),y+4,Math.round(w*.4),2,light.colors[2]);
   }
   ctx.restore();
 }

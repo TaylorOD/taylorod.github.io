@@ -7,7 +7,7 @@ import { RoomLife } from './room-life.js';
 export const roofRoom = {
   width: roof.width, height: roof.height, door: roof.door, stations: roofStations, cast: [],
   scene: { bounds: roof.bounds, obstacles: roofObstacles(), grid: 4 },
-  paint: paintRoof, layers: () => roofLayers(),
+  paint: paintRoof, layers: (frame, time, life) => roofLayers(!life?.postcard),
   sky: (ctx, light) => roofSky(ctx, light, paintSky),
 };
 
