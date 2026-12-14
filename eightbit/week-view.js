@@ -34,6 +34,7 @@ export function gettingAbout(m) {
   if (m.moving === 'bike' || m.moving === 'jog') return m.moving;
   if (m.moving === 'dog' || m.moving === 'scout' || m.act === 'dog') return 'dog';
   if (m.pose === 'sit') return 'sit';
+  if (m.act === 'vend' && !m.moving) return 'cover';
   return (m.moving ? m.carry === 'cup' || m.carry === 'bag' : m.hold) ? 'carry' : 'walk';
 }
 // sky is the weather they're out in: under rain and snow they have their umbrella, hood or wool

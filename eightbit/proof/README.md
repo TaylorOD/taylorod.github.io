@@ -199,15 +199,19 @@ Not done yet: the rooftop and the house's windows still look out on spring.
 | rain | spring to fall. In summer it's an afternoon thunderstorm | The sky goes gray under layers of cloud and the sun dims to a pale disc. The town darkens a little. Slanted streaks come down out of the east, with small splashes on the ground |
 | snow | winter | A paler gray sky and cloud. Flakes come down slowly and sway, single ones far off and bigger ones near, each with a gray pixel under it so it shows against the snow on the ground |
 | wind | all year, in the afternoon | Out of the Hellgate canyon, east to west, in gusts: long pale streaks across the town, and whatever is loose going with them. Blossom in spring, cottonwood fluff in summer, leaves in fall and snow off the roofs in winter |
-| fog | fall and winter, before dawn until mid morning | An inversion: the fog lies in the valley level as a lake, in flat bands like the sky's, thickest over the trees and the roofs. The peaks, the M, the L and the cabin stand above it under a clear sky |
+| fog | fall and winter, before dawn until mid morning | An inversion: the fog lies in the valley level as a lake, in flat bands like the sky's, thickest over the trees and the roofs and never more than half, so the town still shows through it. The peaks, the M, the L and the cabin stand above it under a clear sky |
 
 `weather-art.js` draws all of it, and `weather-view.js` puts it into the town: the cloud goes on after the sky and before the mountains, and what falls and blows and the fog go over everything once everyone's drawn, under the night's lighting. Nothing in the painted town is redrawn for the weather. Everything that falls is worked out from the time alone, so a moment always looks the same, and with reduced motion it holds still.
 
 What people put up or on is drawn over them where every pose keeps the head: `umbrella`, `hood` and `woolHat`. An umbrella is held up in the hand that would carry a coffee, in its owner's color. Who has what, and what the weather does to everyone's day, is in `weather-habits.js` and in words in `town-life.md`. The paragliders don't fly in anything but a fair sky.
 
-`tests/weather.test.mjs` checks the forecast gives every season its kinds each week and the same week twice, that the weather only ever drops a stop outside and never the last stop of an outing, that people who walk together still do, that everyone has a habit written down, and that all the drawing is on whole pixels in flat colors.
+`tests/weather.test.mjs` checks the forecast gives every season its kinds each week and the same week twice, that the weather only ever drops a stop outside and never the last stop of an outing, that people who walk together still do, that everyone has a habit written down, and that all the drawing is on whole pixels in flat colors. It also checks who is on the river under each kind, that the Saturday market stays up and only the rain thins out who comes to look, and the roof's and the cabin's hooks.
 
-Not done yet: the river folk, the rooftop and the house's windows have no weather, and nothing in the painted town gets wet or bends in the wind.
+The river has its own part in it. `rainRings` puts the rings the rain leaves on the water, under everyone on it. The river folk each have kinds of weather they won't go out in, in `riverHabits` in `weather-habits.js`: `river-life.js` asks once for a whole session at the wave, a whole day's fishing or a whole trip down the river, so nobody packs up half way.
+
+The rooms that show the outdoors get the same weather through three hooks on a room, `sky`, `over` and `wear`, which `room-life.js` calls with the town's weather for the moment. Up on the roof the cloud comes over the sky behind the mountains, what falls and blows goes over the deck and everyone on it, Taylor's hood or wool hat goes on, and fog is `mist`: flat bands over the valley floor with the peaks standing out of it. The cabin is painted with its windows and the woods round the A-frame left clear (`paintHouse(ctx, { outside: false })`), and `houseOutside` goes on behind it every frame with the weather over it, so the rain falls past the glass and not into the room.
+
+Not done yet: the arcade's two small windows have no weather, and nothing in the painted town gets wet or bends in the wind.
 
 ### the checks
 

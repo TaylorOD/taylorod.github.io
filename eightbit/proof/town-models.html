@@ -22,7 +22,7 @@ import { cocoWalk, cocoSit, cocoStalk, cocoPounce, cocoSleep, birdModels, drawBi
 import { bigfoot } from './bigfoot-art.js';
 import { paintTownWithProps } from './town.js';
 import { seasonColors, seasonTree, bareTree, seasonDressing, dressTownFor } from './seasons-art.js';
-import { umbrella, hood, woolHat, rainfall, snowfall, gusts, fogBank, cloudDeck } from './weather-art.js';
+import { umbrella, hood, woolHat, rainfall, snowfall, gusts, fogBank, cloudDeck, rainRings, mist } from './weather-art.js';
 import { habits, gearFor } from '../weather-habits.js';
 import { blown } from '../weather-view.js';
 import { drawPerson } from '../week-view.js';
@@ -173,7 +173,8 @@ sheets.push(sheet('seasons', ['summer', 'fall', 'winter'].flatMap(season => {
 })));
 
 // The weather: what people put up and on, alone and then on the people who own them, everyone
-// in town out in the rain and in the snow, and what falls, blows and fills the valley
+// in town out in the rain and in the snow, what falls, blows and fills the valley, the rings the
+// rain leaves on the river, and the fog as it looks from the roof and out of a window
 const out = (id, extra) => ({ id, person: castById[id], act: 'stand', pose: 'stand', direction: 'down', scale: 1, ...extra });
 const inWeather = (label, id, kind, extra, w = 60, h = 84) => foot(label, w, h, (ctx, x, y) => drawPerson(ctx, { ...out(id, extra), x, y }, 0, 12, { kind, amount: 1 }));
 const carriers = Object.keys(habits).filter(id => habits[id].rain === 'umbrella');
@@ -201,6 +202,9 @@ sheets.push(sheet('weather', [
   ...Object.entries(blown).map(([season, bits]) => over(`${season} wind`, [380, 470, 360, 220], season, (ctx, ...box) => gusts(ctx, ...box, 0, 1, bits))),
   over('fog in the valley', [760, 100, 420, 300], 'fall', (ctx, ...box) => fogBank(ctx, ...box, 0, 1)),
   over('fog against the hill', [1160, 60, 376, 340], 'winter', (ctx, ...box) => fogBank(ctx, ...box, 0, 1)),
+  over('rain on the river', [1000, 660, 420, 140], 'spring', ctx => rainRings(ctx, 0, 1)),
+  { label: 'mist from the roof', w: 240, h: 120, draw: (ctx, x, y) => { ctx.fillStyle = '#7fb0d8'; ctx.fillRect(x, y, 240, 30); ctx.fillStyle = '#2f6a4a'; ctx.fillRect(x, y + 30, 240, 90); mist(ctx, x, y, 240, 120, y + 22, .5, .12); } },
+  { label: 'mist out of a window', w: 240, h: 120, draw: (ctx, x, y) => { ctx.fillStyle = '#f0b08f'; ctx.fillRect(x, y, 240, 60); ctx.fillStyle = '#2f6a4a'; ctx.fillRect(x, y + 60, 240, 60); mist(ctx, x, y, 240, 120, y + 12, .62, .34); } },
   over('fog on the walk', [380, 470, 360, 220], 'fall', (ctx, ...box) => fogBank(ctx, ...box, 0, 1)),
 ]));
 

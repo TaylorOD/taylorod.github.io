@@ -3,6 +3,7 @@
 // pixels, the same as the town. Things that fall are worked out from the time alone, so a moment
 // always looks the same, and a still frame is just a time that doesn't move.
 import { box } from './people.js';
+import { riverTop, riverBottom } from './river-shape.js';
 
 const shade = (c, k) => '#' + [1, 3, 5].map(i => { const v = parseInt(c.slice(i, i + 2), 16); return Math.round(k < 0 ? v * (1 + k) : v + (255 - v) * k).toString(16).padStart(2, '0'); }).join('');
 // a steady number from 0 up to 1 for one of a crowd of things and a question about it
@@ -130,11 +131,12 @@ export function gusts(ctx, x, y, w, h, time = 0, amount = 1, bits = '#f4f0e6') {
 // cabin stands on, which rises out of it on the east side.
 const fogTop = x => x < 1180 ? 206 : 206 + Math.round((x - 1180) * .28);
 // The fog of an inversion: cold air sits in the valley and the cloud sits in it, level as a
-// lake. It fills the town from the foot of the mountains down, thickest over the trees and the
-// roofs and thinner along the ground in front. The peaks, the M, the L and the cabin stand
+// lake. It fills the town from the foot of the mountains down, thickest over the trees behind
+// town and thinning all the way to the front, so the far side of the street goes soft and
+// whoever is walking past is still plain to see. The peaks, the M, the L and the cabin stand
 // above it in the clear. It goes on in flat bands, like the sky, with a few wisps along its top.
 export function fogBank(ctx, x, y, w, h, time = 0, amount = 1, color = '#dadfde') {
-  const thick = py => (py < 560 ? .72 : py < 660 ? .72 - (py - 560) / 100 * .24 : .48) * amount;
+  const thick = py => (py < 330 ? .5 : py < 660 ? .5 - (py - 330) / 330 * .32 : .18) * amount;
   ctx.save();
   for (let py = Math.max(200, Math.floor(y / 8) * 8); py < y + h; py += 8) {
     // across the valley a band is one long strip, soft over its first few rows
@@ -148,7 +150,7 @@ export function fogBank(ctx, x, y, w, h, time = 0, amount = 1, color = '#dadfde'
     }
   }
   // wisps drifting slowly along the top
-  ctx.globalAlpha = .5 * amount;
+  ctx.globalAlpha = .36 * amount;
   for (let i = 0; i < 7; i++) {
     const length = 90 + Math.round(pick(i, 1) * 120), px = Math.round(wrap(pick(i, 2) * 1500 - time * .004, 1500)) - 160, py = 190 + Math.round(pick(i, 3) * 3) * 4;
     if (px + length < x || px >= Math.min(x + w, 1184) || py < y || py >= y + h) continue;
@@ -168,6 +170,32 @@ export function cloudDeck(ctx, width, time = 0, amount = 1, color = '#7f8b97') {
     const px = Math.round(wrap(pick(i, 3) * span - time * (.003 + pick(i, 4) * .003), span)) - 300;
     box(ctx, px, top, length, 8, i % 2 ? color : light); box(ctx, px + 24, top - 4, length - 60, 4, i % 2 ? color : light);
     box(ctx, px + 50, top - 8, Math.round(length * .4), 4, i % 2 ? color : light); box(ctx, px + Math.round(length * .4), top + 8, Math.round(length * .45), 4, i % 2 ? color : light);
+  }
+  ctx.restore();
+}
+
+// Rain on the river: each drop leaves a ring that opens out and is gone. They're drawn onto the
+// water before anyone on it, clear of the bridge, a new place for each ring every time round.
+export function rainRings(ctx, time = 0, amount = 1) {
+  for (let i = 0; i < Math.round(110 * amount); i++) {
+    const turn = time / 620 + pick(i, 1) * 9, round = Math.floor(turn), age = turn - round;
+    const px = Math.round(pick(i + round * 131, 2) * fieldW);
+    if (px > 808 && px < 990) continue;
+    const top = riverTop(px) + 6, py = Math.round(top + pick(i + round * 131, 3) * (riverBottom(px) - 6 - top));
+    if (age < .34) box(ctx, px, py, 2, 1, '#d6ece6');
+    else if (age < .68) { box(ctx, px - 2, py, 2, 1, '#b1d0bd'); box(ctx, px + 2, py, 2, 1, '#b1d0bd'); }
+    else { box(ctx, px - 4, py, 2, 1, '#75aaa3'); box(ctx, px + 4, py, 2, 1, '#75aaa3'); }
+  }
+}
+
+// Fog seen from up on the roof or out of a window: flat bands again, thickest along the top of
+// the bank at `top` and thinning toward the bottom of the view, from `far` down to `near`.
+export function mist(ctx, x, y, w, h, top = y, far = .5, near = .15, amount = 1, color = '#dadfde') {
+  ctx.save();
+  for (let py = Math.max(y, top); py < y + h; py += 4) {
+    const k = (py - top) / Math.max(1, y + h - top);
+    ctx.globalAlpha = (far + (near - far) * k) * Math.min(1, (py - top + 4) / 16) * amount;
+    box(ctx, x, py, w, Math.min(4, y + h - py), color);
   }
   ctx.restore();
 }

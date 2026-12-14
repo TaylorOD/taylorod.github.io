@@ -22,7 +22,7 @@ import { season, seasonLight } from './seasons.js';
 import { dressTownFor } from './proof/seasons-art.js';
 import { dressed } from './proof/town.js';
 import { weatherAt, weatherLight } from './weather.js';
-import { weatherSky, weatherOver, wearing, wearOn, flyingWeather } from './weather-view.js';
+import { weatherSky, weatherOver, weatherOnRiver, wearing, wearOn, flyingWeather } from './weather-view.js';
 import { marketActors } from './market.js';
 
 // The town wears the season before anything of it is painted or kept.
@@ -127,6 +127,7 @@ export function drawTown(world,time) {
   const sas=reduced?null:bigfootMoment(moment);
   if(sas) for(const one of herd) if(one.m.mode==='graze') one.m={...one.m,mode:'alert'};
 
+  weatherOnRiver(ctx,sky,reduced?0:moment);
   drawRiverLife(ctx,moment,reduced);carousel(ctx,moment,reduced);
 
   // everyone in town, where their week has them right now

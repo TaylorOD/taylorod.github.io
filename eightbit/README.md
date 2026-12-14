@@ -22,7 +22,7 @@ The arcade has seven project cabinets, pinball and a Poker Seater table. It is d
 | `town-view.js` | The town drawn from `proof/town.js`, depth and outdoor activity |
 | `room-life.js` | Shared base for rooms drawn on the grid: stations, regulars and the player's moves |
 | `house-room.js` | The house drawn from `proof/house.js` |
-| `roof-room.js` | The rooftop drawn from `proof/roof.js`, with the town clock's sky |
+| `roof-room.js` | The rooftop drawn from `proof/roof.js`, with the town clock's sky and the town's weather |
 | `arcade-room.js` | The arcade drawn from `proof/` at 2x, its regulars and the player's own station moves |
 | `cast.js` | The thirty one people in town: who they are and their looks |
 | `wardrobe.js` | Everyone's two or three outfits and which one they wear each day |
@@ -50,7 +50,7 @@ The clock moves through sunset, blue hour, night, dawn and daytime. It continues
 
 The town follows the real calendar, read in Missoula's time zone: snow from November 15, spring green from March 15, smoke haze from June 21 and fall color from September 15. Add `?season=winter`, `spring`, `summer` or `fall` to the address to see one any day. The rooftop and the views through the windows don't change yet.
 
-The town has weather, by its own clock: rain from spring to fall, snow in winter, wind any time of year and the fog of a valley inversion on fall and winter mornings. Every week has each kind its season gets, on days that change week to week, and the first evening of a first visit has a short spell of it. The place label says the weather after the day. Add `?weather=rain`, `snow`, `wind`, `fog` or `clear` to the address to hold one. Nobody's week is rewritten for it: people skip the stops outside that the weather spoils and carry on, each in their own way, written out in `town-life.md`. The rooftop, the views through the windows and the river folk don't have weather yet.
+The town has weather, by its own clock: rain from spring to fall, snow in winter, wind any time of year and the fog of a valley inversion on fall and winter mornings. Every week has each kind its season gets, on days that change week to week, and the first evening of a first visit has a short spell of it. The place label says the weather after the day. Add `?weather=rain`, `snow`, `wind`, `fog` or `clear` to the address to hold one. Nobody's week is rewritten for it: people skip the stops outside that the weather spoils and carry on, each in their own way, written out in `town-life.md`. The river folk each have weather they won't go out in, the rain leaves rings on the river, and the rooftop and the cabin's windows show the same weather as the street.
 
 Progress stays in local storage with a fallback when storage is unavailable. Old adopted companions and completed pizza deliveries become discoveries. Project visit stamps remain saved separately from the hunt.
 

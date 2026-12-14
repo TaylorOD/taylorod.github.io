@@ -242,9 +242,9 @@ function handleAction(action) {
 let sky = 'sunset', dayShown = '';
 function showDay(id, time) {
   if (id !== 'town' && id !== 'rooftop') return;
-  // in town the label says the weather too; the rooftop looks out over a day that's always fair
+  // the label says the weather too, in town and up on the roof where it's the same weather
   const still = world?.reduced.matches, day = dayLine(still ? stillMoment : time, sky);
-  const line = id === 'town' ? weatherLine(day, still ? 108000 : time) : day;
+  const line = weatherLine(day, still ? 108000 : time);
   if (line === dayShown) return;
   // on a narrow screen the label wraps before the day, never in the middle of it
   dayShown = line; root.querySelector('.place-subtitle').textContent = `missoula, montana · ${line.replaceAll(' ', '\u00a0')}`;
