@@ -15,6 +15,10 @@ export const townLayout = {
 const halfPerson = 15, feet = 7;
 export const bridgeWalk = [bridge.x0 + bridge.rail + halfPerson - feet, bridge.x1 - bridge.rail - halfPerson + feet + 1];
 
+// The lawn in front of the Saturday market's three stalls. Its back edge is the front of the
+// stalls, and it runs down onto the plaza's paving and the park path.
+export const marketLawn = [[496, 886], [636, 886], [640, 910], [560, 928], [496, 930]];
+
 // The roads are unions of polygons, so the player cannot cut through the block,
 // river or trees. Adjacent surfaces overlap at their entrances.
 export const townPaths = [
@@ -30,6 +34,9 @@ export const townPaths = [
   [[1438,580],[1498,580],[1486,478],[1467,427],[1408,369],[1386,344],[1385,328],[1421,281],[1432,248],[1400,248],[1394,274],[1357,321],[1356,350],[1380,387],[1435,442],[1454,485]],
   // the park path down to the plaza, the paved way in, and the plaza's own paving
   parkPaths.branch, plazaPath, plazaFloor(),
+  // the one patch of lawn anyone walks on: the corner between the plaza and the park path,
+  // where the Saturday market's stalls stand along the back and people look round in front
+  marketLawn,
 ];
 
 // The plaza's paving, traced from the same shape it is painted from: square along the back and

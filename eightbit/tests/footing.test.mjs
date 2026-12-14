@@ -1,7 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { scenes, isWalkable } from '../scenes.js';
-import { bridgeWalk } from '../town-layout.js';
+import { bridgeWalk, marketLawn, insidePolygon } from '../town-layout.js';
+import { stalls, marketSpots } from '../market.js';
+import { places } from '../week.js';
 import { bridge, bridgePosts, riverWalk, townThings, townProps, onPlaza, onPlazaPath, paintTown } from '../proof/town.js';
 import { lowPathTop } from '../proof/river-shape.js';
 
@@ -63,10 +65,22 @@ test('nobody can stand inside a lamp, a bench, a bin, the planter, the mailbox o
   for (let x = 48; x <= 1488; x += 4) assert.ok(isWalkable(town, x, 656), `river path blocked at ${x}`);
 });
 
-test('round the carousel the footing is the paving and the park path, never the lawn', () => {
+test('round the carousel the footing is the paving, the park path and the market lawn, no other grass', () => {
   const spots = standable(40, 860, 700, 999);
   assert.ok(spots.length > 8000);
-  for (const [x, y] of spots) assert.ok(onPlaza(x, y) || onPlazaPath(x, y), `${x},${y} is on the grass`);
+  for (const [x, y] of spots) assert.ok(onPlaza(x, y) || onPlazaPath(x, y) || insidePolygon(x, y, marketLawn), `${x},${y} is on the grass`);
   // and the paving can be walked from the low wall on the left to the path on the right
   for (const [x, y] of [[110, 940], [300, 975], [430, 940], [520, 945], [600, 935]]) assert.ok(isWalkable(town, x, y), `${x},${y}`);
+});
+
+test('the market lawn runs from the plaza and the park path up to the front of the stalls', () => {
+  // everywhere people stand to look round the market, Taylor can stand too
+  for (const id of marketSpots) assert.ok(isWalkable(town, places[id].x, places[id].y), `${id} can't be reached`);
+  for (const stall of stalls) {
+    // right up to the table, and never behind it or through it
+    assert.ok(isWalkable(town, stall.x, stall.y + 10), `the front of the ${stall.kind} stall`);
+    for (let y = stall.y - 40; y <= stall.y + 6; y++) assert.ok(!isWalkable(town, stall.x, y), `inside the ${stall.kind} stall at ${y}`);
+  }
+  // and it's one piece with the paving on its left and the path below it
+  for (const [x, y] of [[500, 910], [520, 922], [580, 922], [628, 908]]) assert.ok(isWalkable(town, x, y), `${x},${y}`);
 });
