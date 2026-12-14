@@ -155,9 +155,9 @@ Walt never leaves his bench, since he's waiting on the pizza, but his days diffe
 
 ### the saturday market
 
-Saturday morning three stalls go up on the lawn by the carousel and stay until dark: Julie with the bread from Basal, Wren with her prints and Hazel with vegetables and cut flowers from her farm. Nobody is added for the day. The three of them and everyone who comes to look round have the market in their own week in `week-plan.js`, as the `vend` and `browse` activities, and `market.js` only works out the stalls from that: a stall stands while whoever runs it is behind it, bare with its crates while they set up from about seven, laid out from eight in the morning until the sunset ends at half past nine, bare again while they pack up, and gone once they walk off at a quarter to ten. The stalls and the board are drawn by `proof/market-art.js` and sorted with everyone else, so whoever runs a stall stands behind its table and shoppers stand in front.
+Saturday morning three stalls go up on the lawn by the carousel and stay until dark: Julie with the bread from Basal, Wren with her prints and Hazel with vegetables and cut flowers from her farm. Nobody is added for the day. The three of them and everyone who comes to look round have the market in their own week in `week-plan.js`, as the `vend` and `browse` activities, and `market.js` only works out the stalls from that: a stall stands while whoever runs it is behind it, bare with its crates while they set up from about seven, laid out from eight in the morning until the sunset ends at half past nine, bare again while they pack up, and gone once they walk off at a quarter to ten. The bread stall has its own hour in `market.js` and goes first: it's bare from a quarter to eight in the evening while Julie packs, and gone at eight when she and Salad Taylor leave. The stalls and the board are drawn by `proof/market-art.js` and sorted with everyone else, so whoever runs a stall stands behind its table and shoppers stand in front.
 
-`tests/market.test.mjs` checks over the whole week that the stalls are only up on Saturday and only with someone behind them, that they're laid out through the whole day and the whole sunset and shut as the blue hour starts, that everyone who comes is there while a stall is up and still gets to work, the show or wherever they go next, that there's somebody looking round for most of the day, with no quiet spell longer than sixteen seconds and people there morning, afternoon, evening and at sunset, and that nobody at the market stands where a stall is drawn.
+`tests/market.test.mjs` checks over the whole week that the stalls are only up on Saturday and only with someone behind them, that the prints and the farm stall are laid out through the whole day and the whole sunset and shut as the blue hour starts, that the bread is laid out with them until a quarter to eight and gone just after eight, that Salad Taylor is in front of it while Julie packs and the two of them leave together, that nobody stands in front of the bread once it has gone, that everyone who comes is there while a stall is up and still gets to work, the show or wherever they go next, that there's somebody looking round for most of the day, with no quiet spell longer than sixteen seconds and people there morning, afternoon, evening and at sunset, and that nobody at the market stands where a stall is drawn.
 
 ### the paragliders
 
@@ -168,6 +168,27 @@ Missoula's free flyers use both hills. Mount Sentinel, behind the M, is the old 
 `tests/paragliders.test.mjs` checks the two evenings and the hours, that every pilot launches standing above the L and leaves off the west edge, that wings never come within a wing of each other, that they stay over the rooftops and the cabin roof and never jump, and that they're on the pixel grid in flat colors.
 
 Sources for where people fly: [Sport Flying in the Big Sky, Distinctly Montana](https://www.distinctlymontana.com/sport-flying-big-sky), [Hang Gliders Offer Chance to Fly Off Mt. Sentinel](https://kyssfm.com/hang-gliders-offer-chance-to-fly-off-mt-sentinel/), [Paragliders fly over Missoula, KPAX](https://www.kpax.com/news/missoula-county/2019/06/09/paragliders-fly-over-missoula/).
+
+### the seasons
+
+The town is painted once, the way it looks in spring. The other three seasons dress it. `seasons.js` in the game folder knows the calendar: the month and day it is in Missoula, so the town turns on the same day for everyone, and `?season=` on the address to look at one. `seasons-art.js` knows what each looks like.
+
+| Season | From | What changes |
+| --- | --- | --- |
+| spring | March 15 | Nothing. This is the town as painted |
+| summer | June 21 | Wildfire haze over the far ranges and in the sky, with fewer stars at night. No snow left on the peaks. Mount Sentinel and Mount Jumbo cure to gold and the leaves go a deeper green |
+| fall | September 15 | Every leaf tree turns gold, amber or red, with one in seven still turning, and drops leaves round its foot. Some of the conifers on the far slopes are larch and go gold. The hills and the meadow are tan |
+| winter | November 15 | Snow on the ground, the hills and the lawns. The walks, the avenue and the bridge are shoveled. Leaf trees are bare, pines carry snow on every bough, and snow lies along the top of every roof, awning, lamp, bench and bin. Ice along the river's edge, and a pale sky |
+
+A season does three things, all through `dressTown` in `town.js`, which knows nothing about seasons:
+
+1. `paint` swaps colors as the ground is painted. Each material that changes has three tones for the season, in `seasonTones`, swapped color for color, so the art itself isn't drawn twice. No tone it swaps is shared with another material, and `tests/seasons.test.mjs` checks that.
+2. `tree` draws each tree the season's way: `seasonTree`, with `bareTree` for a leaf tree in winter. A bare tree's limbs stay inside the crown it has in leaf, so it sorts and fades the same.
+3. `stand`, in winter only, finds the outline of each building and thing as it draws and lays snow along the top of it, deeper on a flat roof than a point and as thick down a slope as on the flat. The snow never goes outside the thing's own outline.
+
+The weather and the night can dress the town the same way: `dressTown` takes any record with `paint`, `tree` and `stand`. Anything that draws a standing thing itself, the way the town view draws the front of the carousel every frame, draws it through `dressed`. The sky leans toward a season's color through `airLight` in `seasons.js`, which takes any tint, so the weather can use it too.
+
+Not done yet: the rooftop and the house's windows still look out on spring, and nobody in town dresses for the weather.
 
 ### the checks
 
@@ -195,6 +216,7 @@ Sources for where people fly: [Sport Flying in the Big Sky, Distinctly Montana](
 | `docs/screenshots/town-models-river.png` | Gus casting, hooked, landing a trout and putting it in his cooler, walking in, Dale casting, the cooler shut and open, Brennan's Wave, Kai, Mia and Leo riding, Jess in her kayak, paddling in, waiting a turn, the raft, all eight tubers and all six tube colors |
 | `docs/screenshots/town-models-birds.png` | Everything here faces right and then left. Hot Coco walking, sitting, washing, watching, stalking, pouncing and asleep, then every bird in every pose and wing beat: the robin, magpie, chickadee, osprey with its fish, heron, goose, mallards, eagle and swallow, and the ospreys' nest pole |
 | `docs/screenshots/town-models-bigfoot.png` | Bigfoot walking right and left in all four frames and stopped to look at you both ways, at four times so the fur and the faces show |
+| `docs/screenshots/town-models-seasons.png` | Summer, fall and winter one after another: the colors each one swaps with spring's above its own, its leaf trees and pines, the far, middle and near forest trees with the fall larch among them, and the park by the carousel wearing it. Then winter's bare trees before the snow, and the snow on Main Hall, two shops, the cabin, a lamp, a bench, the bin and a planter |
 | `docs/screenshots/town-models-market.png` | The Saturday market: the bread, prints and farm stalls laid out, each one bare for setting up and packing away, and the board |
 | `docs/screenshots/wardrobe-styles.png` | Every style of top in every pose, from `wardrobe.html`: the flannel, tee, button up, stripes, Leah's fitted top, the vest, the jacket and the hoodie, standing, walking, from behind, both sides, on a bench and a chair, kneeling, at the pinball and the bar, reaching a shelf, jogging, riding, surfing and paddling |
 | `docs/screenshots/wardrobe-outfits.png` | Everyone in each of their outfits from the front, both sides and the back |

@@ -18,7 +18,13 @@ import { fadeBehind } from './depth.js';
 import { townLayout } from './town-layout.js';
 import { birdMoments, drawBirdMoment, cocoMoment, drawCoco, cocoHome } from './birds.js';
 import { paragliders, drawParaglider } from './paragliders.js';
+import { season, seasonLight } from './seasons.js';
+import { dressTownFor } from './proof/seasons-art.js';
+import { dressed } from './proof/town.js';
 import { marketActors } from './market.js';
+
+// The town wears the season before anything of it is painted or kept.
+dressTownFor(season);
 
 // The town is drawn on the grid once and kept. Only the sky, the people and the animals redraw,
 // and the Wilma's marquee, which gets a new band each day.
@@ -92,7 +98,7 @@ function carousel(ctx,time,reduced) {
     const x=Math.round(cx+(item.x-260)*1.4), y=Math.round(floor-14+(item.y-717)+item.bob);
     carouselHorse(ctx,x,y,item.facing,item.coat,item.saddle);
   }
-  carouselFront(ctx,reduced?0:time);
+  dressed(ctx,'carousel',c=>carouselFront(c,reduced?0:time));
 }
 
 export function drawTown(world,time) {
@@ -101,10 +107,11 @@ export function drawTown(world,time) {
   const art=townBackdrop();
   canvas.dataset.marquee=marqueeFor(art,moment);
   canvas.dataset.art='ready'; canvas.dataset.daylight=light.label;
+  canvas.dataset.season=season;
   const label=`town:${light.label}`;
   if(world.skyLabel!==label) { world.skyLabel=label;world.onDaylight?.('town',light.label); }
   ctx.save();ctx.translate(-Math.round(world.camera.x),-Math.round(world.camera.y));
-  paintSky(ctx,1536,210,light);
+  paintSky(ctx,1536,210,seasonLight(light));
   ctx.drawImage(art,0,0);
   const elkNow=elkMoment(reduced?0:moment), cowNow=elkMoment(reduced?0:moment+9000);
   // the cow keeps her own head-up moments while grazing, but runs and walks with the bull

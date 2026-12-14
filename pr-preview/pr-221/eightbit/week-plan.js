@@ -12,14 +12,15 @@ const as = (who, behind, outing) => ({ ...outing, with: who, behind });
 export const weeks = {
   // Salad Taylor and Julie live over Basal. It's shut Mondays. He opens, she bakes and sweeps,
   // he walks Walt his lunch, and most evenings they go out together. Saturdays she has the
-  // bread stall at the market all day and he runs the shop, then walks down at sunset to bring her home.
+  // bread stall at the market and he runs the shop, then shuts at six, walks down to her as she
+  // packs up at a quarter to eight, and they leave together at eight.
   salad: [
     [go(7.4, ['cup', 'bridge1', 14], ['home', 'basal']), go(17.4, ['watchSurf', 'bank1150', 26], ['home', 'basal']), go(21, ['show', 'wilma', 45], ['home', 'basal'])],
     [go(6.2, ['break', 'basalFront', 6], ['work', 'basal']), go(12.4, ['deliver', 'waltSide', 6], ['work', 'basal']), go(20.4, ['watchRiver', 'bridge1', 20], ['home', 'basal'])],
     [go(6.1, ['break', 'basalFront', 7], ['work', 'basal'])],
     [go(6.3, ['break', 'basalFront', 6], ['work', 'basal']), go(12.6, ['deliver', 'waltSide', 6], ['work', 'basal']), go(20.6, ['games', 'arcade', 40], ['home', 'basal'])],
     [go(6.2, ['break', 'basalFront', 6], ['work', 'basal']), go(20.4, ['show', 'wilma', 45], ['home', 'basal'])],
-    [go(6.4, ['break', 'basalFront', 6], ['work', 'basal']), go(12.2, ['deliver', 'waltSide', 6], ['work', 'basal']), go(20.3, ['browse', 'marketC', 33], ['work', 'basal'])],
+    [go(6.4, ['break', 'basalFront', 6], ['work', 'basal']), go(12.2, ['deliver', 'waltSide', 6], ['work', 'basal']), go(18, ['browse', 'marketA', 6.4], ['work', 'basal'])],
     [go(7.5, ['work', 'basal']), go(11.5, ['eat', 'bench2a', 16], ['home', 'basal']), go(18, ['watchSurf', 'low1346', 26], ['home', 'basal'])],
   ],
   julie: [
@@ -28,7 +29,7 @@ export const weeks = {
     [go(6.6, ['sweep', 'basalSweep', 8], ['work', 'basal']), go(14.5, ['break', 'basalFront', 8], ['work', 'basal'])],
     [go(6.6, ['sweep', 'basalSweep', 8], ['work', 'basal']), as('salad', 1000, go(20.6, ['games', 'arcade', 40], ['home', 'basal']))],
     [go(6.7, ['sweep', 'basalSweep', 8], ['work', 'basal']), go(14.2, ['break', 'basalFront', 8], ['work', 'basal']), as('salad', 1000, go(20.4, ['show', 'wilma', 45], ['home', 'basal']))],
-    [go(5.6, ['vend', 'marketBread']), go(21.75, ['work', 'basal'])],
+    [go(5.6, ['vend', 'marketBread']), go(20, ['work', 'basal'])],
     [go(7.5, ['work', 'basal']), as('salad', 1000, go(11.5, ['eat', 'bench2b', 16], ['home', 'basal'])), as('salad', 1000, go(18, ['watchSurf', 'low1374', 26], ['home', 'basal']))],
   ],
   // Leah, by the door with Scout most mornings, into town most days, Scout's walk most evenings
@@ -73,7 +74,7 @@ export const weeks = {
     [go(6.8, ['jog', 'turnEast', 2], ['talk', 'waltSide', 12, 'jog'], ['home', 'wilma'])],
     [go(6.5, ['jog', 'turnEast', 2], ['home', 'wilma', 0, 'jog']), go(17.6, ['jog', 'turnEast3', 4], ['jog', 'wilmaFront', 6], ['home', 'wilma'])],
     [go(6.6, ['jog', 'turnEast', 2], ['talk', 'waltSide', 8, 'jog'], ['home', 'wilma']), go(20.6, ['show', 'wilma'])],
-    [go(7.2, ['jog', 'turnEast', 2], ['home', 'wilma', 0, 'jog']), go(19.3, ['browse', 'marketD', 16, 'jog'], ['home', 'wilma', 0, 'jog'])],
+    [go(7.2, ['jog', 'turnEast', 2], ['home', 'wilma', 0, 'jog']), go(19.6, ['browse', 'marketD', 21, 'jog'], ['home', 'wilma', 0, 'jog'])],
     [go(7.6, ['jog', 'turnEast', 2], ['talk', 'waltSide', 10, 'jog'], ['home', 'wilma'])],
   ],
   // June opens Runner's Edge after a run on the lower path. Thursdays the run club meets in the
@@ -105,7 +106,7 @@ export const weeks = {
     [go(14.5, ['work', 'wilma']), go(21.2, ['break', 'wilmaFront2', 10], ['work', 'wilma']), go(24.2, ['home', 'east'])],
     [go(15, ['work', 'wilma']), go(21.6, ['break', 'wilmaFront2', 10], ['work', 'wilma']), go(24.2, ['home', 'east'])],
     [go(14.5, ['work', 'wilma']), go(21.3, ['break', 'wilmaFront2', 10], ['work', 'wilma']), go(24.4, ['games', 'arcade', 20], ['home', 'east'])],
-    [go(9.3, ['browse', 'marketA', 9], ['work', 'wilma']), go(21.5, ['break', 'wilmaFront2', 10], ['work', 'wilma']), go(25.2, ['home', 'east'])],
+    [go(9.3, ['browse', 'marketA', 11], ['work', 'wilma']), go(21.5, ['break', 'wilmaFront2', 10], ['work', 'wilma']), go(25.2, ['home', 'east'])],
     [go(16.6, ['watchSurf', 'low1402', 18], ['home', 'east'])],
   ],
   // Sam opens the arcade and works the bar into the evening, Lou takes the late shift and
@@ -125,7 +126,7 @@ export const weeks = {
     [go(11, ['work', 'arcade']), go(26, ['home', 'west'])],
     [go(15.4, ['eatStand', 'winArcade', 8], ['work', 'arcade']), go(26.2, ['home', 'west'])],
     [go(15.6, ['work', 'arcade']), go(26.5, ['home', 'west'])],
-    [go(6.4, ['browse', 'marketA', 8], ['work', 'arcade']), go(26.5, ['home', 'west'])],
+    [go(6.4, ['browse', 'marketA', 10], ['work', 'arcade']), go(26.5, ['home', 'west'])],
     [go(12.5, ['read', 'bench0a', 24], ['home', 'west'])],
   ],
   // Wren draws at Basal and on the benches, and plays at the arcade most evenings. Saturdays
@@ -197,7 +198,7 @@ export const weeks = {
     [go(12.6, ['shop', 'books', 12], ['class', 'campus'])],
     [go(15.4, ['stand', 'wilma']), as('shirley', 1800, go(17.6, ['jog', 'turnEast', 4], ['jog', 'wilmaFront3', 6], ['class', 'campus']))],
     [go(13, ['eat', 'bench1b', 14], ['class', 'campus']), go(20.3, ['show', 'wilma', 40], ['class', 'campus'])],
-    [go(9, ['shop', 'runners', 10], ['coffee', 'basal', 14], ['browse', 'marketE', 10], ['class', 'campus'])],
+    [go(9.8, ['shop', 'runners', 10], ['coffee', 'basal', 14], ['browse', 'marketE', 10], ['class', 'campus'])],
     [go(11.5, ['read', 'bench2a', 20], ['class', 'campus'])],
   ],
   dev: [
@@ -206,7 +207,7 @@ export const weeks = {
     [go(14.5, ['eatStand', 'winArcade2', 10], ['games', 'arcade', 30], ['class', 'campus'])],
     [go(15, ['shop', 'sbg', 10], ['games', 'arcade', 40], ['class', 'campus'])],
     [go(15, ['games', 'arcade', 60], ['class', 'campus'])],
-    [go(7.5, ['games', 'arcade', 30], ['browse', 'marketA', 12], ['show', 'wilma', 40], ['class', 'campus'])],
+    [go(10.3, ['games', 'arcade', 30], ['browse', 'marketC', 16], ['show', 'wilma', 40], ['class', 'campus'])],
     [go(13, ['games', 'arcade', 30], ['class', 'campus'])],
   ],
   nora: [
@@ -215,7 +216,7 @@ export const weeks = {
     [go(7.2, ['watchRiver', 'bridge1', 12], ['class', 'campus']), go(16.8, ['watchSurf', 'bank1390', 20], ['class', 'campus'])],
     [go(16.4, ['watchSurf', 'low1346', 18], ['class', 'campus'])],
     [go(16.2, ['watchSurf', 'bank1150', 22], ['show', 'wilma', 40], ['class', 'campus'])],
-    [go(9.8, ['watchSurf', 'low1346', 22], ['browse', 'marketC', 10], ['class', 'campus'])],
+    [go(6.3, ['watchSurf', 'low1346', 20], ['browse', 'marketC', 10], ['class', 'campus'])],
     [go(8.2, ['watchRiver', 'bridge2', 10], ['watchSurf', 'bank1150', 20], ['class', 'campus'])],
   ],
   // Fern rides in along the lower path and over the bridge to the university side of town and
