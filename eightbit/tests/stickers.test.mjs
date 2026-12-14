@@ -74,11 +74,11 @@ test('the book is saved in the order it filled, and a damaged save is tidied', (
 test('the whole book can be filled, page by page', () => {
   const progress = load({});
   const start = bookPages(progress);
-  assert.deepEqual(start.pages.map(page => [page.id, page.got, page.stickers.length]), [['town', 0, 18], ['machines', 0, 8], ['friends', 0, 6 + neighbors.length]]);
+  assert.deepEqual(start.pages.map(page => [page.id, page.got, page.stickers.length]), [['town', 0, 19], ['machines', 0, 8], ['friends', 0, 6 + neighbors.length]]);
   assert.equal(start.total, stickers.length);
   for (const spot of spots) collect(progress, { spot, room: spot.split(':')[0] });
   progress.stamps = projects.map(project => project.id); progress.found = pets.map(pet => pet.id); progress.pizza = 'delivered';
-  progress.met = neighbors.map(person => person.id); progress.shows = [wilmaBands[0]]; takeRide(progress, 1);
+  progress.met = neighbors.map(person => person.id); progress.shows = [wilmaBands[0]]; takeRide(progress, 1); takeRide(progress, 0);
   collect(progress);
   const full = bookPages(progress);
   assert.equal(full.got, full.total);
@@ -87,7 +87,7 @@ test('the whole book can be filled, page by page', () => {
   assert.equal(bookPages(load(JSON.parse(JSON.stringify(progress)))).got, full.total);
 });
 
-test('neighbors met, a show caught and a carousel ride each earn a sticker', () => {
+test('neighbors met, a show caught, a carousel ride and the brass ring each earn a sticker', () => {
   const progress = load({});
   assert.deepEqual(collect(progress), [], 'nothing met, caught or ridden yet');
   // everyone who can be greeted in town has a sticker, and nobody else does
@@ -99,10 +99,18 @@ test('neighbors met, a show caught and a carousel ride each earn a sticker', () 
   assert.deepEqual(ids(collect(progress)), ['show']);
   takeRide(progress, 1);
   assert.deepEqual(ids(collect(progress)), ['ride']);
-  takeRide(progress, 0); progress.shows.push(wilmaBands[1]);
+  takeRide(progress, 1); progress.shows.push(wilmaBands[1]);
   assert.deepEqual(collect(progress), [], 'one sticker each, however many rides and shows');
+  // a plain ring is no sticker, the brass one is, and only the first time
+  takeRide(progress, 0);
+  assert.deepEqual(ids(collect(progress)), ['brass']);
+  takeRide(progress, 0);
+  assert.deepEqual(collect(progress), []);
+  // a first ride that catches the brass ring lands both at once
+  const lucky = load({}); takeRide(lucky, 0);
+  assert.deepEqual(ids(collect(lucky)), ['ride', 'brass']);
   // an old save that already met people and rode gets them on the next visit
-  assert.deepEqual(ids(collect(load({ met: [neighbors[1].id], rides: 3, brass: 1 }))), ['ride', `neighbor-${neighbors[1].id}`]);
+  assert.deepEqual(ids(collect(load({ met: [neighbors[1].id], rides: 3, brass: 1 }))), ['ride', 'brass', `neighbor-${neighbors[1].id}`]);
 });
 
 test('news of a sticker names one and counts several', () => {

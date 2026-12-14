@@ -1,4 +1,4 @@
-import { townBuildings, parts, carouselBack, carouselFront, carouselHorse, wilmaMarquee, mailbox } from './proof/town.js';
+import { townBuildings, parts, carouselBack, carouselFront, carouselHorse, brassRing, wilmaMarquee, mailbox } from './proof/town.js';
 import { objects, roomLayers } from './proof/room.js';
 import { drawCabinet } from './proof/props.js';
 import { paintHouse, houseLayers } from './proof/house.js';
@@ -13,8 +13,8 @@ import { wave, drawWave, drawRider } from './river-life.js';
 import { riverCenter } from './proof/river-shape.js';
 import { stickers } from './stickers.js';
 
-// The pictures in the sticker book. Nothing here is a new drawing. Every sticker is one of the
-// game's own models drawn alone, sized to fit a page and given the white edge of a cut sticker.
+// The pictures in the sticker book. Nothing is drawn here. Every sticker is one of the game's
+// own models drawn alone, sized to fit a page and given the white edge of a cut sticker.
 const blank = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 
 // A model drawn alone on a clear canvas. `box` is where it sits in its own scene.
@@ -57,6 +57,8 @@ const recipes = {
   pizza: () => person(looks.taylor, { kind: 'stand', direction: 'down', carry: true }),
   show: progress => alone([62, 480, 174, 31], g => wilmaMarquee(g, progress?.shows?.at(-1))),
   ride: () => alone([296, 870, 40, 72], g => carouselHorse(g, 314, 928, 1, '#f1ead8', '#b8473d')),
+  // the ring is small, so it grows more than most to sit well beside the horse
+  brass: () => [alone([-10, -10, 20, 20], g => brassRing(g, 0, 0)), { zoom: 9 }],
   scout: () => alone([-20, -40, 40, 44], g => scoutFront(g, 0, 0, 0)),
   walt: () => neighbor('walt'),
 };
