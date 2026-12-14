@@ -182,7 +182,26 @@ A season does three things, all through `dressTown` in `town.js`, which knows no
 
 The weather and the night can dress the town the same way: `dressTown` takes any record with `paint`, `tree` and `stand`. Anything that draws a standing thing itself, the way the town view draws the front of the carousel every frame, draws it through `dressed`. The sky leans toward a season's color through `airLight` in `seasons.js`, which takes any tint, so the weather can use it too.
 
-Not done yet: the rooftop and the house's windows still look out on spring, and nobody in town dresses for the weather.
+Not done yet: the rooftop and the house's windows still look out on spring.
+
+### the weather
+
+`weather.js` in the game folder is the forecast. It works the week's weather out from the town's clock alone, so the same moment of the same week always has the same sky and no two weeks run alike. Each week of a season gets each of that season's kinds once or twice, a spell to a day, and a spell comes in and clears over a few seconds. `?weather=` on the address holds one kind to look at.
+
+| Weather | When | What it looks like |
+| --- | --- | --- |
+| rain | spring to fall. In summer it's an afternoon thunderstorm | The sky goes gray under layers of cloud and the sun dims to a pale disc. The town darkens a little. Slanted streaks come down out of the east, with small splashes on the ground |
+| snow | winter | A paler gray sky and cloud. Flakes come down slowly and sway, single ones far off and bigger ones near, each with a gray pixel under it so it shows against the snow on the ground |
+| wind | all year, in the afternoon | Out of the Hellgate canyon, east to west, in gusts: long pale streaks across the town, and whatever is loose going with them. Blossom in spring, cottonwood fluff in summer, leaves in fall and snow off the roofs in winter |
+| fog | fall and winter, before dawn until mid morning | An inversion: the fog lies in the valley level as a lake, in flat bands like the sky's, thickest over the trees and the roofs. The peaks, the M, the L and the cabin stand above it under a clear sky |
+
+`weather-art.js` draws all of it, and `weather-view.js` puts it into the town: the cloud goes on after the sky and before the mountains, and what falls and blows and the fog go over everything once everyone's drawn, under the night's lighting. Nothing in the painted town is redrawn for the weather. Everything that falls is worked out from the time alone, so a moment always looks the same, and with reduced motion it holds still.
+
+What people put up or on is drawn over them where every pose keeps the head: `umbrella`, `hood` and `woolHat`. An umbrella is held up in the hand that would carry a coffee, in its owner's color. Who has what, and what the weather does to everyone's day, is in `weather-habits.js` and in words in `town-life.md`. The paragliders don't fly in anything but a fair sky.
+
+`tests/weather.test.mjs` checks the forecast gives every season its kinds each week and the same week twice, that the weather only ever drops a stop outside and never the last stop of an outing, that people who walk together still do, that everyone has a habit written down, and that all the drawing is on whole pixels in flat colors.
+
+Not done yet: the river folk, the rooftop and the house's windows have no weather, and nothing in the painted town gets wet or bends in the wind.
 
 ### the checks
 
@@ -211,6 +230,7 @@ Not done yet: the rooftop and the house's windows still look out on spring, and 
 | `docs/screenshots/town-models-birds.png` | Everything here faces right and then left. Hot Coco walking, sitting, washing, watching, stalking, pouncing and asleep, then every bird in every pose and wing beat: the robin, magpie, chickadee, osprey with its fish, heron, goose, mallards, eagle and swallow, and the ospreys' nest pole |
 | `docs/screenshots/town-models-bigfoot.png` | Bigfoot walking right and left in all four frames and stopped to look at you both ways, at four times so the fur and the faces show |
 | `docs/screenshots/town-models-seasons.png` | Summer, fall and winter one after another: the colors each one swaps with spring's above its own, its leaf trees and pines, the far, middle and near forest trees with the fall larch among them, and the park by the carousel wearing it. Then winter's bare trees before the snow, and the snow on Main Hall, two shops, the cabin, a lamp, a bench, the bin and a planter |
+| `docs/screenshots/town-models-weather.png` | The umbrella alone and in each owner's color, facing right and then left, and each owner walking under theirs both ways and going away. Walt on his bench under his in the rain and the snow. The hood from the front, both sides and behind, and the wool hat, then on Dex and Sam from every side, Leah with Scout and the kids. Everyone in town in the rain and in the snow. The cloud that comes over with rain and with snow, rain and snow falling on the walk, the wind in each season with what it carries, and the fog in the valley, against the cabin's hill and down on the walk |
 | `docs/screenshots/wardrobe-styles.png` | Every style of top in every pose, from `wardrobe.html`: the flannel, tee, button up, stripes, Leah's fitted top, the vest, the jacket and the hoodie, standing, walking, from behind, both sides, on a bench and a chair, kneeling, at the pinball and the bar, reaching a shelf, jogging, riding, surfing and paddling |
 | `docs/screenshots/wardrobe-outfits.png` | Everyone in each of their outfits from the front, both sides and the back |
 | `docs/screenshots/town-models-cast.png` | Everyone in town, from `cast.html`: standing, walking both ways and from behind, then every activity they do in their week in the clothes they wear for it |

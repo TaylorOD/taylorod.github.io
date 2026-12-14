@@ -10,6 +10,8 @@ Where everything lives in the code:
 | `week-plan.js` | Everyone's week, day by day, as outings of stops |
 | `week.js` | The places, the list of activities, the walkways and the engine that works out where everyone is at any moment |
 | `week-view.js` | Draws each person in the pose and clothes for what they're doing |
+| `weather.js` | The forecast: what the sky is doing at any moment of any week |
+| `weather-habits.js` | What each kind of weather calls off, and everyone's own way with it |
 | `scout-walks.js` | When Leah takes Scout out on the leash |
 | `leah-home.js` | Leah inside the cabin whenever she's home |
 | `river-life.js` | The river folk: Gus, Dale, the surfers, Jess, Bo and Cy |
@@ -109,6 +111,48 @@ Wednesday and Saturday evenings three pilots from the paragliding club hike up a
 
 ### Inside the arcade
 Rae, Jo and Ash are the arcade regulars, at the cabinets and the pinball on their own hours. Rae comes after work most evenings and stays late Fridays, and has Tuesdays and Sundays off. Jo, a student, comes in the afternoons after class, late on Fridays, and skips Wednesdays and Saturdays. Ash plays evenings, all day Saturday and Sunday afternoon, and never Thursday or Friday. They're all in on Monday nights. When their hours are up they finish their game and walk out the door.
+
+## the weather
+
+The weather comes and goes by the town's clock, and it never rewrites anyone's week. Work, class, the shops, a show, a run, the dog's walk and the ride home all happen at their hour whatever the sky is doing. What the weather calls off is the stops outside that only make sense under a fair sky. Someone whose stop is called off skips it and goes on to the next stop of the same outing, setting off when they would have. The last stop of an outing is never called off, so everyone still ends up where their week says. People look at the sky before they sit down: a stop is off if the weather is there when they'd arrive, halfway through or before they'd leave. Someone walking with someone else skips what the one they follow skips, so they stay together.
+
+| Weather | When | What it calls off for most people |
+| --- | --- | --- |
+| rain | spring, summer and fall | Anything on a bench, eating outside, a coffee outside, standing at a shop window, stopping to talk, watching the wave or the river, playing at the plaza, sweeping, and the cabin porch |
+| snow | winter | Anything on a bench and eating outside. People still walk about in it, watch the wave and let the kids play |
+| wind | all year | Reading, sketching and eating outside, and sweeping |
+| fog | fall and winter mornings | Watching the wave and the river |
+
+In rain people put up an umbrella or a hood, and in snow a wool hat or a hood, each their own. Nobody holds an umbrella on a run, on a bike, with a leash in their hand or with their hands full: runners and riders go without, and a dog walker or someone carrying a coffee puts a hood up instead. Wind and fog are walked through as they are.
+
+Everyone's own way with it, which `weather-habits.js` holds and `tests/weather.test.mjs` checks against this list:
+
+* **Salad Taylor.** Takes Walt his lunch whatever the sky is doing: hood up in the rain, a blue wool hat in the snow. The evenings at the bridge and the wave wait for a night it isn't raining.
+* **Julie.** Carries a terracotta umbrella. Leaves the broom inside when it rains or blows, and sweeps the snow off the walk in front of Basal first thing.
+* **Leah.** Scout gets her walk in anything, hood up in the rain. Into town under a teal umbrella, a cream wool hat in the snow. Not out by the door on a wet morning.
+* **Steve.** Rides out of town every day there is, wet, white or into the wind. Says there is no bad weather, only bad tires.
+* **Shirley.** Has not missed a morning in years and is not going to start for rain. A pink wool hat in the snow. Still stops to say hello to Walt, dripping.
+* **Walt.** Stays on his bench through all of it under a big gray umbrella, with his coffee and the lunch Salad Taylor brings. The book stays in his coat when it is wet, snowing or windy.
+* **Raven.** A black umbrella, naturally, and her hood up in the snow. Sketches indoors when the paper would get wet or blow away. The break out front with Dex is under the marquee, rain or not.
+* **Dex.** Has never owned an umbrella. Hood up and hands in his pockets.
+* **Sam.** Hood up for the walk in to open the arcade, a red wool hat in the snow. His Wednesday at the wave waits for a day he can see it.
+* **Lou.** A yellow umbrella to match the shoes. Skips the bench before his shift when it is wet or snowed on and goes straight in.
+* **Wren.** Draws outside unless the page would get rained on, snowed on or blown away, and then goes straight to the arcade. Likes the fog: she will stand and draw what is left of the river.
+* **Mina.** A pink umbrella. Saturday at the park is off in the rain, and the whole family stays home. In the snow or the wind the kids still get their morning at the plaza, without the picnic.
+* **Ray.** His hat does for rain and snow both. Goes where Mina and the kids go.
+* **Pip.** Raincoat hood up on the walk from school, a yellow wool hat in the snow. A snow day at the plaza is the best day.
+* **Theo.** Hood up like his sister, a red wool hat in the snow, and every puddle on the way.
+* **Lena.** Juniper has to go out morning and night whatever it is doing, so Lena goes too: hood up in the rain, a lilac wool hat in the snow. Lunch on the bench waits for a dry Sunday.
+* **June.** Runs in everything and sells the shoes for it. The Thursday run club goes out in any weather, at Shirley's pace.
+* **Ivy.** A maroon umbrella between campus and Basal. Reads inside when the bench is wet, snowy or the pages would blow. Runs with the club regardless.
+* **Dev.** Hoodie up, head down, straight to the arcade. Eats inside when it is wet or windy.
+* **Nora.** A wildlife biologist does not stay in for rain: hood up at the rail and on the bank, counting what is on the water. Fog is the one thing that sends her to class early, because there is nothing to count.
+* **Fern.** Bikes in along the river in every kind of weather, and lectures in wet socks.
+* **Rob.** Rides to his shifts at the hospital whatever is coming down. The shift starts when it starts.
+
+Anyone new in town gets a line here and in `weather-habits.js` in the same change. Until they do: hood up in the rain and a wool hat in the snow, like most of town.
+
+The river folk and the arcade regulars don't change for the weather yet. The paragliders stay on the ground in anything but a fair sky.
 
 ## the activities
 

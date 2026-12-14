@@ -5,6 +5,7 @@ import { createDemo, advanceDemo, renderDemo } from './demos.js';
 import { helloWords } from './neighbors.js';
 import { canEnter } from './navigation.js';
 import { dayLine, stillMoment } from './day-line.js';
+import { weatherLine } from './weather.js';
 import { World } from './world.js';
 import { takeRide, rideWords } from './carousel-ride.js';
 import { projects, pets, jobs, careerStories, loadProgress, saveProgress } from './content.js';
@@ -237,11 +238,13 @@ function handleAction(action) {
   actions[action]?.();
 }
 
-// Outdoors the place label says what day it is in town and what part of the day.
+// Outdoors the place label says what day it is in town, what part of the day, and the weather.
 let sky = 'sunset', dayShown = '';
 function showDay(id, time) {
   if (id !== 'town' && id !== 'rooftop') return;
-  const line = dayLine(world?.reduced.matches ? stillMoment : time, sky);
+  // in town the label says the weather too; the rooftop looks out over a day that's always fair
+  const still = world?.reduced.matches, day = dayLine(still ? stillMoment : time, sky);
+  const line = id === 'town' ? weatherLine(day, still ? 108000 : time) : day;
   if (line === dayShown) return;
   // on a narrow screen the label wraps before the day, never in the middle of it
   dayShown = line; root.querySelector('.place-subtitle').textContent = `missoula, montana · ${line.replaceAll(' ', '\u00a0')}`;

@@ -22,6 +22,11 @@ import { cocoWalk, cocoSit, cocoStalk, cocoPounce, cocoSleep, birdModels, drawBi
 import { bigfoot } from './bigfoot-art.js';
 import { paintTownWithProps } from './town.js';
 import { seasonColors, seasonTree, bareTree, seasonDressing, dressTownFor } from './seasons-art.js';
+import { umbrella, hood, woolHat, rainfall, snowfall, gusts, fogBank, cloudDeck } from './weather-art.js';
+import { habits, gearFor } from '../weather-habits.js';
+import { blown } from '../weather-view.js';
+import { drawPerson } from '../week-view.js';
+import { castById } from '../cast.js';
 
 // Every model in town, each drawn alone at game size on its own tile, then blown up.
 // A tile is { label, w, h, draw(ctx, x, y) } where x, y is the tile's top left corner.
@@ -166,6 +171,38 @@ sheets.push(sheet('seasons', ['summer', 'fall', 'winter'].flatMap(season => {
   ];
 })));
 
+// The weather: what people put up and on, alone and then on the people who own them, everyone
+// in town out in the rain and in the snow, and what falls, blows and fills the valley
+const out = (id, extra) => ({ id, person: castById[id], act: 'stand', pose: 'stand', direction: 'down', scale: 1, ...extra });
+const inWeather = (label, id, kind, extra, w = 60, h = 84) => foot(label, w, h, (ctx, x, y) => drawPerson(ctx, { ...out(id, extra), x, y }, 0, 12, { kind, amount: 1 }));
+const carriers = Object.keys(habits).filter(id => habits[id].rain === 'umbrella');
+const over = (label, box, season, draw) => at(label, box, ctx => { dressTownFor(season); paintTownWithProps(ctx); dressTownFor('spring'); draw(ctx, ...box); });
+sheets.push(sheet('weather', [
+  ...bothWays(f => [
+    foot('umbrella', 48, 76, (ctx, x, y) => umbrella(ctx, x - f * 4, y, f)),
+    ...carriers.map(id => foot(`${id} umbrella`, 60, 84, (ctx, x, y) => { ctx.fillStyle = '#2c3d38'; umbrella(ctx, x - f * 4, y, f, habits[id].umbrella); })),
+    ...carriers.map(id => inWeather(`${id} walking`, id, 'rain', { moving: 'walk', direction: f > 0 ? 'right' : 'left' })),
+  ]),
+  ...carriers.map(id => inWeather(`${id} away`, id, 'rain', { moving: 'walk', direction: 'up' })),
+  inWeather('walt on his bench', 'walt', 'rain', { act: 'sit', pose: 'sit' }, 64, 84),
+  inWeather('walt in the snow', 'walt', 'snow', { act: 'sit', pose: 'sit' }, 64, 84),
+  ...['down', 'left', 'right', 'up'].map(direction => foot(`hood ${direction}`, 36, 64, (ctx, x, y) => hood(ctx, x, y, direction))),
+  foot('wool hat', 36, 64, (ctx, x, y) => woolHat(ctx, x, y)),
+  ...['down', 'left', 'right', 'up'].flatMap(direction => [inWeather(`dex ${direction}`, 'dex', 'rain', { direction }), inWeather(`sam snow ${direction}`, 'sam', 'snow', { direction })]),
+  inWeather('leah with scout', 'leah', 'rain', { moving: 'scout', act: 'scout', direction: 'right' }, 110, 84),
+  inWeather('pip', 'pip', 'rain', {}), inWeather('theo in snow', 'theo', 'snow', {}),
+  ...Object.keys(habits).map(id => inWeather(`${id} rain${gearFor(id, 'rain') ? '' : ' bare'}`, id, 'rain', {})),
+  ...Object.keys(habits).map(id => inWeather(`${id} snow${gearFor(id, 'snow') ? '' : ' bare'}`, id, 'snow', {})),
+  { label: 'cloud deck rain', w: 360, h: 120, draw: (ctx, x, y) => { ctx.fillStyle = '#75818e'; ctx.fillRect(x, y, 360, 120); ctx.translate(x, y); cloudDeck(ctx, 360, 0, 1, '#75818e'); } },
+  { label: 'cloud deck snow', w: 360, h: 120, draw: (ctx, x, y) => { ctx.fillStyle = '#b4bec9'; ctx.fillRect(x, y, 360, 120); ctx.translate(x, y); cloudDeck(ctx, 360, 0, 1, '#b4bec9'); } },
+  over('rain on the walk', [380, 470, 360, 220], 'spring', (ctx, ...box) => rainfall(ctx, ...box, 0, 1)),
+  over('snow on the walk', [380, 470, 360, 220], 'winter', (ctx, ...box) => snowfall(ctx, ...box, 0, 1)),
+  ...Object.entries(blown).map(([season, bits]) => over(`${season} wind`, [380, 470, 360, 220], season, (ctx, ...box) => gusts(ctx, ...box, 0, 1, bits))),
+  over('fog in the valley', [760, 100, 420, 300], 'fall', (ctx, ...box) => fogBank(ctx, ...box, 0, 1)),
+  over('fog against the hill', [1160, 60, 376, 340], 'winter', (ctx, ...box) => fogBank(ctx, ...box, 0, 1)),
+  over('fog on the walk', [380, 470, 360, 220], 'fall', (ctx, ...box) => fogBank(ctx, ...box, 0, 1)),
+]));
+
 window.ready = true;
-window.saveSheets = () => Promise.all(sheets.map((c, i) => fetch(`/__save?name=arcade-models-${['buildings', 'trees', 'things', 'animals', 'river', 'birds', 'bigfoot', 'seasons'][i]}.png&scratch=1`, { method: 'POST', body: c.toDataURL() }).then(r => r.text())));
+window.saveSheets = () => Promise.all(sheets.map((c, i) => fetch(`/__save?name=arcade-models-${['buildings', 'trees', 'things', 'animals', 'river', 'birds', 'bigfoot', 'seasons', 'weather'][i]}.png&scratch=1`, { method: 'POST', body: c.toDataURL() }).then(r => r.text())));
 </script>
