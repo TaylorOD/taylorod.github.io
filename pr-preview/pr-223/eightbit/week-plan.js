@@ -83,7 +83,7 @@ export const weeks = {
     [go(6.4, ['jog', 'turnEastLow', 2], ['work', 'runners', 0, 'jog']), go(18.4, ['home', 'eastLow'])],
     [go(6.6, ['work', 'runners']), go(15.6, ['stand', 'wilma']), as('shirley', 900, go(17.6, ['jog', 'turnEast2', 4], ['jog', 'wilmaFront2', 6], ['home', 'eastLow']))],
     [go(6.3, ['jog', 'turnEastLow', 2], ['work', 'runners', 0, 'jog']), go(18.2, ['home', 'eastLow'])],
-    [go(8, ['jog', 'westLow', 8], ['work', 'runners', 0, 'jog']), go(17, ['watchSurf', 'bank1020', 17.4], ['game', 'campus', 72.9], ['home', 'eastLow'])],
+    [go(8, ['jog', 'westLow', 8], ['work', 'runners', 0, 'jog']), go(17, ['watchSurf', 'bank1180', 8.5], ['game', 'campus', 72.9], ['home', 'eastLow'])],
     [go(9, ['watchSurf', 'low1374', 16], ['home', 'eastLow'])],
   ],
   // Raven takes classes up the hill in the day and works the Wilma box office at night, with a
