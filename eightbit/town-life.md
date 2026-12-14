@@ -1,15 +1,16 @@
 # town life
 
-Thirty people live their week in town. Each one has a job or a place in life, a home, the people they see, and a week that's different day to day. The week runs Monday to Sunday and then loops. A clock hour is about 7.5 real seconds in the day and 36 in the evening, so the evenings are long and busy and a walk across town takes most of an afternoon.
+Thirty one people live their week in town. Each one has a job or a place in life, a home, the people they see, and a week that's different day to day. The week runs Monday to Sunday and then loops. A clock hour is about 7.5 real seconds in the day and 36 in the evening, so the evenings are long and busy and a walk across town takes most of an afternoon.
 
 Where everything lives in the code:
 
 | File | What's in it |
 | --- | --- |
-| `cast.js` | The thirty people: name, job, home, look, walking speed and the clothes they change into |
+| `cast.js` | The thirty one people: name, job, home, look, walking speed and the clothes they change into |
 | `week-plan.js` | Everyone's week, day by day, as outings of stops |
 | `week.js` | The places, the list of activities, the walkways and the engine that works out where everyone is at any moment |
 | `week-view.js` | Draws each person in the pose and clothes for what they're doing |
+| `market.js` | The Saturday market's stalls, up while whoever runs each one is behind it |
 | `scout-walks.js` | When Leah takes Scout out on the leash |
 | `leah-home.js` | Leah inside the cabin whenever she's home |
 | `river-life.js` | The river folk: Gus, Dale, the surfers, Jess, Bo and Cy |
@@ -18,12 +19,12 @@ Where everything lives in the code:
 ## the people
 
 ### Salad Taylor
-Runs Basal, the sandwich and salad place, with his wife Julie. They live upstairs. No relation to the Taylor who walks around town. Handsome, beard, blue shirt, and an apron at work. Basal is shut Mondays, so Monday he takes a coffee out to the bridge in the morning, watches the surfers with Julie in the afternoon and takes her to a movie at the Wilma at night. Tuesday to Saturday he's out front before opening, then in the kitchen. Tuesday, Thursday and Saturday at lunch he walks Walt his order down to the bench. Tuesday evening they watch the river from the bridge, Thursday they play at the arcade, Friday it's the Wilma. Sunday he opens for brunch, has lunch on the river bench with Julie, and watches the surfers from the far bank before dinner.
+Runs Basal, the sandwich and salad place, with his wife Julie. They live upstairs. No relation to the Taylor who walks around town. Handsome, beard, blue shirt, and an apron at work. Basal is shut Mondays, so Monday he takes a coffee out to the bridge in the morning, watches the surfers with Julie in the afternoon and takes her to a movie at the Wilma at night. Tuesday to Saturday he's out front before opening, then in the kitchen. Saturday he opens on his own, since Julie is at the market until one. Tuesday, Thursday and Saturday at lunch he walks Walt his order down to the bench. Tuesday evening they watch the river from the bridge, Thursday they play at the arcade, Friday it's the Wilma. Sunday he opens for brunch, has lunch on the river bench with Julie, and watches the surfers from the far bank before dinner.
 Sees every day: Julie, Walt, Leah, Wren, Ivy, Sam and Steve when they come in.
 
 ### Julie
-Runs Basal with Salad Taylor, does the books and the baking. Long brown hair. Sweeps the sidewalk out front every morning before opening, and takes a break out front Wednesday and Friday afternoons. Goes out with Salad Taylor most evenings: the movies, the bridge at sunset, the arcade, the surfers.
-Sees every day: Salad Taylor, Leah, Walt, the regulars.
+Runs Basal with Salad Taylor, does the books and the baking. Long brown hair. Sweeps the sidewalk out front every morning before opening, and takes a break out front Wednesday and Friday afternoons. Saturday morning she takes the bread down to the lawn by the carousel and runs the Basal stall at the market, then goes back up to the shop when it's packed away. Goes out with Salad Taylor most evenings: the movies, the bridge at sunset, the arcade, the surfers.
+Sees every day: Salad Taylor, Leah, Walt, the regulars. Saturdays: Wren and Hazel at the stalls either side.
 
 ### Leah
 Taylor's wife. Long curly red hair with a side part and a copper shine, soft brows and a smile, fitted tops tucked into jeans with a belt and brown boots: a teal one, a cream one, and a mustard one for walking Scout. Really nice to everybody. She lives in the cabin on the hill with Taylor and Scout. Most mornings she's out by the door with Scout while Scout goes after her squirrel. Five evenings a week she takes Scout out on the leash, down the trail and off east toward the trailhead and back. Into town most days: coffee at Basal with Julie, the bookshop, SBG, lunch next to Walt on Wednesday, watching the surfers on Saturday and Sunday, a movie at the Wilma on Friday.
@@ -43,11 +44,11 @@ Retired, a widower, white beard and a cane. He sits on the river bench all day a
 Sees every day: Shirley, Salad Taylor with his lunch, Leah, anyone walking the river path.
 
 ### Raven
-Works the Wilma box office and concessions at night, studies printmaking at the university by day. Goth, all black, pale, long black hair with a purple shine. Class up the hill Monday to Thursday, then on to work. Friday she sketches on the river bench by the Wilma before her shift, Saturday she looks in the bookshop window. Every show night she takes a break out front with a coffee, next to Dex. Sunday is her day off: lunch by the river and the arcade at night.
+Works the Wilma box office and concessions at night, studies printmaking at the university by day. Goth, all black, pale, long black hair with a purple shine. Class up the hill Monday to Thursday, then on to work. Friday she sketches on the river bench by the Wilma before her shift, Saturday she goes to the market first thing for Wren's prints and then looks in the bookshop window. Every show night she takes a break out front with a coffee, next to Dex. Sunday is her day off: lunch by the river and the arcade at night.
 Sees every day: Dex. Sells Leah, Shirley, Julie and Salad Taylor their tickets.
 
 ### Dex
-Runs sound at the Wilma for the shows and movie nights. Dark hoodie, beard. Works Tuesday to Saturday from the afternoon to after midnight and takes his break out front with Raven. Monday he walks in with Sam and plays games all morning. Friday after the show he gets a last game in at the arcade. Sunday he watches the surfers from the far bank.
+Runs sound at the Wilma for the shows and movie nights. Dark hoodie, beard. Works Tuesday to Saturday from the afternoon to after midnight and takes his break out front with Raven. Saturday he walks down to the market before work. Monday he walks in with Sam and plays games all morning. Friday after the show he gets a last game in at the arcade. Sunday he watches the surfers from the far bank.
 Sees every day: Raven. Mondays: Sam.
 
 ### Sam
@@ -55,22 +56,22 @@ Opens the arcade and works the bar until the evening, apron on behind the bar. T
 Sees every day: Lou at shift change, the arcade regulars.
 
 ### Lou
-Takes over the arcade bar for the late shift and closes up. Curly black hair. Works Monday to Saturday, and all day Wednesday when Sam's off. Thursday he eats a Basal takeout at the arcade window before his shift. Saturday he sits on the river bench by the Wilma first. Sunday off, reading on the river bench.
+Takes over the arcade bar for the late shift and closes up. Curly black hair. Works Monday to Saturday, and all day Wednesday when Sam's off. Thursday he eats a Basal takeout at the arcade window before his shift. Saturday he looks round the market before his shift, the last one there before it packs up. Sunday off, reading on the river bench.
 Sees every day: Sam, the arcade regulars, Dev.
 
 ### Wren
-Illustrator. Plum colored hair, teal shirt. Draws at Basal and on the benches and plays at the arcade most evenings. Monday it's coffee, then sketching next to Walt, then the arcade. Tuesday she draws on the river bench by the Wilma. Saturday she watches the surfers and Friday she goes to the movie.
-Sees often: Julie, Walt, Lou.
+Illustrator. Plum colored hair, teal shirt. Draws at Basal and on the benches and plays at the arcade most evenings. Monday it's coffee, then sketching next to Walt, then the arcade. Tuesday she draws on the river bench by the Wilma. Saturday morning she sells her prints at the market, at the stall between Julie's and Hazel's, then watches the surfers and plays at the arcade. Friday she goes to the movie.
+Sees often: Julie, Walt, Lou. Saturdays: Hazel, and Raven who comes for the prints.
 
 ### Mina
-Runs the front of Shakespeare Books. Married to Ray, mom to Pip and Theo. They live east along the river. Works the counter weekdays, takes a coffee out front on Wednesday, works the Sunday afternoon shift. Friday night is the movies with Ray. Saturday the four of them go to the park by the carousel and eat on the bench.
+Runs the front of Shakespeare Books. Married to Ray, mom to Pip and Theo. They live east along the river. Works the counter weekdays, takes a coffee out front on Wednesday, works the Sunday afternoon shift. Friday night is the movies with Ray. Saturday the four of them go round the market, then the kids play at the plaza by the carousel and they eat on the bench.
 Sees every day: Pip and Theo after school, Ray, Leah.
 
 ### Ray
-Carpenter, works on houses out of town, Mina's husband. Leaves early every weekday heading east and comes home in the evening. Tuesday night he plays at the arcade, Wednesday he watches the surfers from the far bank on the way home, Friday it's the movies with Mina. Saturday is the park with the family. Sunday he takes a coffee to the bridge and watches the surfers in the evening.
+Carpenter, works on houses out of town, Mina's husband. Leaves early every weekday heading east and comes home in the evening. Tuesday night he plays at the arcade, Wednesday he watches the surfers from the far bank on the way home, Friday it's the movies with Mina. Saturday is the market and the park with the family. Sunday he takes a coffee to the bridge and watches the surfers in the evening.
 
 ### Pip
-Mina and Ray's daughter, eight. After school she walks to the bookshop with her brother and does her homework in the back until Mina's done, then they all walk home. Wednesday they look in the bookshop windows first. Saturdays she plays at the plaza by the carousel. Sundays she goes to work with her mom.
+Mina and Ray's daughter, eight. After school she walks to the bookshop with her brother and does her homework in the back until Mina's done, then they all walk home. Wednesday they look in the bookshop windows first. Saturdays she goes round the market with everyone and then plays at the plaza by the carousel. Sundays she goes to work with her mom.
 
 ### Theo
 Mina and Ray's son, six. Goes everywhere a step behind Pip.
@@ -84,13 +85,13 @@ Manages Runner's Edge. Light hair, teal shirt at work, green running top and sho
 Sees Thursdays: Shirley and Ivy. Most days: Kai, who works her mornings.
 
 ### Ivy
-University student. Studies at Basal, reads on the river benches and runs with the club on Thursdays. Saturday she shops at Runner's Edge. Friday night the movies.
+University student. Studies at Basal, reads on the river benches and runs with the club on Thursdays. Saturday she goes to the market and then shops at Runner's Edge. Friday night the movies.
 
 ### Dev
-University student, computer science. Lives at the arcade. Eats a Basal takeout at the arcade window on Wednesday, shops at SBG on Thursday, stays until closing on Friday.
+University student, computer science. Lives at the arcade. Eats a Basal takeout at the arcade window on Wednesday, shops at SBG on Thursday, stays until closing on Friday. Saturday he comes down to the market before the arcade.
 
 ### Nora
-University student, wildlife biology. Watches the river from the bridge in the mornings for the birds, and the surfers in the afternoons, from both banks. Friday the movies.
+University student, wildlife biology. Watches the river from the bridge in the mornings for the birds, and the surfers in the afternoons, from both banks. Friday the movies. Saturday she stops at the market on her way to the wave.
 
 ### Fern
 Professor at the university, rides in along the lower path every weekday, over the bridge and out west, and home again. Helmet on. Saturday a short ride, Sunday off.
@@ -98,6 +99,13 @@ Partner: Rob.
 
 ### Rob
 Nurse at the hospital, Fern's partner. Rides out to his shifts, nights on Tuesday and Wednesday.
+
+### Hazel
+Grows vegetables and cut flowers on a small farm out west of town, off the end of the lower path. Older, long grey hair under a straw hat, a rust plaid shirt, and a green apron at her stall. Saturday is her day in town: she walks in early with the week's picking, sets up the farm stall at the market next to Wren and sells until one, then packs up and walks home. The rest of the week she comes in when the farm lets her. Tuesday and Friday it's a coffee at Basal, Thursday the bookshop and an hour reading on a park bench, Sunday the surfers from the far bank and a sit by the carousel. Monday and Wednesday she stays on the farm.
+Sees Saturdays: Wren and Julie at the stalls, and half the town across her table. Tuesdays and Fridays: Salad Taylor and Julie at Basal. Thursdays: Mina at the bookshop.
+
+### The Saturday market
+Saturday morning from eight to one there's a market on the lawn by the carousel: Julie with the bread from Basal, Wren with her prints, Hazel with vegetables and flowers. They set up from about seven and are packed up and gone by half past one. Raven and Ivy come first thing, Dex before work, Mina, Ray, Pip and Theo mid morning, then Nora and Dev, and Lou last. The stalls are in `market.js`, and they stand only while whoever runs each one is behind it.
 
 ### The river
 Their weeks are in `river-life.js`.
@@ -129,6 +137,8 @@ Everything anyone does, what it looks like, and what they wear for it. Inside on
 | watchRiver | At the bridge rail looking at the water |
 | sweep | Sweeping with a broom | Apron |
 | break | Out front of work with a coffee | Work clothes |
+| vend | Standing behind a stall at the Saturday market | An apron for Julie and Hazel |
+| browse | Standing in front of the stalls, looking |
 | play | Hopping about at the plaza |
 | porch | By the cabin door watching Scout |
 | jog | Jogging, arms pumping. Shirley's is a shuffle with her elbows out | Running clothes |
@@ -140,6 +150,6 @@ In the evening anyone with a jacket puts it on.
 
 ## where people go
 
-Doors: the Wilma, Runner's Edge, Basal, Shakespeare Books, SBG, the arcade, the cabin and the university up University Avenue. Ways out of town: both ends of the sidewalk, the river path and the lower path. Spots: the shop windows, out front of Basal and the Wilma, the river benches including Walt's, the park benches, the grass bank above the water, the bridge rail, the far bank by the wave, the plaza, the cabin door and the ends of the river path where joggers turn round.
+Doors: the Wilma, Runner's Edge, Basal, Shakespeare Books, SBG, the arcade, the cabin and the university up University Avenue. Ways out of town: both ends of the sidewalk, the river path and the lower path. Spots: the shop windows, out front of Basal and the Wilma, the river benches including Walt's, the park benches, the grass bank above the water, the bridge rail, the far bank by the wave, the plaza, behind and in front of the three market stalls, the cabin door and the ends of the river path where joggers turn round.
 
-People keep to the walkways: the sidewalk, the river path, the lower path, the bridge, University Avenue, the cabin trail and the park path. Each walkway has two lanes. On the sidewalk they're either side of the middle. On the river path and the lower path both lanes keep to the front, clear of the benches and the surfers waiting their turn. Bikes have their own lane at the front edge. Two people walking the same way close together step aside to pass or walk alongside.
+People keep to the walkways: the sidewalk, the river path, the lower path, the bridge, University Avenue, the cabin trail and the park path, with two short ways off the park path to the front of the market stalls. Each walkway has two lanes. On the sidewalk they're either side of the middle. On the river path and the lower path both lanes keep to the front, clear of the benches and the surfers waiting their turn. Bikes have their own lane at the front edge. Two people walking the same way close together step aside to pass or walk alongside.
