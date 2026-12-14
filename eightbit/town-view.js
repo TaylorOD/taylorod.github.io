@@ -1,5 +1,6 @@
 import { hiddenFriends } from './hunt-art.js';
 import { drawRiverLife } from './river-life.js';
+import { floatAfloat, tubeRackActor } from './river-float.js';
 import { box, polygon, pet, text } from './art.js';
 import { daylight, paintSky } from './daylight.js';
 import { carouselHorses } from './carousel.js';
@@ -18,13 +19,14 @@ import { fadeBehind } from './depth.js';
 import { townLayout } from './town-layout.js';
 import { birdMoments, drawBirdMoment, cocoMoment, drawCoco, cocoHome } from './birds.js';
 import { paragliders, drawParaglider } from './paragliders.js';
-import { floatAfloat, tubeRackActor } from './river-float.js';
 import { season, seasonLight } from './seasons.js';
 import { dressTownFor } from './proof/seasons-art.js';
 import { dressed } from './proof/town.js';
 
 // The town wears the season before anything of it is painted or kept.
 dressTownFor(season);
+// In winter everyone in a tube on the river, Taylor too, wears a beanie.
+const cold = season === 'winter';
 
 // The town is drawn on the grid once and kept. Only the sky, the people and the animals redraw,
 // and the Wilma's marquee, which gets a new band each day.
@@ -120,7 +122,7 @@ export function drawTown(world,time) {
   const sas=reduced?null:bigfootMoment(moment);
   if(sas) for(const one of herd) if(one.m.mode==='graze') one.m={...one.m,mode:'alert'};
 
-  drawRiverLife(ctx,moment,reduced,floatAfloat(ctx,world.float,moment,reduced));carousel(ctx,moment,reduced);
+  drawRiverLife(ctx,moment,reduced,floatAfloat(ctx,world.float,moment,reduced,cold),cold);carousel(ctx,moment,reduced);
 
   // everyone in town, where their week has them right now
   const actors=weekActors(ctx,moment,reduced);

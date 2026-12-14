@@ -151,7 +151,7 @@ function head(ctx, look, direction, side, facing) {
     }
   }
   hair(ctx, look, direction);
-  if (look.hat) hat(ctx, look);
+  if (look.beanie) beanie(ctx, look); else if (look.hat) hat(ctx, look);
   if (look.helmet) { b(ctx, -9, -51, 19, 6, look.helmet); b(ctx, -7, -52, 15, 1, look.helmet); b(ctx, -10, -46, 21, 2, mixDark(look.helmet)); b(ctx, -5, -50, 6, 1, '#ffffff'); }
   if (look.glasses && direction !== 'up') glasses(ctx, look, direction);
 }
@@ -171,6 +171,16 @@ function hat(ctx, look) {
   const c = look.hat === true ? '#daa34d' : look.hat;
   b(ctx, -8, -53, 17, 7, c); b(ctx, -6, -54, 13, 1, c); b(ctx, -8, -48, 17, 2, look.hatBand || '#8a5a32');
   b(ctx, -14, -46, 29, 3, c); b(ctx, -14, -44, 29, 1, '#b8873a');
+}
+
+// A knit beanie pulled down to the brows, with a folded cuff and a pom on top, the same from every
+// side. It goes on over the hair, so long hair and curls still show below it, and it takes the
+// place of a sun hat.
+function beanie(ctx, look) {
+  const c = look.beanie === true ? '#c8453d' : look.beanie, cuff = look.beanieCuff || mixDark(c);
+  b(ctx, -9, -50, 19, 6, c); b(ctx, -7, -52, 15, 2, c); b(ctx, -4, -53, 9, 1, c);
+  b(ctx, -9, -45, 19, 3, cuff);
+  b(ctx, -2, -55, 5, 2, look.beaniePom || '#f4f0e2');
 }
 
 // A cane in the near hand, its crook under the palm.

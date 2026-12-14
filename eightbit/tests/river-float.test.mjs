@@ -1,11 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { floatTrip as T, floatStart, tubeRackSpot, floatTube, putIn, floatStep, floatDone, floatTap, bankSpot, underBridge, riverNow, floatAfloat, tubeRackActor, floatWords } from '../river-float.js';
-import { tubers, waveMoment, wave, raftPosition, fishers, fisherMoment, tubeTrips } from '../river-life.js';
+import { tubers, waveMoment, wave, raftPosition, fishers, fisherMoment, tubeTrips, winterLook, drawRiverLife } from '../river-life.js';
 import { riverCenter, riverTop, riverBottom, lowPathBottom } from '../proof/river-shape.js';
 import { townProps, bridge } from '../proof/town.js';
 import { rackTubes } from '../proof/float-art.js';
-import { tubeColors } from '../proof/townsfolk.js';
+import { tubeColors, tuberLooks } from '../proof/townsfolk.js';
+import { looks } from '../proof/people.js';
 import { scenes, isWalkable } from '../scenes.js';
 import { timeAt, weekLength } from '../clock.js';
 import { World } from '../world.js';
@@ -269,4 +270,50 @@ test("Taylor's tube and the rack are drawn on the grid in flat colors", () => {
   boxes = 0; short.draw();
   assert.ok(boxes < all, "Taylor's tube is off the rack while it's out on the water");
   assert.deepEqual(problems, []);
+});
+
+test('in winter Taylor and every other tuber float in a beanie, and the rest of the year nobody does', () => {
+  // every box that gets drawn, with its color and where it lands
+  const boxes = [], stack = []; let tx = 0, ty = 0;
+  const ctx = { fillStyle: '', save() { stack.push([tx, ty]); }, restore() { [tx, ty] = stack.pop(); }, translate(x, y) { tx += x; ty += y; }, beginPath() {}, rect() {}, clip() {},
+    fillRect(x, y, w, h) { boxes.push({ color: this.fillStyle, x: x + tx, y: y + ty, w, h }); } };
+  const drawn = draw => { boxes.length = 0; draw(); return boxes.map(b => ({ ...b })); };
+  const darker = c => '#' + [1, 3, 5].map(i => Math.round(parseInt(c.slice(i, i + 2), 16) * .75).toString(16).padStart(2, '0')).join('');
+
+  // a winter look is the same person in a beanie, with any sun hat left at home
+  const everyone = [looks.taylor, ...tuberLooks];
+  for (const look of everyone) {
+    const cold = winterLook(look);
+    assert.equal(winterLook(look), cold, 'the same look every frame');
+    assert.match(cold.beanie, /^#[0-9a-f]{6}$/); assert.equal(cold.hat, null);
+    assert.notEqual(cold.beanie, look.shirt, `${look.name}'s beanie stands out from the shirt`);
+    assert.equal(look.beanie, undefined, 'the summer look is left alone');
+    assert.deepEqual({ ...cold, beanie: 0, beanieCuff: 0, beaniePom: 0, hat: 0 }, { ...look, beanie: 0, beanieCuff: 0, beaniePom: 0, hat: 0 });
+  }
+  assert.equal(new Set(everyone.map(look => winterLook(look).beanie)).size, everyone.length, 'everyone has a color of their own');
+
+  // Taylor: the beanie sits on top of the head, above the eyes and no wider than the head and ears
+  const f = putIn(quiet), maroon = winterLook(looks.taylor).beanie;
+  const warm = drawn(() => floatAfloat(ctx, f, quiet)[0].draw()), cold = drawn(() => floatAfloat(ctx, f, quiet, false, true)[0].draw());
+  assert.ok(!warm.some(b => b.color === maroon), 'no beanie the rest of the year');
+  const knit = cold.filter(b => b.color === maroon), eyes = cold.filter(b => b.color === looks.taylor.eye);
+  assert.ok(knit.length >= 3 && eyes.length === 2);
+  const eyeTop = Math.min(...eyes.map(b => b.y)), middle = (eyes[0].x + eyes[1].x + 2) / 2;
+  for (const b of knit) { assert.ok(b.y + b.h <= eyeTop - 4, 'above the brows'); assert.ok(b.x >= middle - 10 && b.x + b.w <= middle + 10, 'on the head'); }
+  assert.equal(cold.length - warm.length, 5, 'the beanie is all that changes');
+  // with reduced motion too
+  assert.ok(drawn(() => floatAfloat(ctx, f, quiet, true, true)[0].draw()).some(b => b.color === maroon));
+
+  // the other tubers: a time with a full group on the water
+  let time = tubeTrips.start; while (tubers(time).length < 5) time += 1000;
+  const cuffs = tubers(time).map(tb => darker(winterLook(tb.look).beanie));
+  const summer = drawn(() => drawRiverLife(ctx, time, false, [], false)), winter = drawn(() => drawRiverLife(ctx, time, false, [], true));
+  for (const cuff of cuffs) { assert.ok(winter.some(b => b.color === cuff), 'each tuber has a beanie on in winter'); assert.ok(!summer.some(b => b.color === cuff)); }
+  assert.deepEqual(drawn(() => drawRiverLife(ctx, time)), summer, 'not winter unless the town says so');
+
+  // the town view takes winter from the season the town is wearing, and passes it to both
+  const view = readFileSync(new URL('../town-view.js', import.meta.url), 'utf8');
+  assert.match(view, /import \{ season, seasonLight \} from '\.\/seasons\.js';/);
+  assert.match(view, /const cold = season === 'winter';/);
+  assert.match(view, /drawRiverLife\(ctx,moment,reduced,floatAfloat\(ctx,world\.float,moment,reduced,cold\),cold\)/);
 });

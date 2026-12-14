@@ -1,5 +1,5 @@
 import { riverCenter, riverTop, riverBottom, lowPathTop } from './proof/river-shape.js';
-import { wave, waveMoment, tubers, tubeTrips, fishers, fisherMoment, raftPosition, drawTuber } from './river-life.js';
+import { wave, waveMoment, tubers, tubeTrips, fishers, fisherMoment, raftPosition, drawTuber, winterLook } from './river-life.js';
 import { looks } from './proof/people.js';
 import { tubeRack, rackTubes } from './proof/float-art.js';
 
@@ -125,10 +125,11 @@ export const floatWords = {
 
 // ---------- drawing ----------
 // Taylor in the tube goes in with everything else on the water, so the raft, the other tubers
-// and the bridge sort with that tube the same as with each other.
-export function floatAfloat(ctx, f, time, reduced = false) {
+// and the bridge sort with that tube the same as with each other. The float runs all year, and
+// when it's cold out, which is winter, Taylor floats in a beanie like everyone else in a tube.
+export function floatAfloat(ctx, f, time, reduced = false, cold = false) {
   if (!f) return [];
   const y = f.y - f.lift + (reduced ? 0 : Math.round(Math.sin(time / 650 + 2)));
-  return [{ y: f.y, draw: () => drawTuber(ctx, Math.round(f.x), y, looks.taylor, floatTube, reduced ? 0 : time) }];
+  return [{ y: f.y, draw: () => drawTuber(ctx, Math.round(f.x), y, cold ? winterLook(looks.taylor) : looks.taylor, floatTube, reduced ? 0 : time) }];
 }
 export const tubeRackActor = (ctx, f) => ({ y: tubeRackSpot.y, draw: () => tubeRack(ctx, tubeRackSpot.x, tubeRackSpot.y, rackTubes.length - (f ? 1 : 0)) });
