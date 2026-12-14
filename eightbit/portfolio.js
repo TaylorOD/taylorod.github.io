@@ -10,6 +10,7 @@ import { takeRide, rideWords } from './carousel-ride.js';
 import { projects, pets, jobs, careerStories, loadProgress, saveProgress } from './content.js';
 import { scenes } from './scenes.js';
 import { pet } from './art.js';
+import { floatWords } from './river-float.js';
 import { Sound } from './sound.js';
 import { stickerBook } from './sticker-book.js';
 
@@ -219,6 +220,7 @@ function handleAction(action, spot) {
   if(action.startsWith('find:')) { if(!foundFriend(action)) toast('you already found this friend.'); return; }
   dismissWelcome();
   if (action.startsWith('room:')) { changeRoom(action.slice(5)); return; }
+  if (action.startsWith('afloat:')) { toast(floatWords[action.slice(7)]); return; }
   if (action.startsWith('place:')) { const place = places[action.slice(6)]; if (place) openDialog('AROUND MISSOULA', place.name, `<p class="dialog-lead">${place.text}</p><a class="text-link" href="${place.url}" target="_blank" rel="noopener noreferrer">visit their website</a>`); return; }
   if (action.startsWith('project:')) { openProject(action.slice(8)); return; }
   if (action.startsWith('hello:')) { hello(action.slice(6)); return; }
@@ -226,6 +228,8 @@ function handleAction(action, spot) {
     directory, pets: choosePet, passport, about, work, contact, pizza, delivery, photo, help,
     coins: () => openDialog('COINS & BEER', 'a pint and a few quarters?', '<p class="dialog-lead">beer on tap, change for the machines, and the occasional pizza pickup for a neighbor.</p><div class="dialog-actions"><button class="primary" data-ui="beer">grab a beer</button><button class="secondary" data-ui="pizza">ask about the delivery</button><button class="secondary" data-ui="contact">leave a note</button></div>'),
     beer: () => { closeDialog(); toast('one cold pint. enjoy the arcade.'); },
+    float: () => openDialog('ON THE CLARK FORK', 'float the river.', '<p class="dialog-lead">grab a tube and let the clark fork do the walking. it runs past brennan’s wave, under the bridge and along the river walk to the carousel.</p><p>up and down steer. left paddles on, right trails a hand. hop out wherever you like.</p><div class="dialog-actions"><button class="primary" data-ui="put-in">put in</button><button class="secondary" data-ui="close">maybe later</button></div>'),
+    'put-in': () => { closeDialog(); world.startFloat(); sound.chime(); toast(floatWords.in); },
     chef: () => career('chef'), levels: () => career('levels'), recruiting: () => career('recruiting'),
     enter: () => { dismissWelcome(); toast('four friends are hiding. tap the found counter for hints.'); canvas.focus(); },
     dismiss: () => { dismissWelcome(); canvas.focus(); },
