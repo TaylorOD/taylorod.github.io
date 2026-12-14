@@ -70,4 +70,5 @@ test('the town carries on from the saved moment, and the page saves it when a vi
   assert.match(page, /addEventListener\('pagehide', keepClock\)/);
   assert.match(page, /visibilitychange[^\n]*keepClock\(\)/);
   assert.match(page, /progress\.clock = Math\.round\(time\)/);
+  assert.match(page, /line\.replaceAll\(' ', '\\u00a0'\)/, 'the day stays on one line when the label wraps');
 });
