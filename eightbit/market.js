@@ -3,13 +3,14 @@ import { personMoment, places } from './week.js';
 import { marketStall, marketBoard } from './proof/market-art.js';
 
 // The Saturday market. Three stalls go up on the lawn by the carousel on Saturday morning and
-// are gone by the afternoon: Julie with the bread from Basal, Wren with her prints and Hazel with
-// vegetables and cut flowers from her farm. Nothing here moves anyone. The three of them and
-// everyone who comes to look round have the market in their own week, in week-plan.js, and a
-// stall stands for as long as whoever runs it is behind it: bare while they set up, laid out
-// from eight to one, bare again while they pack up.
+// stay all day, until the light goes: Julie with the bread from Basal, Wren with her prints and
+// Hazel with vegetables and cut flowers from her farm. Nothing here moves anyone. The three of
+// them and everyone who comes to look round have the market in their own week, in week-plan.js,
+// and a stall stands for as long as whoever runs it is behind it: bare while they set up, laid
+// out from eight in the morning until the sunset is over at half past nine, bare again while
+// they pack up.
 export const marketDay = 5;
-export const marketHours = [8, 13];
+export const marketHours = [8, 21.5];
 // Monday first, like everyone's week: the hours it's open, and no market the other six days
 export const marketDays = [null, null, null, null, null, marketHours, null];
 export const stalls = [

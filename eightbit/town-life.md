@@ -19,11 +19,11 @@ Where everything lives in the code:
 ## the people
 
 ### Salad Taylor
-Runs Basal, the sandwich and salad place, with his wife Julie. They live upstairs. No relation to the Taylor who walks around town. Handsome, beard, blue shirt, and an apron at work. Basal is shut Mondays, so Monday he takes a coffee out to the bridge in the morning, watches the surfers with Julie in the afternoon and takes her to a movie at the Wilma at night. Tuesday to Saturday he's out front before opening, then in the kitchen. Saturday he opens on his own, since Julie is at the market until one. Tuesday, Thursday and Saturday at lunch he walks Walt his order down to the bench. Tuesday evening they watch the river from the bridge, Thursday they play at the arcade, Friday it's the Wilma. Sunday he opens for brunch, has lunch on the river bench with Julie, and watches the surfers from the far bank before dinner.
+Runs Basal, the sandwich and salad place, with his wife Julie. They live upstairs. No relation to the Taylor who walks around town. Handsome, beard, blue shirt, and an apron at work. Basal is shut Mondays, so Monday he takes a coffee out to the bridge in the morning, watches the surfers with Julie in the afternoon and takes her to a movie at the Wilma at night. Tuesday to Saturday he's out front before opening, then in the kitchen. Saturday he runs the shop on his own, since Julie has the market stall all day. At sunset he shuts up, walks down to the lawn while she packs away, and they walk home together. Tuesday, Thursday and Saturday at lunch he walks Walt his order down to the bench. Tuesday evening they watch the river from the bridge, Thursday they play at the arcade, Friday it's the Wilma. Sunday he opens for brunch, has lunch on the river bench with Julie, and watches the surfers from the far bank before dinner.
 Sees every day: Julie, Walt, Leah, Wren, Ivy, Sam and Steve when they come in.
 
 ### Julie
-Runs Basal with Salad Taylor, does the books and the baking. Long brown hair. Sweeps the sidewalk out front every morning before opening, and takes a break out front Wednesday and Friday afternoons. Saturday morning she takes the bread down to the lawn by the carousel and runs the Basal stall at the market, then goes back up to the shop when it's packed away. Goes out with Salad Taylor most evenings: the movies, the bridge at sunset, the arcade, the surfers.
+Runs Basal with Salad Taylor, does the books and the baking. Long brown hair. Sweeps the sidewalk out front every morning before opening, and takes a break out front Wednesday and Friday afternoons. Saturday she takes the bread down to the lawn by the carousel first thing and runs the Basal stall at the market all day, until the light goes. Salad Taylor comes down at sunset to walk her home. Goes out with Salad Taylor most evenings: the movies, the bridge at sunset, the arcade, the surfers.
 Sees every day: Salad Taylor, Leah, Walt, the regulars. Saturdays: Wren and Hazel at the stalls either side.
 
 ### Leah
@@ -36,7 +36,7 @@ The bike guy. A bigger guy in brown with long hair, a beard and glasses, and no 
 Sees every day: the road. Waves at Fern and Rob, buys lunch from Salad Taylor.
 
 ### Shirley
-Retired math teacher, older and skinny, white hair, pink windbreaker. Lives in the Wilma apartments. Jogs the river path every single day in her own funny shuffle, elbows out behind her, tiny quick steps. Monday, Wednesday, Friday and Sunday she stops on the way back to talk to Walt. Tuesday and Saturday she goes round again in the evening. Thursday evening she leads the run club, and June and Ivy go at her pace. Friday she sees the movie.
+Retired math teacher, older and skinny, white hair, pink windbreaker. Lives in the Wilma apartments. Jogs the river path every single day in her own funny shuffle, elbows out behind her, tiny quick steps. Monday, Wednesday, Friday and Sunday she stops on the way back to talk to Walt. Tuesday she goes round again in the evening. Saturday evening she jogs down to the market instead, looks round the stalls at sunset and jogs home. Thursday evening she leads the run club, and June and Ivy go at her pace. Friday she sees the movie.
 Sees every day: Walt. Thursdays: June and Ivy.
 
 ### Walt
@@ -56,11 +56,11 @@ Opens the arcade and works the bar until the evening, apron on behind the bar. T
 Sees every day: Lou at shift change, the arcade regulars.
 
 ### Lou
-Takes over the arcade bar for the late shift and closes up. Curly black hair. Works Monday to Saturday, and all day Wednesday when Sam's off. Thursday he eats a Basal takeout at the arcade window before his shift. Saturday he looks round the market before his shift, the last one there before it packs up. Sunday off, reading on the river bench.
+Takes over the arcade bar for the late shift and closes up. Curly black hair. Works Monday to Saturday, and all day Wednesday when Sam's off. Thursday he eats a Basal takeout at the arcade window before his shift. Saturday he looks round the market at midday on his way to his shift. Sunday off, reading on the river bench.
 Sees every day: Sam, the arcade regulars, Dev.
 
 ### Wren
-Illustrator. Plum colored hair, teal shirt. Draws at Basal and on the benches and plays at the arcade most evenings. Monday it's coffee, then sketching next to Walt, then the arcade. Tuesday she draws on the river bench by the Wilma. Saturday morning she sells her prints at the market, at the stall between Julie's and Hazel's, then watches the surfers and plays at the arcade. Friday she goes to the movie.
+Illustrator. Plum colored hair, teal shirt. Draws at Basal and on the benches and plays at the arcade most evenings. Monday it's coffee, then sketching next to Walt, then the arcade. Tuesday she draws on the river bench by the Wilma. Saturday she sells her prints at the market all day, at the stall between Julie's and Hazel's, and walks home when it packs up at dark. Friday she goes to the movie.
 Sees often: Julie, Walt, Lou. Saturdays: Hazel, and Raven who comes for the prints.
 
 ### Mina
@@ -85,13 +85,13 @@ Manages Runner's Edge. Light hair, teal shirt at work, green running top and sho
 Sees Thursdays: Shirley and Ivy. Most days: Kai, who works her mornings.
 
 ### Ivy
-University student. Studies at Basal, reads on the river benches and runs with the club on Thursdays. Saturday she goes to the market and then shops at Runner's Edge. Friday night the movies.
+University student. Studies at Basal, reads on the river benches and runs with the club on Thursdays. Saturday she shops at Runner's Edge, has a coffee at Basal and goes round the market late in the afternoon on her way up the hill. Friday night the movies.
 
 ### Dev
-University student, computer science. Lives at the arcade. Eats a Basal takeout at the arcade window on Wednesday, shops at SBG on Thursday, stays until closing on Friday. Saturday he comes down to the market before the arcade.
+University student, computer science. Lives at the arcade. Eats a Basal takeout at the arcade window on Wednesday, shops at SBG on Thursday, stays until closing on Friday. Saturday it's the arcade, then the market at sunset on his way to the show at the Wilma.
 
 ### Nora
-University student, wildlife biology. Watches the river from the bridge in the mornings for the birds, and the surfers in the afternoons, from both banks. Friday the movies. Saturday she stops at the market on her way to the wave.
+University student, wildlife biology. Watches the river from the bridge in the mornings for the birds, and the surfers in the afternoons, from both banks. Friday the movies. Saturday she watches the wave, then stops at the market at sunset on her way back up to campus.
 
 ### Fern
 Professor at the university, rides in along the lower path every weekday, over the bridge and out west, and home again. Helmet on. Saturday a short ride, Sunday off.
@@ -101,11 +101,11 @@ Partner: Rob.
 Nurse at the hospital, Fern's partner. Rides out to his shifts, nights on Tuesday and Wednesday.
 
 ### Hazel
-Grows vegetables and cut flowers on a small farm out west of town, off the end of the lower path. Older, long grey hair under a straw hat, a rust plaid shirt, and a green apron at her stall. Saturday is her day in town: she walks in early with the week's picking, sets up the farm stall at the market next to Wren and sells until one, then packs up and walks home. The rest of the week she comes in when the farm lets her. Tuesday and Friday it's a coffee at Basal, Thursday the bookshop and an hour reading on a park bench, Sunday the surfers from the far bank and a sit by the carousel. Monday and Wednesday she stays on the farm.
+Grows vegetables and cut flowers on a small farm out west of town, off the end of the lower path. Older, long grey hair under a straw hat, a rust plaid shirt, and a green apron at her stall. Saturday is her day in town: she walks in early with the week's picking, sets up the farm stall at the market next to Wren and sells all day, until the light goes, then packs up and walks home in the dusk. The rest of the week she comes in when the farm lets her. Tuesday and Friday it's a coffee at Basal, Thursday the bookshop and an hour reading on a park bench, Sunday the surfers from the far bank and a sit by the carousel. Monday and Wednesday she stays on the farm.
 Sees Saturdays: Wren and Julie at the stalls, and half the town across her table. Tuesdays and Fridays: Salad Taylor and Julie at Basal. Thursdays: Mina at the bookshop.
 
 ### The Saturday market
-Saturday morning from eight to one there's a market on the lawn by the carousel: Julie with the bread from Basal, Wren with her prints, Hazel with vegetables and flowers. They set up from about seven and are packed up and gone by half past one. Raven and Ivy come first thing, Dex before work, Mina, Ray, Pip and Theo mid morning, then Nora and Dev, and Lou last. The stalls are in `market.js`, and they stand only while whoever runs each one is behind it.
+All day Saturday there's a market on the lawn by the carousel, from eight in the morning until the sunset is over at half past nine: Julie with the bread from Basal, Wren with her prints, Hazel with vegetables and flowers. They set up from about seven, pack up as it gets dark and are gone by a quarter to ten. People come and go all day. Raven comes first thing, Mina, Ray, Pip and Theo mid morning, Lou at midday on his way to the arcade, Dex in the afternoon before work and Ivy late in the afternoon. At sunset Dev stops on his way to the show and Nora on her way back from the wave, Shirley jogs down, and Salad Taylor shuts Basal and comes to walk Julie home. The stalls are in `market.js`, and they stand only while whoever runs each one is behind it.
 
 ### The river
 Their weeks are in `river-life.js`.
