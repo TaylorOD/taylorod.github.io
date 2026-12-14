@@ -1,0 +1,45 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>cast model sheet</title>
+<style>body { margin: 0; background: #2a3a36; } canvas { image-rendering: pixelated; display: block; }</style>
+<canvas id="sheet"></canvas>
+<script type="module">
+import { townsfolk, weeks, fixed, activities } from '../week.js';
+import { drawPerson } from '../week-view.js';
+import { signText } from './font.js';
+
+// Everyone in town, a row each: standing, walking both ways, from behind, then every activity
+// they do in their week, in the clothes they wear for it, at game size and blown up three times.
+const cell = 56, rowH = 74, Z = 3, lead = 96;
+const done = (id, act) => (weeks[id] || []).some(day => day.some(o => o.chain.some(c => c[0] === act || c[3] === act)));
+const rows = townsfolk.map(person => {
+  const acts = fixed[person.id] ? ['sit'] : Object.keys(activities).filter(a => !activities[a].inside && done(person.id, a));
+  if (!fixed[person.id] && done(person.id, 'bike')) acts.push('bike');
+  // Leah's walks with Scout come from Scout's own cycles, not her list
+  if (person.id === 'leah') acts.push('scout');
+  return { person, acts: [...new Set(acts)] };
+});
+const width = lead + cell * (4 + Math.max(...rows.map(r => r.acts.length))), height = 20 + rows.length * rowH;
+const canvas = document.getElementById('sheet');
+canvas.width = width * Z; canvas.height = height * Z;
+const ctx = canvas.getContext('2d'); ctx.scale(Z, Z); ctx.fillStyle = '#2a3a36'; ctx.fillRect(0, 0, width, height);
+['STAND', 'LEFT', 'RIGHT', 'BACK'].forEach((label, i) => signText(ctx, label, lead + i * cell + cell / 2, 4, '#e8dcc0'));
+const moment = (person, extra) => ({ id: person.id, person, act: 'stand', pose: 'stand', direction: 'down', scale: 1, ...extra });
+rows.forEach(({ person, acts }, r) => {
+  const y = 20 + r * rowH + 58;
+  ctx.fillStyle = '#3a4f48'; ctx.fillRect(0, y, width, 1);
+  signText(ctx, person.name.toUpperCase(), 4, y - 34, '#e8dcc0', { align: 'left' });
+  const base = [moment(person, {}), moment(person, { moving: 'walk', direction: 'left' }), moment(person, { moving: 'walk', direction: 'right' }), moment(person, { direction: 'up' })];
+  base.forEach((m, i) => drawPerson(ctx, { ...m, x: lead + i * cell + cell / 2, y }, 330, 12));
+  acts.forEach((act, i) => {
+    const a = activities[act], x = lead + (4 + i) * cell + cell / 2;
+    const m = a.move === 'bike' ? moment(person, { act, moving: 'bike', direction: 'right' })
+      : a.move ? moment(person, { act, moving: a.move, direction: 'right' })
+      : moment(person, { act, pose: a.pose === 'sit' ? 'sit' : a.pose, hold: a.hold, direction: act === 'porch' ? 'left' : 'down' });
+    drawPerson(ctx, { ...m, x: a.move === 'dog' || a.move === 'scout' ? x - 12 : x, y }, act === 'eat' ? 700 : 330, 12);
+    signText(ctx, act.toUpperCase(), x, y + 4, '#b8c8b0');
+  });
+});
+window.ready = true;
+window.saveSheet = () => fetch('/__save?name=arcade-models-cast.png&scratch=1', { method: 'POST', body: canvas.toDataURL() }).then(r => r.text());
+</script>
