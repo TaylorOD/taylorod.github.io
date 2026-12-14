@@ -234,7 +234,21 @@ function pokerSkirt(ctx, o) {
 }
 
 // Static background: wall, floor and decoration that nobody walks behind.
-export function paintRoom(ctx) {
+// The two windows on the back wall, and the pines outside them.
+export const roomWindows = [34, 314].map(wx => ({ x: wx + 2, y: 30, w: 20, h: 32 }));
+function windowScene(ctx, wx, tight = false) {
+  box(ctx, wx + 2, 30, 20, 32, '#2d5d4a');
+  for (let t = 0; t < 3; t++) for (let i = 0; i < 5; i++) {
+    // behind the room the lowest bough stops at the glass, where the frame would cover it
+    const x = wx + 5 + t * 6 - i, cut = tight ? Math.max(0, wx + 2 - x) : 0;
+    box(ctx, x + cut, 40 + i * 3, i * 2 + 1 - cut, 3, t % 2 ? '#3e7a5a' : '#24503c');
+  }
+}
+// What's out of the arcade's windows, for the game to paint behind the room with the weather on it.
+export function roomOutside(ctx) { for (const w of roomWindows) windowScene(ctx, w.x - 2, true); }
+
+// With outside off the glass of both windows is left clear.
+export function paintRoom(ctx, { outside = true } = {}) {
   const { width: W, height: H, floor } = room;
   box(ctx, 0, 0, W, floor, tones.brick[1]);
   for (let y = 8; y < floor - 4; y += 6) {
@@ -258,8 +272,9 @@ export function paintRoom(ctx) {
   for (const lx of [142, 186, 230]) { box(ctx, lx, 9, 1, 3, tones.metal[2]); box(ctx, lx - 4, 12, 9, 3, tones.trim[1]); box(ctx, lx - 5, 15, 11, 1, tones.trim[2]); box(ctx, lx - 1, 16, 3, 1, tones.gold[0]); }
   // windows with pines outside, plants stand below them
   for (const wx of [34, 314]) {
-    rect(ctx, wx, 26, 24, 38, tones.trim); box(ctx, wx + 2, 30, 20, 32, '#2d5d4a'); box(ctx, wx + 4, 27, 16, 3, tones.trim[1]);
-    for (let t = 0; t < 3; t++) for (let i = 0; i < 5; i++) box(ctx, wx + 5 + t * 6 - i, 40 + i * 3, i * 2 + 1, 3, t % 2 ? '#3e7a5a' : '#24503c');
+    rect(ctx, wx, 26, 24, 38, tones.trim); box(ctx, wx + 4, 27, 16, 3, tones.trim[1]);
+    // the lowest bough of the first pine has always lapped a pixel onto the frame, and still does
+    if (outside) windowScene(ctx, wx); else { ctx.clearRect(wx + 2, 30, 20, 32); box(ctx, wx + 1, 52, 1, 3, '#24503c'); }
     box(ctx, wx + 11, 30, 2, 32, tones.trim[1]); box(ctx, wx + 2, 46, 20, 2, tones.trim[1]);
     rect(ctx, wx - 3, 64, 30, 3, tones.wood);
   }

@@ -176,7 +176,7 @@ The river folk look at the sky before they go down to the water, and each has ki
 
 Rain leaves rings on the river. Up on the arcade roof it is the same weather as down in the street: the sky clouds over behind the mountains, rain, snow and wind come across the deck, Taylor's hood goes up or the wool hat goes on, and on a foggy morning the valley floor is under the fog with the peaks standing out of it. From inside the cabin the weather is out of the windows and in the woods round the house: the evening clouds over in rain and snow, what is falling falls past the glass, and fog shuts the valley out.
 
-The arcade regulars don't change for the weather: they are indoors. The paragliders stay on the ground in anything but a fair sky.
+The arcade regulars don't change for the weather: they are indoors. The weather shows in the arcade's two windows on the back wall all the same: the pines outside go gray under rain and snow, with what is falling going past the glass, and fog whites them out. The paragliders stay on the ground in anything but a fair sky.
 
 ## the activities
 

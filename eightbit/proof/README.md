@@ -213,7 +213,9 @@ The river has its own part in it. `rainRings` puts the rings the rain leaves on 
 
 The rooms that show the outdoors get the same weather through three hooks on a room, `sky`, `over` and `wear`, which `room-life.js` calls with the town's weather for the moment. Up on the roof the cloud comes over the sky behind the mountains, what falls and blows goes over the deck and everyone on it, Taylor's hood or wool hat goes on, and fog is `mist`: flat bands over the valley floor with the peaks standing out of it. The cabin is painted with its windows and the woods round the A-frame left clear (`paintHouse(ctx, { outside: false })`), and `houseOutside` goes on behind it every frame with the weather over it, so the rain falls past the glass and not into the room.
 
-Not done yet: the arcade's two small windows have no weather, and nothing in the painted town gets wet or bends in the wind.
+The arcade's two small windows get it too: `paintRoom(ctx, { outside: false })` leaves both panes clear, `roomOutside` paints the pines behind them, and the weather is drawn clipped to `roomWindows`.
+
+Not done yet: nothing in the painted town gets wet or bends in the wind.
 
 ### the checks
 
