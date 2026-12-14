@@ -14,6 +14,8 @@ import { weatherAt, weatherThrough } from './weather.js';
 // Snow only clears the benches: people still walk about in it, watch the wave and the kids play.
 // Wind takes anything made of paper and anything on a plate, and makes the broom pointless.
 // Fog hides the river, so nobody stands and watches what they can't see.
+// The Griz game is played in all of it and nobody with a seat stays home: a fan skips what the
+// weather calls off on the way and still walks up at the hour they would have (week.js).
 export const callsOff = {
   rain: ['sit', 'read', 'sketch', 'eat', 'eatStand', 'benchCup', 'cup', 'watchSurf', 'watchRiver', 'window', 'play', 'stand', 'talk', 'sweep', 'porch', 'browse'],
   snow: ['sit', 'read', 'sketch', 'eat', 'eatStand', 'benchCup'],
@@ -50,7 +52,7 @@ export const habits = {
   wren: { rain: 'hood', snow: 'hat', hat: '#7a3a5a',
     words: 'Draws outside unless the page would get rained on, snowed on or blown away, and then goes straight to the arcade. Likes the fog: she will sit and draw what is left of the street. At the market her prints are clipped down under the canvas, so the stall is up every Saturday.' },
   mina: { rain: 'umbrella', snow: 'hat', umbrella: '#d173ab', hat: '#f1ead6',
-    words: 'A pink umbrella. Saturday at the park is off in the rain, and the whole family stays home. In the snow or the wind the kids still get their morning at the plaza, without the picnic.' },
+    words: 'A pink umbrella. Saturday at the park is off in the rain, and the whole family stays home until it is time to walk up to the Griz game, which they do not miss for rain. In the snow or the wind the kids still get their morning at the plaza, without the picnic.' },
   ray: { rain: null, snow: null,
     words: 'His hat does for rain and snow both. Goes where Mina and the kids go.' },
   pip: { rain: 'hood', snow: 'hat', hat: '#e3ac4f',

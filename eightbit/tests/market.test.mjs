@@ -10,6 +10,7 @@ import { daylight } from '../daylight.js';
 import { dayLine } from '../day-line.js';
 import { marketDay, marketHours, marketDays, stalls, marketSpots, board, breadUntil, marketOpen, stallOpen, marketMoment, marketActors } from '../market.js';
 import { marketStall, marketBoard, stallKinds, stallSize } from '../proof/market-art.js';
+import { games } from '../game-day.js';
 
 const week = (step, fn) => { for (let time = 0; time < weekLength; time += step) fn(time); };
 const open = timeAt(marketDay, marketHours[0]), close = timeAt(marketDay, marketHours[1]);
@@ -126,15 +127,18 @@ test('the market fits round the rest of everyone\'s Saturday', () => {
   const hour = t => clock(t).hour;
   // Julie has the stall, so Salad Taylor runs Basal: he opens before the market does, still takes
   // Walt his lunch, shuts at six and walks down to her. He is in front of the bread while she
-  // packs it up, and the two of them walk off together at eight
-  const salad = sat('salad'), fetch = salad.find(s => s.act === 'browse'), julieHome = sat('julie').find(s => s.act === 'work' && s.place === 'basal');
+  // packs it up, and the two of them walk off together at eight, up to the Griz game
+  const kickoff = inWeek(games[0].kickoff);
+  const salad = sat('salad'), fetch = salad.find(s => s.act === 'browse'), julieOff = sat('julie').find(s => s.act === 'game'), saladOff = salad.find(s => s.act === 'game');
   assert.ok(salad.some(s => s.act === 'work' && s.place === 'basal' && s.arrive < open));
   assert.ok(salad.some(s => s.act === 'deliver' && s.place === 'waltSide'));
   assert.equal(fetch.place, 'marketA');
   assert.ok(hour(fetch.start) >= 18 && hour(fetch.arrive) > 19.5 && hour(fetch.arrive) < breadUntil && hour(fetch.until) > breadUntil, `Salad Taylor is at the market from ${hour(fetch.arrive).toFixed(2)} to ${hour(fetch.until).toFixed(2)}`);
-  assert.ok(Math.abs(fetch.until - julieHome.start) < 2000, 'Salad Taylor and Julie leave the market together');
-  assert.ok(Math.abs(hour(julieHome.start) - 20) < .05, `Julie leaves the market at ${hour(julieHome.start).toFixed(2)}`);
-  assert.ok(hour(julieHome.arrive) < 21 && hour(sat('salad').at(-1).arrive) < 21, `Julie is home at ${hour(julieHome.arrive).toFixed(2)}`);
+  assert.ok(Math.abs(fetch.until - julieOff.start) < 2000 && saladOff.start === fetch.until, 'Salad Taylor and Julie leave the market together');
+  assert.ok(Math.abs(hour(julieOff.start) - 20) < .05, `Julie leaves the market at ${hour(julieOff.start).toFixed(2)}`);
+  // it's a long walk from the carousel to the stadium, and they're through the gate before kickoff
+  for (const off of [julieOff, saladOff]) assert.ok(off.place === 'stadium' && off.arrive < kickoff - 2000, `at the gate ${(kickoff - off.arrive) / 1000} seconds before kickoff`);
+  for (const id of ['salad', 'julie']) assert.ok(then(id, 'home', 'basal'), `${id} goes home to Basal after the game`);
   // Wren and Hazel stay until it packs up too, and both are home before midnight
   for (const [id, place] of [['wren', 'wilma'], ['hazel', 'westLow']]) { const home = then(id, 'home', place); assert.ok(home.start >= close && hour(home.arrive) > 21.5 && hour(home.arrive) < 23.5, `${id} is home at ${hour(home.arrive).toFixed(2)}`); }
   // the Wilma's two are at work before the doors open at eight, the arcade's shift changes while Sam's still there
@@ -142,12 +146,13 @@ test('the market fits round the rest of everyone\'s Saturday', () => {
   // Dev is at the show while it's on, and Shirley still jogs twice: her morning round, and to the market and back
   assert.ok(hour(then('dev', 'show', 'wilma').arrive) > 20 && hour(then('dev', 'show', 'wilma').arrive) < 21.5);
   assert.ok(sat('shirley').some(s => s.act === 'jog') && sat('shirley').at(-1).place === 'wilma' && hour(sat('shirley').at(-1).arrive) < 22);
-  const samLeaves = sat('sam').filter(s => s.act !== 'work').at(-1).start;
+  const samLeaves = sat('sam').find(s => s.act !== 'work').start;
   assert.ok(then('lou', 'work', 'arcade').arrive <= samLeaves, 'Lou is behind the bar before Sam goes');
   // the students still get up the hill, and the family still gets its afternoon at the park
   for (const id of ['ivy', 'nora', 'dev']) assert.ok(then(id, 'class', 'campus'), `${id} goes up to campus`);
   for (const [id, place] of [['mina', 'plaza2'], ['ray', 'plaza1'], ['pip', 'plaza3'], ['theo', 'plaza4']]) assert.ok(sat(id).some(s => s.place === place), `${id} gets to the plaza`);
-  for (const id of ['mina', 'ray', 'pip', 'theo']) assert.ok(hour(then(id, 'home', 'eastRiver').arrive) < 21, `${id} is home before dark`);
+  // and from the bench they walk up to the game together, and home east along the river after it
+  for (const id of ['mina', 'ray', 'pip', 'theo']) { const game = then(id, 'game', 'stadium'); assert.ok(game.arrive < kickoff && hour(game.start) > 18 && then(id, 'home', 'eastRiver'), `${id} goes from the park to the game`); }
   // Nora watches the surfers first, while someone is riding
   for (const id of ['nora']) {
     const w = sat(id).find(s => s.act === 'watchSurf');

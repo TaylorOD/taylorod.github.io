@@ -8,6 +8,7 @@ import { clock, weekLength } from '../clock.js';
 import { looks } from '../proof/people.js';
 import { fishers, waveSessions, raftDays } from '../river-life.js';
 import { regularWeeks } from '../arcade-room.js';
+import { gameClothesOn } from '../game-schedule.js';
 
 const regulars = Object.keys(regularWeeks);
 
@@ -41,7 +42,8 @@ test('everyone in town is seen in two or three outfits over the week', () => {
     const seen = new Set();
     for (let t = 0; t < weekLength; t += 1500) {
       const m = personMoment(p.id, t);
-      if (!m.inside) seen.add(clothes(dressed(castById[p.id], outfitFor(m), t)));
+      // game day clothes come on top of the week's two or three
+      if (!m.inside && !gameClothesOn(t)) seen.add(clothes(dressed(castById[p.id], outfitFor(m), t)));
     }
     assert.ok(seen.size >= 2 && seen.size <= 3, `${p.id} wears ${seen.size} outfits`);
   }
