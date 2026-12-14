@@ -35,7 +35,7 @@ The arcade has seven project cabinets, pinball and a Poker Seater table. It is d
 | `town-life.md` | Everyone's story, the list of activities and the places |
 | `scout.js` | Long squirrel chases, safe tree endings and occasional elk flight |
 | `river-life.js` | Fly casting, surfing, rafting, tubers and the bear |
-| `river-float.js` | Floating the river in a tube, from the rack at the east end of the lower path down to the carousel. The rack is drawn by `proof/float-art.js`. In winter everyone in a tube wears a beanie |
+| `river-float.js` | Floating the river in a tube, from the rack at the east end of the lower path down to the carousel. The rack is drawn by `proof/float-art.js`. Everyone in a tube floats in a swimsuit, Taylor in trunks, and in winter in a beanie too |
 | `paragliders.js` | Paragliders off the L hill at sunset, Wednesday and Saturday |
 | `bigfoot.js` | Bigfoot crossing the hill through the pines once a day, drawn by `proof/bigfoot-art.js` |
 | `birds.js` | Hot Coco's rounds and the birds: ospreys, the heron, mallards, magpies, chickadees, robins, swallows, geese and the eagle |
