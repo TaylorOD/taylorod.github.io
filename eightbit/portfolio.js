@@ -1,6 +1,7 @@
 import { discoveries, discover } from './hunt.js';
 import { places, carouselStory } from './places.js';
 import { createDemo, advanceDemo, renderDemo } from './demos.js';
+import { helloWords } from './neighbors.js';
 import { canEnter } from './navigation.js';
 import { dayLine, stillMoment } from './day-line.js';
 import { World } from './world.js';
@@ -186,6 +187,16 @@ function photo() {
   const postcard = world.postcard(postcardPose); postcard.setAttribute('role', 'img'); postcard.setAttribute('aria-label', 'Taylor and your pet on the rooftop, with the mountains behind them'); root.querySelector('.postcard-preview').append(postcard);
 }
 
+// Saying hello to someone in town: who they are, what they're up to and what's next in their week.
+function hello(id) {
+  const met = progress.met ||= [], first = !met.includes(id);
+  if (first) met.push(id);
+  const words = helloWords(id, world.reduced.matches ? 108000 : world.lifeTime, met);
+  if (!words) return;
+  if (first) { saveProgress(progress); sound.chime(); }
+  openDialog(first ? 'A NEW NEIGHBOR' : 'A NEIGHBOR', words.name, `<p class="dialog-lead">${words.about}.</p><p>${words.line}</p><p class="small-note">${words.tally}</p><button class="secondary" data-ui="close">back to exploring</button>`);
+}
+
 function help() {
   openDialog('HOW TO PLAY', 'find the lilgotchi.', '<p class="dialog-lead">four friends are hidden around Missoula. look behind things, explore the house and arcade, and talk to the neighbor on the bench. found friends can walk with you.</p><p>click a place to walk there. use WASD or the arrow keys to move, then E or Enter to interact. on a phone, use the arrow buttons and the interaction button.</p><p>tap the found counter for hints and your collection. find everyone to unlock a Missoula postcard. your progress saves automatically.</p><button class="primary" data-ui="passport">see the collection</button>');
 }
@@ -197,6 +208,7 @@ function handleAction(action) {
   if (action.startsWith('room:')) { changeRoom(action.slice(5)); return; }
   if (action.startsWith('place:')) { const place = places[action.slice(6)]; if (place) openDialog('AROUND MISSOULA', place.name, `<p class="dialog-lead">${place.text}</p><a class="text-link" href="${place.url}" target="_blank" rel="noopener noreferrer">visit their website</a>`); return; }
   if (action.startsWith('project:')) { openProject(action.slice(8)); return; }
+  if (action.startsWith('hello:')) { hello(action.slice(6)); return; }
   const actions = {
     directory, pets: choosePet, passport, about, work, contact, pizza, delivery, photo, help,
     coins: () => openDialog('COINS & BEER', 'a pint and a few quarters?', '<p class="dialog-lead">beer on tap, change for the machines, and the occasional pizza pickup for a neighbor.</p><div class="dialog-actions"><button class="primary" data-ui="beer">grab a beer</button><button class="secondary" data-ui="pizza">ask about the delivery</button><button class="secondary" data-ui="contact">leave a note</button></div>'),
