@@ -11,6 +11,7 @@ import { projects, pets, jobs, careerStories, loadProgress, saveProgress } from 
 import { scenes } from './scenes.js';
 import { pet } from './art.js';
 import { Sound } from './sound.js';
+import { stickerBook } from './sticker-book.js';
 
 const progress = loadProgress();
 const sound = new Sound();
@@ -51,6 +52,7 @@ function updateInventory() {
   root.querySelector('.pet-name').textContent = progress.adopted ? progress.pet : 'find a buddy';
   const icon = root.querySelector('.companion-button canvas'), ctx = icon.getContext('2d'); ctx.clearRect(0, 0, icon.width, icon.height); if(progress.adopted) pet(ctx, 14, 29, progress.pet);
   root.querySelector('.quest-note').hidden = progress.pizza !== 'carrying'; saveProgress(progress);
+  book.refresh();
 }
 
 function setRoute(value, replace = false) {
@@ -98,6 +100,8 @@ function closeDialog(updateRoute = true) {
   closingAnimation = dialog.animate([{ opacity: 1, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(.45)' }], { duration: 130, easing: 'ease-in' });
   closingAnimation.finished.then(finish).catch(() => {});
 }
+
+const book = stickerBook({ root, progress, toast, openDialog, room: () => world.id, save: () => saveProgress(progress) });
 
 function openProject(id, history = true) {
   const project = projects.find(item => item.id === id); if (!project) return;
@@ -203,7 +207,8 @@ function help() {
   openDialog('HOW TO PLAY', 'find the lilgotchi.', '<p class="dialog-lead">four friends are hidden around Missoula. look behind things, explore the house and arcade, and talk to the neighbor on the bench. found friends can walk with you.</p><p>click a place to walk there. use WASD or the arrow keys to move, then E or Enter to interact. on a phone, use the arrow buttons and the interaction button.</p><p>tap the found counter for hints and your collection. find everyone to unlock a Missoula postcard. your progress saves automatically.</p><button class="primary" data-ui="passport">see the collection</button>');
 }
 
-function handleAction(action) {
+function handleAction(action, spot) {
+  if (book.handle(action, spot)) return;
   if(action==='books'&&foundFriend('books')) return;
   if(action.startsWith('find:')) { if(!foundFriend(action)) toast('you already found this friend.'); return; }
   dismissWelcome();

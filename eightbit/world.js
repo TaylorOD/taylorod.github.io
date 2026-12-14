@@ -107,10 +107,10 @@ export class World {
   // counter or climb, and the action fires once they are in place. A locked roof just says so.
   arrive(point) {
     if (this.rooms[this.id] && point.station && !(point.id === 'roof' && !canEnter('rooftop', this.progress))) {
-      this.life.use(this.player, point, () => this.onAction(point.action));
+      this.life.use(this.player, point, () => this.onAction(point.action, point));
       return;
     }
-    this.onAction(point.action);
+    this.onAction(point.action, point);
   }
 
   key(event, down) {
@@ -180,7 +180,7 @@ export class World {
 
   interact() {
     if (this.paused || !this.nearby || this.life.busy) return;
-    if (this.nearby.station) this.goTo(this.nearby.id); else this.onAction(this.nearby.action);
+    if (this.nearby.station) this.goTo(this.nearby.id); else this.onAction(this.nearby.action, this.nearby);
   }
 
   // UI panels grow from the object the visitor actually approached.
