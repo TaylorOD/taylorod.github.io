@@ -1,6 +1,35 @@
 # 8 bit missoula todos
 
-Updated November 28, 2026. This records the live version through PR 142. The separate art review drafts are outside this review.
+Updated December 13, 2026. This records the live version through PR 185. The November 28 review further down covers the version through PR 142. The art drafts in PRs 143 through 161 were closed without merging. The grid drawing system in `eightbit/proof/` replaced them.
+
+## open
+
+Checked December 13 against master. There are no open issues, no skipped tests and no to do notes in the game code. All 138 automated tests pass.
+
+Fixes waiting in draft PRs:
+
+[ ] PR 208. The postcard waited on the old 1.7 MB rooftop painting, which the game no longer draws. The postcard now draws straight from the grid roof.
+[ ] PR 209. The work history and its three career stories could not be opened from anywhere in the game. They now open from the desk, and the unused bench dialog is gone.
+[ ] PR 210. The pizza directions pointed at the wrong bench and at a coin counter that no longer exists. They now say the river bench west of the bridge, and the bar.
+
+Checks only a person can do, carried over from November 28:
+
+[ ] Touch check on a physical iPhone.
+[ ] Listen to the music and the Scout woofs.
+
+Art, left for the art pass:
+
+[ ] The say hello spot on the river walk is labeled as a mailbox in the code but is drawn as a trash can.
+[ ] The take a photo spots in the arcade and on the roof have nothing drawn at them.
+
+Ideas nobody has decided on. None of these is built:
+
+[ ] Talking to the townspeople. Thirty named people have a week of plans, but only the neighbor on the bench can be talked to.
+[ ] Showing the day of the week, or saving the clock. Every visit starts again at Monday sunset.
+[ ] Naming the band on the marquee in the Wilma popup.
+[ ] A share image for links to the page. The page has no preview image tags.
+[ ] Removing the old painted art that still ships. `assets/cabin.png` and `assets/rooftop.png` are unused once PR 208 merges, about 3.6 MB together. `river.js` has no importers.
+[ ] The work history lists Home Chef as the current job. Check that it is still right.
 
 ## Completed work
 
@@ -42,6 +71,21 @@ Updated November 28, 2026. This records the live version through PR 142. The sep
 | Final poker layout and arcade activity | PRs 140 and 141. Poker lowered, widened, then moved up and widened again without taller legs. Animated bartender, cabinet players and rotating visitors. Mountain, space and racing pinballs |
 | Remove the central mountain rug | PR 142. Only the central rug removed, poker rug retained |
 | Full day visual review | PR 136 fixes lamps, labels, sky, raft clearance, room sizing and bench pose. See the review below |
+
+## since the November 28 review
+
+| Change | Delivered |
+| --- | --- |
+| One grid drawing system for every room | PRs 162, 163, 164, 166 and 170. The arcade, house, rooftop and town are all drawn on the grid |
+| Models for every new drawing | PRs 182 and 183. Each drawing has a model sheet, facing both ways |
+| Scout | PRs 165, 167 and 168. Stays in front of buildings, redrawn at the tree with the squirrel and the elk, naps on the chair and plays with her ball |
+| River life | PRs 169, 171, 172 and 177. A bear by the river, tubers, a curved river and the wave kept inside it |
+| Town life | PRs 173, 175 and 181. Hot coco and the birds, paragliders off the L, bigfoot in the trees |
+| A week in town | PRs 174, 184 and 185. A seven day week, a plan for every townsperson and a wardrobe for everyone |
+| Leah | PRs 176 and 180. Leah at home, then redrawn |
+| University Avenue | PR 178 |
+| Wilma marquee | PR 179. Bands rotate on the marquee |
+| Review notes | PR 153. Updated `docs/missoula-review.md` |
 
 ## Verification
 
