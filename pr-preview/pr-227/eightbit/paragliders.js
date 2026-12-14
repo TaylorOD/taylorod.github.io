@@ -16,7 +16,7 @@ const pilots = [
   { wing: ['#4fb072', '#f08a3a'], at: 27000, soar: 30000, phase: Math.PI / 2, band: 84, center: 1284 },
 ];
 export const inflate = 2500, glideOut = 26000;
-const sessionLength = Math.max(...pilots.map(p => p.at + inflate + p.soar + glideOut));
+export const sessionLength = Math.max(...pilots.map(p => p.at + inflate + p.soar + glideOut));
 // where each session starts, within the town's week
 export const sessions = flyingDays.map(([day, hour]) => timeAt(day, hour));
 

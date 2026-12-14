@@ -94,7 +94,8 @@ function outside(ctx) {
   box(ctx, 0, 226, 384, 30, t.grass[1]);
 }
 
-function windowView(ctx) {
+// What's out of the big window: the sky, the sun, Mount Sentinel and the pines.
+function windowScene(ctx) {
   const x0 = 104, x1 = 280, y1 = 75;
   const bands = [0, 18, 32, 44, 54, 75];
   t.sky.slice(0, 5).forEach((color, i) => box(ctx, x0, bands[i], x1 - x0, bands[i + 1] - bands[i], color));
@@ -106,11 +107,22 @@ function windowView(ctx) {
   box(ctx, 192, 40, 2, 6, '#f3ecd8'); box(ctx, 192, 45, 4, 2, '#f3ecd8');
   for (let i = 0; i < 4; i++) box(ctx, 193 + (i % 2) * 2, 49 + i * 3, 3, 1, '#e8dcc0');
   for (let i = 0; i < 24; i++) pine(ctx, x0 + 3 + i * 7.4, 58 + (i * 5) % 7, 15, i % 3 ? t.pine[1] : t.pine[2]);
-  // frame and mullions
+}
+// The big window's frame and mullions, over the view.
+function windowFrame(ctx) {
+  const x0 = 104, x1 = 280, y1 = 75;
   box(ctx, x0, 0, 3, y1, t.trim[1]); box(ctx, x1 - 3, 0, 3, y1, t.trim[1]);
   for (const mx of [155, 230]) { box(ctx, mx, 0, 3, y1, t.trim[1]); box(ctx, mx, 0, 1, y1, t.trim[0]); }
   box(ctx, x0, y1 - 3, x1 - x0, 3, t.trim[2]);
 }
+// What's out of the little window on the right wall.
+function littleWindowScene(ctx) {
+  box(ctx, 333, 102, 20, 26, t.sky[3]); box(ctx, 333, 114, 20, 14, t.pine[0]);
+  pine(ctx, 339, 106, 18, t.pine[1]); pine(ctx, 348, 110, 14, t.pine[2]);
+}
+// Everything outdoors that the cabin shows: the woods round the A-frame and the view out of both
+// windows. With the house painted open, this goes on first and the weather goes over it.
+export function houseOutside(ctx) { outside(ctx); windowScene(ctx); littleWindowScene(ctx); }
 
 function frameOn(ctx, x, y, w, h, art) {
   box(ctx, x, y, w, h, t.wood[2]); box(ctx, x + 1, y + 1, w - 2, h - 2, t.wood[0]); box(ctx, x + 2, y + 2, w - 4, h - 4, t.cream[0]);
@@ -122,7 +134,8 @@ const mountainArt = ctx => (x, y, w, h) => {
 };
 const flowerArt = ctx => (x, y, w, h) => { box(ctx, x, y, w, h, '#efe2c2'); box(ctx, x + w / 2, y + 3, 1, h - 3, t.leaf[2]); box(ctx, x + w / 2 - 1, y + 1, 3, 3, '#d97a7a'); };
 
-function walls(ctx) {
+// open leaves the glass of both windows clear, for the outdoors to be drawn behind the house
+function walls(ctx, open = false) {
   // ceiling planks inside the A, running with the slope
   for (let y = 0; y < 82; y++) {
     const l = Math.max(0, Math.ceil(roofLeft(y))), r = Math.min(384, Math.floor(roofRight(y)));
@@ -137,7 +150,8 @@ function walls(ctx) {
     const l = Math.max(6, Math.round(roofLeft(y)) + 7), r = Math.min(378, Math.round(roofRight(y)) - 7);
     box(ctx, l, y, r - l, 1, y >= 148 ? t.plaster[2] : (y - 84) % 9 === 0 ? t.plaster[0] : t.plaster[1]);
   }
-  windowView(ctx);
+  if (open) ctx.clearRect(104, 0, 176, 75); else windowScene(ctx);
+  windowFrame(ctx);
   // the roof trim and the posts that carry it to the floor
   for (let y = -2; y < 122; y++) {
     const l = Math.round(roofLeft(y)), r = Math.round(roofRight(y));
@@ -158,8 +172,9 @@ function walls(ctx) {
   frameOn(ctx, 312, 98, 15, 18, mountainArt(ctx));
   frameOn(ctx, 358, 118, 10, 15, mountainArt(ctx));
   // the little window on the right wall
-  box(ctx, 331, 100, 24, 30, t.trim[1]); box(ctx, 333, 102, 20, 26, t.sky[3]); box(ctx, 333, 114, 20, 14, t.pine[0]);
-  pine(ctx, 339, 106, 18, t.pine[1]); pine(ctx, 348, 110, 14, t.pine[2]); box(ctx, 342, 102, 2, 26, t.trim[1]); box(ctx, 333, 114, 20, 1, t.trim[1]);
+  box(ctx, 331, 100, 24, 30, t.trim[1]);
+  if (open) ctx.clearRect(333, 102, 20, 26); else littleWindowScene(ctx);
+  box(ctx, 342, 102, 2, 26, t.trim[1]); box(ctx, 333, 114, 20, 1, t.trim[1]);
   // pendant lamps hang from the tie beam in front of the big window
   for (const lx of [130, 254]) {
     box(ctx, lx, 20, 1, 24, t.metal[2]); box(ctx, lx - 4, 44, 9, 2, t.metal[1]);
@@ -241,9 +256,11 @@ function floorAndFront(ctx) {
   for (const [sx, sy] of [[60, 244], [330, 242]]) { box(ctx, sx, sy, 9, 5, t.stone[1]); box(ctx, sx + 1, sy, 7, 1, t.stone[0]); }
 }
 
-export function paintHouse(ctx) {
-  outside(ctx);
-  walls(ctx);
+// With outside off, the outdoors is left clear all round the A-frame and in both windows, so the
+// game can paint it behind the house with the weather on it.
+export function paintHouse(ctx, { outside: outdoors = true } = {}) {
+  if (outdoors) outside(ctx);
+  walls(ctx, !outdoors);
   bookshelf(ctx);
   fireplace(ctx);
   floorAndFront(ctx);

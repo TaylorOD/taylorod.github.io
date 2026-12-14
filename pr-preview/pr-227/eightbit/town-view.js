@@ -1,5 +1,6 @@
 import { hiddenFriends } from './hunt-art.js';
 import { drawRiverLife } from './river-life.js';
+import { floatAfloat, tubeRackActor } from './river-float.js';
 import { box, polygon, pet, text } from './art.js';
 import { daylight, paintSky } from './daylight.js';
 import { carouselHorses } from './carousel.js';
@@ -21,10 +22,14 @@ import { paragliders, drawParaglider } from './paragliders.js';
 import { season, seasonLight } from './seasons.js';
 import { dressTownFor } from './proof/seasons-art.js';
 import { dressed } from './proof/town.js';
+import { weatherAt, weatherLight } from './weather.js';
+import { weatherSky, weatherOver, weatherOnRiver, wearing, wearOn, flyingWeather } from './weather-view.js';
 import { marketActors } from './market.js';
 
 // The town wears the season before anything of it is painted or kept.
 dressTownFor(season);
+// In winter everyone in a tube on the river, Taylor too, wears a beanie.
+const cold = season === 'winter';
 
 // The town is drawn on the grid once and kept. Only the sky, the people and the animals redraw,
 // and the Wilma's marquee, which gets a new band each day.
@@ -108,10 +113,15 @@ export function drawTown(world,time) {
   canvas.dataset.marquee=marqueeFor(art,moment);
   canvas.dataset.art='ready'; canvas.dataset.daylight=light.label;
   canvas.dataset.season=season;
+  // The weather right now. With motion reduced the town holds still at one moment, people and all,
+  // so it's that moment's weather.
+  const sky=weatherAt(reduced?108000:moment);
+  canvas.dataset.weather=sky.kind;
   const label=`town:${light.label}`;
   if(world.skyLabel!==label) { world.skyLabel=label;world.onDaylight?.('town',light.label); }
   ctx.save();ctx.translate(-Math.round(world.camera.x),-Math.round(world.camera.y));
-  paintSky(ctx,1536,210,seasonLight(light));
+  paintSky(ctx,1536,210,weatherLight(seasonLight(light),sky));
+  weatherSky(ctx,sky,reduced?0:moment);
   ctx.drawImage(art,0,0);
   const elkNow=elkMoment(reduced?0:moment), cowNow=elkMoment(reduced?0:moment+9000);
   // the cow keeps her own head-up moments while grazing, but runs and walks with the bull
@@ -120,7 +130,8 @@ export function drawTown(world,time) {
   const sas=reduced?null:bigfootMoment(moment);
   if(sas) for(const one of herd) if(one.m.mode==='graze') one.m={...one.m,mode:'alert'};
 
-  drawRiverLife(ctx,moment,reduced);carousel(ctx,moment,reduced);
+  weatherOnRiver(ctx,sky,reduced?0:moment);
+  drawRiverLife(ctx,moment,reduced,floatAfloat(ctx,world.float,moment,reduced,cold),cold);carousel(ctx,moment,reduced);
 
   // everyone in town, where their week has them right now
   const actors=weekActors(ctx,moment,reduced);
@@ -138,7 +149,14 @@ export function drawTown(world,time) {
   // The pet's sprite pixels land one to one on the town grid, half the size they are indoors,
   // the same as Taylor, so the two keep their size together everywhere.
   if(progress.adopted) actors.push({y:companion.y,draw:()=>pet(ctx,Math.round(companion.x),Math.round(companion.y),progress.pet,reduced?0:moment,false,.5*Math.round(campusScale(companion.x,companion.y)*4)/4,companion.direction)});
-  actors.push({y:player.y,draw:()=>drawTownsperson(ctx,looks.taylor,{kind:world.walking&&!reduced?'walk':'stand',direction:world.direction,frame:Math.floor(moment/110)%4,carry:progress.pizza==='carrying'},player.x,player.y,campusScale(player.x,player.y))});
+  // out on the river Taylor is drawn with everything else afloat, and Taylor's tube is off the rack
+  actors.push(tubeRackActor(ctx,world.float));
+  // Taylor puts a hood up in the rain and a wool hat on in the snow like most of town
+  const cover=wearing('taylor',sky,progress.pizza==='carrying'?'carry':'walk');
+  if(!world.float) actors.push({y:player.y,draw:()=>{
+    drawTownsperson(ctx,looks.taylor,{kind:world.walking&&!reduced?'walk':'stand',direction:world.direction,frame:Math.floor(moment/110)%4,carry:progress.pizza==='carrying'},player.x,player.y,campusScale(player.x,player.y));
+    wearOn(ctx,cover,looks.taylor,player.x,player.y,world.direction,campusScale(player.x,player.y));
+  }});
   // Hot Coco on her rounds, and the birds: on the ground, in the river and perched they sort with
   // everyone by their feet, in the air they go over the top
   const coco = reduced ? { ...cocoHome, mode: 'sleep', f: 1 } : cocoMoment(moment);
@@ -165,10 +183,13 @@ export function drawTown(world,time) {
   actors.sort((a,b)=>a.y-b.y).forEach(a=>a.draw());
   for (const b of birds.filter(b => b.layer === 'sky' || b.layer === 'high')) drawBirdMoment(ctx, b, moment);
   // paragliders off the L hill a couple of evenings a week, high over everything
-  if (!reduced) for (const g of paragliders(moment)) drawParaglider(ctx, g);
+  // nobody launches in rain, snow, wind or fog, or with any of it on the way
+  if (!reduced && flyingWeather(moment)) for (const g of paragliders(moment)) drawParaglider(ctx, g);
   // after the delivery the empty pizza box sits on the bench beside the neighbor
   if(progress.pizza==='delivered') { box(ctx,522,628,14,7,'#80664a');box(ctx,523,629,12,5,'#e2bd85');box(ctx,522,628,14,1,'#9a7c58');signText(ctx,'THANKS!',552,590,'#f1d8a7'); }
   if(world.target&&world.path.length) {const {x,y}=world.target;box(ctx,x-5,y,10,2,'#efdbab');box(ctx,x,y-5,2,10,'#efdbab');}
+  // what's falling or blowing goes over the town, and the lamps and windows glow through it
+  weatherOver(ctx,sky,[Math.round(world.camera.x),Math.round(world.camera.y),canvas.width,canvas.height],reduced?0:moment,light.night);
   lighting(ctx,light);
   for(const point of world.scene.points) if(point.id===world.hovered?.id) {
     const y=point.hit?point.hit[1]-12:point.y-60, width=point.label.length*7+16;
