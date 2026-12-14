@@ -29,7 +29,7 @@ export const scenes = {
       point('wilma', 'outside the Wilma', 144, 576, 'wilma', { hit: [52,174,211,386] }),
       point('arcade', 'enter the arcade', 1304, 576, 'room:arcade', { sign: 'LAST BEST ARCADE', hint: 'eight projects. one room.', hit: [1154,410,280,150] }),
       point('cabin', 'visit the cabin', 1416, 264, 'room:cabin', { sign: 'HOME BASE', hit: [1356,92,122,162] }),
-      point('mailbox', 'say hello', 1008, 656, 'contact', { hit: [998,612,28,34] }),
+      point('mailbox', 'say hello', 1392, 304, 'contact', { hit: [1410,264,28,40] }),
       point('bench', 'talk to the neighbor', 560, 656, 'delivery', { hit: [520,605,80,42] }),
       point('river', "Brennan's Wave", 600, 800, 'river', {hit:[490,707,160,65]}),
       ...[['runners',"Runner's Edge",608],['basal','Basal',744],['shakespeare','Shakespeare Books',904],['sbg','SBG Missoula',1072]].map(([id,label,x]) => point(id,label,x,576,`place:${id}`,{hit:[x-64,434,128,122]})),

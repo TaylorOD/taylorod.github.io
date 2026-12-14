@@ -4,7 +4,8 @@ import { scenes, isWalkable } from '../scenes.js';
 import { bridgeWalk, marketLawn, insidePolygon } from '../town-layout.js';
 import { stalls, marketSpots } from '../market.js';
 import { places } from '../week.js';
-import { bridge, bridgePosts, riverWalk, townThings, townProps, onPlaza, onPlazaPath, paintTown } from '../proof/town.js';
+import { bridge, bridgePosts, riverWalk, townThings, townProps, onPlaza, paintTown } from '../proof/town.js';
+import { onParkPath } from '../proof/park-shape.js';
 import { lowPathTop } from '../proof/river-shape.js';
 
 // Where Taylor's feet can go in town, a pixel at a time.
@@ -68,9 +69,9 @@ test('nobody can stand inside a lamp, a bench, a bin, the planter, the mailbox o
 test('round the carousel the footing is the paving, the park path and the market lawn, no other grass', () => {
   const spots = standable(40, 860, 700, 999);
   assert.ok(spots.length > 8000);
-  for (const [x, y] of spots) assert.ok(onPlaza(x, y) || onPlazaPath(x, y) || insidePolygon(x, y, marketLawn), `${x},${y} is on the grass`);
+  for (const [x, y] of spots) assert.ok(onPlaza(x, y) || onParkPath(x, y) || insidePolygon(x, y, marketLawn), `${x},${y} is on the grass`);
   // and the paving can be walked from the low wall on the left to the path on the right
-  for (const [x, y] of [[110, 940], [300, 975], [430, 940], [520, 945], [600, 935]]) assert.ok(isWalkable(town, x, y), `${x},${y}`);
+  for (const [x, y] of [[110, 940], [300, 975], [430, 940], [520, 925], [600, 926]]) assert.ok(isWalkable(town, x, y), `${x},${y}`);
 });
 
 test('the market lawn runs from the plaza and the park path up to the front of the stalls', () => {
@@ -82,5 +83,5 @@ test('the market lawn runs from the plaza and the park path up to the front of t
     for (let y = stall.y - 40; y <= stall.y + 6; y++) assert.ok(!isWalkable(town, stall.x, y), `inside the ${stall.kind} stall at ${y}`);
   }
   // and it's one piece with the paving on its left and the path below it
-  for (const [x, y] of [[500, 910], [520, 922], [580, 922], [628, 908]]) assert.ok(isWalkable(town, x, y), `${x},${y}`);
+  for (const [x, y] of [[506, 918], [520, 912], [580, 912], [628, 908]]) assert.ok(isWalkable(town, x, y), `${x},${y}`);
 });
