@@ -1,5 +1,6 @@
 import { lowPathTop } from './proof/river-shape.js';
-import { bridge, plazaShape, plazaPath, parkPaths, townThings } from './proof/town.js';
+import { bridge, plazaShape, townThings } from './proof/town.js';
+import { parkPathOutline } from './proof/park-shape.js';
 
 // World coordinates match the approved 1536 by 1024 painting.
 export const townLayout = {
@@ -32,8 +33,8 @@ export const townPaths = [
   // University Avenue, up the road to Main Hall's door
   [[386,580],[482,580],[443,291],[425,291]],
   [[1438,580],[1498,580],[1486,478],[1467,427],[1408,369],[1386,344],[1385,328],[1421,281],[1432,248],[1400,248],[1394,274],[1357,321],[1356,350],[1380,387],[1435,442],[1454,485]],
-  // the park path down to the plaza, the paved way in, and the plaza's own paving
-  parkPaths.branch, plazaPath, plazaFloor(),
+  // the park path, down from the lower path to the plaza, and the plaza's own paving
+  parkPathOutline(), plazaFloor(),
   // the one patch of lawn anyone walks on: the corner between the plaza and the park path,
   // where the Saturday market's stalls stand along the back and people look round in front
   marketLawn,

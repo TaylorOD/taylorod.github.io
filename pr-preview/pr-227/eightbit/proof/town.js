@@ -2,6 +2,7 @@ import { box } from './people.js';
 import { fill } from './room.js';
 import { signText, signWidth } from './font.js';
 import { riverTop, riverBottom, riverCenter, lowPathTop, lowPathBottom } from './river-shape.js';
+import { onParkPath, parkPathBounds } from './park-shape.js';
 import { ospreyPole, ospreyNest } from './birds-art.js';
 import { wilmaBands } from '../wilma-bands.js';
 
@@ -210,6 +211,24 @@ export function bench(ctx, x, y, w = 66) {
     box(ctx, lx - (edge ? 0 : 0), y - 1, 3, 1, t.post[2]);
   }
 }
+
+// The same bench from behind, for one that faces away up the park: the back's boards nearest,
+// the seat showing under them, and the far legs a step in and short of the near ones.
+export function benchBack(ctx, x, y, w = 66) {
+  part('furniture', x - 2, y - 27, w + 4, 27);
+  // the far legs, under the front of the seat
+  for (const lx of [x + 4, x + w - 7]) box(ctx, lx, y - 11, 3, 6, t.post[2]);
+  // the seat from above, past the back, then its near edge in the back's shade
+  box(ctx, x + 1, y - 17, w - 2, 3, t.wood[0]); box(ctx, x + 1, y - 15, w - 2, 1, t.wood[1]);
+  box(ctx, x + 1, y - 14, w - 2, 2, t.wood[2]);
+  // the back, seen from behind
+  for (const sy of [y - 26, y - 21]) { box(ctx, x + 1, sy, w - 2, 4, t.wood[1]); box(ctx, x + 1, sy, w - 2, 1, t.wood[0]); box(ctx, x + 1, sy + 3, w - 2, 1, t.wood[2]); }
+  // iron ends: one upright from the top of the back down to its foot
+  for (const [lx, edge] of [[x - 2, 0], [x + w - 1, 2]]) {
+    box(ctx, lx, y - 27, 3, 27, t.post[1]); box(ctx, lx + edge, y - 27, 1, 27, edge ? t.post[2] : t.post[0]);
+    box(ctx, lx, y - 1, 3, 1, t.post[2]);
+  }
+}
 export function trashCan(ctx, x, y) {
   // a slatted can lit from the left, with a lid that overhangs it
   box(ctx, x, y - 28, 24, 28, t.post[1]); box(ctx, x, y - 28, 3, 28, t.post[0]); box(ctx, x + 21, y - 28, 3, 28, t.post[2]);
@@ -218,18 +237,26 @@ export function trashCan(ctx, x, y) {
   box(ctx, x - 1, y - 32, 26, 4, t.post[0]); box(ctx, x + 1, y - 33, 22, 1, t.trim[0]); box(ctx, x - 1, y - 29, 26, 1, t.post[2]);
 }
 
-// The mailbox on the river walk where visitors say hello: a rounded box on a wooden post,
-// seen from the side, door to the left and the red flag up.
+// The mailbox by the path up to the cabin, where visitors say hello: a black box with a rounded
+// top on a black post, seen from the side, door toward the path, a brass latch and number plate
+// and the red flag up.
+const mailboxBlack = ['#4b5059', '#2a2d33', '#16181c'];
 export function mailbox(ctx, x, y) {
-  box(ctx, x + 10, y - 21, 4, 21, t.trunk[1]); box(ctx, x + 10, y - 21, 1, 21, t.trunk[0]); box(ctx, x + 13, y - 21, 1, 21, t.trunk[2]);
-  box(ctx, x + 6, y - 22, 12, 2, t.trunk[2]);
-  box(ctx, x + 3, y - 33, 18, 1, t.white[0]); box(ctx, x + 2, y - 32, 20, 1, t.white[0]);
-  box(ctx, x + 1, y - 31, 22, 7, t.white[1]); box(ctx, x + 1, y - 31, 22, 1, t.white[0]);
-  box(ctx, x + 1, y - 24, 22, 2, t.white[2]);
-  // the door at the near end, with its latch
-  box(ctx, x + 1, y - 31, 4, 9, t.white[2]); box(ctx, x + 2, y - 32, 3, 1, t.white[1]); box(ctx, x + 2, y - 28, 1, 2, t.trim[2]);
+  const [light, base, dark] = mailboxBlack;
+  // the post, its foot in the grass, and the arm the box sits on
+  box(ctx, x + 10, y - 21, 4, 21, base); box(ctx, x + 10, y - 21, 1, 21, light); box(ctx, x + 13, y - 21, 1, 21, dark);
+  box(ctx, x + 8, y - 2, 8, 2, dark);
+  box(ctx, x + 5, y - 22, 14, 2, dark);
+  // the box: rounded over the top, lit along it, in shadow underneath
+  box(ctx, x + 3, y - 34, 18, 1, light); box(ctx, x + 2, y - 33, 20, 1, light);
+  box(ctx, x + 1, y - 32, 22, 8, base); box(ctx, x + 1, y - 32, 22, 1, light);
+  box(ctx, x + 1, y - 24, 22, 2, dark);
+  // the door at the near end, with its brass latch
+  box(ctx, x + 1, y - 32, 4, 10, dark); box(ctx, x + 2, y - 33, 3, 1, base); box(ctx, x + 2, y - 29, 1, 2, t.gold[0]);
+  // a brass number plate on the side
+  box(ctx, x + 8, y - 29, 6, 3, t.gold[1]); box(ctx, x + 8, y - 29, 6, 1, t.gold[0]);
   // the flag
-  box(ctx, x + 16, y - 36, 1, 9, t.red[2]); box(ctx, x + 17, y - 36, 4, 3, t.red[0]); box(ctx, x + 17, y - 34, 4, 1, t.red[1]);
+  box(ctx, x + 17, y - 38, 1, 10, dark); box(ctx, x + 18, y - 38, 4, 3, t.red[0]); box(ctx, x + 18, y - 36, 4, 1, t.red[1]);
 }
 
 // ---------- far away: mountains, the M on Mount Sentinel, the L, the forest band ----------
@@ -907,30 +934,15 @@ function bridgePost(ctx, x, foot) {
 }
 
 // ---------- the park ----------
-export const parkPaths = {
-  branch: [[743, 790], [815, 790], [751, 842], [715, 917], [660, 947], [565, 963], [556, 923], [635, 907], [669, 879], [696, 821]],
-  plaza: [[84, 948], [94, 928], [108, 919], [139, 907], [178, 898], [225, 892], [510, 890], [620, 886], [632, 935], [564, 991], [80, 991]],
-};
 // The plaza round the carousel is a paved circle seen from above: rounded at the left and along
 // the front, square along the back where the low wall stands, and open on the right where the
-// park path comes in.
+// park path comes in. The path itself is in park-shape.js.
 export const plazaShape = { cx: 275, cy: 946, rx: 196, ry: 58, back: 888, right: 500 };
-export const plazaPath = [[440, 926], [560, 920], [568, 966], [440, 982]];
-function inside(x, y, points) {
-  let hit = false;
-  for (let i = 0, j = points.length - 1; i < points.length; j = i++) {
-    const [ax, ay] = points[i], [bx, by] = points[j];
-    if ((ay > y) !== (by > y) && x < (bx - ax) * (y - ay) / (by - ay) + ax) hit = !hit;
-  }
-  return hit;
-}
-export const onPlazaPath = (x, y) => inside(x + .5, y + .5, plazaPath) || inside(x + .5, y + .5, parkPaths.branch);
 export function onPlaza(x, y) {
   const { cx, cy, rx, ry, back, right } = plazaShape;
   if (x >= right) return false;
   if (((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1) return true;
-  if (x >= cx && y >= back && y <= cy) return true;
-  return inside(x + .5, y + .5, plazaPath);
+  return x >= cx && y >= back && y <= cy;
 }
 // Paints a set of pixels as upright runs, so a shape worked out a pixel at a time is still
 // drawn with a handful of blocks.
@@ -949,7 +961,7 @@ function plaza(ctx) {
   // wherever the paving meets the lawn
   runs(ctx, cx - rx, cy - ry, plazaShape.right, cy + ry + 1, (x, y) => {
     if (!onPlaza(x, y)) return null;
-    const edge = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => !onPlaza(x + dx, y + dy) && !onPlazaPath(x + dx, y + dy));
+    const edge = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => !onPlaza(x + dx, y + dy) && !onParkPath(x + dx, y + dy));
     if (edge) return joint;
     const course = Math.floor((y - 883) / 11);
     return (y - 883) % 11 === 0 || (x - 81 - (course % 2) * 11) % 22 === 0 ? joint : base;
@@ -990,16 +1002,32 @@ function stoneWall(ctx) {
     box(ctx, px, py + pd - 1, pw, 1, dark); box(ctx, px + pw - 1, py - pier + pd, 1, pier - 1, dark);
   }
 }
+// The gravel path down through the park, the same gravel as the river paths: a darker line
+// along each edge where it meets the lawn, none where it runs into the lower path or the plaza,
+// and a scatter of lighter and darker grit.
+function parkPath(ctx) {
+  const { x0, y0, x1, y1 } = parkPathBounds, [light, base, edge] = t.path;
+  const onLower = (x, y) => y > lowPathTop(x) && y < lowPathTop(x) + 29;
+  const paved = (x, y) => onParkPath(x, y) || onPlaza(x, y) || onLower(x, y);
+  runs(ctx, x0, y0, x1, y1, (x, y) => {
+    if (!onParkPath(x, y)) return null;
+    return [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => !paved(x + dx, y + dy)) ? edge : base;
+  });
+  const rng = rand(27);
+  for (let i = 0; i < 900; i++) {
+    const x = x0 + Math.round(rng() * (x1 - x0)), y = y0 + Math.round(rng() * (y1 - y0)), w = 1 + Math.round(rng()), tone = rng() < .5 ? light : edge;
+    if ([-2, 0, w + 1].every(dx => onParkPath(x + dx, y - 2) && onParkPath(x + dx, y + 2)) && !onPlaza(x, y)) box(ctx, x, y, w, 1, tone);
+  }
+}
 function park(ctx) {
   for (let x = 0; x < town.width; x++) { const top = lowPathBottom(x); box(ctx, x, top, 1, 1024 - top, t.park[1]); }
   speckle(ctx, 0, 826, town.width, 1022, t.park, 2600, 21);
   const rng = rand(23);
   for (let i = 0; i < 160; i++) box(ctx, Math.round(rng() * town.width), 820 + Math.round(rng() * 200), 1, 1, t.flower[2]);
   // the path that winds down to the plaza, the plaza itself and the wall round the back of it
-  fill(ctx, parkPaths.branch, t.path[1]); fill(ctx, plazaPath, t.path[1]);
-  plaza(ctx); stoneWall(ctx);
+  parkPath(ctx); plaza(ctx); stoneWall(ctx);
   // flowers, tufts and stones over the lawn, none of them on the paving or the paths
-  for (const [x, y, kind] of [[150, 872, 'f'], [30, 1004, 'f'], [470, 856, 'f'], [520, 846, 'f'], [600, 980, 'f'], [640, 882, 'y'], [868, 958, 'f'], [900, 962, 'f'], [930, 966, 'y'], [1110, 960, 'y'], [1240, 968, 'f'], [1300, 966, 'y'], [1350, 982, 'y'], [1450, 970, 'y'], [64, 980, 'y'], [240, 1010, 'y'], [700, 1006, 'y'], [990, 1004, 'y'], [1180, 1004, 'y'], [1400, 1010, 'y']]) {
+  for (const [x, y, kind] of [[150, 872, 'f'], [132, 1012, 'f'], [470, 856, 'f'], [520, 846, 'f'], [636, 984, 'f'], [640, 882, 'y'], [868, 958, 'f'], [900, 962, 'f'], [930, 966, 'y'], [1110, 960, 'y'], [1240, 968, 'f'], [1300, 966, 'y'], [1350, 982, 'y'], [1450, 970, 'y'], [64, 980, 'y'], [240, 1010, 'y'], [700, 1006, 'y'], [990, 1004, 'y'], [1180, 1004, 'y'], [1400, 1010, 'y']]) {
     if (kind === 'f') flowers(ctx, x, y, t.flower[0], x); else tuft(ctx, x, y, t.flower[2], x);
   }
   for (const [x, y, w, h] of [[1165, 978, 30, 18], [1125, 990, 16, 8], [1190, 1000, 18, 9], [1216, 1000, 22, 10], [1336, 986, 16, 7], [1530, 972, 18, 10], [570, 998, 18, 8]]) rock(ctx, x, y, w, h);
@@ -1162,14 +1190,19 @@ export const townThings = [
     return thing(`street-lamp-${i}${side < 0 ? 'l' : 'r'}`, 'lamp', [x - 8, y - h - 4, 16, h + 4], y, ctx => streetLamp(ctx, x, y, h));
   })),
   // the river walk and the park
-  ...[[55, 648, 96], [802, 648, 96], [1441, 648, 96], [101, 978, 108], [436, 912, 90], [736, 978, 100]].map(([x, base, h], i) =>
+  ...[[55, 648, 96], [802, 648, 96], [1441, 648, 96], [101, 978, 108], [464, 908, 90], [678, 936, 100]].map(([x, base, h], i) =>
     thing(`lamp-${i}`, 'lamp', [x - 8, base - h - 4, 16, h + 4], base, ctx => lamp(ctx, x, base, h))),
-  ...[[164, 648, 64], [520, 648, 80], [1198, 648, 68], [120, 988, 56], [666, 990, 56]].map(([x, base, w], i) =>
+  // three on the river walk and one against the plaza's back wall, looking out over the
+  // carousel's forecourt
+  ...[[164, 648, 64], [520, 648, 80], [1198, 648, 68], [402, 906, 52]].map(([x, base, w], i) =>
     thing(`bench-${i}`, 'bench', [x - 2, base - 27, w + 4, 27], base, ctx => bench(ctx, x, base, w))),
-  ...[[252, 648]].map(([x, base], i) => thing(`bin-${i}`, 'bin', [x - 1, base - 33, 26, 33], base, ctx => trashCan(ctx, x, base))),
-  // the mailbox where visitors say hello, across the walk from SBG
-  thing('mailbox', 'mailbox', [1000, 612, 24, 36], 648, ctx => mailbox(ctx, 1000, 648)),
-  thing('plaza-planter', 'planter', [447, 883, 32, 22], 905, ctx => planter(ctx, 447, 905, 32, t.white[0], 31)),
+  // and one on the near verge of the park path, facing the path and the river beyond it, so
+  // it's seen from behind
+  thing('bench-4', 'bench', [546, 933, 60, 27], 960, ctx => benchBack(ctx, 548, 960, 56)),
+  ...[[252, 648], [997, 648]].map(([x, base], i) => thing(`bin-${i}`, 'bin', [x - 1, base - 33, 26, 33], base, ctx => trashCan(ctx, x, base))),
+  // the mailbox where visitors say hello, beside the path up to the cabin door
+  thing('mailbox', 'mailbox', [1412, 266, 24, 38], 304, ctx => mailbox(ctx, 1412, 304)),
+  thing('plaza-planter', 'planter', [473, 883, 24, 22], 905, ctx => planter(ctx, 473, 905, 24, t.white[0], 31)),
   // the bridge's four posts: someone on the river path passes behind the two at the top
   ...bridgePosts.map(({ id, x, foot }) => thing(id, 'post', [x - 1, foot - bridge.post - 2, bridge.rail + 2, bridge.post + 2], foot, ctx => bridgePost(ctx, x, foot))),
   // the ospreys' nest pole on the north bank, west of the bridge
