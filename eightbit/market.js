@@ -21,9 +21,10 @@ export const stalls = [
   { kind: 'prints', who: 'wren', place: 'marketPrints', x: 569, y: 886 },
   { kind: 'farm', who: 'hazel', place: 'marketFarm', x: 611, y: 886 },
 ];
-// the places in front of the stalls where people stand to look, and the board by the plaza
+// the places in front of the stalls where people stand to look, and the board on the grass
+// where the park path meets the plaza
 export const marketSpots = ['marketA', 'marketB', 'marketC', 'marketD', 'marketE', 'marketF'];
-export const board = { x: 492, y: 906 };
+export const board = { x: 488, y: 972 };
 
 export function marketOpen(time) {
   const c = clock(time);
