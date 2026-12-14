@@ -231,7 +231,8 @@ function showDay(id, time) {
   if (id !== 'town' && id !== 'rooftop') return;
   const line = dayLine(world?.reduced.matches ? stillMoment : time, sky);
   if (line === dayShown) return;
-  dayShown = line; root.querySelector('.place-subtitle').textContent = `missoula, montana · ${line}`;
+  // on a narrow screen the label wraps before the day, never in the middle of it
+  dayShown = line; root.querySelector('.place-subtitle').textContent = `missoula, montana · ${line.replaceAll(' ', '\u00a0')}`;
 }
 // The week carries on from here next visit.
 function keepClock() { progress.clock = Math.round(world.lifeTime); saveProgress(progress); }
