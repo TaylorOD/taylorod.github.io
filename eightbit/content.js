@@ -18,13 +18,15 @@ export const pets = [
   { id: 'original', name: 'original', color: '#d8d7b3', description: 'an old friend with a new hiding place.' },
 ];
 
+// The same jobs, titles, links and labels as the employment list on the home page, in the same order.
 export const jobs = [
-  { title: 'software engineer II', company: 'home chef', when: 'current', url: 'https://www.homechef.com/' },
-  { title: 'engineer', company: 'levels.fyi', when: 'previously', url: 'https://www.levels.fyi/' },
-  { title: 'director of technical recruiting', company: 'talent solvers', when: 'before that' },
+  { title: 'software engineer II', company: 'home chef', when: 'current role', url: 'https://www.homechef.com/', story: 'chef' },
+  { title: 'engineer', company: 'levels.fyi', when: 'past role', url: 'https://www.levels.fyi/', story: 'levels' },
+  { title: 'director of technical recruiting', company: 'talent solvers', when: 'past role', story: 'recruiting' },
 ];
 
 // Career examples from Taylor's November 2024 resume. Keep contact details private.
+// Each job in the work history opens its story, so every story here needs a job that points to it.
 export const careerStories = {
   chef: { name: 'the home chef recipe', object: 'a recipe card', text: 'i built a new mobile signup funnel with react and tailwind, then refactored the stripe payment flow with react and ruby on rails. i also rebuilt the homepage and worked on partnership pages.', detail: 'the recipe: make the next step clear, especially on a small screen.' },
   levels: { name: 'the levels.fyi atlas', object: 'a company atlas', text: 'i built a homepage that suggested relevant companies based on a visitor’s location, using javascript, next.js and typescript.', detail: 'the idea: start with companies that are relevant to the person looking.' },
