@@ -101,7 +101,7 @@ export function floatStep(f, input, dt, time, reduced = false) {
   f.x = x; f.lane = lane; f.y = Math.round(riverCenter(x) + lane);
   // over the lip of the wave when nobody's on it
   const free = !narrows.includes(waveNarrows), onWave = lane > -wave.above && lane < wave.below;
-  f.lift = free && onWave ? Math.round(3 * clamp(1 - Math.abs(x - wave.crest) / 14, 0, 1)) : 0;
+  f.lift = free && onWave ? Math.round(5 * clamp(1 - Math.abs(x - wave.crest) / 14, 0, 1)) : 0;
   return f;
 }
 export const floatDone = f => f.x <= T.takeOut;

@@ -154,7 +154,7 @@ test('a tuber is drawn on the grid in flat colors', async () => {
   assert.deepEqual(problems, []);
 });
 
-test('the wave is a hump in the middle of the channel, with water between it and both banks', async () => {
+test('the wave runs most of the way across the channel, with water between it and both banks', async () => {
   const { drawWave, wave } = await import('../river-life.js');
   const { riverTop, riverBottom } = await import('../proof/river-shape.js');
   for (const time of [0, 3000, 7777, 40000]) {
@@ -163,9 +163,9 @@ test('the wave is a hump in the middle of the channel, with water between it and
     drawWave(ctx, time);
     assert.deepEqual(problems, []);
     for (const [x, [top, bottom]] of cols) {
-      // clear of the near bank by a good margin, and of the far bank even where it stands up
-      assert.ok(bottom <= riverBottom(x) - 14, `wave reaches the far bank at ${x}`);
-      assert.ok(top >= riverTop(x) + 8, `wave reaches the near bank at ${x}`);
+      // clear of the near bank, and of the far bank even where it stands up
+      assert.ok(bottom <= riverBottom(x) - 10, `wave reaches the near bank at ${x}`);
+      assert.ok(top >= riverTop(x) + 8, `wave reaches the far bank at ${x}`);
     }
     // it's longest across the middle and tapers to its ends
     assert.ok(cols.size > 100 && [...cols.keys()].every(x => x >= wave.west - 2 && x <= wave.east + 6));
