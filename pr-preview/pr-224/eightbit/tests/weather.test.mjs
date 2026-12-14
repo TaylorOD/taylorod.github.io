@@ -9,6 +9,8 @@ import { riverTop, riverBottom } from '../proof/river-shape.js';
 import { fishers, fisherMoment, waveMoment, waveSessions, raftPosition, raftDays, tubers, tubeDays } from '../river-life.js';
 import { roofRoom } from '../roof-room.js';
 import { houseRoom } from '../house-room.js';
+import { arcadeRoom } from '../arcade-room.js';
+import { paintRoom, roomOutside, roomWindows } from '../proof/room.js';
 import { roof } from '../proof/roof.js';
 import { weeks, activities, timeline, personMoment, townsfolk, fixed } from '../week.js';
 import { gettingAbout } from '../week-view.js';
@@ -638,4 +640,45 @@ test('the rooftop and the cabin get the town\'s weather', () => {
   for (const kind of ['wind', 'fog', 'fair']) assert.equal(worn(kind), null, kind);
   // sitting down or on the stairs the hood stays off rather than float
   assert.equal(roofRoom.wear({ sky: { kind: 'rain', amount: 1 }, time: 0, night: 0 }, { direction: 'down' }, { kind: 'seatFront', direction: 'down' }, { x: 100, y: 150 }), null);
+});
+
+test('the weather shows in the arcade\'s two windows and nowhere else in the room', () => {
+  assert.equal(typeof arcadeRoom.sky, 'function'); assert.equal(arcadeRoom.over, undefined, 'indoors nothing falls on anyone');
+  const inGlass = (x, y) => roomWindows.some(w => x >= w.x && x < w.x + w.w && y >= w.y && y < w.y + w.h);
+  // the pines outside are painted only where the glass is
+  const pines = recorder(); roomOutside(pines);
+  assert.deepEqual(pines.problems, []);
+  assert.equal(pines.pixels.size, roomWindows.length * 20 * 32);
+  for (const [x, y] of spots(pines)) assert.ok(inGlass(x, y), `pines at ${x},${y}`);
+  // painted with the outside left off, the room is the same room but for the two panes, which are cleared
+  const whole = recorder({ alpha: true }), open = recorder({ alpha: true });
+  const lenient = ctx => Object.assign(ctx, { cleared: [], clearRect(x, y, w, h) { this.cleared.push([x, y, w, h]); for (let yy = 0; yy < h; yy++) for (let xx = 0; xx < w; xx++) this.pixels.delete(`${x + xx},${y + yy}`); } });
+  paintRoom(lenient(whole)); paintRoom(lenient(open), { outside: false });
+  assert.deepEqual(whole.cleared, [], 'the room as painted everywhere else is untouched');
+  assert.deepEqual(open.cleared, roomWindows.map(w => [w.x, w.y, w.w, w.h]));
+  for (const [key, color] of whole.pixels) {
+    const [x, y] = key.split(',').map(Number);
+    if (!inGlass(x, y)) assert.equal(open.pixels.get(key), color, `the room at ${key}`);
+  }
+  // the window bars are still across the glass, so some of each pane is painted and some is clear
+  for (const w of roomWindows) {
+    let clear = 0;
+    for (let y = w.y; y < w.y + w.h; y++) for (let x = w.x; x < w.x + w.w; x++) if (!open.pixels.has(`${x},${y}`)) clear++;
+    assert.ok(clear > 400 && clear < w.w * w.h, `pane at ${w.x}: ${clear} clear`);
+  }
+  // the weather is drawn clipped to the two panes
+  for (const kind of [...kinds, 'fair']) {
+    const ctx = recorder({ alpha: true }); const clips = []; let clipped = 0;
+    ctx.beginPath = () => {}; ctx.rect = (...r) => clips.push(r); ctx.clip = () => { clipped++; };
+    arcadeRoom.sky(ctx, { night: 0 }, { sky: { kind, amount: kind === 'fair' ? 0 : 1 }, time: 0, night: 0 });
+    assert.deepEqual(ctx.problems, [], kind);
+    assert.equal(ctx.globalAlpha, 1, kind);
+    if (kind === 'fair') { assert.equal(clipped, 0); assert.deepEqual([...ctx.pixels], [...pines.pixels], 'only the pines on a fair day'); continue; }
+    assert.ok(clipped >= 1, kind);
+    assert.deepEqual(clips.slice(0, roomWindows.length), roomWindows.map(w => [w.x, w.y, w.w, w.h]), `${kind}: the panes are the first thing cut out`);
+    assert.notDeepEqual([...ctx.pixels], [...pines.pixels], `${kind} shows in the windows`);
+  }
+  // with no weather handed over at all the windows still have their pines
+  const bare = recorder(); arcadeRoom.sky(bare, { night: 0 });
+  assert.deepEqual([...bare.pixels], [...pines.pixels]);
 });
