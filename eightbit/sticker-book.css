@@ -1,0 +1,37 @@
+/* The sticker book: its counter beside the found counter, the pages in the dialog and the note that a sticker landed. */
+#eightbit .sticker-count.landed { animation: sticker-landed .5s ease-out; }
+@keyframes sticker-landed { from { background: #dcc195; color: #293e3b; transform: scale(1.12); } to { transform: none; } }
+
+#eightbit .sticker-book { margin: 22px 0 24px; display: grid; gap: 18px; }
+#eightbit .sticker-page { background: #dcc195; border: 1px solid #f0dcba; box-shadow: 5px 5px #10252b88; padding: 16px 16px 20px; color: #3a3426; }
+#eightbit .sticker-page h3 { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font: 11px/1.6 'Press Start 2P', monospace; color: #4a3d28; padding-bottom: 10px; margin-bottom: 14px; border-bottom: 2px dashed #b89c6c; }
+#eightbit .sticker-page h3 small { font: 700 11px 'Space Mono', monospace; color: #5f5035; white-space: nowrap; }
+#eightbit .sticker-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 18px 10px; }
+#eightbit .sticker { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 8px; min-width: 0; text-align: center; font-size: 10px; line-height: 1.4; }
+#eightbit .sticker canvas { display: block; max-width: 100%; height: auto; transform: rotate(var(--tilt, 0deg)); }
+#eightbit .sticker.got canvas { filter: drop-shadow(1px 2px 0 #6b552f66); }
+#eightbit .sticker.got span { color: #3a3426; font-weight: 700; }
+#eightbit .sticker.empty canvas { opacity: .6; }
+#eightbit .sticker.empty span { color: #5f5035; }
+#eightbit .sticker.fresh canvas { animation: sticker-stuck .45s ease-out; }
+#eightbit .sticker.fresh span::before { content: 'new · '; color: #a1392f; }
+@keyframes sticker-stuck { from { transform: rotate(var(--tilt, 0deg)) scale(1.35); opacity: 0; } to { transform: rotate(var(--tilt, 0deg)); opacity: 1; } }
+
+#eightbit .sticker-news { display: flex; align-items: center; gap: 12px; width: 100%; margin-bottom: 20px; padding: 8px 14px; background: #dcc195; color: #3a3426; border: 1px solid #f0dcba; box-shadow: 3px 3px #10252b88; font-size: 11px; font-weight: 700; text-align: left; animation: sticker-news-in .35s ease-out; }
+/* The ribbon is as wide as its card, so it drops in rather than shrinking in, which would push the card wider for a moment. */
+@keyframes sticker-news-in { from { transform: translateY(-6px); opacity: 0; } to { transform: none; opacity: 1; } }
+#eightbit .sticker-news:hover { background: #e6cfa6; color: #1f2a26; }
+#eightbit .sticker-news canvas { max-height: 46px; width: auto !important; flex: none; filter: drop-shadow(1px 2px 0 #6b552f66); transform: rotate(-3deg); }
+#eightbit .sticker-news b { margin-left: auto; font-size: 10px; color: #4a3d28; white-space: nowrap; }
+
+@media (max-width: 650px) {
+  /* The counter adds a third row under the companion and the found counter, so the pizza note sits lower. */
+  #eightbit .quest-note { top: 128px; }
+  #eightbit .sticker-page { padding: 12px 10px 16px; }
+  #eightbit .sticker-page h3 { font-size: 9px; }
+  #eightbit .sticker-grid { grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 14px 6px; }
+  #eightbit .sticker { font-size: 9px; }
+  #eightbit .sticker-news { font-size: 10px; padding: 7px 10px; gap: 9px; }
+  #eightbit .sticker-news b { font-size: 9px; }
+}
+@media (prefers-reduced-motion: reduce) { #eightbit .sticker-count.landed, #eightbit .sticker.fresh canvas, #eightbit .sticker-news { animation: none; } }

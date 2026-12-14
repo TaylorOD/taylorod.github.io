@@ -44,16 +44,17 @@ export const riderLooks = [
   makeLook('Fern', { skin: '#e2b18c', hair: '#6a4332', shirt: '#ddaf64', legs: '#344353', helmet: '#5f96ab' }),
   makeLook('Rob', { skin: '#c99573', hair: '#2a2430', shirt: '#9b6584', legs: '#344353', helmet: '#c3d8ca' }),
 ];
-// People floating the river in inner tubes, in swim tops and tees, some in hats or shades.
+// People floating the river in inner tubes, each in a swimsuit of their own (people.js draws the
+// cuts), some in hats or shades. The shirt color is the suit's unless there is a suit color too.
 export const tuberLooks = [
-  makeLook('Tess', { skin: '#e7bd99', hair: '#6a4332', shirt: '#e2483d', legs: 'skin', long: true, shades: true }),
-  makeLook('Abe', { skin: '#8a5a40', hair: '#1f1a1c', shirt: '#3f8fd0', legs: 'skin', hat: '#e8d7ad' }),
-  makeLook('Kit', { skin: '#efc3a0', hair: '#d9a648', shirt: '#4fb072', legs: 'skin', shades: true }),
-  makeLook('Moe', { skin: '#b78260', hair: '#2a2430', shirt: '#f2c230', legs: 'skin', beard: '#2a2430' }),
-  makeLook('Uma', { skin: '#d3a17d', hair: '#383043', shirt: '#e77fb0', legs: 'skin', curls: true }),
-  makeLook('Hal', { skin: '#e2b38f', hair: '#8c4738', shirt: '#f4f0e2', legs: 'skin', hat: '#c8453d', hatBand: '#8f2f28' }),
-  makeLook('Bea', { skin: '#c99573', hair: '#e8d0a0', shirt: '#8a5fb0', legs: 'skin', long: true }),
-  makeLook('Sol', { skin: '#754b38', hair: '#261f2c', shirt: '#5a9b9e', legs: 'skin', shades: true }),
+  makeLook('Tess', { skin: '#e7bd99', hair: '#6a4332', shirt: '#e2483d', legs: 'skin', long: true, shades: true, swim: 'onepiece' }),
+  makeLook('Abe', { skin: '#8a5a40', hair: '#1f1a1c', shirt: '#3f8fd0', legs: 'skin', hat: '#e8d7ad', swim: 'trunks' }),
+  makeLook('Kit', { skin: '#efc3a0', hair: '#d9a648', shirt: '#4fb072', legs: 'skin', shades: true, swim: 'twopiece' }),
+  makeLook('Moe', { skin: '#b78260', hair: '#2a2430', shirt: '#f2c230', legs: 'skin', beard: '#2a2430', swim: 'trunks' }),
+  makeLook('Uma', { skin: '#d3a17d', hair: '#383043', shirt: '#e77fb0', legs: 'skin', curls: true, swim: 'onepiece' }),
+  makeLook('Hal', { skin: '#e2b38f', hair: '#8c4738', shirt: '#f4f0e2', legs: 'skin', hat: '#c8453d', hatBand: '#8f2f28', swim: 'sunshirt', suit: '#c8453d' }),
+  makeLook('Bea', { skin: '#c99573', hair: '#e8d0a0', shirt: '#8a5fb0', legs: 'skin', long: true, swim: 'twopiece' }),
+  makeLook('Sol', { skin: '#754b38', hair: '#261f2c', shirt: '#5a9b9e', legs: 'skin', shades: true, swim: 'trunks' }),
 ];
 export const tubeColors = ['#2b2e33', '#e2483d', '#f2c230', '#3f8fd0', '#e77fb0', '#4fb072'];
 

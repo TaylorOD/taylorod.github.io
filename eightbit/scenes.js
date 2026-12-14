@@ -32,6 +32,7 @@ export const scenes = {
       point('mailbox', 'say hello', 1392, 304, 'contact', { hit: [1410,264,28,40] }),
       point('bench', 'talk to the neighbor', 560, 656, 'delivery', { hit: [520,605,80,42] }),
       point('river', "Brennan's Wave", 600, 800, 'river', {hit:[490,707,160,65]}),
+      point('float', 'float the river', 1440, 800, 'float', {hit:[1422,802,37,50]}),
       ...[['runners',"Runner's Edge",608],['basal','Basal',744],['shakespeare','Shakespeare Books',904],['sbg','SBG Missoula',1072]].map(([id,label,x]) => point(id,label,x,576,`place:${id}`,{hit:[x-64,434,128,122]})),
       point('campus', 'the university', 432, 304, 'campus', { hit: [337,158,166,132] }),
     ],
