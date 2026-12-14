@@ -103,9 +103,11 @@ export const objects = [
       wait: { x: 296, y: 236, facing: 'right' }, hands: [] }],
   },
 ];
+export const photoCamera = { x: 257, y: 234 };
 export const fixtures = [
   { id: 'plants', collision: [[40, 112, 12, 10], [320, 112, 12, 10]] },
   { id: 'poker-chair-right', collision: [[308, 172, 14, 8]] },
+  { id: 'photo-camera', collision: [[250, 231, 14, 4]] },
 ];
 
 export const stations = objects.flatMap(o => o.stations.map(s => ({ ...s, object: o.id })));
@@ -366,9 +368,33 @@ export function roomLayers(frame) {
     }
   }
   layers.push({ y: 121, draw: ctx => { plant(ctx, 46, 121); plant(ctx, 326, 121); } });
+  // the camera at the photo spot, pointed at where Taylor stands for the picture
+  layers.push({ y: photoCamera.y, draw: ctx => tripodCamera(ctx, photoCamera.x, photoCamera.y) });
   // The ceiling edge covers anyone climbing out through the hole.
   layers.push({ y: 1e6, draw: ctx => { rect(ctx, stair.cx - 26, 0, 52, 8, tones.trim); box(ctx, stair.cx - 26, 8, 52, 1, tones.gold[2]); } });
   return layers;
+}
+
+// The camera on its tripod that marks a photo spot, seen from the side with the lens to the left.
+// (x, y) is the floor under the middle of the tripod.
+export function tripodCamera(ctx, x, y) {
+  const body = ['#6f757e', '#474c55', '#2a2d33'], leg = ['#9aa0a8', '#5f646c', '#33373e'];
+  // the far leg, then the two near legs splayed out to their rubber feet
+  box(ctx, x, y - 17, 2, 14, leg[2]);
+  for (let i = 0; i < 17; i++) {
+    const d = Math.round(i * 7 / 16);
+    box(ctx, x - 2 - d, y - 17 + i, 2, 1, leg[1]); box(ctx, x + 2 + d, y - 17 + i, 2, 1, leg[1]);
+  }
+  box(ctx, x - 10, y, 3, 1, leg[2]); box(ctx, x + 9, y, 3, 1, leg[2]);
+  // the hub, the column and the plate the camera sits on
+  box(ctx, x - 2, y - 20, 6, 3, leg[2]); box(ctx, x, y - 24, 2, 4, leg[0]); box(ctx, x - 3, y - 25, 8, 1, leg[2]);
+  // the camera: body, the hump of the viewfinder, the shutter button, the grip and the lens with its glass
+  box(ctx, x - 7, y - 34, 15, 9, body[1]); box(ctx, x - 7, y - 34, 15, 1, body[0]); box(ctx, x - 7, y - 26, 15, 1, body[2]);
+  box(ctx, x - 3, y - 37, 6, 3, body[1]); box(ctx, x - 3, y - 37, 6, 1, body[0]);
+  box(ctx, x + 5, y - 35, 2, 1, '#c9503c');
+  box(ctx, x + 4, y - 32, 3, 5, body[2]);
+  box(ctx, x - 11, y - 33, 4, 7, body[2]); box(ctx, x - 11, y - 33, 4, 1, body[1]);
+  box(ctx, x - 12, y - 32, 1, 5, '#8fc0d0'); box(ctx, x - 12, y - 32, 1, 1, '#c6e2ea');
 }
 
 export { textWidth };

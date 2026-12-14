@@ -97,9 +97,18 @@ export function elk(ctx, x, y, f = 1, pose = 'graze', frame = 0, bull = true) {
   const lift = run && k === 2 ? 2 : 0;
   leg(r, 9, -13 + by, gait[0], lift, c.dark); leg(r, -13, -13 + by, gait[2], lift, c.dark);   // far legs, darker
   leg(r, 12, -13 + by, gait[1], lift, c.leg); leg(r, -10, -13 + by, gait[3], lift, c.leg);
-  // body, light rump patch, dark belly line
-  r(-16, -24 + by, 32, 11, c.body); r(-14, -25 + by, 26, 1, c.light); r(-14, -14 + by, 28, 1, c.dark);
-  r(-17, -23 + by, 6, 9, c.rump); r(-18, -22 + by, 2, 3, c.dark);
+  // the barrel, with withers over the shoulder, a chest that hangs lower than the tucked flank,
+  // and a thigh and a forearm over the tops of the near legs
+  r(-15, -24 + by, 30, 10, c.body); r(-16, -23 + by, 1, 8, c.body); r(15, -23 + by, 1, 9, c.body);
+  r(3, -26 + by, 12, 2, c.body); r(5, -27 + by, 8, 1, c.body);
+  r(2, -14 + by, 14, 2, c.body); r(-13, -14 + by, 7, 3, c.body); r(10, -12 + by, 6, 2, c.body);
+  // light along the back, shade under the belly and behind the shoulder
+  r(-13, -25 + by, 16, 1, c.light); r(5, -28 + by, 8, 1, c.light);
+  r(-6, -14 + by, 8, 1, c.dark); r(2, -12 + by, 8, 1, c.dark); r(-12, -11 + by, 5, 1, c.dark);
+  // the dark mane comes down over the shoulder to the chest
+  r(11, -25 + by, 5, 11, c.mane); r(9, -22 + by, 2, 6, c.mane);
+  // pale rump patch and a stub of tail
+  r(-16, -23 + by, 5, 8, c.rump); r(-17, -22 + by, 1, 6, c.rump); r(-18, -22 + by, 1, 3, c.dark);
   if (pose === 'graze') {
     // the neck slopes down from the shoulder to the grass and the head is down, chewing
     const chew = k % 2;
