@@ -4,7 +4,7 @@ A small explorable Missoula at `/8-bit-missoula/`. The portfolio links to it as 
 
 Find four lilgotchi around town and inside the house and arcade. Some are hiding in the scenery. One needs a pizza delivered to a neighbor. Tap the found counter for hints. Found friends become walking companions, and finding everyone unlocks a Missoula postcard.
 
-A sticker book fills along the way. Walking up to a place, opening a machine, finding a lilgotchi, saying hello to a neighbor, catching a show at the Wilma and riding the carousel each leave a sticker, and the sticker counter beside the found counter opens the book. Every sticker is one of the game's own models with a white cut edge, so nothing is drawn twice. A new thing to find gets its sticker by adding one line to `stickers.js` and a picture in `sticker-art.js`.
+A sticker book fills along the way. Walking up to a place, opening a machine, finding a lilgotchi, saying hello to a neighbor, catching a show at the Wilma, riding the carousel and catching its brass ring each leave a sticker, and the sticker counter beside the found counter opens the book. Every sticker is one of the game's own models with a white cut edge, so nothing is drawn twice. A new thing to find gets its sticker by adding one line to `stickers.js` and a picture in `sticker-art.js`.
 
 Click a place to walk there, or use WASD and the arrow keys. E or Enter interacts. Phone visitors have direction buttons. The project menu opens the portfolio projects without walking.
 

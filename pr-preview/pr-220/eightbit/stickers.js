@@ -35,6 +35,7 @@ export const stickers = [
   place('pizza', 'special delivery', 'deliver a pizza', null, { have: progress => progress.pizza === 'delivered' }),
   place('show', 'a night at the Wilma', 'stop by the Wilma while a show is on', null, { have: progress => progress.shows?.length > 0 }),
   place('ride', 'a carousel ride', 'take a ride on the carousel', null, { have: progress => progress.rides > 0 }),
+  place('brass', 'the brass ring', 'catch the brass ring on the carousel', null, { have: progress => progress.brass > 0 }),
 
   ...projects.map(project => ({ id: `machine-${project.id}`, page: 'machines', name: project.name, hint: 'open this one at the arcade', project: project.id, have: progress => progress.stamps?.includes(project.id) })),
 
