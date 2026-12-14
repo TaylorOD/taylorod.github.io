@@ -13,6 +13,7 @@ Where everything lives in the code:
 | `weather.js` | The forecast: what the sky is doing at any moment of any week |
 | `weather-habits.js` | What each kind of weather calls off, and everyone's own way with it |
 | `market.js` | The Saturday market's stalls, up while whoever runs each one is behind it |
+| `hellos.js` | What each neighbor says when you say hello, and what they're pictured doing on their sticker |
 | `scout-walks.js` | When Leah takes Scout out on the leash |
 | `leah-home.js` | Leah inside the cabin whenever she's home |
 | `river-life.js` | The river folk: Gus, Dale, the surfers, Jess, Bo and Cy |
