@@ -1,4 +1,5 @@
 import { lowPathTop } from './proof/river-shape.js';
+import { parkPathKnots } from './proof/park-shape.js';
 import { timeAt, weekLength, clock } from './clock.js';
 import { cast, castById, dressed } from './cast.js';
 import { scoutWalksIn } from './scout-walks.js';
@@ -36,7 +37,7 @@ export const places = {
   // the river benches, Walt's included, and the two in the park by the carousel
   bench0a: seat(180, 648, ['river', 180]), bench0b: seat(212, 648, ['river', 212]), bench1a: seat(552, 648, ['river', 552]),
   bench1b: seat(584, 648, ['river', 584]), bench2a: seat(1214, 648, ['river', 1214]), bench2b: seat(1250, 648, ['river', 1250]),
-  bench3a: seat(133, 988, ['park', [133, 978]]), bench3b: seat(163, 988, ['park', [163, 978]]),
+  bench3a: seat(415, 906, ['park', [430, 960]]), bench3b: seat(441, 906, ['park', [430, 960]]),
   // on the grass bank below the river path, looking at the water and the wave
   bank250: spot(250, 678, 'down', ['river', 250]), bank1020: spot(1020, 678, 'down', ['river', 1020]),
   bank1150: spot(1150, 678, 'down', ['river', 1150]), bank1180: spot(1180, 678, 'down', ['river', 1180]), bank1390: spot(1390, 678, 'down', ['river', 1390]),
@@ -46,7 +47,7 @@ export const places = {
   bridge1: spot(856, 690, 'left', ['bridge', [912, 690]]), bridge2: spot(856, 744, 'left', ['bridge', [912, 744]]),
   low1346: spot(1346, 818, 'up', ['lower', 1346]), low1374: spot(1374, 818, 'up', ['lower', 1374]), low1402: spot(1402, 818, 'up', ['lower', 1402]), low640: spot(640, 820, 'up', ['lower', 640]),
   // the plaza by the carousel
-  plaza1: spot(470, 935, 'up', ['park', [470, 952]]), plaza2: spot(416, 940, 'right', ['park', [430, 966]]), plaza3: spot(452, 966, 'left', ['park', [430, 966]]), plaza4: spot(396, 964, 'right', ['park', [430, 966]]),
+  plaza1: spot(470, 935, 'up', ['park', [470, 940]]), plaza2: spot(416, 940, 'right', ['park', [430, 960]]), plaza3: spot(452, 966, 'left', ['park', [430, 960]]), plaza4: spot(396, 964, 'right', ['park', [430, 960]]),
   // the Saturday market on the lawn by the carousel: behind each of the three stalls, where
   // whoever runs it stands and sorts just in front of the tree, and the places in front of them
   marketBread: { ...spot(527, 872, 'down', ['market', [527, 892]]), sortY: 885 }, marketPrints: { ...spot(569, 872, 'down', ['market', [569, 892]]), sortY: 885 },
@@ -124,8 +125,9 @@ function walkways() {
     [[912, 579], [912, 656], [912, 690], [912, 744], [912, low(912)]],
     [[434, 579], [434, 304]],
     [[1468, 579], [1468, 550], [1470, 500], [1458, 450], [1436, 420], [1416, 400], [1398, 380], [1374, 352], [1370, 336], [1376, 320], [1390, 300], [1406, 280], [1416, 264]],
-    [[766, low(766)], [740, 832], [716, 860], [694, 884], [664, 912], [624, 928], [560, 936], [470, 952], [430, 966], [300, 974], [163, 978], [133, 978]],
-    [[560, 936], [548, 906], [548, 892]], [[624, 928], [590, 906], [590, 892]], [[527, 892], [548, 892], [569, 892], [590, 892], [611, 892]],
+    // down the middle of the park path, then out across the plaza
+    [...parkPathKnots, [470, 940], [430, 960]],
+    [[560, 927], [548, 906], [548, 892]], [[622, 925], [590, 906], [590, 892]], [[527, 892], [548, 892], [569, 892], [590, 892], [611, 892]],
   ];
   const key = ([x, y]) => `${x},${y}`, nodes = new Map();
   const node = p => { if (!nodes.has(key(p))) nodes.set(key(p), { x: p[0], y: p[1], next: [] }); return nodes.get(key(p)); };
