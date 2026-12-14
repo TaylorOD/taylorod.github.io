@@ -68,5 +68,8 @@ export function bookPages(progress) {
 // What to say when stickers land: one by name, several by count.
 export function stickerNews(fresh) {
   if (!fresh.length) return '';
-  return fresh.length === 1 ? `new sticker: ${fresh[0].name}.` : `${fresh.length} new stickers in your book.`;
+  if (fresh.length > 1) return `${fresh.length} new stickers in your book.`;
+  // a name that ends in its own full stop, like "Shakespeare & Co.", doesn't get a second one
+  const name = fresh[0].name;
+  return `new sticker: ${name}${name.endsWith('.') ? '' : '.'}`;
 }
