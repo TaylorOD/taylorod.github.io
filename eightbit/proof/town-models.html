@@ -20,6 +20,9 @@ import { tuberLooks, tubeColors } from './townsfolk.js';
 import { signText } from './font.js';
 import { cocoWalk, cocoSit, cocoStalk, cocoPounce, cocoSleep, birdModels, drawBird, ospreyPole, ospreyNest } from './birds-art.js';
 import { bigfoot } from './bigfoot-art.js';
+import { paintTownWithProps } from './town.js';
+import { seasonColors, seasonTree, bareTree, seasonDressing, dressTownFor } from './seasons-art.js';
+import { marketStall, marketBoard, stallKinds } from './market-art.js';
 
 // Every model in town, each drawn alone at game size on its own tile, then blown up.
 // A tile is { label, w, h, draw(ctx, x, y) } where x, y is the tile's top left corner.
@@ -138,6 +141,39 @@ sheets.push(sheet('bigfoot', [
   ...bothWays(f => [...frames(4, i => foot(`walk ${i}`, 40, 70, (ctx, x, y) => bigfoot(ctx, x, y, f, i))), foot('look', 40, 70, (ctx, x, y) => bigfoot(ctx, x, y, f, 0, true))]),
 ], 480, 4));
 
+// The seasons, one after another: the colors each one swaps, spring's on top and its own under
+// them, then its trees, the corner of the park by the carousel wearing it, and in winter the
+// leaf trees before the snow and the snow on things that stand up
+const seasonTrees = [...townTrees.filter(t => t.area !== 'forest' && t.shape !== 'pine').filter((t, i) => i % 5 === 0), ...townTrees.filter(t => t.area !== 'forest' && t.shape === 'pine').slice(0, 2)];
+const forestTree = (tones, h, seed) => ({ shape: 'pine', area: 'forest', h, w: Math.round(h * .48), tones, seed });
+sheets.push(sheet('seasons', ['summer', 'fall', 'winter'].flatMap(season => {
+  const swaps = [...seasonColors(season)], worn = seasonDressing(season);
+  const tree = (label, t, w = t.box[2], h = t.box[3]) => t.box ? at(label, t.box, ctx => seasonTree(ctx, t, season) || drawTree(ctx, t))
+    : foot(label, w, h, (ctx, x, y) => seasonTree(ctx, { ...t, x, base: y }, season) || drawTree(ctx, { ...t, x, base: y }));
+  return [
+    { label: `${season} colors`, w: swaps.length * 6, h: 24, draw: (ctx, x, y) => swaps.forEach(([from, to], i) => { ctx.fillStyle = from; ctx.fillRect(x + i * 6, y, 6, 12); ctx.fillStyle = to; ctx.fillRect(x + i * 6, y + 12, 6, 12); }) },
+    ...seasonTrees.map(t => tree(`${season} ${t.id}`, t)),
+    // seeds 1 to 8 so the larch that turn in the fall are among them
+    ...['pineFar', 'pineMid', 'pine'].flatMap(tones => [1, 2, 3, 4, 5, 6, 7, 8].map(seed => tree(`${season} ${tones} ${seed}`, forestTree(tones, tones === 'pine' ? 60 : 40, seed), 40, tones === 'pine' ? 68 : 48))),
+    at(`${season} by the carousel`, [150, 690, 330, 290], ctx => { dressTownFor(season); paintTownWithProps(ctx); dressTownFor('spring'); }),
+    ...(season === 'winter' ? [
+      ...[[44, 34, 3], [70, 52, 5], [100, 70, 8], [124, 86, 13]].map(([h, w, seed]) => foot(`bare ${h}`, w + 12, h + 8, (ctx, x, y) => bareTree(ctx, x, y, h, w, seed, false))),
+      ...townBuildings.filter(b => ['main-hall', 'shakespeare', 'sbg', 'cabin'].includes(b.id)).map(b => at(`winter ${b.id}`, b.box, ctx => worn.stand(ctx, b.id, c => b.draw(c)))),
+      foot('winter lamp', 24, 106, (ctx, x, y) => worn.stand(ctx, 'model lamp', c => lamp(c, x, y, 96))),
+      foot('winter bench', 76, 36, (ctx, x, y) => worn.stand(ctx, 'model bench', c => bench(c, x - 32, y, 64))),
+      foot('winter bin', 34, 40, (ctx, x, y) => worn.stand(ctx, 'model bin', c => trashCan(c, x - 12, y))),
+      foot('winter planter', 40, 32, (ctx, x, y) => worn.stand(ctx, 'model planter', c => planter(c, x - 14, y, 28))),
+    ] : []),
+  ];
+})));
+
+// the Saturday market: each stall laid out, each one bare for setting up and packing away, and the board
+sheets.push(sheet('saturday market', [
+  ...Object.keys(stallKinds).map(kind => foot(`${kind} stall`, 52, 88, (ctx, x, y) => marketStall(ctx, x, y, kind, true))),
+  ...Object.keys(stallKinds).map(kind => foot(`${kind} setting up`, 52, 88, (ctx, x, y) => marketStall(ctx, x, y, kind, false))),
+  foot('market board', 40, 44, (ctx, x, y) => marketBoard(ctx, x, y)),
+], 480, 4));
+
 window.ready = true;
-window.saveSheets = () => Promise.all(sheets.map((c, i) => fetch(`/__save?name=arcade-models-${['buildings', 'trees', 'things', 'animals', 'river', 'birds', 'bigfoot'][i]}.png&scratch=1`, { method: 'POST', body: c.toDataURL() }).then(r => r.text())));
+window.saveSheets = () => Promise.all(sheets.map((c, i) => fetch(`/__save?name=arcade-models-${['buildings', 'trees', 'things', 'animals', 'river', 'birds', 'bigfoot', 'seasons', 'market'][i]}.png&scratch=1`, { method: 'POST', body: c.toDataURL() }).then(r => r.text())));
 </script>

@@ -47,6 +47,8 @@ export const wardrobes = {
   // ---------- on bikes ----------
   fern: { clothes: [o('jacket', '#efe4c8', '#344353', '#2a2d36', { jacket: '#ddaf64' }), o('collar', '#9a4a3a', '#344353', '#2a2d36'), o('stripes', '#e8dcc0', brown, '#2a2d36', { stripe: '#9a4a3a' })], days: [0, 1, 2, 0, 1, 2, 0] },
   rob: { clothes: [o('tee', '#9b6584', '#344353', '#2a2d36'), o('tee', '#3f7f8a', '#3f7f8a', '#f1ead6'), o('jacket', '#efe4c8', charcoal, '#2a2d36', { jacket: '#5a4030' })], days: [1, 1, 0, 1, 1, 2, 2] },
+  // ---------- the Saturday market ----------
+  hazel: { clothes: [o('plaid', '#a8503a', brown, '#4a3a2e'), o('tee', '#8a7a3e', olive, '#4a3a2e'), o('vest', '#ead9b0', khaki, '#4a3a2e', { vest: '#7a5a3e' })], days: [0, 1, 2, 0, 1, 2, 0] },
   // ---------- on the river ----------
   gus: { clothes: [o('plaid', '#b46f44', '#4f5a3e', '#4a3a2e'), o('vest', '#c8b48a', '#4f5a3e', '#4a3a2e', { vest: '#4f5a3e' }), o('tee', '#8a5a3a', brown, '#4a3a2e')], days: [0, 1, 2, 0, 1, 2, 0] },
   dale: { clothes: [o('collar', '#5f7a5a', '#4a4a3a', '#4a3a2e'), o('tee', '#a8946a', '#4a4a3a', '#4a3a2e')], days: [0, 1, 0, 1, 0, 1, 0] },

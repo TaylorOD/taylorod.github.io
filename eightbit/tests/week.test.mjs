@@ -12,9 +12,9 @@ import { looks } from '../proof/people.js';
 const week = (step, fn) => { for (let t = 0; t < weekLength; t += step) fn(t); };
 const walkers = townsfolk.filter(p => !fixed[p.id]);
 
-test('thirty people, each with a name, a job or a place in life, and a look', () => {
-  assert.equal(cast.length, 30);
-  assert.equal(new Set(cast.map(p => p.name)).size, 30);
+test('thirty one people, each with a name, a job or a place in life, and a look', () => {
+  assert.equal(cast.length, 31);
+  assert.equal(new Set(cast.map(p => p.name)).size, 31);
   for (const p of cast) assert.ok(p.job && p.job.length > 10, p.id);
   for (const p of townsfolk) assert.ok(p.look && p.look.skin && p.look.shirt, p.id);
   // the people asked for by name
