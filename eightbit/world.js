@@ -1,14 +1,11 @@
 import { hiddenFriends } from './hunt-art.js';
-import { drawInterior, roofSky } from './interior-view.js';
-import { daylight, paintSky, outdoorLight, mountainLight } from './daylight.js';
+import { daylight, paintSky } from './daylight.js';
 import { scoutActors } from './scout.js';
-import { foreground } from './depth.js';
 import { canEnter, hitTest, nearbyPath } from './navigation.js';
 import { followTrail } from './companions.js';
 import { scenes, findSmoothPath as findPath, isWalkable } from './scenes.js';
-import { paintScene, ambience, person, pet, box, text, screen } from './art.js';
+import { person, pet, box, text } from './art.js';
 import { drawTown } from './town-view.js';
-import { projects } from './content.js';
 import { ArcadeLife } from './arcade-room.js';
 import { HouseLife } from './house-room.js';
 import { RoofLife } from './roof-room.js';
@@ -253,8 +250,6 @@ export class World {
     this.canvas.dataset.daylight = light.label;
     box(ctx, 0, 0, this.canvas.width, this.canvas.height, '#182b32');
     ctx.save(); ctx.translate(-Math.round(this.camera.x), -Math.round(this.camera.y));
-    if (!this.rooms[this.id]) drawInterior(ctx, this.id);
-    if (outdoors && !this.rooms[this.id]) roofSky(ctx, light);
     if (this.target && this.path.length) { const { x, y } = this.target; box(ctx, x - 7, y - 1, 14, 2, '#e7cf9a'); box(ctx, x - 1, y - 7, 2, 14, '#e7cf9a'); }
     const greeting = time - this.enteredAt < 2200;
     const curious = !this.walking && ['pizza', 'snowcrust', 'lilgotchi', 'relay'].includes(this.nearby?.id);

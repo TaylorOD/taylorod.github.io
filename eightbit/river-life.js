@@ -2,7 +2,6 @@ import { drawPose, box as px, tubeFeet } from './proof/people.js';
 import { fill } from './proof/room.js';
 import { fisherLook, makeLook, surferLook, rafterLooks, tuberLooks, tubeColors, mix } from './proof/townsfolk.js';
 import { wearing } from './wardrobe.js';
-import { disc } from './proof/town.js';
 import { bearWalk, bearFront, bearBack, bearWade } from './proof/critters.js';
 import { riverCenter, riverTop, riverBottom, lowPathTop } from './proof/river-shape.js';
 import { clock, between } from './clock.js';
@@ -145,7 +144,6 @@ export function drawFisher(ctx, f, m, time, watching = false) {
 export const wave = { crest: 1196, west: 1086, east: 1240, farGap: 16, above: 12, below: 14 };
 // the wave sits in the middle of the channel with calm water between it and both banks
 const waveTop = x => Math.round(riverCenter(x) - wave.above), waveBottom = x => Math.round(riverCenter(x) + wave.below);
-export const waveBand = x => ({ top: waveTop(x), bottom: waveBottom(x) });
 const hash = (a, b, c) => { let h = (a * 374761393 + b * 668265263 + c * 2147483647) | 0; h = (h ^ (h >>> 13)) * 1274126177; return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 // Brennan's Wave drawn a pixel at a time: smooth water rising to a white lip with a shadow under
 // the curl, foam piled up and spilling downstream, a dark trough and streaks running off, and the

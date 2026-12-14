@@ -1,12 +1,11 @@
 import { room, roomLayers, paintRoom, stair, stations, obstacles } from './proof/room.js';
 import { looks } from './proof/people.js';
 import { createActor } from './proof/sim.js';
-import { RoomLife, roomScale } from './room-life.js';
+import { RoomLife } from './room-life.js';
 import { barKeeper } from './week.js';
 import { clock, between } from './clock.js';
 import { wearing } from './wardrobe.js';
 
-export const arcadeScale = roomScale;
 
 // The regulars. While they're in, each one loops through a few stations and waits a turn when
 // someone else is on one. The bartender works from inside the lower part of the L: Sam opens, and
