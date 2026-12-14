@@ -24,17 +24,18 @@ The arcade has seven project cabinets, pinball and a Poker Seater table. It is d
 | `house-room.js` | The house drawn from `proof/house.js` |
 | `roof-room.js` | The rooftop drawn from `proof/roof.js`, with the town clock's sky |
 | `arcade-room.js` | The arcade drawn from `proof/` at 2x, its regulars and the player's own station moves |
-| `cast.js` | The thirty people in town: who they are and their looks |
+| `cast.js` | The thirty one people in town: who they are and their looks |
 | `wardrobe.js` | Everyone's two or three outfits and which one they wear each day |
 | `week-plan.js` | Everyone's week, day by day |
 | `week.js` | Places, activities, walkways and where everyone is at any moment |
 | `week-view.js` | Draws everyone in the pose and clothes for what they're doing |
+| `market.js` | The Saturday market: which stalls are up, and when they're laid out, from the week of whoever runs each one |
 | `scout-walks.js` | When Leah walks Scout |
 | `leah-home.js` | Leah inside the cabin whenever she's home |
 | `town-life.md` | Everyone's story, the list of activities and the places |
 | `scout.js` | Long squirrel chases, safe tree endings and occasional elk flight |
 | `river-life.js` | Fly casting, surfing, rafting, tubers and the bear |
-| `river-float.js` | Floating the river in a tube, from the rack at the east end of the lower path down to the carousel. The rack is drawn by `proof/float-art.js`. In winter everyone in a tube wears a beanie |
+| `river-float.js` | Floating the river in a tube, from the rack at the east end of the lower path down to the carousel. The rack is drawn by `proof/float-art.js`. Everyone in a tube floats in a swimsuit, Taylor in trunks, and in winter in a beanie too |
 | `paragliders.js` | Paragliders off the L hill at sunset, Wednesday and Saturday |
 | `bigfoot.js` | Bigfoot crossing the hill through the pines once a day, drawn by `proof/bigfoot-art.js` |
 | `birds.js` | Hot Coco's rounds and the birds: ospreys, the heron, mallards, magpies, chickadees, robins, swallows, geese and the eagle |

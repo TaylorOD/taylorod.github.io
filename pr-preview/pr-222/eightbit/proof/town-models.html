@@ -15,7 +15,7 @@ import { dogWalk } from './townsfolk.js';
 import { dogLooks } from '../trail-visitors.js';
 import { fishers, drawFisher, drawRider, drawWaiting, drawPaddler, drawWave, wave, drawRaft, drawTuber, winterLook, cooler } from '../river-life.js';
 import { tubeRack, rackTubes } from './float-art.js';
-import { floatTube } from '../river-float.js';
+import { floatTube, floatLook } from '../river-float.js';
 import { looks } from './people.js';
 import { surferLook, makeLook } from './townsfolk.js';
 import { riverCenter } from './river-shape.js';
@@ -25,6 +25,7 @@ import { cocoWalk, cocoSit, cocoStalk, cocoPounce, cocoSleep, birdModels, drawBi
 import { bigfoot } from './bigfoot-art.js';
 import { paintTownWithProps } from './town.js';
 import { seasonColors, seasonTree, bareTree, seasonDressing, dressTownFor } from './seasons-art.js';
+import { marketStall, marketBoard, stallKinds } from './market-art.js';
 
 // Every model in town, each drawn alone at game size on its own tile, then blown up.
 // A tile is { label, w, h, draw(ctx, x, y) } where x, y is the tile's top left corner.
@@ -120,9 +121,9 @@ sheets.push(sheet('river', [
   ...tubeColors.map((color, i) => foot(`tube ${i + 1} kick`, 54, 46, (ctx, x, y) => { ctx.fillStyle = '#106266'; ctx.fillRect(x - 27, y - 8, 54, 12); drawTuber(ctx, x, y - 6, tuberLooks[(i + 3) % tuberLooks.length], color, 500); })),
   // the float: the rack at the put-in, full and with Taylor's tube out, and Taylor in that tube
   foot('tube rack', 46, 60, (ctx, x, y) => tubeRack(ctx, x, y - 2)), foot('rack one out', 46, 60, (ctx, x, y) => tubeRack(ctx, x, y - 2, rackTubes.length - 1)),
-  ...frames(2, i => foot(`taylor floating ${i}`, 54, 46, (ctx, x, y) => { ctx.fillStyle = '#106266'; ctx.fillRect(x - 27, y - 8, 54, 12); drawTuber(ctx, x, y - 6, looks.taylor, floatTube, i * 500); })),
+  ...frames(2, i => foot(`taylor floating ${i}`, 54, 46, (ctx, x, y) => { ctx.fillStyle = '#106266'; ctx.fillRect(x - 27, y - 8, 54, 12); drawTuber(ctx, x, y - 6, floatLook, floatTube, i * 500); })),
   // winter on the river: Taylor and all eight tubers in their beanies
-  foot('taylor floating, winter', 54, 56, (ctx, x, y) => { ctx.fillStyle = '#106266'; ctx.fillRect(x - 27, y - 8, 54, 12); drawTuber(ctx, x, y - 6, winterLook(looks.taylor), floatTube, 0); }),
+  foot('taylor floating, winter', 54, 56, (ctx, x, y) => { ctx.fillStyle = '#106266'; ctx.fillRect(x - 27, y - 8, 54, 12); drawTuber(ctx, x, y - 6, winterLook(floatLook), floatTube, 0); }),
   ...tuberLooks.map((look, i) => foot(`tuber ${look.name}, winter`, 54, 56, (ctx, x, y) => { ctx.fillStyle = '#106266'; ctx.fillRect(x - 27, y - 8, 54, 12); drawTuber(ctx, x, y - 6, winterLook(look), tubeColors[i % tubeColors.length], 0); })),
 ]));
 
@@ -175,6 +176,13 @@ sheets.push(sheet('seasons', ['summer', 'fall', 'winter'].flatMap(season => {
   ];
 })));
 
+// the Saturday market: each stall laid out, each one bare for setting up and packing away, and the board
+sheets.push(sheet('saturday market', [
+  ...Object.keys(stallKinds).map(kind => foot(`${kind} stall`, 52, 88, (ctx, x, y) => marketStall(ctx, x, y, kind, true))),
+  ...Object.keys(stallKinds).map(kind => foot(`${kind} setting up`, 52, 88, (ctx, x, y) => marketStall(ctx, x, y, kind, false))),
+  foot('market board', 40, 44, (ctx, x, y) => marketBoard(ctx, x, y)),
+], 480, 4));
+
 window.ready = true;
-window.saveSheets = () => Promise.all(sheets.map((c, i) => fetch(`/__save?name=arcade-models-${['buildings', 'trees', 'things', 'animals', 'river', 'birds', 'bigfoot', 'seasons'][i]}.png&scratch=1`, { method: 'POST', body: c.toDataURL() }).then(r => r.text())));
+window.saveSheets = () => Promise.all(sheets.map((c, i) => fetch(`/__save?name=arcade-models-${['buildings', 'trees', 'things', 'animals', 'river', 'birds', 'bigfoot', 'seasons', 'market'][i]}.png&scratch=1`, { method: 'POST', body: c.toDataURL() }).then(r => r.text())));
 </script>

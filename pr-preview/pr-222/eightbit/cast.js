@@ -2,7 +2,7 @@ import { looks } from './proof/people.js';
 import { wearing } from './wardrobe.js';
 import { makeLook, neighborLooks, studentLooks, fisherLook, surferLook, rafterLooks, riderLooks } from './proof/townsfolk.js';
 
-// Everyone who lives in town, thirty of them, each with a name, a job or a place in life, a home
+// Everyone who lives in town, thirty one of them, each with a name, a job or a place in life, a home
 // and the people they see every day. Their whole week is in week.js, and town-life.md tells
 // their stories. Each person has a base look and the clothes they change into for some things:
 // an apron at work, shorts to run, a jacket at night. The river folk keep their weeks in
@@ -69,6 +69,10 @@ export const cast = [
   // ---------- on bikes ----------
   { id: 'fern', name: 'Fern', speed: .085, home: 'eastLow', job: 'professor at the university, bikes in along the river every day', look: fern, outfits: {} },
   { id: 'rob', name: 'Rob', speed: .085, home: 'west', job: 'nurse at the hospital, Fern\'s partner, bikes to his shifts', look: rob, outfits: {} },
+  // ---------- the Saturday market ----------
+  { id: 'hazel', name: 'Hazel', speed: .034, home: 'westLow', job: 'grows vegetables and cut flowers out west of town, sells them at the Saturday market',
+    look: makeLook('Hazel', { skin: '#d9a57e', hair: '#9a8a78', shirt: '#a8503a', legs: '#5a4030', shoes: '#4a3a2e', hat: '#dcc48a', hatBand: '#8a4a3a', long: true }),
+    outfits: { work: { apron: '#6b8a52' } } },
   // ---------- on the river, their weeks are in river-life.js ----------
   { id: 'gus', name: 'Gus', river: true, job: 'retired, fly fishes nearly every day and keeps a cooler of trout', look: fisherLook },
   { id: 'dale', name: 'Dale', river: true, job: 'mail carrier, fishes a few afternoons and lets his go', look: null },

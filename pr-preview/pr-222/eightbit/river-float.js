@@ -123,6 +123,8 @@ export const floatWords = {
   end: 'end of the float. the carousel is right behind you.',
 };
 
+// Taylor on the river: out of the hoodie and into swim trunks, the hoodie's own blue.
+export const floatLook = { ...looks.taylor, swim: 'trunks', suit: '#669ec9' };
 // ---------- drawing ----------
 // Taylor in the tube goes in with everything else on the water, so the raft, the other tubers
 // and the bridge sort with that tube the same as with each other. The float runs all year, and
@@ -130,6 +132,6 @@ export const floatWords = {
 export function floatAfloat(ctx, f, time, reduced = false, cold = false) {
   if (!f) return [];
   const y = f.y - f.lift + (reduced ? 0 : Math.round(Math.sin(time / 650 + 2)));
-  return [{ y: f.y, draw: () => drawTuber(ctx, Math.round(f.x), y, cold ? winterLook(looks.taylor) : looks.taylor, floatTube, reduced ? 0 : time) }];
+  return [{ y: f.y, draw: () => drawTuber(ctx, Math.round(f.x), y, cold ? winterLook(floatLook) : floatLook, floatTube, reduced ? 0 : time) }];
 }
 export const tubeRackActor = (ctx, f) => ({ y: tubeRackSpot.y, draw: () => tubeRack(ctx, tubeRackSpot.x, tubeRackSpot.y, rackTubes.length - (f ? 1 : 0)) });
