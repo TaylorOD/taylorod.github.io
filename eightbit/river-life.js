@@ -5,6 +5,8 @@ import { wearing } from './wardrobe.js';
 import { bearWalk, bearFront, bearBack, bearWade } from './proof/critters.js';
 import { riverCenter, riverTop, riverBottom, lowPathTop } from './proof/river-shape.js';
 import { clock, between } from './clock.js';
+import { momentOf } from './weather.js';
+import { onTheRiver } from './weather-habits.js';
 
 // Everything on and beside the Clark Fork: the bear now and then, the fly fishers, Brennan's
 // Wave east of the bridge with its surfers and the odd kayaker, the raft, and the tubers.
@@ -68,6 +70,8 @@ export function fisherMoment(f, time) {
   const [from, to] = hours, standY = Math.min(lowPathTop(f.spot) - 4, riverBottom(f.spot) + 19), walkY = x => lowPathTop(x) + 12;
   const walkHours = (f.spot - f.from) / walkSpeed / 15000;
   if (!between(c, from - walkHours, to + walkHours)) return null;
+  // each looks at the sky for the whole of their day at the river before they come (weather-habits.js)
+  if (!onTheRiver(f.id, momentOf(c.week, c.day, from), momentOf(c.week, c.day, to))) return null;
   if (c.hour < from) { const x = lerp(f.from, f.spot, 1 - (from - c.hour) / walkHours); return { x, y: walkY(x), mode: 'walk', dir: 'right' }; }
   if (c.hour >= to) { const x = lerp(f.spot, f.from, (c.hour - to) / walkHours); return { x, y: walkY(x), mode: 'walk', dir: 'left' }; }
   // A fish now and then. Gus gets a strike every half minute or so of real time, Dale less often,
@@ -240,7 +244,10 @@ export function waveMoment(time) {
   const c = clock(time), session = waveSessions[c.day].find(([from, to]) => between(c, from, to));
   const surfers = surferIds.map((id, i) => wearing(id, crewLooks[i], time)), kayaker = wearing('jess', kayakerLook, time);
   if (!session) return { rider: null, waiting: [], paddlers: [] };
-  const crew = session[2];
+  // whoever won't go out in what the sky has for this session stays home (weather-habits.js)
+  const from = momentOf(c.week, c.day, session[0]), to = momentOf(c.week, c.day, session[1]);
+  const crew = session[2].filter(i => onTheRiver(i === 'k' ? 'jess' : surferIds[i], from, to));
+  if (!crew.length) return { rider: null, waiting: [], paddlers: [] };
   if (crew[0] === 'k') return { rider: { who: kayaker.name, look: kayaker, kayak: true, ...rideSpot(time) }, waiting: [], paddlers: [] };
   const turn = Math.floor(time / turnLength), into = (time % turnLength) / turnLength, n = crew.length;
   const riderIndex = crew[turn % n], next = crew[(turn + 1) % n];
@@ -294,19 +301,24 @@ export function drawWaiting(ctx, w) {
 export const raftScale = 1;
 // Bo and Cy guide trips down through town, with their own hours each day and Wednesday off,
 // Monday first. A trip that would start outside those hours just doesn't go, so the raft waits
-// upstream out of sight.
+// upstream out of sight. The same goes for a trip that would run into snow or fog.
 export const raftTrip = 1750 * 36;
 export const raftDays = [[9, 19], [10, 17], null, [9, 19], [9, 19.5], [8, 20], [9, 18]];
 export const raftRuns = time => { const c = clock(time), hours = raftDays[c.day]; return !!hours && between(c, hours[0], hours[1]); };
+// The raft keeps to the near side with a few pixels of water between it and the bank, bends included.
+export const raftLane = 22;
 export function raftPosition(time) {
   const start = Math.floor(time / raftTrip) * raftTrip;
-  const x = raftRuns(start) ? 1630 - (time / 36 % 1750) : 1700;
-  return { x, y: riverCenter(x) + 27 + Math.sin(time / 2700) };
+  const x = raftRuns(start) && onTheRiver('raft', start, start + raftTrip) ? 1630 - (time / 36 % 1750) : 1700;
+  return { x, y: riverCenter(x) + raftLane + Math.sin(time / 2700) };
 }
 export function drawRaft(ctx, rx, ry, t) {
   fill(ctx, [[rx - 31, ry], [rx - 26, ry - 6], [rx + 22, ry - 6], [rx + 28, ry], [rx + 22, ry + 5], [rx - 26, ry + 5]], '#ba6749');
   fill(ctx, [[rx - 26, ry - 3], [rx + 21, ry - 3], [rx + 24, ry + 1], [rx - 28, ry + 1]], '#344e4d');
+  // the crew sit inside the raft, so nothing of them shows below its near side
+  ctx.save(); ctx.beginPath(); ctx.rect(rx - 40, ry - 60, 80, 65); ctx.clip();
   for (const [offset, look] of [[-12, wearing('bo', rafterLooks[0], t)], [10, wearing('cy', rafterLooks[1], t)]]) drawPose(ctx, look, { kind: 'paddle', frame: Math.floor(t / 420 + offset) }, rx + offset, ry + 1);
+  ctx.restore();
   px(ctx, rx - 29, ry + 1, 55, 4, '#ba6749'); px(ctx, rx - 29, ry + 1, 55, 1, '#d0805e'); px(ctx, rx - 27, ry + 4, 51, 1, '#8f4a34');
 }
 
@@ -315,7 +327,8 @@ export function drawRaft(ctx, rx, ry, t) {
 // apart. They float through the wave when nobody is riding it, rising over the lip, and go round
 // its calm far side when someone is. The trips are timed so they never pass the fisherman's
 // stretch while the bear is in. They only put in on their days and hours, Monday first, more of them
-// at the weekend, none on Tuesday and never in the middle of the night.
+// at the weekend, none on Tuesday and never in the middle of the night. They only float a fair
+// day: a trip that would meet any weather on the way down doesn't put in.
 export const tubeTrips = { start: 20000, every: 75000, speed: 24 / 1000, spacing: 50 };
 export const tubeDays = [[11, 21], null, [12, 21.5], [14, 20], [11, 22], [9, 22], [9, 21.5]];
 export const tubesPutIn = time => { const c = clock(time), hours = tubeDays[c.day]; return !!hours && between(c, hours[0], hours[1]); };
@@ -324,15 +337,28 @@ export function tubers(time) {
   const { start, every, speed, spacing } = tubeTrips;
   if (!Number.isFinite(time) || time < start) return [];
   const trip = Math.floor((time - start) / every), t = (time - start) % every;
-  if (trip % 4 === 3 || !tubesPutIn(start + trip * every)) return [];
-  const size = groupSizes[trip * 3 % groupSizes.length], lead = 1580 - t * speed, w = waveMoment(time), busy = !!w.rider || w.paddlers.length > 0;
+  if (trip % 4 === 3 || !tubesPutIn(start + trip * every) || !onTheRiver('tubers', start + trip * every, start + (trip + 1) * every)) return [];
+  const size = groupSizes[trip * 3 % groupSizes.length], lead = 1580 - t * speed, w = waveMoment(time), busy = !!w.rider || w.paddlers.length > 0, raft = raftPosition(time);
   return Array.from({ length: size }, (_, i) => {
     // fully over to the far side well before reaching whoever is riding, easing back after
     const x = lead + i * spacing, near = clamp(1 - (Math.abs(x - (wave.crest + 14)) - 60) / 100, 0, 1);
+    // beside the raft they draw into single file a little further over, so it has the near side to itself
+    const beside = clamp(1 - (Math.abs(x - raft.x) - 70) / 50, 0, 1), file = Math.max(near, beside);
     // round the far side when the wave is taken, over the lip when it isn't
-    const lane = busy ? -14 - 7 * near : -14, lift = busy ? 0 : Math.round(3 * clamp(1 - Math.abs(x - wave.crest) / 14, 0, 1));
-    return { x, y: Math.round(riverCenter(x) + lane + [0, 3, -2, 4, 1][i] * (1 - near) + Math.sin(time / 650 + i * 1.7)) - lift, look: tuberLooks[(trip * 3 + i) % tuberLooks.length], color: tubeColors[(trip + i * 2) % tubeColors.length], i, trip, around: busy && near > 0 };
+    const lane = -14 - Math.max(busy ? 7 * near : 0, 2 * beside), lift = busy ? 0 : Math.round(3 * clamp(1 - Math.abs(x - wave.crest) / 14, 0, 1));
+    return { x, y: Math.round(riverCenter(x) + lane + [0, 3, -2, 4, 1][i] * (1 - file) + Math.sin(time / 650 + i * 1.7)) - lift, look: tuberLooks[(trip * 3 + i) % tuberLooks.length], color: tubeColors[(trip + i * 2) % tubeColors.length], i, trip, around: busy && near > 0 };
   }).filter(tuber => tuber.x > -40 && tuber.x < 1580);
+}
+// In winter everyone in a tube wears a beanie, each their own color, and any sun hat stays home.
+// Taylor's is Griz maroon with a silver cuff.
+const beanieColors = ['#3f8fd0', '#f2c230', '#c8453d', '#4fb072', '#e8802f', '#8a5fb0', '#e77fb0', '#34507a'];
+const bundled = new Map();
+export function winterLook(look) {
+  if (!bundled.has(look)) {
+    const i = tuberLooks.indexOf(look);
+    bundled.set(look, { ...look, hat: null, ...(i < 0 ? { beanie: '#8a2638', beanieCuff: '#c9ccd2', beaniePom: '#c9ccd2' } : { beanie: beanieColors[i % beanieColors.length] }) });
+  }
+  return bundled.get(look);
 }
 export function drawTuber(ctx, x, y, look, color, time = 0) {
   const light = mix(color, '#ffffff', .35), dark = mix(color, '#000000', .3), frame = Math.floor(time / 500);
@@ -352,7 +378,8 @@ export function drawTuber(ctx, x, y, look, color, time = 0) {
 }
 
 // ---------- drawing it all ----------
-export function drawRiverLife(ctx, time, reduced = false) {
+// cold is winter: the tubers wear their beanies.
+export function drawRiverLife(ctx, time, reduced = false, others = [], cold = false) {
   const t = reduced ? 5200 : time;
   const b = reduced ? null : bearMoment(time);
   // the bear on the far bank is behind everything on the water
@@ -370,8 +397,10 @@ export function drawRiverLife(ctx, time, reduced = false) {
     ...(w.rider ? [{ y: w.rider.y, draw: () => drawRider(ctx, w.rider, t) }] : []),
     ...w.paddlers.map(p => ({ y: p.y, draw: () => drawPaddler(ctx, p, t) })),
     { y: raft.y, draw: () => drawRaft(ctx, Math.round(raft.x), Math.round(raft.y), t) },
-    ...(reduced ? [] : tubers(time)).map(tb => ({ y: tb.y, draw: () => drawTuber(ctx, Math.round(tb.x), tb.y, tb.look, tb.color, t + tb.i * 230) })),
+    ...(reduced ? [] : tubers(time)).map(tb => ({ y: tb.y, draw: () => drawTuber(ctx, Math.round(tb.x), tb.y, cold ? winterLook(tb.look) : tb.look, tb.color, t + tb.i * 230) })),
     ...(b && b.pose !== 'walk' ? [{ y: b.y, draw: () => drawBear(ctx, b, t) }] : []),
+    // and whoever else is out there, which is Taylor when the float is on
+    ...others,
   ];
   afloat.sort((a, c) => a.y - c.y).forEach(item => item.draw());
   ctx.restore();
