@@ -96,8 +96,9 @@ export class RoomLife {
     ctx.save();
     ctx.imageSmoothingEnabled = false;
     ctx.scale(roomScale, roomScale);
-    // Outdoor rooms leave the sky clear in the backdrop so the town clock can paint it.
-    this.room.sky?.(ctx, this.light);
+    // Rooms that show the outdoors leave it clear in the backdrop: the town clock paints the sky
+    // there, and the weather goes on with it. this.weather is { sky, time, night } from the town.
+    this.room.sky?.(ctx, this.light, this.weather);
     ctx.drawImage(this.backdrop(), 0, 0);
     const frame = still ? 0 : Math.floor(time / 240);
     const layers = this.room.layers(frame, still ? 0 : time, this);
@@ -117,9 +118,14 @@ export class RoomLife {
       const at = native(player);
       add({ ...at, state: 'free' }, { kind: player.walking && !still ? 'walk' : 'stand', direction: player.direction, frame: Math.floor(time / 110) % 4, carry: player.carry }, looks.taylor);
     }
+    // out in the open Taylor wears what the weather calls for, the same as down in the street
+    const worn = this.weather && !this.postcard && this.room.wear?.(this.weather, player, this.player && poseOf(this.player), this.player ? this.player : native(player));
+    if (worn) layers.push({ y: worn.y + .001, actor: true, draw: worn.draw });
     for (const item of extra) layers.push({ y: item.y / roomScale, actor: true, draw: c => { c.save(); c.scale(1 / roomScale, 1 / roomScale); item.draw(c); c.restore(); } });
     layers.sort((a, b) => a.y - b.y || (a.actor ? 1 : 0) - (b.actor ? 1 : 0));
     for (const layer of layers) layer.draw(ctx);
+    // whatever is falling or blowing goes over everyone
+    if (this.weather && !this.postcard) this.room.over?.(ctx, this.weather, this.light);
     ctx.restore();
   }
 }

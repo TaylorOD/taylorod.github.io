@@ -7,6 +7,7 @@ import { putIn, floatStep, floatDone, floatTap, bankSpot, underBridge } from './
 import { scenes, findSmoothPath as findPath, isWalkable } from './scenes.js';
 import { person, pet, box, text } from './art.js';
 import { drawTown } from './town-view.js';
+import { weatherAt } from './weather.js';
 import { ArcadeLife } from './arcade-room.js';
 import { HouseLife } from './house-room.js';
 import { RoofLife } from './roof-room.js';
@@ -306,6 +307,9 @@ export class World {
       // Town visitors who wander in are counted inside, the room shows its own regulars.
       const extra = actors.filter(actor => !actor.person);
       this.life.light = light;
+      // the rooms that show the outdoors get the town's weather for this moment
+      const still = this.reduced.matches;
+      this.life.weather = { sky: weatherAt(still ? 108000 : this.lifeTime), time: still ? 0 : this.lifeTime, night: light.night };
       this.life.draw(ctx, { ...this.player, direction: this.direction, walking: this.walking, carry: this.progress.pizza === 'carrying' }, time, this.reduced.matches || this.paused, extra);
     } else actors.sort((a, b) => a.y - b.y).forEach(actor => actor.draw());
     if (outdoors) { ctx.save(); ctx.globalAlpha = light.night; box(ctx,0,0,768,512,'#07162f'); ctx.restore(); }

@@ -1,4 +1,5 @@
-import { room, roomLayers, paintRoom, stair, stations, obstacles } from './proof/room.js';
+import { room, roomLayers, paintRoom, roomOutside, roomWindows, stair, stations, obstacles } from './proof/room.js';
+import { viewSky, viewOver } from './weather-view.js';
 import { looks } from './proof/people.js';
 import { createActor } from './proof/sim.js';
 import { RoomLife } from './room-life.js';
@@ -34,7 +35,19 @@ const resting = new Set(['idle', 'toWait', 'waiting']);
 export const arcadeRoom = {
   width: room.width, height: room.height, door: room.door, stations, cast,
   scene: { bounds: room.bounds, obstacles: obstacles(), grid: 4 },
-  paint: paintRoom, layers: frame => roomLayers(frame),
+  // The back wall is painted with the glass of its two windows left clear. The pines outside go
+  // on behind it every frame, and the town's weather over them, only where the glass is.
+  paint: ctx => paintRoom(ctx, { outside: false }), layers: frame => roomLayers(frame),
+  sky: (ctx, light, weather) => {
+    roomOutside(ctx);
+    if (!weather?.sky.amount) return;
+    ctx.save(); ctx.beginPath();
+    for (const w of roomWindows) ctx.rect(w.x, w.y, w.w, w.h);
+    ctx.clip();
+    viewSky(ctx, weather.sky, weather.time, room.width, 40);
+    viewOver(ctx, weather.sky, weather.time, room.width, 64, { fogTop: 30, far: .6, near: .45 });
+    ctx.restore();
+  },
 };
 
 export class ArcadeLife extends RoomLife {
