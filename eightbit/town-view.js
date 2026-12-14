@@ -18,6 +18,7 @@ import { fadeBehind } from './depth.js';
 import { townLayout } from './town-layout.js';
 import { birdMoments, drawBirdMoment, cocoMoment, drawCoco, cocoHome } from './birds.js';
 import { paragliders, drawParaglider } from './paragliders.js';
+import { floatAfloat, tubeRackActor } from './river-float.js';
 
 // The town is drawn on the grid once and kept. Only the sky, the people and the animals redraw,
 // and the Wilma's marquee, which gets a new band each day.
@@ -112,7 +113,7 @@ export function drawTown(world,time) {
   const sas=reduced?null:bigfootMoment(moment);
   if(sas) for(const one of herd) if(one.m.mode==='graze') one.m={...one.m,mode:'alert'};
 
-  drawRiverLife(ctx,moment,reduced);carousel(ctx,moment,reduced);
+  drawRiverLife(ctx,moment,reduced,floatAfloat(ctx,world.float,moment,reduced));carousel(ctx,moment,reduced);
 
   // everyone in town, where their week has them right now
   const actors=weekActors(ctx,moment,reduced);
@@ -128,7 +129,9 @@ export function drawTown(world,time) {
   // The pet's sprite pixels land one to one on the town grid, half the size they are indoors,
   // the same as Taylor, so the two keep their size together everywhere.
   if(progress.adopted) actors.push({y:companion.y,draw:()=>pet(ctx,Math.round(companion.x),Math.round(companion.y),progress.pet,reduced?0:moment,false,.5*Math.round(campusScale(companion.x,companion.y)*4)/4,companion.direction)});
-  actors.push({y:player.y,draw:()=>drawTownsperson(ctx,looks.taylor,{kind:world.walking&&!reduced?'walk':'stand',direction:world.direction,frame:Math.floor(moment/110)%4,carry:progress.pizza==='carrying'},player.x,player.y,campusScale(player.x,player.y))});
+  // out on the river Taylor is drawn with everything else afloat, and Taylor's tube is off the rack
+  actors.push(tubeRackActor(ctx,world.float));
+  if(!world.float) actors.push({y:player.y,draw:()=>drawTownsperson(ctx,looks.taylor,{kind:world.walking&&!reduced?'walk':'stand',direction:world.direction,frame:Math.floor(moment/110)%4,carry:progress.pizza==='carrying'},player.x,player.y,campusScale(player.x,player.y))});
   // Hot Coco on her rounds, and the birds: on the ground, in the river and perched they sort with
   // everyone by their feet, in the air they go over the top
   const coco = reduced ? { ...cocoHome, mode: 'sleep', f: 1 } : cocoMoment(moment);

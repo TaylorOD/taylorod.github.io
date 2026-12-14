@@ -3,6 +3,7 @@ import { daylight, paintSky } from './daylight.js';
 import { scoutActors } from './scout.js';
 import { canEnter, hitTest, nearbyPath } from './navigation.js';
 import { followTrail } from './companions.js';
+import { putIn, floatStep, floatDone, floatTap, bankSpot, underBridge } from './river-float.js';
 import { scenes, findSmoothPath as findPath, isWalkable } from './scenes.js';
 import { person, pet, box, text } from './art.js';
 import { drawTown } from './town-view.js';
@@ -62,6 +63,7 @@ export class World {
     this.stop(); this.id = id; this.scene = scenes[id];
     this.player = { ...(returnPoint || this.scene.spawn) };
     this.life.cancel(); this.queued = null;
+    this.float = null;
     // Coming down from the roof, the player climbs down the spiral stairs into the room.
     if (id === 'arcade' && previous === 'rooftop') { this.life.arriveFromRoof(); this.player = this.life.worldPosition(); }
     // Coming up from the arcade, the player climbs out of the hatch onto the roof.
@@ -154,6 +156,7 @@ export class World {
   }
 
   tap(point) {
+    if (this.float) { if (floatTap(this.float, point, !!hitTest(this.scene, point))) this.hopOut(); return; }
     const hit = hitTest(this.scene, point);
     this.canvas.dataset.destination = hit?.id || 'ground';
     if (hit) this.goTo(hit.id);
@@ -180,8 +183,34 @@ export class World {
 
   interact() {
     if (this.paused || !this.nearby || this.life.busy) return;
+    if (this.float) { this.hopOut(); return; }
     if (this.nearby.station) this.goTo(this.nearby.id); else this.onAction(this.nearby.action);
   }
+
+  // Floating the river. The tube goes on the water at the put-in and the current does the walking:
+  // the arrows steer and paddle, the pet keeps pace along the lower path, and the one thing to
+  // do out there is hop out, which lands on the path straight across from the tube.
+  startFloat() {
+    if (this.id !== 'town' || this.float) return;
+    this.stop(); this.float = putIn(this.lifeTime, this.reduced.matches); this.direction = 'left';
+    this.player = { x: this.float.x, y: this.float.y };
+    this.scene = { ...scenes.town, points: [{ id: 'hop-out', label: 'hop out', ...this.player }] };
+  }
+  drift(delta) {
+    const held = (...names) => Number(names.some(name => this.keys.has(name))), float = this.float;
+    floatStep(float, { steer: held('arrowdown', 's') - held('arrowup', 'w'), paddle: held('arrowleft', 'a') - held('arrowright', 'd') }, delta, this.lifeTime, this.reduced.matches);
+    this.player = { x: float.x, y: float.y }; Object.assign(this.scene.points[0], this.player);
+    followTrail(this.companion, this.trail, bankSpot(float.x), delta);
+    if (floatDone(float)) { this.endFloat(); this.onAction('afloat:end'); }
+  }
+  endFloat() {
+    if (!this.float || underBridge(this.float.x)) return false;
+    this.stop(); this.player = bankSpot(this.float.x); this.direction = 'up';
+    this.float = null; this.scene = scenes.town;
+    return true;
+  }
+  // the game says how it went: back on dry land, or still under the bridge
+  hopOut() { this.onAction(this.endFloat() ? 'afloat:out' : 'afloat:bridge'); }
 
   // UI panels grow from the object the visitor actually approached.
   interactionOrigin() {
@@ -198,7 +227,8 @@ export class World {
     // Substeps preserve real movement speed on slower devices without tunneling through walls.
     const steps = Math.max(1, Math.ceil(elapsed * 60)), delta = elapsed / steps;
     for (let step = 0; step < steps; step++) {
-    if (!this.paused) {
+    if (!this.paused && this.float) this.drift(delta);
+    else if (!this.paused) {
       let dx = Number(this.keys.has('arrowright') || this.keys.has('d')) - Number(this.keys.has('arrowleft') || this.keys.has('a'));
       let dy = Number(this.keys.has('arrowdown') || this.keys.has('s')) - Number(this.keys.has('arrowup') || this.keys.has('w'));
       if (this.path.length) {

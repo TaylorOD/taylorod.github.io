@@ -323,7 +323,7 @@ export function drawTuber(ctx, x, y, look, color, time = 0) {
 }
 
 // ---------- drawing it all ----------
-export function drawRiverLife(ctx, time, reduced = false) {
+export function drawRiverLife(ctx, time, reduced = false, others = []) {
   const t = reduced ? 5200 : time;
   const b = reduced ? null : bearMoment(time);
   // the bear on the far bank is behind everything on the water
@@ -343,6 +343,8 @@ export function drawRiverLife(ctx, time, reduced = false) {
     { y: raft.y, draw: () => drawRaft(ctx, Math.round(raft.x), Math.round(raft.y), t) },
     ...(reduced ? [] : tubers(time)).map(tb => ({ y: tb.y, draw: () => drawTuber(ctx, Math.round(tb.x), tb.y, tb.look, tb.color, t + tb.i * 230) })),
     ...(b && b.pose !== 'walk' ? [{ y: b.y, draw: () => drawBear(ctx, b, t) }] : []),
+    // and whoever else is out there, which is Taylor when the float is on
+    ...others,
   ];
   afloat.sort((a, c) => a.y - c.y).forEach(item => item.draw());
   ctx.restore();
