@@ -1,5 +1,5 @@
 import { hiddenFriends } from './hunt-art.js';
-import { daylight, paintSky } from './daylight.js';
+import { daylight } from './daylight.js';
 import { scoutActors } from './scout.js';
 import { canEnter, hitTest, nearbyPath } from './navigation.js';
 import { followTrail } from './companions.js';
@@ -110,10 +110,10 @@ export class World {
   // counter or climb, and the action fires once they are in place. A locked roof just says so.
   arrive(point) {
     if (this.rooms[this.id] && point.station && !(point.id === 'roof' && !canEnter('rooftop', this.progress))) {
-      this.life.use(this.player, point, () => this.onAction(point.action, point));
+      this.life.use(this.player, point, () => this.onAction(point.action));
       return;
     }
-    this.onAction(point.action, point);
+    this.onAction(point.action);
   }
 
   key(event, down) {
@@ -185,7 +185,7 @@ export class World {
   interact() {
     if (this.paused || !this.nearby || this.life.busy) return;
     if (this.float) { this.hopOut(); return; }
-    if (this.nearby.station) this.goTo(this.nearby.id); else this.onAction(this.nearby.action, this.nearby);
+    if (this.nearby.station) this.goTo(this.nearby.id); else this.onAction(this.nearby.action);
   }
 
   // Floating the river. The tube goes on the water at the put-in and the current does the walking:
@@ -326,23 +326,4 @@ export class World {
     if (this.transition) { ctx.fillStyle = `rgba(18, 34, 40, ${this.transition})`; ctx.fillRect(0, 0, this.canvas.width, this.canvas.height); }
   }
 
-  postcard(pose = 'hello') {
-    const image = document.createElement('canvas'); image.width = 960; image.height = 640;
-    const ctx = image.getContext('2d'); ctx.imageSmoothingEnabled = false;
-    // The postcard is the game's own rooftop: the town clock's sunset across the top, then the
-    // roof at 2x with Taylor drawn the same way as in the game.
-    ctx.save(); ctx.scale(.5, .5); paintSky(ctx, 1536, 500, daylight(0, true)); ctx.restore();
-    const roof = this.rooms.rooftop, light = roof.light; roof.light = null; roof.postcard = true;
-    ctx.save(); ctx.translate(0, 82);
-    roof.draw(ctx, { x: 364, y: 360, direction: pose === 'view' ? 'up' : 'down', walking: pose === 'dance', carry: pose === 'pizza' }, 120, pose !== 'dance');
-    ctx.restore(); roof.light = light; roof.postcard = false;
-    box(ctx, 768, 0, 192, 640, '#f0dfba'); box(ctx, 0, 594, 768, 46, '#f0dfba');
-    pet(ctx, 410, 442, this.progress.pet, 0, false, 1.4, pose === 'view' ? 'up' : 'down', true);
-    box(ctx, 150, 544, 468, 40, '#3e6057');
-    text(ctx, pose === 'pizza' ? 'PIZZA BREAK' : pose === 'view' ? 'MOUNTAIN TIME' : 'HELLO FROM MISSOULA', 384, 565, 13, '#e5d7b0');
-    text(ctx, '8 BIT', 864, 91, 23, '#3d5c56'); text(ctx, 'MISSOULA', 864, 123, 19, '#3d5c56');
-    text(ctx, 'a little visit', 864, 212, 13, '#5c7262'); text(ctx, 'to missoula.', 864, 233, 13, '#5c7262');
-    text(ctx, 'taylor dorsett', 864, 508, 13, '#5c7262'); text(ctx, 'taylordorsett.com', 864, 531, 11, '#5c7262');
-    text(ctx, 'THANKS FOR STOPPING BY ♥', 384, 618, 16, '#3d5c56'); return image;
-  }
 }
