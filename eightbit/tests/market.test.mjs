@@ -8,11 +8,13 @@ import { clock, timeAt, weekLength } from '../clock.js';
 import { waveMoment } from '../river-life.js';
 import { daylight } from '../daylight.js';
 import { dayLine } from '../day-line.js';
-import { marketDay, marketHours, marketDays, stalls, marketSpots, board, marketOpen, marketMoment, marketActors } from '../market.js';
+import { marketDay, marketHours, marketDays, stalls, marketSpots, board, breadUntil, marketOpen, stallOpen, marketMoment, marketActors } from '../market.js';
 import { marketStall, marketBoard, stallKinds, stallSize } from '../proof/market-art.js';
 
 const week = (step, fn) => { for (let time = 0; time < weekLength; time += step) fn(time); };
 const open = timeAt(marketDay, marketHours[0]), close = timeAt(marketDay, marketHours[1]);
+// each stall's own closing time: the bread packs up ahead of the other two
+const shuts = s => timeAt(marketDay, s.until ?? marketHours[1]);
 const standing = (m, place) => !m.moving && !m.inside && m.place === place;
 // the timeline's times run on past the first week, so bring them back to the week's own clock
 const inWeek = t => ((t % weekLength) + weekLength) % weekLength;
@@ -47,14 +49,23 @@ test('the market is Saturday only, from eight in the morning until the sunset is
       assert.equal(m.stalls.length, 0, `a stall is up on day ${c.day} at ${c.hour.toFixed(1)}`);
       assert.equal(m.board, null);
     }
-    // while it's open all three stalls are there and laid out, with the board
-    if (m.open) { assert.equal(m.stalls.length, 3); assert.ok(m.stalls.every(s => s.open) && m.board); }
-    else assert.ok(m.stalls.every(s => !s.open), 'a stall is only laid out while the market is open');
+    // while it's open the prints and the farm stall are there and laid out, with the board. The
+    // bread is laid out with them until a quarter to eight, bare while Julie packs, and gone after eight
+    if (m.open) {
+      const bread = m.stalls.find(s => s.kind === 'bread'), rest = m.stalls.filter(s => s.kind !== 'bread');
+      assert.ok(rest.length === 2 && rest.every(s => s.open) && m.board, `two stalls laid out at ${c.hour.toFixed(2)}`);
+      if (c.hour < breadUntil) assert.ok(bread && bread.open, `the bread stall is laid out at ${c.hour.toFixed(2)}`);
+      else assert.ok(!bread || !bread.open, `the bread stall is still laid out at ${c.hour.toFixed(2)}`);
+      if (c.hour > 20.05) assert.equal(bread, undefined, `the bread stall is still up at ${c.hour.toFixed(2)}`);
+    } else assert.ok(m.stalls.every(s => !s.open), 'a stall is only laid out while the market is open');
+    for (const s of m.stalls) assert.equal(s.open, stallOpen(s, time));
     assert.equal(marketActors(recorder(), time).length, m.stalls.length + (m.board ? 1 : 0));
   });
 });
 
-test('a stall stands only while whoever runs it is behind it, set up before eight and packed away once the light goes', () => {
+test('a stall stands only while whoever runs it is behind it, set up before eight and packed away when it shuts', () => {
+  assert.deepEqual(stalls.map(s => s.until), [breadUntil, undefined, undefined]);
+  assert.ok(breadUntil > 19 && breadUntil < 20, 'the bread stall shuts a little before eight in the evening');
   assert.deepEqual(stalls.map(s => s.who), ['julie', 'wren', 'hazel']);
   assert.deepEqual(stalls.map(s => s.kind), Object.keys(stallKinds));
   const seen = Object.fromEntries(stalls.map(s => [s.who, { early: 0, late: 0 }]));
@@ -64,7 +75,7 @@ test('a stall stands only while whoever runs it is behind it, set up before eigh
       assert.equal(up.includes(s.who), standing(here.get(s.who), s.place), `${s.who}'s stall at ${time}`);
       if (up.includes(s.who)) {
         assert.equal(here.get(s.who).act, 'vend');
-        if (time < open) seen[s.who].early++; if (time >= close) seen[s.who].late++;
+        if (time < open) seen[s.who].early++; if (time >= shuts(s)) seen[s.who].late++;
       }
     }
   });
@@ -84,8 +95,7 @@ test('everyone who comes to the market has it in their own Saturday, and comes w
   for (const id of shoppers) for (const v of visits(id)) {
     assert.equal(v.day, marketDay, `${id} browses on day ${v.day}`);
     assert.ok(marketSpots.includes(v.place), `${id} browses at ${v.place}`);
-    // Salad Taylor is the one who stays past closing, while Julie packs the stall away
-    assert.ok(v.arrive >= open && v.arrive < close && v.until <= close + (id === 'salad' ? 12000 : 1), `${id} is at the market from ${clock(v.arrive).hour.toFixed(2)} to ${clock(v.until).hour.toFixed(2)}`);
+    assert.ok(v.arrive >= open && v.arrive < close && v.until <= close + 1, `${id} is at the market from ${clock(v.arrive).hour.toFixed(2)} to ${clock(v.until).hour.toFixed(2)}`);
     assert.ok(v.until - v.arrive >= 5000, `${id} only stops for ${v.until - v.arrive}`);
   }
   // nobody stands at the market with no stall up, and never two in one place
@@ -93,7 +103,11 @@ test('everyone who comes to the market has it in their own Saturday, and comes w
   const parts = { morning: 0, afternoon: 0, evening: 0, sunset: 0 };
   week(250, time => {
     const at = townWeek(time).filter(m => !m.moving && !m.inside && marketSpots.includes(m.place));
-    for (const m of at) { assert.equal(m.act, 'browse'); assert.ok(marketMoment(time).stalls.length, `${m.id} is at ${m.place} with no market on`); }
+    for (const m of at) {
+      assert.equal(m.act, 'browse'); assert.ok(marketMoment(time).stalls.length, `${m.id} is at ${m.place} with no market on`);
+      // the two places in front of the bread are only stood at while the bread stall is there
+      if (['marketA', 'marketB'].includes(m.place)) assert.ok(marketMoment(time).stalls.some(s => s.kind === 'bread'), `${m.id} is at ${m.place} with the bread stall gone`);
+    }
     assert.equal(new Set(at.map(m => m.place)).size, at.length);
     if (!marketOpen(time)) return;
     samples++; most = Math.max(most, at.length);
@@ -110,14 +124,17 @@ test('everyone who comes to the market has it in their own Saturday, and comes w
 test('the market fits round the rest of everyone\'s Saturday', () => {
   const sat = id => steps(id).filter(s => s.day === marketDay), then = (id, act, place) => sat(id).find(s => s.act === act && s.place === place);
   const hour = t => clock(t).hour;
-  // Julie has the stall all day, so Salad Taylor runs Basal: he opens before the market does, still
-  // takes Walt his lunch, shuts at sunset, walks over while she packs up and they go home together
+  // Julie has the stall, so Salad Taylor runs Basal: he opens before the market does, still takes
+  // Walt his lunch, shuts at six and walks down to her. He is in front of the bread while she
+  // packs it up, and the two of them walk off together at eight
   const salad = sat('salad'), fetch = salad.find(s => s.act === 'browse'), julieHome = sat('julie').find(s => s.act === 'work' && s.place === 'basal');
   assert.ok(salad.some(s => s.act === 'work' && s.place === 'basal' && s.arrive < open));
   assert.ok(salad.some(s => s.act === 'deliver' && s.place === 'waltSide'));
-  assert.ok(hour(fetch.start) >= 19 && fetch.arrive < close && fetch.until > close, `Salad Taylor is at the market from ${hour(fetch.arrive).toFixed(2)} to ${hour(fetch.until).toFixed(2)}`);
+  assert.equal(fetch.place, 'marketA');
+  assert.ok(hour(fetch.start) >= 18 && hour(fetch.arrive) > 19.5 && hour(fetch.arrive) < breadUntil && hour(fetch.until) > breadUntil, `Salad Taylor is at the market from ${hour(fetch.arrive).toFixed(2)} to ${hour(fetch.until).toFixed(2)}`);
   assert.ok(Math.abs(fetch.until - julieHome.start) < 2000, 'Salad Taylor and Julie leave the market together');
-  assert.ok(hour(julieHome.arrive) < 23, `Julie is home at ${hour(julieHome.arrive).toFixed(2)}`);
+  assert.ok(Math.abs(hour(julieHome.start) - 20) < .05, `Julie leaves the market at ${hour(julieHome.start).toFixed(2)}`);
+  assert.ok(hour(julieHome.arrive) < 21 && hour(sat('salad').at(-1).arrive) < 21, `Julie is home at ${hour(julieHome.arrive).toFixed(2)}`);
   // Wren and Hazel stay until it packs up too, and both are home before midnight
   for (const [id, place] of [['wren', 'wilma'], ['hazel', 'westLow']]) { const home = then(id, 'home', place); assert.ok(home.start >= close && hour(home.arrive) > 21.5 && hour(home.arrive) < 23.5, `${id} is home at ${hour(home.arrive).toFixed(2)}`); }
   // the Wilma's two are at work before the doors open at eight, the arcade's shift changes while Sam's still there
