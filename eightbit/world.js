@@ -298,10 +298,10 @@ export class World {
     // The postcard is the game's own rooftop: the town clock's sunset across the top, then the
     // roof at 2x with Taylor drawn the same way as in the game.
     ctx.save(); ctx.scale(.5, .5); paintSky(ctx, 1536, 500, daylight(0, true)); ctx.restore();
-    const roof = this.rooms.rooftop, light = roof.light; roof.light = null;
+    const roof = this.rooms.rooftop, light = roof.light; roof.light = null; roof.postcard = true;
     ctx.save(); ctx.translate(0, 82);
     roof.draw(ctx, { x: 364, y: 360, direction: pose === 'view' ? 'up' : 'down', walking: pose === 'dance', carry: pose === 'pizza' }, 120, pose !== 'dance');
-    ctx.restore(); roof.light = light;
+    ctx.restore(); roof.light = light; roof.postcard = false;
     box(ctx, 768, 0, 192, 640, '#f0dfba'); box(ctx, 0, 594, 768, 46, '#f0dfba');
     pet(ctx, 410, 442, this.progress.pet, 0, false, 1.4, pose === 'view' ? 'up' : 'down', true);
     box(ctx, 150, 544, 468, 40, '#3e6057');
