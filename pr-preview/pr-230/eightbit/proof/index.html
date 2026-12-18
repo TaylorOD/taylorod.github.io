@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>arcade proof area · 8 bit missoula</title>
+<style>
+  body { margin: 0; background: #17292f; color: #f8e7bd; font: 14px/1.45 ui-monospace, Menlo, Consolas, monospace; }
+  main { max-width: 1240px; margin: 0 auto; padding: 20px; }
+  h1 { font-size: 20px; margin: 0 0 4px; } h2 { font-size: 15px; margin: 28px 0 8px; color: #f4bb72; }
+  p { margin: 4px 0 10px; color: #cfd8c4; max-width: 820px; }
+  canvas { image-rendering: pixelated; display: block; max-width: 100%; height: auto; }
+  main { overflow-x: hidden; }
+  .stage { display: flex; gap: 16px; flex-wrap: wrap; align-items: flex-start; }
+  .controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 10px 0; }
+  button, select { font: inherit; background: #2f4a50; color: #f8e7bd; border: 1px solid #4f6d70; padding: 4px 10px; cursor: pointer; }
+  button[aria-pressed="true"] { background: #f4bb72; color: #17292f; }
+  #status { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; font-size: 12px; margin-top: 8px; }
+  #status ol { margin: 4px 0 0; padding-left: 16px; color: #a9b9a8; } #status span { color: #a8d6b7; }
+  #painting img { width: 768px; max-width: 100%; display: block; }
+  #sheet { width: 1056px; max-width: 100%; }
+  #sheet-labels { display: grid; grid-template-columns: repeat(8, 1fr); font-size: 11px; color: #a9b9a8; width: 1056px; max-width: 100%; }
+  #reference { width: 960px; max-width: 100%; }
+  .key span { display: inline-block; width: 10px; height: 10px; margin: 0 4px 0 12px; vertical-align: middle; }
+</style>
+</head>
+<body>
+<main>
+  <h1>arcade proof area</h1>
+  <p>One room, one art grid. Taylor matches the ac1533b drawing. Cabinets, stools, pinball and the poker seat are separate objects that own their collision, seats, hand targets and draw layers. Rae and Taylor both want the relay stool, so one of them waits instead of vanishing. Sam works inside the bar. Taylor ends by climbing to the roof.</p>
+  <div class="controls">
+    <button id="play">pause</button><button id="step">step</button><button id="restart">restart</button>
+    <select id="rate"><option value=".5">half speed</option><option value="1" selected>normal speed</option><option value="2">double speed</option></select>
+    <button data-scale="1">1x</button><button data-scale="2">2x game size</button><button data-scale="3">3x</button><button data-scale="4">4x</button>
+    <label><input type="checkbox" id="anchors"> anchors</label>
+    <label><input type="checkbox" id="compare"> show the painted arcade</label>
+  </div>
+  <div class="stage">
+    <canvas id="room"></canvas>
+    <div id="painting" hidden><img src="../assets/arcade.png" alt="the painted arcade on master"></div>
+  </div>
+  <p class="key">anchors: <span style="background:#ff3b30"></span>collision <span style="background:#ff9500"></span>seat collision <span style="background:#00e5ff"></span>approach <span style="background:#ffe600"></span>wait spot <span style="background:#fff"></span>seat anchor <span style="background:#ff2bd6"></span>hand target <span style="background:#7cff6b"></span>walk bounds</p>
+  <div id="status"></div>
+
+  <h2>reference check</h2>
+  <p>Left of each pair is <code>person()</code> from master art.js, which is the ac1533b drawing. Right is the proof drawing.</p>
+  <canvas id="reference"></canvas>
+  <p id="reference-result"></p>
+
+  <h2>model sheet</h2>
+  <p>Taylor, Rae and Sam. Every pose the proof uses. d l r u are the facing directions.</p>
+  <canvas id="sheet"></canvas>
+</main>
+<script type="module" src="./main.js"></script>
+</body>
+</html>
