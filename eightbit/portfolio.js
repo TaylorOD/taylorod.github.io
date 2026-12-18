@@ -17,13 +17,15 @@ import { floatWords } from './river-float.js';
 import { Sound } from './sound.js';
 import { stickerBook } from './sticker-book.js';
 
+// Keep the pizza machine playable in town without listing it in the portfolio.
+const listedProjects = projects.filter(project => project.id !== 'snowcrust');
 const progress = loadProgress();
 const sound = new Sound();
 const normalURL = new URL('../', import.meta.url);
 const root = document.createElement('div'); root.id = 'eightbit';
 root.innerHTML = `
   <a class="skip-link" href="#directory">skip to the projects</a>
-  <header class="game-header"><a class="brand" href="./" aria-label="8 bit missoula home"><span class="brand-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false" shape-rendering="crispEdges"><path fill="currentColor" d="M2 19v-3h2v-3h2v-3h2V7h4v3h2v3h2v-3h4v3h2v6Z"/><path fill="#fff0cf" d="M8 7h4v3h2v3h-4v-3H8Z"/></svg></span><span>8 BIT MISSOULA<small>A LITTLE PIXEL TOWN IN MONTANA</small></span></a><nav aria-label="Quick navigation"><button data-ui="directory">projects <span>08</span></button><button data-ui="about">about</button><button data-ui="contact">contact</button><button data-ui="sound" aria-pressed="false">sound off</button><a class="normal-site">portfolio ↗</a></nav></header>
+  <header class="game-header"><a class="brand" href="./" aria-label="8 bit missoula home"><span class="brand-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false" shape-rendering="crispEdges"><path fill="currentColor" d="M2 19v-3h2v-3h2v-3h2V7h4v3h2v3h2v-3h4v3h2v6Z"/><path fill="#fff0cf" d="M8 7h4v3h2v3h-4v-3H8Z"/></svg></span><span>8 BIT MISSOULA<small>A LITTLE PIXEL TOWN IN MONTANA</small></span></a><nav aria-label="Quick navigation"><button data-ui="directory">projects <span>${String(listedProjects.length).padStart(2, '0')}</span></button><button data-ui="about">about</button><button data-ui="contact">contact</button><button data-ui="sound" aria-pressed="false">sound off</button><a class="normal-site">portfolio ↗</a></nav></header>
   <main class="game-stage" aria-label="8 bit missoula">
     <canvas class="world-canvas" tabindex="0" aria-label="Explore the town. Arrow keys or WASD to walk. E or Enter to interact. Click a place to walk there, or use the projects menu."></canvas>
     <div class="scene-shade" aria-hidden="true"></div>
@@ -111,7 +113,8 @@ function openProject(id, history = true) {
   const project = projects.find(item => item.id === id); if (!project) return;
   if (!progress.stamps.includes(id)) { progress.stamps.push(id); updateInventory(); sound.chime(); }
   const special = id === 'lilgotchi' ? '<button class="secondary" data-ui="pets">choose a companion</button>' : id === 'snowcrust' ? '<button class="secondary" data-ui="pizza">take a delivery</button>' : '';
-  openDialog(`CARTRIDGE ${String(projects.indexOf(project) + 1).padStart(2, '0')} / ${project.category.toUpperCase()}`, project.name, `
+  const number = listedProjects.indexOf(project) + 1;
+  openDialog(`CARTRIDGE ${number ? String(number).padStart(2, '0') : 'BONUS'} / ${project.category.toUpperCase()}`, project.name, `
     <div class="project-layout"><div class="project-visual" style="--project-color:${project.color}"><img class="project-screenshot" src="../eightbit/previews/${project.id}.jpg" alt="${project.name} running in the browser" loading="lazy"/><span class="screen-caption">${project.category}</span></div><div class="project-copy"><p class="project-description">${project.description}</p><p>${project.detail}</p><div class="tech-label">BUILT WITH</div><p class="tech">${project.stack}</p><div class="dialog-actions"><a class="primary" href="${project.url}">${project.action} ↗</a><a class="secondary" href="https://github.com/TaylorOD/${project.repo}">see the code ↗</a>${special}</div></div></div>${['lilgotchi', 'snowcrust', 'relay'].includes(id) ? '<section class="project-demo" aria-live="polite"></section>' : ''}<div class="project-bottom"><span>✦ stamp collected · ${progress.stamps.length} of 8</span><button data-ui="directory">all the machines →</button></div>`, true);
   if (history) setRoute(`${world.id}/${project.id}`);
   activeDemo = createDemo(id);
@@ -130,7 +133,7 @@ function paintDemo() {
 }
 
 function directory() {
-  openDialog('THE ARCADE / PICK A MACHINE', 'things i’ve built.', `<p class="dialog-lead">some games, some tools, a few experiments. you can open any of them right here.</p><div class="project-directory">${projects.map((project, i) => `<button data-project="${project.id}" style="--project-color:${project.color}"><span class="directory-number">${String(i + 1).padStart(2, '0')}</span><span><strong>${project.name}</strong><small>${project.category}</small></span><span>${progress.stamps.includes(project.id) ? '✦' : '↗'}</span></button>`).join('')}</div><button class="secondary" data-room="arcade">walk around the arcade →</button>`);
+  openDialog('THE ARCADE / PICK A MACHINE', 'things i’ve built.', `<p class="dialog-lead">some games, some tools, a few experiments. you can open any of them right here.</p><div class="project-directory">${listedProjects.map((project, i) => `<button data-project="${project.id}" style="--project-color:${project.color}"><span class="directory-number">${String(i + 1).padStart(2, '0')}</span><span><strong>${project.name}</strong><small>${project.category}</small></span><span>${progress.stamps.includes(project.id) ? '✦' : '↗'}</span></button>`).join('')}</div><button class="secondary" data-room="arcade">walk around the arcade →</button>`);
 }
 
 function choosePet() {
