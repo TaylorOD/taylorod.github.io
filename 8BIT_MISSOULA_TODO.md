@@ -20,7 +20,6 @@ Checks only a person can do, carried over from November 28:
 Art, left for the art pass:
 
 [ ] The say hello spot on the river walk is labeled as a mailbox in the code but is drawn as a trash can.
-[ ] The take a photo spots in the arcade and on the roof have nothing drawn at them.
 
 Ideas nobody has decided on. None of these is built:
 

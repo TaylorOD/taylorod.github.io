@@ -15,7 +15,6 @@ import { scenes } from './scenes.js';
 import { pet } from './art.js';
 import { floatWords } from './river-float.js';
 import { Sound } from './sound.js';
-import { stickerBook } from './sticker-book.js';
 
 const progress = loadProgress();
 const sound = new Sound();
@@ -41,7 +40,6 @@ root.querySelector('.normal-site').href = normalURL.href;
 document.body.replaceChildren(root); document.documentElement.classList.add('eightbit-mode');
 document.title = '8 bit missoula';
 const canvas = root.querySelector('.world-canvas'), dialog = root.querySelector('dialog');
-let postcardPose = 'hello';
 let activeDemo;
 let world, previewFrame, toastTimer, previousFocus, routeDialog = false;
 let closingAnimation;
@@ -56,7 +54,6 @@ function updateInventory() {
   root.querySelector('.pet-name').textContent = progress.adopted ? progress.pet : 'find a buddy';
   const icon = root.querySelector('.companion-button canvas'), ctx = icon.getContext('2d'); ctx.clearRect(0, 0, icon.width, icon.height); if(progress.adopted) pet(ctx, 14, 29, progress.pet);
   root.querySelector('.quest-note').hidden = progress.pizza !== 'carrying'; saveProgress(progress);
-  book.refresh();
 }
 
 function setRoute(value, replace = false) {
@@ -105,8 +102,6 @@ function closeDialog(updateRoute = true) {
   closingAnimation.finished.then(finish).catch(() => {});
 }
 
-const book = stickerBook({ root, progress, toast, openDialog, room: () => world.id, save: () => saveProgress(progress) });
-
 function openProject(id, history = true) {
   const project = projects.find(item => item.id === id); if (!project) return;
   if (!progress.stamps.includes(id)) { progress.stamps.push(id); updateInventory(); sound.chime(); }
@@ -150,12 +145,12 @@ function foundFriend(event) {
   const item=discover(progress,event);
   if(!item) return false;
   updateInventory();
-  openDialog('FOUND A LILGOTCHI', `hello, ${item.id}.`, `<p class="dialog-lead">${progress.found.length===discoveries.length?'that is everyone! your Missoula postcard is ready.':`you found ${progress.found.length} of ${discoveries.length}. this friend can now walk with you.`}</p>${item.id==='slice'?'<p>your neighbor also gave you the rooftop key. the stairs inside the arcade are yours to use.</p>':''}<button class="primary" data-pet="${item.id}">come with me</button><button class="secondary" data-ui="passport">see the collection</button>`);
+  openDialog('FOUND A LILGOTCHI', `hello, ${item.id}.`, `<p class="dialog-lead">${progress.found.length===discoveries.length?'that is everyone! all four friends can walk with you.':`you found ${progress.found.length} of ${discoveries.length}. this friend can now walk with you.`}</p>${item.id==='slice'?'<p>your neighbor also gave you the rooftop key. the stairs inside the arcade are yours to use.</p>':''}<button class="primary" data-pet="${item.id}">come with me</button><button class="secondary" data-ui="passport">see the collection</button>`);
   return true;
 }
 
 function passport() {
-  openDialog('FIND THE LILGOTCHI', `${progress.found.length} of ${discoveries.length} friends found.`, `<p class="dialog-lead">search the town and interiors. some friends need a closer look. one needs a favor for a neighbor.</p><div class="passport">${pets.map(item=>`<button ${progress.found.includes(item.id)?`data-pet="${item.id}"`:`data-hint="${item.id}"`} class="${progress.found.includes(item.id)?'collected':''}"><span>${progress.found.includes(item.id)?'♥':'?'}</span><strong>${item.name}</strong><small>${progress.found.includes(item.id)?'FOUND':'GET A HINT'}</small></button>`).join('')}</div><p class="small-note">your discoveries are saved in this browser.</p>${progress.found.length===discoveries.length?'<button class="primary" data-ui="photo">make your Missoula postcard</button>':''}<button class="secondary" data-ui="directory">visit the project arcade</button>`);
+  openDialog('FIND THE LILGOTCHI', `${progress.found.length} of ${discoveries.length} friends found.`, `<p class="dialog-lead">search the town and interiors. some friends need a closer look. one needs a favor for a neighbor.</p><div class="passport">${pets.map(item=>`<button ${progress.found.includes(item.id)?`data-pet="${item.id}"`:`data-hint="${item.id}"`} class="${progress.found.includes(item.id)?'collected':''}"><span>${progress.found.includes(item.id)?'♥':'?'}</span><strong>${item.name}</strong><small>${progress.found.includes(item.id)?'FOUND':'GET A HINT'}</small></button>`).join('')}</div><p class="small-note">your discoveries are saved in this browser.</p><button class="secondary" data-ui="directory">visit the project arcade</button>`);
 }
 
 function about() {
@@ -191,14 +186,6 @@ function delivery() {
   else openDialog('A NEIGHBOR ON THE BENCH', 'waiting on a pizza.', '<p class="dialog-lead">“if you’re heading to the arcade, could you pick up my order? it’s at the bar.”</p><button class="secondary" data-room="arcade">head to the arcade →</button>');
 }
 
-function photo() {
-  if (progress.found.length !== discoveries.length) {
-    openDialog('THE PHOTO BOOTH', 'a little souvenir.', `<p class="dialog-lead">find all four lilgotchi and the postcard is yours. you’ve found ${progress.found.length} so far.</p><button class="primary" data-ui="passport">find the other friends →</button>`); return;
-  }
-  openDialog('THANKS FOR STOPPING BY', 'you & your little buddy.', '<p class="dialog-lead">a postcard from 8 bit missoula. a little something to take home.</p><div class="dialog-actions"><button class="secondary" data-pose="hello">hello</button><button class="secondary" data-pose="pizza">pizza break</button><button class="secondary" data-pose="view">mountain view</button></div><div class="postcard-preview"></div><button class="primary" data-ui="download">save your postcard ↓</button>');
-  const postcard = world.postcard(postcardPose); postcard.setAttribute('role', 'img'); postcard.setAttribute('aria-label', 'Taylor and your pet on the rooftop, with the mountains behind them'); root.querySelector('.postcard-preview').append(postcard);
-}
-
 // Saying hello to someone in town: something of their own to say, who they are, what they're up
 // to and what's next in their week. `hellosSaid` is how many times each neighbor has been greeted
 // since the page opened. Someone met on an earlier visit picks up after their first line, so
@@ -216,11 +203,10 @@ function hello(id) {
 }
 
 function help() {
-  openDialog('HOW TO PLAY', 'find the lilgotchi.', '<p class="dialog-lead">four friends are hidden around Missoula. look behind things, explore the house and arcade, and talk to the neighbor on the bench. found friends can walk with you.</p><p>click a place to walk there. use WASD or the arrow keys to move, then E or Enter to interact. on a phone, use the arrow buttons and the interaction button.</p><p>tap the found counter for hints and your collection. find everyone to unlock a Missoula postcard. your progress saves automatically.</p><button class="primary" data-ui="passport">see the collection</button>');
+  openDialog('HOW TO PLAY', 'find the lilgotchi.', '<p class="dialog-lead">four friends are hidden around Missoula. look behind things, explore the house and arcade, and talk to the neighbor on the bench. found friends can walk with you.</p><p>click a place to walk there. use WASD or the arrow keys to move, then E or Enter to interact. on a phone, use the arrow buttons and the interaction button.</p><p>tap the found counter for hints and your collection. your progress saves automatically.</p><button class="primary" data-ui="passport">see the collection</button>');
 }
 
-function handleAction(action, spot) {
-  if (book.handle(action, spot)) return;
+function handleAction(action) {
   if(action==='books'&&foundFriend('books')) return;
   if(action.startsWith('find:')) { if(!foundFriend(action)) toast('you already found this friend.'); return; }
   dismissWelcome();
@@ -232,7 +218,7 @@ function handleAction(action, spot) {
   if (action.startsWith('project:')) { openProject(action.slice(8)); return; }
   if (action.startsWith('hello:')) { hello(action.slice(6)); return; }
   const actions = {
-    directory, pets: choosePet, passport, about, work, contact, pizza, delivery, photo, help,
+    directory, pets: choosePet, passport, about, work, contact, pizza, delivery, help,
     coins: () => openDialog('COINS & BEER', 'a pint and a few quarters?', '<p class="dialog-lead">beer on tap, change for the machines, and the occasional pizza pickup for a neighbor.</p><div class="dialog-actions"><button class="primary" data-ui="beer">grab a beer</button><button class="secondary" data-ui="pizza">ask about the delivery</button><button class="secondary" data-ui="contact">leave a note</button></div>'),
     beer: () => { closeDialog(); toast('one cold pint. enjoy the arcade.'); },
     float: () => openDialog('ON THE CLARK FORK', 'float the river.', '<p class="dialog-lead">grab a tube and let the clark fork do the walking. it runs past brennan’s wave, under the bridge and along the river walk to the carousel.</p><p>up and down steer. left paddles on, right trails a hand. hop out wherever you like.</p><div class="dialog-actions"><button class="primary" data-ui="put-in">put in</button><button class="secondary" data-ui="close">maybe later</button></div>'),
@@ -251,7 +237,6 @@ function handleAction(action, spot) {
     roof: () => progress.pizza === 'delivered' ? changeRoom('rooftop') : openDialog('A LOCKED ROOFTOP DOOR', 'someone has the key.', '<p class="dialog-lead">a note on the door: “ask the person waiting on a pizza. they know the way up.”</p><button class="secondary" data-room="arcade">ask at the bar →</button>'),
     view: () => openDialog('ABOVE IT ALL', 'a pretty good place to pause.', '<p class="dialog-lead">thanks for taking the long way around. hope you found something you liked.</p><button class="secondary" data-ui="contact">say hello before you go ↗</button>'),
     'take-pizza': () => { progress.pizza = 'carrying'; updateInventory(); closeDialog(); toast('pizza acquired. find the neighbor on the river bench, west of the bridge.'); },
-    download: () => { world.postcard(postcardPose).toBlob(blob => { if (!blob) return; const url = URL.createObjectURL(blob), link = document.createElement('a'); link.href = url; link.download = '8-bit-missoula-postcard.png'; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); }); },
     sound: async () => {
       try { const enabled = await sound.toggle(); const button = root.querySelector('[data-ui="sound"]'); button.textContent = enabled ? 'sound on' : 'sound off'; button.setAttribute('aria-pressed', String(enabled)); if (!enabled && !sound.context) toast('sound isn’t available in this browser.'); }
       catch { toast('couldn’t start audio. you can keep exploring without it.'); }
@@ -286,9 +271,8 @@ world = new World(canvas, {
 });
 
 root.addEventListener('click', event => {
-  const button = event.target.closest('button[data-ui], button[data-room], button[data-project], button[data-pet], button[data-demo], button[data-pose], button[data-hint]'); if (!button) return;
+  const button = event.target.closest('button[data-ui], button[data-room], button[data-project], button[data-pet], button[data-demo], button[data-hint]'); if (!button) return;
   if (button.dataset.hint) hint(button.dataset.hint);
-  if (button.dataset.pose) { postcardPose = button.dataset.pose; photo(); }
   if (button.dataset.ui) handleAction(button.dataset.ui);
   if (button.dataset.room) { closeDialog(false); changeRoom(button.dataset.room); canvas.focus(); }
   if (button.dataset.project) openProject(button.dataset.project);

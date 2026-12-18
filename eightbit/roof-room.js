@@ -9,7 +9,7 @@ import { viewSky, viewOver, wearing, wearOn } from './weather-view.js';
 export const roofRoom = {
   width: roof.width, height: roof.height, door: roof.door, stations: roofStations, cast: [],
   scene: { bounds: roof.bounds, obstacles: roofObstacles(), grid: 4 },
-  paint: paintRoof, layers: (frame, time, life) => roofLayers(!life?.postcard),
+  paint: paintRoof, layers: roofLayers,
   // The roof is out in the town's weather. The sky clouds over behind the mountains, rain, snow
   // and wind come across the deck, and on a foggy morning the valley floor is under the fog with
   // the peaks standing out of it.

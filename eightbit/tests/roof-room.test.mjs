@@ -26,7 +26,7 @@ test('every roof point is reachable and the seated ones stand on their station a
     const s = roofStations.find(item => item.id === point.station);
     assert.deepEqual({ x: point.x, y: point.y }, { x: s.approach.x * 2, y: s.approach.y * 2 }, point.id);
   }
-  assert.deepEqual(scene.points.map(p => p.action).sort(), ['photo', 'room:arcade', 'view']);
+  assert.deepEqual(scene.points.map(p => p.action).sort(), ['room:arcade', 'view']);
 });
 
 test('at the view both hands rest on the parapet', () => {

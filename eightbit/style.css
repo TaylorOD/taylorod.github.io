@@ -116,7 +116,6 @@
 #eightbit .mail-link { display: inline-block; font-size: clamp(12px, 3vw, 22px); border-bottom: 2px solid #ddb783; padding-bottom: 8px; margin: 10px 0 25px; overflow-wrap: anywhere; }
 #eightbit .counter-note { padding: 24px; background: #c8b591; color: #3d514a; width: fit-content; margin: 30px 0 10px; font-size: 12px; transform: rotate(-2deg); box-shadow: 4px 4px #152d33; }
 #eightbit .help-list p { padding-bottom: 14px; border-bottom: 1px solid #71846b55; font-size: 12px; }
-#eightbit .postcard-preview canvas { width: 100%; height: auto; display: block; image-rendering: pixelated; margin-bottom: 25px; }
 
 @media (max-width: 1000px) {
   #eightbit .game-header { padding: 14px 20px; gap: 15px; }
@@ -243,8 +242,6 @@
 #eightbit .passport canvas { width: 64px; height: 48px; image-rendering: pixelated; border: 2px solid currentColor; padding: 4px; transform: rotate(-5deg); }
 #eightbit .rooftop-key { display: inline-block; animation: receive-key .6s ease-out; }
 #eightbit .project-bottom > span { display: inline-block; border: 2px solid #a7c6a0; padding: 10px; transform: rotate(-3deg); animation: receive-stamp .3s ease-out; }
-#eightbit .postcard-preview { animation: photo-develop .65s ease-out; }
 @keyframes receive-key { from { transform: translateX(-40px) rotate(-30deg); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes receive-stamp { from { transform: scale(1.4) rotate(-12deg); opacity: 0; } to { transform: scale(1) rotate(-3deg); opacity: 1; } }
-@keyframes photo-develop { from { filter: brightness(2); opacity: .2; } to { filter: brightness(1); opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { #eightbit .rooftop-key, #eightbit .project-bottom > span, #eightbit .postcard-preview { animation: none; } }
+@media (prefers-reduced-motion: reduce) { #eightbit .rooftop-key, #eightbit .project-bottom > span { animation: none; } }
