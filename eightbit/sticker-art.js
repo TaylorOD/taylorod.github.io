@@ -72,9 +72,9 @@ const recipes = {
     [[214, '#f1ead8', '#b8473d'], [262, '#b9895b', '#2f6f84'], [310, '#3c3f45', '#d5a43f'], [356, '#f1ead8', '#3f7f58']].forEach(([x, coat, saddle], i) => carouselHorse(g, x, 928 + (i % 2) * 5, 1, coat, saddle));
     carouselFront(g, 0);
   }),
-  river: () => { const y = Math.round(riverCenter(wave.crest)); return alone([wave.crest - 46, y - 44, wave.east - wave.crest + 54, 84], g => { drawWave(g, 0); drawRider(g, { look: surferLook, board: '#e1ad56', x: wave.crest + 14, y: y + 3 - riderLift }, 0); }); },
+  river: () => { const y = Math.round(riverCenter(wave.crest)); return alone([wave.crest - 46, y - 52, wave.east - wave.crest + 54, 92], g => { drawWave(g, 0); drawRider(g, { look: surferLook, board: '#e1ad56', x: wave.crest + 14, y: y + 3 - riderLift }, 0); }); },
   bar: () => furniture(roomLayers(0), [68, 176, 122, 76]),
-  rooftop: () => alone([100, 30, 184, 104], g => { roofSky(g, daylight(0, true), paintSky); paintRoof(g); for (const layer of roofLayers()) layer.draw(g); }),
+  rooftop: () => alone([152, 4, 208, 130], g => { roofSky(g, daylight(0, true), paintSky); paintRoof(g); for (const layer of roofLayers()) layer.draw(g); }),
   desk: () => furniture(houseLayers(0, 0), [288, 140, 86, 78]),
   bookshelf: () => alone([144, 84, 86, 66], g => paintHouse(g)),
   mailbox: () => alone([996, 608, 32, 42], g => mailbox(g, 1000, 648)),
