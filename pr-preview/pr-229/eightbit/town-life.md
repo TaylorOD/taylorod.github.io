@@ -45,8 +45,8 @@ Retired math teacher, older and skinny, white hair, pink windbreaker. Lives in t
 Sees every day: Walt. Thursdays: June and Ivy.
 
 ### Walt
-Retired, a widower, white beard and a cane. He sits on the river bench all day and most of the night, and he's the one who ordered the pizza. Everybody stops by. His days are his own though: a coffee most mornings, a book some afternoons, and the lunch Salad Taylor brings him on Tuesday, Thursday and Saturday.
-Sees every day: Shirley, Salad Taylor with his lunch, Leah, anyone walking the river path.
+Retired, a widower, white beard and a cane. He sits on the river bench all day and all evening, and he's the one who ordered the pizza. Everybody stops by. His days are his own though: a coffee most mornings, a book some afternoons, and the lunch Salad Taylor brings him on Tuesday, Thursday and Saturday. He lives in the Wilma apartments and goes home late: a little after eleven most nights, and past midnight on Monday and on Friday, when he reads until late. It's a slow walk with the cane, along the river path to the bridge and back along the street to the Wilma, so he's only in for a few hours, with his light on for a while, before he walks back the same way. He's on the bench again between half past five and a quarter to seven, before anyone comes by. While the bench is empty there's a note from him on it, so the pizza can be left there at any hour, and anyone who meets him on his walk can talk to him and hand it over there.
+Sees every day: Shirley, Salad Taylor with his lunch, Leah, anyone walking the river path. Tuesdays and Fridays: Ivy, on the bench next to his.
 
 ### Raven
 Works the Wilma box office and concessions at night, studies printmaking at the university by day. Goth, all black, pale, long black hair with a purple shine. Class up the hill Monday to Thursday, then on to work. Friday she sketches on the river bench by the Wilma before her shift, Saturday she goes to the market first thing for Wren's prints and then looks in the bookshop window. Every show night she takes a break out front with a coffee, next to Dex. Sunday is her day off: lunch by the river and the arcade at night.
@@ -69,17 +69,18 @@ Illustrator. Plum colored hair, teal shirt. Draws at Basal and on the benches an
 Sees often: Julie, Walt, Lou. Saturdays: Hazel, and Raven who comes for the prints.
 
 ### Mina
-Runs the front of Shakespeare Books. Married to Ray, mom to Pip and Theo. They live east along the river. Works the counter weekdays, takes a coffee out front on Wednesday, works the Sunday afternoon shift. Friday night is the movies with Ray. Saturday the four of them go round the market, then the kids play at the plaza by the carousel, they eat on the bench and all walk up to the Griz game.
+Runs the front of Shakespeare Books. Married to Ray, mom to Pip and Theo. They live east along the river. Works the counter weekdays, takes a coffee out front on Wednesday, works the Sunday afternoon shift with Pip along. Friday night is the movies with Ray. Saturday the four of them go round the market, then the kids play at the plaza by the carousel, they eat on the bench and all walk up to the Griz game.
 Sees every day: Pip and Theo after school, Ray, Leah.
 
 ### Ray
-Carpenter, works on houses out of town, Mina's husband. Leaves early every weekday heading east and comes home in the evening. Tuesday night he plays at the arcade, Wednesday he watches the surfers from the far bank on the way home, Friday it's the movies with Mina. Saturday is the market and the park with the family, and the Griz game that night. Sunday he takes a coffee to the bridge and watches the surfers in the evening.
+Carpenter, works on houses out of town, Mina's husband. Leaves early every weekday heading east and comes home in the evening. Tuesday night he plays at the arcade, Wednesday he watches the surfers from the far bank on the way home, Friday it's the movies with Mina. Saturday is the market and the park with the family, and the Griz game that night. Sunday is his day with Theo: a coffee on the bridge first thing with Theo at the rail beside him, and the surfers from the bank in the evening, the two of them.
 
 ### Pip
-Mina and Ray's daughter, eight. After school she walks to the bookshop with her brother and does her homework in the back until Mina's done, then they all walk home. Wednesday they look in the bookshop windows first. Saturdays she goes round the market with everyone and then plays at the plaza by the carousel, and that night it's the Griz game, in a number 8 jersey with a pennant. Sundays she goes to work with her mom.
+Mina and Ray's daughter, eight. She comes up to her mom's shoulder and wears her red brown hair in pigtails with yellow ties. After school she walks to the bookshop with her brother and does her homework in the back until Mina's done, then they all walk home. Wednesday they look in the bookshop windows first. Friday they set off early and stop on the bridge first, because Theo has to look for fish, and she stands at the rail with him. Saturdays she goes round the market with everyone and then plays at the plaza by the carousel, and that night it's the Griz game, in a number 8 jersey with a pennant. Sundays she goes to work with her mom.
 
 ### Theo
-Mina and Ray's son, six. Goes everywhere a step behind Pip, to the Griz game on Saturday night too, in a number 6 jersey with a pennant of his own.
+Mina and Ray's son, six, and a little smaller than his sister. Red shoes every day and a red wool hat when it snows. He likes the river better than homework: fish, sticks, surfers falling in, and every puddle on the way. After school he walks to the bookshop a step behind Pip and does what passes for homework in the back until Mina's done. Wednesday his bookshop window is the one along from hers. Friday is his stop on the bridge: the two of them at the rail while he looks for fish, then on to the shop. Saturdays he goes round the market, plays at the plaza by the carousel and eats standing up, and that night it's the Griz game in a number 6 jersey, because he's six, with a pennant of his own. Sunday is his day with his dad while Pip goes to work with their mom: down to the bridge first thing, Ray with his coffee and Theo watching the water, and out to the bank again before bed to watch the surfers.
+Sees every day: Pip, Mina and Ray. Sundays: Ray, all day.
 
 ### Lena
 Works at SBG. Lives along the river to the west with her dog Juniper, a little red dog with pointy ears. Walks Juniper on the river path every morning and every night, and Juniper goes to work with her. Wednesday is her day off and their long walk across town and back. Sunday lunch on the river bench by the Wilma.
@@ -87,10 +88,11 @@ Sees every day: Juniper, and Walt as she passes.
 
 ### June
 Manages Runner's Edge. Light hair, teal shirt at work, green running top and shorts to run. Runs the lower path every morning before she opens. Thursday she leads the run club from the Wilma lobby, at Shirley's pace. Saturday after she locks up she watches the surfers from the bank and then walks up to the Griz game in a maroon tee. Sunday she watches the surfers.
-Sees Thursdays: Shirley and Ivy. Most days: Kai, who works her mornings.
+Sees Thursdays: Shirley and Ivy. Weekdays: Kai, who works the shop floor for her from mid morning until four.
 
 ### Ivy
-University student. Studies at Basal, reads on the river benches and runs with the club on Thursdays. Saturday she shops at Runner's Edge, has a coffee at Basal and goes round the market in the early evening on her way up the hill to the Griz game. Friday night the movies.
+University student, English. Always has a novel going, with a pencil in it. She studies at Basal, reads on the river benches and runs with the club on Thursdays, at Shirley's pace, which she says is the one hour of the week she isn't reading. Tuesday her bench is the one next to Walt's, and he wants to know how the book comes out. Friday she eats a Basal takeout on the same bench and goes to the movie that night. Wednesday it's Shakespeare Books. Saturday she shops at Runner's Edge, has a coffee at Basal and goes round the market in the early evening on her way up the hill to the Griz game. Sunday she reads on the bench east of the bridge.
+Sees Tuesdays and Fridays: Walt. Wednesdays: Mina at the bookshop. Thursdays: Shirley and June.
 
 ### Dev
 University student, computer science. Lives at the arcade. Eats a Basal takeout at the arcade window on Wednesday, shops at SBG on Thursday, stays until closing on Friday. Saturday it's the arcade, then the market at sunset, just after Julie has packed up, on his way to the show at the Wilma.
@@ -99,11 +101,12 @@ University student, computer science. Lives at the arcade. Eats a Basal takeout 
 University student, wildlife biology. Watches the river from the bridge in the mornings for the birds, and the surfers in the afternoons, from both banks. Friday the movies. Saturday she's down early to watch the wave through the morning, then stops at the market in the afternoon, watches the river from the bridge at dusk and goes up to the Griz game.
 
 ### Fern
-Professor at the university, rides in along the lower path every weekday, over the bridge and out west, and home again. Helmet on. Saturday a short ride, and that night she and Rob walk up to the Griz game from either side of town, her in a maroon jacket and him in Bobcat blue. Sunday off.
-Partner: Rob.
+Professor at the university, teaches botany, and has heard every joke about the name. She lives with Rob, her partner, out the east end of the lower path. Helmet on, on the bike and off it. Tuesday to Friday she rides in along the lower path and over the bridge, stops at Basal for a coffee, leaves the bike there and walks up University Avenue to teach with the helmet still on. Coming home she walks down the avenue, picks the bike up at Basal and rides back. Wednesday she's done early and looks in at Shakespeare Books on the way down. Thursday Rob is at Basal when she comes down, and they ride home one behind the other. Monday she has no classes: she marks papers at home and rides out west along the lower path in the afternoon, past Hazel's farm and back. Saturday a short ride, and that night she and Rob walk up to the Griz game together, her in a maroon jacket and him in Bobcat blue, the one night the helmets stay at home. Sunday they ride in together for brunch at Basal, and in the afternoon they walk down the lower path and watch the wave from the far bank.
+Partner: Rob. Sees most days: Salad Taylor and Julie at Basal. Wednesdays: Mina at the bookshop.
 
 ### Rob
-Nurse at the hospital, Fern's partner. Trained as a nurse at Montana State in Bozeman. Rides out to his shifts, nights on Tuesday and Wednesday. Saturday he rides home in the early afternoon and walks in from the west side to the Griz game that night in his blue and gold Bobcat jersey, number 41, the one Bobcat in the stand.
+Nurse at the hospital, Fern's partner. They live together out the east end of the lower path. Trained as a nurse at Montana State in Bozeman. He rides to his shifts along the lower path, over the bridge and out east along the street: days on Monday and Friday, nights on Tuesday and Wednesday, and Saturday morning. Tuesday he stops at Basal for a coffee on the way in to the first night. He gets home at dawn on Wednesday and Thursday, about when Fern is setting off. Thursday he sleeps the nights off, then rides in to Basal in the afternoon, is there when Fern comes down from class, and they ride home together. Friday after his shift he stops at the arcade for a few games before he rides home. Saturday he's back from the hospital in the early afternoon and walks up to the Griz game with Fern that night in his blue and gold Bobcat jersey, number 41, the one Bobcat in the stand. Sunday is theirs: brunch at Basal by bike, then the wave from the far bank in the afternoon. Like Fern he keeps the helmet on all day.
+Partner: Fern. Sees Fridays: Lou, behind the arcade bar.
 
 ### Hazel
 Grows vegetables and cut flowers on a small farm out west of town, off the end of the lower path. Older, long grey hair under a straw hat, a rust plaid shirt, and a green apron at her stall. Saturday is her day in town: she walks in early with the week's picking, sets up the farm stall at the market next to Wren and sells all day, until the light goes, the last one there with Wren, then packs up and walks home in the dusk. She studied crops at Montana State years ago, so her Saturday plaid is Bobcat blue and gold while the rest of the market is in maroon. The rest of the week she comes in when the farm lets her. Tuesday and Friday it's a coffee at Basal, Thursday the bookshop and an hour reading on a park bench, Sunday the surfers from the far bank and a sit by the carousel. Monday and Wednesday she stays on the farm.
@@ -115,13 +118,29 @@ All day Saturday there's a market on the lawn by the carousel, from eight in the
 ### The river
 Their weeks are in `river-life.js`.
 
-**Gus** is retired and fly fishes nearly every day for most of the day at his spot west of the bridge, with a cooler for his trout. **Dale** is a mail carrier who fishes at the bend some afternoons and Sunday mornings and lets his go. **Kai** surfs Brennan's Wave most days and works mornings at Runner's Edge. **Mia**, a nursing student, and **Leo**, who bartends across the river, surf some evenings. **Jess** plays the wave in her kayak some mornings. **Bo** and **Cy** are brother and sister raft guides who float a trip down through town from nine to seven every day.
+**Gus** is retired and fly fishes nearly every day for most of the day at his spot west of the bridge, with a cooler for his trout. **Dale** is a mail carrier who fishes at the bend some afternoons and Sunday mornings and lets his go.
+
+**Kai** surfs Brennan's Wave every day: every evening of the week, and in the morning too on Tuesday, Thursday, Saturday and Sunday. Weekdays he works the shop floor at Runner's Edge for June, in after the early wave and gone by four for the evening one. He's already wet, so rain, snow and wind are all the same to him, and only fog keeps him out.
+
+**Mia** is a nursing student at the university. She surfs with Kai on Monday, Wednesday and Friday evenings and on Saturday and Sunday mornings, and on Wednesday she has the wave to herself for an hour at noon, between lectures. Tuesday and Thursday are her days on the ward at the hospital where Rob works, and she doesn't get in the water. Rain and wind don't stop her. Snow does, and fog.
+
+**Leo** bartends at a place across the river, on the late shift, so he surfs until dark first: Tuesday, Wednesday and Friday evenings, and morning and evening on Saturday. Sunday, Monday and Thursday the bar has him early and the wave doesn't see him. He has surfed in a snowstorm and will tell you about it. Ash, from the arcade, cooks at the same place.
+
+**Jess** guides for the same outfit as Bo and Cy, on the trips upriver that don't come through town, so she's never in their raft. The wave is where she plays on her own time, in her kayak: before work on Monday, Wednesday and Saturday mornings, and all Sunday afternoon. She has the wave to herself when she's on it. A windy morning she stays in.
+
+**Bo** and **Cy** are brother and sister, both raft guides, and the raft that floats down through town is theirs, Bo up front and Cy at the back, a paddle each. They run six days a week and take Wednesday off. They start at nine most mornings, ten on Tuesday and eight on Saturday, and the last trip is in by five on Tuesday, six on Sunday, seven or so the other days and eight on Saturday, their long day. They run all year. Rain and wind are still a trip. Snow and fog on the river are not.
 
 ### Up on the L
 Wednesday and Saturday evenings three pilots from the paragliding club hike up above the L, launch one after another around sunset, work the ridge and glide out west over town. Their evenings are in `paragliders.js`.
 
 ### Inside the arcade
-Rae, Jo and Ash are the arcade regulars, at the cabinets and the pinball on their own hours. Rae comes after work most evenings and stays late Fridays, and has Tuesdays and Sundays off. Jo, a student, comes in the afternoons after class, late on Fridays, and skips Wednesdays and Saturdays. Ash plays evenings, all day Saturday and Sunday afternoon, and never Thursday or Friday. They're all in on Monday nights. When their hours are up they finish their game and walk out the door.
+Rae, Jo and Ash are the arcade regulars, at the cabinets and the pinball on their own hours, which are in `arcade-room.js`. They're all in on Monday nights. When their hours are up they finish their game and walk out the door.
+
+**Rae** works days in an office downtown and lives a few blocks east of the arcade, so it's on the way home: in from five on Monday and Wednesday and from six on Thursday and Friday, and Friday until midnight. Saturday is the long one, from one in the afternoon until eleven. Pinball is Rae's game, two tables a night, with the moonbean cabinet and a drink at the front of the bar in between, talking to Lou. Tuesday is dinner at Rae's mom's, and Sunday is for staying home.
+
+**Jo** is a chemistry student at the university and lives up the hill by campus, in some of the same lectures as Dev. Jo comes down after the last class, from three on Monday, Tuesday and Thursday. Wednesday is lab until the evening and Saturday is a job on campus, so the arcade doesn't see Jo either day. Friday is the late one, seven until midnight, and Sunday is the long afternoon, noon until six. Snowcrust is Jo's cabinet, then the third pinball table, then mr game and sweat.
+
+**Ash** cooks at the place across the river where Leo tends bar, and lives over there too. Monday to Wednesday Ash has the day shift and is at the arcade by seven, six on Tuesday. Thursday and Friday are the dinner rush and Ash doesn't come in at all. Saturday is Ash's day off, noon until midnight in a Griz jersey, through the game and out the other side, and Sunday is one until seven. The fight terminal is Ash's.
 
 ## the weather
 
@@ -143,7 +162,7 @@ Everyone's own way with it, which `weather-habits.js` holds and `tests/weather.t
 * **Leah.** Scout gets her walk in anything, hood up in the rain. Into town under a teal umbrella, a cream wool hat in the snow. Not out by the door on a wet morning.
 * **Steve.** Rides out of town every day there is, wet, white or into the wind. Says there is no bad weather, only bad tires.
 * **Shirley.** Has not missed a morning in years and is not going to start for rain. A pink wool hat in the snow. Still stops to say hello to Walt, dripping, and still jogs down to the market on a wet Saturday.
-* **Walt.** Stays on his bench through all of it under a big gray umbrella, with his coffee and the lunch Salad Taylor brings. The book stays in his coat when it is wet, snowing or windy.
+* **Walt.** Stays on his bench through all of it under a big gray umbrella, with his coffee and the lunch Salad Taylor brings. The book stays in his coat when it is wet, snowing or windy. The walk home at night and back is under the same umbrella.
 * **Raven.** A black umbrella, naturally, and her hood up in the snow. Sketches indoors when the paper would get wet or blow away. The break out front with Dex is under the marquee, rain or not. Rain does not keep her from Wren's stall on a Saturday: the prints are under canvas.
 * **Dex.** Has never owned an umbrella. Hood up and hands in his pockets.
 * **Sam.** Hood up for the walk in to open the arcade, a red wool hat in the snow. His Wednesday at the wave waits for a day he can see it.
@@ -152,14 +171,14 @@ Everyone's own way with it, which `weather-habits.js` holds and `tests/weather.t
 * **Mina.** A pink umbrella. Saturday at the park is off in the rain, and the whole family stays home until it is time to walk up to the Griz game, which they do not miss for rain. In the snow or the wind the kids still get their morning at the plaza, without the picnic.
 * **Ray.** His hat does for rain and snow both. Goes where Mina and the kids go.
 * **Pip.** Raincoat hood up on the walk from school, a yellow wool hat in the snow. A snow day at the plaza is the best day.
-* **Theo.** Hood up like his sister, a red wool hat in the snow, and every puddle on the way.
+* **Theo.** Hood up like his sister, a red wool hat in the snow, and every puddle on the way. The bridge waits for a dry day, Friday with Pip and Sunday with his dad.
 * **Lena.** Juniper has to go out morning and night whatever it is doing, so Lena goes too: hood up in the rain, a lilac wool hat in the snow. Lunch on the bench waits for a dry Sunday.
 * **June.** Runs in everything and sells the shoes for it. The Thursday run club goes out in any weather, at Shirley's pace.
 * **Ivy.** A maroon umbrella between campus and Basal. Reads inside when the bench is wet, snowy or the pages would blow. Runs with the club regardless.
 * **Dev.** Hoodie up, head down, straight to the arcade. Eats inside when it is wet or windy.
 * **Nora.** A wildlife biologist does not stay in for rain: hood up at the rail and on the bank, counting what is on the water. Fog is the one thing that sends her to class early, because there is nothing to count.
-* **Fern.** Bikes in along the river in every kind of weather, and lectures in wet socks.
-* **Rob.** Rides to his shifts at the hospital whatever is coming down. The shift starts when it starts.
+* **Fern.** Bikes in along the river in every kind of weather, and lectures in wet socks. The Sunday afternoon at the wave waits for a dry day she can see it.
+* **Rob.** Rides to his shifts at the hospital whatever is coming down. The shift starts when it starts. Sunday at the wave he goes if Fern goes.
 * **Hazel.** Farms in all of it, so a wet Saturday behind the stall is nothing, and her straw hat does for rain and snow both. The read in the park and the bench by the river wait for a dry day.
 
 Anyone new in town gets a line here and in `weather-habits.js` in the same change. Until they do: hood up in the rain and a wool hat in the snow, like most of town.
@@ -233,7 +252,7 @@ Nobody is made up for the crowd. Thirteen people go, each with the game in their
 | June | Locks up Runner's Edge and watches the surfers first |
 | Ivy | Shopping, a coffee and the market in the early evening |
 | Nora | The wave in the morning, the market in the afternoon, then the bridge at dusk |
-| Fern and Rob | Home from their rides in the early afternoon, and they walk, from either side of town, helmets left at home with the bikes |
+| Fern and Rob | Her ride and his morning at the hospital are over by early afternoon, and they walk up together from home at the east end of the lower path, helmets left at home with the bikes |
 
 Everyone is through the gate before kickoff and comes out after the whistle. On the way there and back the crowd takes the whole of the avenue, four lanes up and four down, and the gate walk three thin rows.
 

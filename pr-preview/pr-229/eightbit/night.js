@@ -24,9 +24,11 @@ export function carouselOpen(time) { const { hour } = clock(time); return hour >
 // When each person who lives in town turns in and gets up, as evening hours and morning hours.
 // Leah's are from her story: up to bed at midnight, down at half past five. The rest fit their
 // weeks. Salad Taylor is out front of Basal before it opens and Julie sweeps soon after, Shirley
-// jogs first thing, and Raven and Wren keep late hours and late mornings.
+// jogs first thing, and Raven and Wren keep late hours and late mornings. Walt is out on his
+// bench until late and only home for a few hours in the small of the night, long past his
+// bedtime, so his light is on for a while after he gets in and then goes out.
 export const bedtimes = {
-  leah: [24, 5.5], salad: [23.5, 5.5], julie: [23.5, 6], shirley: [22.5, 5.75], raven: [26, 8.5], wren: [25, 8],
+  leah: [24, 5.5], salad: [23.5, 5.5], julie: [23.5, 6], shirley: [22.5, 5.75], raven: [26, 8.5], wren: [25, 8], walt: [23, 5],
 };
 export function asleep(id, hour) {
   const [bed, up] = bedtimes[id], e = evening(hour);
@@ -96,8 +98,9 @@ export function neighborLit(owner, n, time) {
 // Which door each building's ground floor is behind, and whose windows are whose. The cabin is
 // all Leah's. Over Basal it's Salad Taylor and Julie. In the Wilma's apartments, counting the
 // windows a floor at a time from the top left: Wren draws up under the roof, Raven's is the end
-// of the next floor down, Walt's is the one that stays dark because he's out on his bench, and
-// Shirley's is low down, an easy climb after a run.
+// of the next floor down, Walt's is the one that's dark all evening because he's out on his
+// bench and only lights for a while when he gets in late at night, and Shirley's is low down,
+// an easy climb after a run.
 export const doorOf = { wilma: 'wilma', 'runners-edge': 'runners', 'runners-side': 'runners', basal: 'basal', shakespeare: 'books', sbg: 'sbg', arcade: 'arcade' };
 export const rooms = {
   cabin: () => ['leah'],

@@ -23,11 +23,11 @@ export const neighborLooks = [
   looks.rae,
   makeLook('Walt', { skin: '#e4b08c', hair: '#d9d6c7', shirt: '#8aafbd', legs: '#5a5f6a', shoes: '#4a3a2e', cane: true, beard: '#d9d6c7' }),
   makeLook('Mina', { skin: '#b7815b', hair: '#383043', shirt: '#d173ab', legs: '#2e3b52', shoes: '#f1ead6' }),
-  makeLook('Pip', { skin: '#f0c8a1', hair: '#8c4738', shirt: '#789a71', legs: '#4a6a8f', shoes: '#e3ac4f', kid: true }),
+  makeLook('Pip', { skin: '#f0c8a1', hair: '#8c4738', shirt: '#789a71', legs: '#4a6a8f', shoes: '#e3ac4f', kid: 8, pigtails: true, tie: '#e3ac4f' }),
   makeLook('Lena', { skin: '#edc4a4', hair: '#212831', shirt: '#8d87c7', legs: '#2a2d3a', shoes: '#c8453d', long: true }),
   makeLook('Ray', { skin: '#e2b38f', hair: '#25272d', shirt: '#f08168', legs: '#3a4a5a', shoes: '#f1ead6', hat: true }),
   makeLook('June', { skin: '#d3a17d', hair: '#cbb695', shirt: '#5a9b9e', legs: '#4a3a5a', shoes: '#2a2d36', long: true }),
-  makeLook('Theo', { skin: '#e7bd9e', hair: '#392f2d', shirt: '#b8ba74', legs: '#3a4a3a', shoes: '#c8453d', kid: true }),
+  makeLook('Theo', { skin: '#e7bd9e', hair: '#392f2d', shirt: '#b8ba74', legs: '#3a4a3a', shoes: '#c8453d', kid: 6 }),
 ];
 export const studentLooks = [
   makeLook('Ivy', { skin: '#e7bd99', hair: '#6a4332', shirt: '#773f50', legs: '#2e3b52', long: true }),

@@ -1,4 +1,4 @@
-import { drawPose, box as px, tubeFeet } from './proof/people.js';
+import { drawPose, box as px, tubeFeet, paddleStroke } from './proof/people.js';
 import { fill } from './proof/room.js';
 import { fisherLook, makeLook, surferLook, rafterLooks, tuberLooks, tubeColors, mix } from './proof/townsfolk.js';
 import { wearing } from './wardrobe.js';
@@ -225,7 +225,11 @@ export function drawWave(ctx, time) {
 
 // Turns on the wave. On a session a few surfers take turns: one rides, the others wait on the
 // near bank with their boards, and when a ride ends the rider paddles back in and the next one
-// paddles out. Some mornings a kayaker plays on the wave instead. Late at night nobody's there.
+// paddles out. Some mornings, and on Sunday afternoon, a kayaker plays on the wave instead. Late
+// at night nobody's there. Kai is on every evening session and four of the mornings, between
+// which he works at Runner's Edge on weekdays. Mia comes after class and at the weekend, never on
+// Tuesday or Thursday, her days at the hospital. Leo bartends late, so he surfs until dark first.
+// Jess has the wave to herself, before work and on Sunday afternoon.
 export const crewLooks = [surferLook,
   makeLook('Mia', { skin: '#e7bd99', hair: '#2a2430', shirt: '#2f6f8f', legs: '#2a2d3a', long: true }),
   makeLook('Leo', { skin: '#bd8d68', hair: '#d9a648', shirt: '#4a4a52', legs: '#2a2d3a' })];
@@ -306,27 +310,66 @@ export function drawWaiting(ctx, w) {
 
 // ---------- the raft ----------
 export const raftScale = 1;
-// Bo and Cy guide trips down through town, with their own hours each day and Wednesday off,
-// Monday first. A trip that would start outside those hours just doesn't go, so the raft waits
-// upstream out of sight. The same goes for a trip that would run into snow or fog.
+// Bo and Cy guide trips down through town, six days a week all year, with their own hours each
+// day and Wednesday off, Monday first. A trip that would start outside those hours just doesn't
+// go, so the raft waits upstream out of sight. The same goes for a trip that would run into snow
+// or fog.
 export const raftTrip = 1750 * 36;
 export const raftDays = [[9, 19], [10, 17], null, [9, 19], [9, 19.5], [8, 20], [9, 18]];
 export const raftRuns = time => { const c = clock(time), hours = raftDays[c.day]; return !!hours && between(c, hours[0], hours[1]); };
-// The raft keeps to the near side with a few pixels of water between it and the bank, bends included.
+// The raft keeps to the near side with a few pixels of water between it and the bank, bends included,
+// rocking a pixel toward the bank and back.
 export const raftLane = 22;
 export function raftPosition(time) {
   const start = Math.floor(time / raftTrip) * raftTrip;
   const x = raftRuns(start) && onTheRiver('raft', start, start + raftTrip) ? 1630 - (time / 36 % 1750) : 1700;
-  return { x, y: riverCenter(x) + raftLane + Math.sin(time / 2700) };
+  return { x, y: riverCenter(x) + raftLane + .5 + Math.sin(time / 2700) / 2 };
 }
+// An inflatable raft, bow to the west the way it floats: the far tube, the floor with a thwart
+// across it, Bo up front and Cy behind sitting in it from the waist up, and the near tube over
+// their laps with its grab line. Its ends turn up out of the water. Each has a paddle, drawn here
+// from the stroke in people.js: over the near tube and down to the water in front of it, the two
+// of them pulling turn about.
+const raftColors = { tube: '#ba6749', light: '#d0805e', pale: '#e09a78', dark: '#8f4a34', floor: '#344e4d', seam: '#a25840', line: '#ead9b0', shaft: '#3d4246', grip: '#23272a', blade: '#f2c230', bladeLight: '#f8dc78', bladeDark: '#b98d1c' };
+// The paddle of someone sitting at x, y and facing f, from the grip down to the blade. Nothing of
+// it is drawn from row `under` down, which is the water under the raft's near side.
+export function raftPaddle(ctx, x, y, f, frame, under) {
+  const c = raftColors, { grip, tip } = paddleStroke[frame % 4], gx = x + f * grip[0], gy = y + grip[1], tx = x + f * tip[0], ty = y + tip[1];
+  const dot = (px0, py0, w, h, color) => { const bottom = Math.min(py0 + h, under); if (bottom > py0) px(ctx, px0, py0, w, bottom - py0, color); };
+  const flat = frame % 4 === 3, rows = ty - gy - (flat ? 0 : 5);
+  for (let i = 0; i <= rows; i++) dot(Math.round(gx + (tx - gx) * i / (ty - gy)) - (f > 0 ? 0 : 1), gy + i, 2, 1, c.shaft);
+  dot(gx - 2, gy - 2, 4, 2, c.grip);
+  // the blade: flat when it's swung forward clear of the water, on edge when it's pulling
+  if (flat) { dot(tx - (f > 0 ? 0 : 5), ty - 1, 6, 3, c.blade); dot(tx - (f > 0 ? 0 : 5), ty - 1, 6, 1, c.bladeLight); }
+  else { dot(tx - 2, ty - 6, 5, 7, c.blade); dot(tx - 2, ty - 6, 1, 7, c.bladeLight); dot(tx + 2, ty - 6, 1, 7, c.bladeDark); }
+}
+// who sits where along the raft, and which beat of the stroke each is on
+export const raftCrew = [{ id: 'bo', at: -14, beat: 2 }, { id: 'cy', at: 17, beat: 0 }];
 export function drawRaft(ctx, rx, ry, t) {
-  fill(ctx, [[rx - 31, ry], [rx - 26, ry - 6], [rx + 22, ry - 6], [rx + 28, ry], [rx + 22, ry + 5], [rx - 26, ry + 5]], '#ba6749');
-  fill(ctx, [[rx - 26, ry - 3], [rx + 21, ry - 3], [rx + 24, ry + 1], [rx - 28, ry + 1]], '#344e4d');
+  const c = raftColors, beat = Math.floor(t / 420);
+  const crew = raftCrew.map((who, i) => ({ look: wearing(who.id, rafterLooks[i], t), x: rx + who.at, pose: { kind: 'paddle', direction: 'left', frame: beat + who.beat } }));
+  // the far tube, turned up at the bow and the stern
+  px(ctx, rx - 32, ry - 8, 64, 1, c.pale); px(ctx, rx - 33, ry - 7, 66, 2, c.tube);
+  px(ctx, rx - 36, ry - 9, 4, 3, c.tube); px(ctx, rx - 35, ry - 10, 3, 1, c.pale); px(ctx, rx + 32, ry - 9, 4, 3, c.tube); px(ctx, rx + 32, ry - 10, 3, 1, c.pale);
+  // the floor, and the thwart across it between the two of them
+  px(ctx, rx - 34, ry - 5, 68, 5, c.floor);
+  px(ctx, rx, ry - 6, 5, 6, c.tube); px(ctx, rx, ry - 6, 5, 1, c.light); px(ctx, rx + 4, ry - 5, 1, 5, c.dark);
   // the crew sit inside the raft, so nothing of them shows below its near side
   ctx.save(); ctx.beginPath(); ctx.rect(rx - 40, ry - 60, 80, 65); ctx.clip();
-  for (const [offset, look] of [[-12, wearing('bo', rafterLooks[0], t)], [10, wearing('cy', rafterLooks[1], t)]]) drawPose(ctx, look, { kind: 'paddle', frame: Math.floor(t / 420 + offset) }, rx + offset, ry + 1);
+  for (const who of crew) drawPose(ctx, who.look, who.pose, who.x, ry + 1);
   ctx.restore();
-  px(ctx, rx - 29, ry + 1, 55, 4, '#ba6749'); px(ctx, rx - 29, ry + 1, 55, 1, '#d0805e'); px(ctx, rx - 27, ry + 4, 51, 1, '#8f4a34');
+  // the near tube: lit along the top, dark along the water, its ends turned up, a seam at each chamber
+  px(ctx, rx - 34, ry, 68, 5, c.tube); px(ctx, rx - 33, ry, 66, 1, c.pale); px(ctx, rx - 34, ry + 1, 68, 1, c.light);
+  px(ctx, rx - 33, ry + 4, 66, 1, c.dark);
+  px(ctx, rx - 37, ry - 3, 4, 6, c.tube); px(ctx, rx - 36, ry - 4, 3, 1, c.pale); px(ctx, rx - 37, ry - 3, 3, 1, c.light); px(ctx, rx - 36, ry + 2, 3, 1, c.dark);
+  px(ctx, rx + 33, ry - 3, 4, 6, c.tube); px(ctx, rx + 33, ry - 4, 3, 1, c.pale); px(ctx, rx + 34, ry - 3, 3, 1, c.light); px(ctx, rx + 33, ry + 2, 3, 1, c.dark);
+  for (const sx of [-21, 21]) px(ctx, rx + sx, ry + 1, 1, 4, c.seam);
+  // the grab line along the near side, looped between its rings
+  for (let lx = -30; lx < 28; lx += 10) { px(ctx, rx + lx, ry + 2, 2, 1, c.line); px(ctx, rx + lx + 2, ry + 3, 6, 1, c.line); px(ctx, rx + lx + 8, ry + 2, 2, 1, c.line); }
+  // the paddles come over the near tube into the water in front of it, with the hands over the shafts
+  for (const who of crew) { raftPaddle(ctx, who.x, ry + 1, -1, who.pose.frame, ry + 5); drawPose(ctx, who.look, who.pose, who.x, ry + 1, 'hands'); }
+  // the water parting at the bow and closing behind the stern
+  px(ctx, rx - 40 + beat % 2, ry + 3, 3, 1, '#4d8f8c'); px(ctx, rx + 37 - beat % 2, ry + 3, 3, 1, '#4d8f8c');
 }
 
 // ---------- tubers ----------
@@ -349,10 +392,13 @@ export function tubers(time) {
   return Array.from({ length: size }, (_, i) => {
     // fully over to the far side well before reaching whoever is riding, easing back after
     const x = lead + i * spacing, near = clamp(1 - (Math.abs(x - (wave.crest + 14)) - 60) / 100, 0, 1);
-    // beside the raft they draw into single file a little further over, so it has the near side to itself
+    // beside the raft they draw into single file further over, so it has the near side to itself
     const beside = clamp(1 - (Math.abs(x - raft.x) - 70) / 50, 0, 1), file = Math.max(near, beside);
-    // round the far side when the wave is taken, over the lip when it isn't
-    const lane = -14 - Math.max(busy ? 7 * near : 0, 2 * beside), lift = busy ? 0 : Math.round(5 * clamp(1 - Math.abs(x - wave.crest) / 14, 0, 1));
+    // round the far side when the wave is taken, over the lip when it isn't. Beside the raft they go
+    // as far over as they do round the wave, far enough that the crew's heads never cover a tube,
+    // less whatever the lip has already lifted them
+    const lift = busy ? 0 : Math.round(5 * clamp(1 - Math.abs(x - wave.crest) / 14, 0, 1));
+    const lane = -14 - Math.max(busy ? 7 * near : 0, 2 * beside, 7 * beside - lift);
     return { x, y: Math.round(riverCenter(x) + lane + [0, 3, -2, 4, 1][i] * (1 - file) + Math.sin(time / 650 + i * 1.7)) - lift, look: tuberLooks[(trip * 3 + i) % tuberLooks.length], color: tubeColors[(trip + i * 2) % tubeColors.length], i, trip, around: busy && near > 0 };
   }).filter(tuber => tuber.x > -40 && tuber.x < 1580);
 }

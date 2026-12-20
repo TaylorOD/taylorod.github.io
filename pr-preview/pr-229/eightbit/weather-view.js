@@ -1,7 +1,7 @@
 // Puts the weather into the town: the cloud over the sky before the mountains go on, what falls
 // and blows and the fog over everything once everyone's drawn, and the umbrellas, hoods and wool
 // hats on the people who are out in it.
-import { box } from './proof/people.js';
+import { box, sizedFor, fitPoint } from './proof/people.js';
 import { umbrella, hood, woolHat, rainfall, snowfall, gusts, fogBank, cloudDeck, rainRings, mist } from './proof/weather-art.js';
 import { weatherAir, fairThrough } from './weather.js';
 import { sessions, sessionLength } from './paragliders.js';
@@ -78,12 +78,17 @@ if (sprite) { sprite.width = 96; sprite.height = 104; }
 // Draws what someone's wearing over them, at their feet x, y, facing the way they face.
 export function wearOn(ctx, wear, look, x, y, direction = 'down', scale = 1, seated = false) {
   if (!wear) return;
-  const lower = (look.kid && !seated ? 5 : 0) + (seated ? 2 : 0), side = direction === 'left' || direction === 'right';
+  const lower = seated ? 2 : 0, side = direction === 'left' || direction === 'right';
   const draw = (c, px, py) => {
-    if (wear.gear === 'hood') hood(c, px, py + lower, direction, look.hood || look.shirt, look.hoodDark || look.shirtDark);
-    else if (wear.gear === 'hat') woolHat(c, px, py + lower, wear.color);
-    // on a bench the umbrella is in the hand on the knee, away from the cup and the cane
-    else if (wear.gear === 'umbrella') umbrella(c, px, py + lower, seated || direction === 'left' ? -1 : 1, wear.color, seated ? -16 : side ? -20 : -23);
+    // a hood or a hat on a child is fitted to their head the way the head itself is (people.js)
+    if (wear.gear === 'hood') hood(sizedFor(c, look, px, py + lower, direction), px, py + lower, direction, look.hood || look.shirt, look.hoodDark || look.shirtDark);
+    else if (wear.gear === 'hat') woolHat(sizedFor(c, look, px, py + lower, direction), px, py + lower, wear.color);
+    else if (wear.gear === 'umbrella') {
+      // on a bench the umbrella is in the hand on the knee, away from the cup and the cane. A child
+      // would hold it lower and closer in, with the canopy as far down as the top of their head is.
+      const f = seated || direction === 'left' ? -1 : 1, [hand, grip] = fitPoint(look, 9, seated ? -16 : side ? -20 : -23), drop = fitPoint(look, 0, -46)[1] + 46;
+      umbrella(c, px + f * (hand - 9), py + lower + drop, f, wear.color, grip - drop);
+    }
   };
   if (scale >= .999 || !sprite) return draw(ctx, Math.round(x), Math.round(y));
   const s = sprite.getContext('2d'); s.clearRect(0, 0, 96, 104);

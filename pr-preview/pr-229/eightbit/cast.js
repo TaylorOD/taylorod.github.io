@@ -3,7 +3,7 @@ import { wearing } from './wardrobe.js';
 import { makeLook, neighborLooks, studentLooks, fisherLook, surferLook, rafterLooks, riderLooks } from './proof/townsfolk.js';
 
 // Everyone who lives in town, thirty one of them, each with a name, a job or a place in life, a home
-// and the people they see every day. Their whole week is in week.js, and town-life.md tells
+// and the people they see every day. Their whole week is in week-plan.js, and town-life.md tells
 // their stories. Each person has a base look and the clothes they change into for some things:
 // an apron at work, shorts to run, a jacket at night. The river folk keep their weeks in
 // river-life.js, so they're listed here for who they are and drawn there.
@@ -32,7 +32,7 @@ export const cast = [
   { id: 'shirley', name: 'Shirley', speed: .032, jog: .046, home: 'wilma', job: 'retired math teacher, jogs the river path every single day',
     look: makeLook('Shirley', { skin: '#efc8ac', hair: '#e8e4dc', shirt: '#c86a9a', legs: '#3a3a52', shoes: '#f4f0e6', build: 'slim' }),
     outfits: {} },
-  { id: 'walt', name: 'Walt', speed: .025, home: 'wilma', job: 'retired, sits on the river bench all day and knows everybody',
+  { id: 'walt', name: 'Walt', speed: .025, home: 'wilma', job: 'retired, sits on the river bench all day and all evening and knows everybody',
     look: walt, outfits: {} },
   // ---------- the Wilma ----------
   { id: 'raven', name: 'Raven', speed: .037, home: 'wilma', job: 'works the Wilma box office and concessions at night, studies printmaking at the university by day',
@@ -55,20 +55,20 @@ export const cast = [
   { id: 'ray', name: 'Ray', speed: .036, home: 'eastRiver', job: 'carpenter, works on houses out of town, Mina\'s husband', look: ray,
     outfits: {} },
   { id: 'pip', name: 'Pip', speed: .034, home: 'eastRiver', job: 'Mina and Ray\'s daughter, eight', look: pip, outfits: {} },
-  { id: 'theo', name: 'Theo', speed: .034, home: 'eastRiver', job: 'Mina and Ray\'s son, six', look: theo, outfits: {} },
+  { id: 'theo', name: 'Theo', speed: .034, home: 'eastRiver', job: 'Mina and Ray\'s son, six, likes the river better than homework', look: theo, outfits: {} },
   // ---------- the shops ----------
   { id: 'lena', name: 'Lena', speed: .03, home: 'wilma', job: 'works at SBG, walks her dog Juniper morning and night', look: lena,
     dog: { coat: '#c98548', muzzle: '#f1dfbd', size: .8, ears: 'pointed', long: true }, outfits: {} },
   { id: 'june', name: 'June', speed: .036, jog: .085, home: 'eastLow', job: 'manages Runner\'s Edge and runs the Thursday run club', look: june,
     outfits: {} },
   // ---------- students ----------
-  { id: 'ivy', name: 'Ivy', speed: .037, jog: .075, home: 'campus', job: 'university student, studies at Basal, runs with June on Thursdays', look: ivy,
+  { id: 'ivy', name: 'Ivy', speed: .037, jog: .075, home: 'campus', job: 'university student, English, reads on the river benches and runs with the club on Thursdays', look: ivy,
     outfits: {} },
   { id: 'dev', name: 'Dev', speed: .038, home: 'campus', job: 'university student, computer science, lives at the arcade', look: dev, outfits: {} },
   { id: 'nora', name: 'Nora', speed: .035, home: 'campus', job: 'university student, wildlife biology, watches the river birds and the surfers', look: nora, outfits: {} },
   // ---------- on bikes ----------
-  { id: 'fern', name: 'Fern', speed: .085, walk: .034, home: 'eastLow', job: 'professor at the university, bikes in along the river every day', look: fern, outfits: {} },
-  { id: 'rob', name: 'Rob', speed: .085, walk: .036, home: 'west', job: 'nurse at the hospital, Fern\'s partner, bikes to his shifts', look: rob, outfits: {} },
+  { id: 'fern', name: 'Fern', speed: .085, walk: .034, home: 'eastLow', job: 'professor of botany at the university, bikes in along the river and walks up the avenue to teach', look: fern, outfits: {} },
+  { id: 'rob', name: 'Rob', speed: .085, walk: .036, home: 'eastLow', job: 'nurse at the hospital, Fern\'s partner, bikes to his shifts, nights midweek', look: rob, outfits: {} },
   // ---------- the Saturday market ----------
   { id: 'hazel', name: 'Hazel', speed: .034, home: 'westLow', job: 'grows vegetables and cut flowers out west of town, sells them at the Saturday market',
     look: makeLook('Hazel', { skin: '#d9a57e', hair: '#9a8a78', shirt: '#a8503a', legs: '#5a4030', shoes: '#4a3a2e', hat: '#dcc48a', hatBand: '#8a4a3a', long: true }),
@@ -76,12 +76,12 @@ export const cast = [
   // ---------- on the river, their weeks are in river-life.js ----------
   { id: 'gus', name: 'Gus', river: true, job: 'retired, fly fishes nearly every day and keeps a cooler of trout', look: fisherLook },
   { id: 'dale', name: 'Dale', river: true, job: 'mail carrier, fishes a few afternoons and lets his go', look: null },
-  { id: 'kai', name: 'Kai', river: true, job: 'surfs Brennan\'s Wave most days, works mornings at Runner\'s Edge', look: surferLook },
-  { id: 'mia', name: 'Mia', river: true, job: 'surfs the wave some evenings, nursing student', look: null },
-  { id: 'leo', name: 'Leo', river: true, job: 'surfs the wave some evenings, bartends across the river', look: null },
-  { id: 'jess', name: 'Jess', river: true, job: 'plays the wave in her kayak some mornings, guides with Bo and Cy', look: null },
-  { id: 'bo', name: 'Bo', river: true, job: 'raft guide, floats the river every day in summer', look: bo },
-  { id: 'cy', name: 'Cy', river: true, job: 'raft guide, Bo\'s sister', look: cy },
+  { id: 'kai', name: 'Kai', river: true, job: 'surfs Brennan\'s Wave every day, works weekdays at Runner\'s Edge between the morning wave and the evening one', look: surferLook },
+  { id: 'mia', name: 'Mia', river: true, job: 'nursing student, surfs the wave after class and on weekend mornings', look: null },
+  { id: 'leo', name: 'Leo', river: true, job: 'bartends across the river on the late shift, surfs the wave until dark first', look: null },
+  { id: 'jess', name: 'Jess', river: true, job: 'raft guide on the trips upriver, plays the wave in her kayak on her own time', look: null },
+  { id: 'bo', name: 'Bo', river: true, job: 'raft guide, floats the raft down through town six days a week with his sister Cy', look: bo },
+  { id: 'cy', name: 'Cy', river: true, job: 'raft guide, Bo\'s sister, at the back of the raft, Wednesdays off', look: cy },
 ];
 export const castById = Object.fromEntries(cast.map(p => [p.id, p]));
 

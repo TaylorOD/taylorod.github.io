@@ -5,7 +5,8 @@
 //
 // [activity, place, seconds there, how they get there] is one stop. The activities and places
 // are in week.js. Days are Monday to Sunday, 0 to 6, and hours past midnight are written as 24
-// and up and belong to the day before. as(who, ms, outing) walks along a moment behind someone.
+// and up and belong to the day before. as(who, ms, outing) walks along a moment behind someone,
+// or a moment ahead of them when ms is less than nothing.
 const go = (hour, ...chain) => ({ hour, chain });
 const as = (who, behind, outing) => ({ ...outing, with: who, behind });
 
@@ -56,17 +57,22 @@ export const weeks = {
   ],
   // Shirley does her shuffle up the river path and back every morning, and stops to talk to Walt
   // some days. Thursday evening she leads the run club, and everyone goes at her pace.
-  // Walt never leaves his bench on the river path. Everyone stops by, and he's the one waiting on
-  // the pizza from the arcade. His days are still his own: a coffee most mornings, a book some
-  // afternoons, and the lunch Salad Taylor brings him on Tuesday, Thursday and Saturday.
+  // Walt is on his bench on the river path from before it's light until late in the evening.
+  // Everyone stops by, and he's the one waiting on the pizza from the arcade. His days are his
+  // own: a coffee most mornings, a book some afternoons, and the lunch Salad Taylor brings him on
+  // Tuesday, Thursday and Saturday. Late at night he walks home to the Wilma with his cane, the
+  // long way round by the bridge, for a few hours in his own bed, and walks back again before
+  // dawn. The last outing of each day is that walk, and its hour is past eleven every night so
+  // he's on the bench all evening. It's slow: about 48 seconds each way, so he's off the bench
+  // for under two minutes of the six a day lasts.
   walt: [
-    [go(7, ['benchCup', 'bench1a', 30], ['sit', 'bench1a']), go(14, ['read', 'bench1a', 40], ['sit', 'bench1a'])],
-    [go(7.5, ['sit', 'bench1a']), go(12.8, ['eat', 'bench1a', 25], ['sit', 'bench1a'])],
-    [go(6.5, ['benchCup', 'bench1a', 20], ['sit', 'bench1a']), go(16, ['read', 'bench1a', 30], ['sit', 'bench1a'])],
-    [go(7, ['sit', 'bench1a']), go(13, ['eat', 'bench1a', 25], ['read', 'bench1a', 30], ['sit', 'bench1a'])],
-    [go(8, ['benchCup', 'bench1a', 30], ['sit', 'bench1a']), go(21, ['read', 'bench1a', 60], ['sit', 'bench1a'])],
-    [go(9, ['read', 'bench1a', 18], ['sit', 'bench1a']), go(12.6, ['eat', 'bench1a', 25], ['sit', 'bench1a'])],
-    [go(7.6, ['benchCup', 'bench1a', 25], ['read', 'bench1a', 50], ['sit', 'bench1a'])],
+    [go(7, ['benchCup', 'bench1a', 30], ['sit', 'bench1a']), go(14, ['read', 'bench1a', 40], ['sit', 'bench1a']), go(24.4, ['home', 'wilma', 10], ['sit', 'bench1a'])],
+    [go(7.5, ['sit', 'bench1a']), go(12.8, ['eat', 'bench1a', 25], ['sit', 'bench1a']), go(23.2, ['home', 'wilma', 12], ['sit', 'bench1a'])],
+    [go(6.5, ['benchCup', 'bench1a', 20], ['sit', 'bench1a']), go(16, ['read', 'bench1a', 30], ['sit', 'bench1a']), go(23.3, ['home', 'wilma', 14], ['sit', 'bench1a'])],
+    [go(7, ['sit', 'bench1a']), go(13, ['eat', 'bench1a', 25], ['read', 'bench1a', 30], ['sit', 'bench1a']), go(23.6, ['home', 'wilma', 14], ['sit', 'bench1a'])],
+    [go(8, ['benchCup', 'bench1a', 30], ['sit', 'bench1a']), go(21, ['read', 'bench1a', 60], ['sit', 'bench1a']), go(24.2, ['home', 'wilma', 12], ['sit', 'bench1a'])],
+    [go(9, ['read', 'bench1a', 18], ['sit', 'bench1a']), go(12.6, ['eat', 'bench1a', 25], ['sit', 'bench1a']), go(23.4, ['home', 'wilma', 16], ['sit', 'bench1a'])],
+    [go(7.6, ['benchCup', 'bench1a', 25], ['read', 'bench1a', 50], ['sit', 'bench1a']), go(23.1, ['home', 'wilma', 14], ['sit', 'bench1a'])],
   ],
   shirley: [
     [go(6.6, ['jog', 'turnEast', 2], ['talk', 'waltSide', 10, 'jog'], ['home', 'wilma'])],
@@ -141,8 +147,10 @@ export const weeks = {
     [go(10.5, ['eat', 'bench1b', 16], ['games', 'arcade', 50], ['home', 'wilma'])],
   ],
   // Mina runs the bookshop counter. Ray leaves early for jobs out of town. After school the kids
-  // walk to the bookshop and do their homework in the back until Mina's done. Saturdays the four
-  // of them go round the market and then to the park.
+  // walk to the bookshop and do their homework in the back until Mina's done. Fridays they stop
+  // on the bridge first, because Theo has to look for fish, and Pip waits. Saturdays the four
+  // of them go round the market and then to the park. Sunday Pip goes to work with Mina and
+  // Theo has the day with Ray: the bridge early, with Ray's coffee, and the surfers before bed.
   mina: [
     [go(8.5, ['work', 'books']), go(18, ['home', 'eastRiver'])],
     [go(8.6, ['work', 'books']), go(18.2, ['home', 'eastRiver'])],
@@ -159,14 +167,14 @@ export const weeks = {
     [go(6.3, ['away', 'east']), go(18.8, ['home', 'eastRiver'])],
     [go(6.2, ['away', 'east']), go(17, ['home', 'eastRiver']), as('mina', 1000, go(20.4, ['show', 'wilma', 40], ['home', 'eastRiver']))],
     [as('mina', 1000, go(6.3, ['browse', 'marketB', 12], ['stand', 'plaza1', 26], ['eat', 'bench3a', 22], ['game', 'stadium', 74.1], ['home', 'eastRiver']))],
-    [go(9, ['cup', 'bridge1', 14], ['home', 'eastRiver']), go(18.2, ['watchSurf', 'bank1390', 22], ['home', 'eastRiver'])],
+    [go(6.8, ['cup', 'bridge1', 14], ['home', 'eastRiver']), go(18.2, ['watchSurf', 'bank1390', 22], ['home', 'eastRiver'])],
   ],
   pip: [
     [go(14.4, ['shop', 'books']), as('mina', 1000, go(18, ['home', 'eastRiver']))],
     [go(14.6, ['shop', 'books']), as('mina', 1000, go(18.2, ['home', 'eastRiver']))],
     [go(13.4, ['window', 'winBooks2', 8], ['shop', 'books']), as('mina', 1000, go(18, ['home', 'eastRiver']))],
     [go(14.5, ['shop', 'books']), as('mina', 1000, go(18.4, ['home', 'eastRiver']))],
-    [go(14.4, ['shop', 'books']), as('mina', 1000, go(18, ['home', 'eastRiver']))],
+    [go(13, ['watchRiver', 'bridge2', 6], ['shop', 'books']), as('mina', 1000, go(18, ['home', 'eastRiver']))],
     [as('mina', 1800, go(6.3, ['browse', 'marketE', 12], ['play', 'plaza3', 26], ['eatStand', 'plaza3', 22], ['game', 'stadium', 74.1], ['home', 'eastRiver']))],
     [as('mina', 1000, go(11, ['shop', 'books'])), as('mina', 1000, go(16.5, ['home', 'eastRiver']))],
   ],
@@ -175,9 +183,9 @@ export const weeks = {
     [as('pip', 1000, go(14.6, ['shop', 'books'])), as('mina', 2000, go(18.2, ['home', 'eastRiver']))],
     [as('pip', 1000, go(13.4, ['window', 'winBooks3', 8], ['shop', 'books'])), as('mina', 2000, go(18, ['home', 'eastRiver']))],
     [as('pip', 1000, go(14.5, ['shop', 'books'])), as('mina', 2000, go(18.4, ['home', 'eastRiver']))],
-    [as('pip', 1000, go(14.4, ['shop', 'books'])), as('mina', 2000, go(18, ['home', 'eastRiver']))],
+    [as('pip', 1000, go(13, ['watchRiver', 'bridge1', 6], ['shop', 'books'])), as('mina', 2000, go(18, ['home', 'eastRiver']))],
     [as('mina', 2800, go(6.3, ['browse', 'marketF', 12], ['play', 'plaza4', 26], ['eatStand', 'plaza4', 22], ['game', 'stadium', 74.1], ['home', 'eastRiver']))],
-    [as('mina', 2000, go(11, ['shop', 'books'])), as('mina', 2000, go(16.5, ['home', 'eastRiver']))],
+    [as('ray', 1000, go(6.8, ['watchRiver', 'bridge2', 14], ['home', 'eastRiver'])), as('ray', 1000, go(18.2, ['watchSurf', 'bank1416', 22], ['home', 'eastRiver']))],
   ],
   // Lena lives along the river to the west and walks Juniper on the river path morning and
   // night. Juniper goes to work with her at SBG. Wednesday is her day off and a long walk.
@@ -219,25 +227,33 @@ export const weeks = {
     [go(6.3, ['watchSurf', 'low1346', 20], ['browse', 'marketC', 10], ['watchRiver', 'bridge1', 24.8], ['game', 'stadium', 59.6], ['class', 'campus'])],
     [go(8.2, ['watchRiver', 'bridge2', 10], ['watchSurf', 'bank1150', 20], ['class', 'campus'])],
   ],
-  // Fern rides in along the lower path and over the bridge to the university side of town and
-  // home again. Rob rides to his shifts at the hospital out west, nights on Tuesday and Wednesday.
+  // Fern and Rob live together out the east end of the lower path. Tuesday to Friday she rides in
+  // along it and over the bridge, takes the bike in at Basal with her for a coffee, and walks up
+  // the avenue to teach with the helmet still on. Coming home she walks down, picks the bike up
+  // at Basal and rides back. Monday she marks papers at home and rides out west in the afternoon.
+  // Rob rides over the bridge and east along the street to the hospital: days on Monday and
+  // Friday, nights on Tuesday and Wednesday, Saturday morning. Thursday he sleeps the nights off
+  // and rides in to meet her at Basal, timed so they ride home one behind the other. Friday he
+  // stops at the arcade after his shift. Saturday night they walk up to the game together, Rob a
+  // step ahead, and Sunday is brunch at Basal by bike, while Salad Taylor and Julie are still in,
+  // and the wave from the far bank in the afternoon.
   fern: [
-    [go(7.2, ['bike', 'west']), go(17.5, ['bike', 'eastLow'])],
-    [go(7.6, ['bike', 'west']), go(16.8, ['bike', 'eastLow'])],
-    [go(7, ['bike', 'west']), go(18, ['bike', 'eastLow'])],
-    [go(8, ['bike', 'west']), go(17.2, ['bike', 'eastLow'])],
-    [go(7.4, ['bike', 'west']), go(15.5, ['bike', 'eastLow'])],
+    [go(15.4, ['bike', 'westLow']), go(18.2, ['bike', 'eastLow'])],
+    [go(6.6, ['coffee', 'basal', 8, 'bike'], ['class', 'campus']), go(15.6, ['coffee', 'basal', 3], ['bike', 'eastLow'])],
+    [go(7, ['coffee', 'basal', 10, 'bike'], ['class', 'campus']), go(13.6, ['shop', 'books', 10], ['coffee', 'basal', 3], ['bike', 'eastLow'])],
+    [go(7.4, ['coffee', 'basal', 8, 'bike'], ['class', 'campus']), go(14.8, ['coffee', 'basal', 14], ['bike', 'eastLow'])],
+    [go(7.2, ['coffee', 'basal', 8, 'bike'], ['class', 'campus']), go(13.4, ['coffee', 'basal', 3], ['bike', 'eastLow'])],
     [go(10, ['bike', 'west']), go(13, ['bike', 'eastLow']), go(19.561, ['game', 'stadium', 65.6], ['home', 'eastLow'])],
-    [],
+    [go(7.6, ['coffee', 'basal', 14, 'bike'], ['bike', 'eastLow']), go(15.2, ['watchSurf', 'low1374', 16], ['home', 'eastLow'])],
   ],
   rob: [
-    [go(6.4, ['bike', 'east']), go(19, ['bike', 'west'])],
-    [go(18.4, ['bike', 'east']), go(30, ['bike', 'west'])],
-    [go(18.6, ['bike', 'east']), go(30, ['bike', 'west'])],
-    [go(7.4, ['bike', 'east']), go(19.2, ['bike', 'west'])],
-    [go(6.4, ['bike', 'east']), go(18.8, ['bike', 'west'])],
-    [go(10, ['bike', 'east']), go(13, ['bike', 'west']), go(20.406, ['game', 'stadium', 64.1], ['home', 'west'])],
-    [],
+    [go(6.4, ['bike', 'east']), go(19, ['bike', 'eastLow'])],
+    [go(15.6, ['coffee', 'basal', 10, 'bike'], ['bike', 'east']), go(30, ['bike', 'eastLow'])],
+    [go(18.2, ['bike', 'east']), go(30, ['bike', 'eastLow'])],
+    [go(15.4, ['coffee', 'basal', 17.33, 'bike'], ['bike', 'eastLow'])],
+    [go(6.4, ['bike', 'east']), go(18.6, ['games', 'arcade', 30, 'bike'], ['bike', 'eastLow'])],
+    [go(6.6, ['bike', 'east']), go(13, ['bike', 'eastLow']), as('fern', -1000, go(19.561, ['game', 'stadium', 65.6], ['home', 'eastLow']))],
+    [as('fern', 800, go(7.6, ['coffee', 'basal', 14, 'bike'], ['bike', 'eastLow'])), as('fern', 1000, go(15.2, ['watchSurf', 'low1402', 16], ['home', 'eastLow']))],
   ],
   // Hazel grows vegetables and cut flowers out west of town and walks in along the lower path.
   // Tuesday and Friday she brings Basal its order and stays for a coffee, Thursday it's the

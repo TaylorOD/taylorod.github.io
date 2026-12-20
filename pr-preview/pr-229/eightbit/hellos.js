@@ -55,9 +55,10 @@ export const hellos = {
     'i do my homework in the back of the bookshop. my mom works there.',
     'the plaza by the carousel is the best place to play.'] },
   theo: { lines: [
-    'i’m Theo. i go where Pip goes.',
-    'i’m six.',
-    'wednesdays we look in the bookshop windows first.'] },
+    'i’m Theo. i’m six. these are my fast shoes.',
+    'there are fish under the bridge. Pip says there aren’t. there are.',
+    'sunday is me and my dad. we watch the surfers and i count who falls in.',
+    'i have a pennant for the Griz game. Pip has one too but mine is better.'] },
   lena: { lines: [
     'this is Juniper. Juniper comes to work with me at SBG.',
     'we walk the river path every morning and every night.',
@@ -67,9 +68,10 @@ export const hellos = {
     'run club is thursday, from the Wilma lobby. we go at Shirley’s pace.',
     'sundays i just watch the surfers.'] },
   ivy: { lines: [
-    'i’m at the university. i study at Basal and read on the river benches.',
-    'thursdays i run with the club. Shirley sets the pace.',
-    'friday night is the movies.'] },
+    'english, up at the university. i study at Basal and read anywhere there’s a bench.',
+    'the bench next to Walt is the best one. he always wants to know how the book comes out.',
+    'run club is the one hour a week i’m not reading. Shirley sets the pace.',
+    'there’s a pencil in whatever i’m reading. wednesdays i go to the bookshop for the next one.'] },
   dev: { lines: [
     'computer science, up at the university. mostly i live at the arcade.',
     'wednesdays it’s a Basal takeout at the arcade window.',
@@ -79,13 +81,15 @@ export const hellos = {
     'afternoons i watch the surfers, from both banks.',
     'saturdays i’m down early and watch the wave all morning.'] },
   fern: { lines: [
-    'i teach up at the university. i ride in along the lower path every weekday.',
-    'helmet on. always.',
-    'Rob is my partner. you’ll see him riding out to the hospital.'] },
+    'i teach botany up the hill. yes, Fern. i’ve heard all of them.',
+    'helmet on. always. the bike stops at Basal and the helmet comes up the avenue with me.',
+    'Rob works nights midweek. he gets in at dawn, about when i’m getting on the bike.',
+    'mondays i mark papers, then ride out past Hazel’s farm until i’ve forgiven everyone.'] },
   rob: { lines: [
-    'i’m a nurse at the hospital. i ride out to my shifts.',
-    'nights on tuesday and wednesday, so wave if you see me late.',
-    'Fern is my partner. we both keep the helmet on.'] },
+    'i’m a nurse at the hospital. the ride in wakes me up and the ride home winds me down.',
+    'two nights in a row midweek. thursday i sleep until Fern is done teaching, then we ride home.',
+    'saturdays i’m the one in Bobcat blue. i trained in Bozeman. Fern walks up to the game with me anyway.',
+    'Fern keeps the helmet on all day, so i do too. it’s easier than the conversation.'] },
   hazel: { lines: [
     'i grow vegetables and cut flowers out west of town. saturday is my day at the market.',
     'tuesdays and fridays i come in for a coffee at Basal.',

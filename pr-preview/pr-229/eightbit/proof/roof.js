@@ -1,42 +1,29 @@
 import { box } from './people.js';
 import { fill } from './room.js';
 import { pixelText } from './font.js';
+import { paintTownLayer, sentinelTrail, stadiumShape, avenueHouseGeometry, avenueLooks, t as town } from './town.js';
+import { griz } from './game-day-art.js';
 
 // The rooftop on the same native grid as the arcade and the house: 384 by 256, 2x in the game.
-// It follows the painted rooftop: the Wilma on the left, Mount Sentinel with the M, the
-// university clock tower at the end of the lit street, the forest, then the roof deck with its
-// brick parapet, green rail, planters, bench, the pizza table and the spiral stair hatch.
+// Behind the parapet is the town itself, drawn from the street's own drawings as it looks from
+// up here: the Wilma on the left, Mount Sentinel with the M, Main Hall and the stadium, the top
+// of University Avenue and the forest. In front of it is the roof deck with its brick parapet,
+// green rail, planters, bench, the pizza table and the spiral stair hatch.
 // The sky is left clear so the town clock can paint it.
 export const roof = { width: 384, height: 256, bounds: [32, 136, 364, 194], door: { x: 316, y: 184 }, skyline: 52 };
 
 const t = {
-  far: ['#7d8db4', '#66779f', '#55668d'], snow: '#e8dccb',
-  hill: ['#5e9a63', '#4d8655', '#3c6e47'],
-  pine: ['#3f7d50', '#2f6a44', '#245638', '#1a4430'],
   brick: ['#c9684d', '#b4523b', '#953f2e'], mortar: '#d17f60',
   coping: ['#f1d9b0', '#dcc094', '#b99a6c'],
   deck: ['#8a958e', '#7b867f', '#6b756f'],
   rail: ['#3b7a62', '#2b5e4b', '#1d4435'],
-  wilma: ['#f3e6c8', '#e2cfa6', '#c8b080'],
   wood: ['#d79652', '#b8763f', '#8f582c'],
   leaf: ['#7cb35c', '#4f8c46', '#356b37'],
   gold: ['#f4d08a', '#e3ac4f', '#b07a2e'],
-  lit: ['#fbe3a0', '#f4be79', '#c98a4a'],
-  red: ['#c8453d', '#a8352f', '#7d2622'],
+  // the woods below the roof, in the town's own forest green
+  woods: town.pineFar[4],
 };
 const rect = (ctx, x, y, w, h, [light, base, dark]) => { box(ctx, x, y, w, h, base); box(ctx, x, y, w, 1, light); box(ctx, x, y + h - 1, w, 1, dark); };
-// A pine in stepped tiers, lit from the left: each tier widens, then the next starts narrower,
-// with the tier's dark underside and a shaded right half.
-function pine(ctx, x, y, h, [light, base, dark]) {
-  const tiers = Math.max(3, Math.round(h / 8)), th = h / tiers;
-  for (let i = 0; i < h; i++) {
-    const k = Math.floor(i / th), within = i - k * th;
-    const w = Math.round(1 + k * th * .26 + within * .6);
-    box(ctx, x - w, y + i, w * 2 + 1, 1, base);
-    box(ctx, x + 1, y + i, w, 1, dark);
-    if (within < 1 && k) box(ctx, x - w, y + i, Math.max(1, w - 1), 1, light);
-  }
-}
 
 // ---------- objects that own their interactions ----------
 export const roofObjects = [
@@ -67,66 +54,132 @@ export const roofStations = roofObjects.flatMap(o => o.stations.map(s => ({ ...s
 export const roofObstacles = () => [...roofObjects.map(o => o.collision), ...furniture];
 
 // ---------- the view ----------
-function mountains(ctx) {
-  // far ranges with snow on the peaks
-  for (const [cx, cy, w] of [[18, 22, 44], [90, 19, 40], [210, 30, 40], [295, 19, 52], [358, 34, 34], [250, 42, 36]]) {
-    fill(ctx, [[cx - w, 64], [cx, cy], [cx + w, 64]], t.far[(cx / 10 | 0) % 3]);
-    // snow to the edges of the peak, with a ragged lower edge
-    const slope = w / (64 - cy);
-    for (let i = 0; i < 10; i++) {
-      const half = Math.floor((i + .5) * slope);
-      for (let dx = -half; dx <= half; dx++) if (i < 6 + [0, 1, 3, 1][(dx + 16) % 4]) box(ctx, cx + dx, cy + i, 1, 1, t.snow);
+// The view over the parapet is the town itself, the same drawings the street uses, as it looks
+// from up here over the shop roofs: the far range, Mount Sentinel with the M and its trail and
+// the forest, then Main Hall, the stadium beside it, the Wilma and the top of University Avenue
+// with its first houses. A pixel up here is two of the street's, so the town is painted once
+// onto a stand-in canvas that keeps every other pixel each way, in two layers. The campus stands
+// a little higher against the mountain than it does from the street, since the roof looks down
+// on it. The view runs on down behind the deck, so the woods by the Wilma and the building next
+// door show past the roof's side walls. `x` is the town's x at the left edge, `far` and `near`
+// each layer's row along the top.
+export const roofView = { x: 0, far: 52, near: 104, w: roof.width, h: 186 };
+
+// A stand-in canvas that keeps one pixel in every `step` each way of whatever is filled on it,
+// starting from left, top, in the grid of pixels it's given. Colors are kept by number in `ink`.
+function standIn(ink, px, w, h, left = 0, top = 0, step = 1) {
+  const moves = [];
+  let color = 0, dx = -left, dy = -top;
+  return {
+    get fillStyle() { return ink.names[color]; },
+    set fillStyle(name) { color = ink.ids.get(name) ?? (ink.ids.set(name, ink.names.push(name) - 1), ink.names.length - 1); },
+    fillRect(x, y, fw, fh) {
+      const x0 = Math.max(0, Math.ceil((x + dx) / step)), x1 = Math.min(w, Math.ceil((x + dx + fw) / step));
+      const y0 = Math.max(0, Math.ceil((y + dy) / step)), y1 = Math.min(h, Math.ceil((y + dy + fh) / step));
+      if (x1 > x0) for (let row = y0; row < y1; row++) px.fill(color, row * w + x0, row * w + x1);
+    },
+    save() { moves.push(dx, dy); }, restore() { dy = moves.pop(); dx = moves.pop(); }, translate(x, y) { dx += x; dy += y; },
+  };
+}
+
+// What's too fine to read at half size is drawn again by hand at the roof's own size, each in
+// the place the town has it and in the town's own colors. X and Y turn a place in town into a
+// place in the view, Y for the layer whose top row is given.
+const X = x => Math.round((x - roofView.x) / 2), Y = (y, top = roofView.near) => Math.round((y - top) / 2);
+const blade = {
+  W: ['1000001', '1000001', '1000001', '1001001', '1001001', '1001001', '1010101', '1100011', '1000001'],
+  I: ['0111110', '0001000', '0001000', '0001000', '0001000', '0001000', '0001000', '0001000', '0111110'],
+  L: ['1000000', '1000000', '1000000', '1000000', '1000000', '1000000', '1000000', '1000000', '1111111'],
+  M: ['1000001', '1100011', '1010101', '1001001', '1001001', '1000001', '1000001', '1000001', '1000001'],
+  A: ['0011100', '0100010', '1000001', '1000001', '1111111', '1000001', '1000001', '1000001', '1000001'],
+};
+const byHand = {
+  // the switchback trail up to the M, one pixel wide
+  sentinel(ctx) {
+    const far = roofView.far;
+    for (let i = 0; i + 1 < sentinelTrail.length; i++) {
+      const [x0, y0] = sentinelTrail[i], [x1, y1] = sentinelTrail[i + 1], n = Math.max(Math.abs(X(x1) - X(x0)), Math.abs(Y(y1, far) - Y(y0, far)));
+      for (let k = 0; k <= n; k++) box(ctx, Math.round(X(x0) + (X(x1) - X(x0)) * k / n), Math.round(Y(y0, far) + (Y(y1, far) - Y(y0, far)) * k / n), 1, 1, town.trail[0]);
     }
+  },
+  // the clock on Main Hall's tower: a cream rim, a dark face and the two hands
+  'main-hall'(ctx) {
+    const cx = X(434), cy = Y(214);
+    box(ctx, cx - 2, cy - 3, 4, 6, town.stone[0]); box(ctx, cx - 3, cy - 2, 6, 4, town.stone[0]); box(ctx, cx - 2, cy - 2, 4, 4, town.trim[1]);
+    box(ctx, cx, cy - 2, 1, 3, town.stone[0]); box(ctx, cx, cy, 2, 1, town.stone[0]);
+  },
+  // the Wilma's blade sign: bulbs down both edges and its letters, the W showing over the wall
+  wilma(ctx) {
+    const x = X(230), y = Y(272), tall = Y(166, 0);
+    box(ctx, x, y, 17, tall, '#5a2a20'); box(ctx, x + 2, y + 2, 13, tall - 4, town.red[1]); box(ctx, x + 2, y + 2, 1, tall - 4, town.red[0]);
+    for (let by = y + 2; by < y + tall - 1; by += 3) { box(ctx, x, by, 1, 1, '#ffd36a'); box(ctx, x + 16, by, 1, 1, '#ffd36a'); }
+    [...'WILMA'].forEach((letter, i) => { for (const [shift, color] of [[1, '#8a3a2a'], [0, '#fbe6b8']]) blade[letter].forEach((row, r) => [...row].forEach((bit, c) => { if (bit === '1') box(ctx, x + 5 + c + shift, y + 6 + Y(31 * i, 0) + r + shift, 1, 1, color); })); });
+  },
+  // the stadium's two signs: there's room up here for GRIZ on the wall, and for a line of dots
+  // where the box on top says MONTANA GRIZZLIES
+  stadium(ctx) {
+    const x = X(633), y = Y(stadiumShape.rim + 16);
+    box(ctx, x - 1, y - 1, 21, 7, griz.maroon); box(ctx, x - 1, y - 1, 21, 1, griz.light); box(ctx, x - 1, y + 5, 21, 1, griz.dark);
+    pixelText(ctx, 'GRIZ', x + 10, y, griz.cream);
+    const px = X(stadiumShape.press.x), py = Y(stadiumShape.press.y);
+    box(ctx, px, py, 34, 3, '#ecebe6');
+    for (const [from, to] of [[5, 15], [18, 31]]) for (let dot = px + from; dot < px + to; dot += 2) box(ctx, dot, py + 1, 1, 1, griz.maroon);
+  },
+};
+// A house on the avenue at half size: the wall with its shaded side, the gable, two windows
+// upstairs, a window and the door downstairs, lit where the town has them lit.
+function smallHouse(ctx, side, k, look) {
+  const g = avenueHouseGeometry(side, k, look), x0 = X(g.x0), x1 = X(g.x1), base = Y(g.y), w = x1 - x0, h = Math.round(g.h / 2), rise = Math.max(2, Math.round(g.r / 2)), top = base - h;
+  const glass = i => (look.lit >> i) & 1 ? town.glass[1] : town.trim[2];
+  if (look.chimney) box(ctx, side < 0 ? x0 + 1 : x1 - 3, top - rise - 1, 2, rise, town.brickDark[1]);
+  box(ctx, x0, top, w, h, look.wall[1]); box(ctx, side < 0 ? x0 : x1 - 1, top, 1, h, look.wall[2]); box(ctx, x0, base - 1, w, 1, town.stone[2]);
+  for (let row = 0; row < rise; row++) {
+    const half = Math.round((w / 2 + 1) * (row + 1) / rise), from = Math.round((x0 + x1) / 2 - half), wide = Math.round((x0 + x1) / 2 + half) - from;
+    box(ctx, from, top - rise + row, wide, 1, look.roof[1]); box(ctx, from, top - rise + row, 1, 1, look.roof[0]); if (wide > 2) box(ctx, from + wide - 1, top - rise + row, 1, 1, look.roof[2]);
   }
-  fill(ctx, [[220, 64], [300, 40], [384, 50], [384, 70], [220, 70]], t.hill[2]);
-  // Mount Sentinel with the M and the trail zigzagging down
-  fill(ctx, [[50, 80], [148, 21], [232, 80]], t.hill[1]);
-  fill(ctx, [[148, 21], [190, 46], [232, 80], [175, 80]], t.hill[2]);
-  box(ctx, 129, 30, 2, 5, t.snow); box(ctx, 131, 31, 1, 1, t.snow); box(ctx, 132, 32, 1, 1, t.snow); box(ctx, 133, 31, 1, 1, t.snow); box(ctx, 134, 30, 2, 5, t.snow);
-  for (const [x0, y0, x1, y1] of [[134, 38, 128, 44], [128, 44, 138, 49], [138, 49, 129, 55]]) {
-    const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0));
-    for (let i = 0; i <= n; i++) box(ctx, Math.round(x0 + (x1 - x0) * i / n), Math.round(y0 + (y1 - y0) * i / n), 1, 1, '#c9a886');
-  }
+  box(ctx, x0 + 1, top + 1, 2, 2, glass(0)); box(ctx, x1 - 3, top + 1, 2, 2, glass(1));
+  if (h > 6) { box(ctx, side < 0 ? x0 + 1 : x1 - 3, base - 4, 2, 2, glass(2)); box(ctx, side < 0 ? x1 - 3 : x0 + 1, base - 4, 2, 3, look.door || town.trim[1]); }
 }
 
-function forest(ctx) {
-  box(ctx, 0, 70, 384, 140, t.pine[3]);
-  // two rows of pines, the far row lighter than the near one, drawn from the back to the front
-  const trees = [];
-  for (let i = 0; i < 46; i++) trees.push({ x: (i * 37) % 392 - 4, y: 56 + (i * 13) % 26, h: 26 + (i % 4) * 4, tones: [t.pine[0], t.pine[1], t.pine[2]] });
-  for (let i = 0; i < 30; i++) trees.push({ x: (i * 53 + 11) % 392 - 4, y: 82 + (i * 7) % 20, h: 24, tones: [t.pine[1], t.pine[2], t.pine[3]] });
-  trees.sort((a, b) => a.y + a.h - b.y - b.h || a.x - b.x);
-  for (const tree of trees) pine(ctx, tree.x, tree.y, tree.h, tree.tones);
+// A lamp on the avenue at half size: the post, the lit lantern and its cap.
+function smallLamp(ctx, { box: [x, , , h], base }) {
+  const lx = X(x + 8), foot = Y(base), top = foot - Math.round((h - 4) / 2);
+  box(ctx, lx, top + 3, 1, foot - top - 3, town.post[1]); box(ctx, lx - 1, top + 1, 3, 2, '#ffe8b0'); box(ctx, lx - 1, top, 3, 1, town.post[2]);
 }
 
-function campus(ctx) {
-  // Main Hall: red brick with the clock tower at the head of the street
-  box(ctx, 86, 64, 60, 18, t.brick[1]); box(ctx, 86, 62, 60, 2, '#7a5a8a');
-  for (let i = 0; i < 9; i++) { box(ctx, 89 + i * 6, 67, 3, 4, t.lit[1]); box(ctx, 89 + i * 6, 74, 3, 4, t.lit[2]); }
-  box(ctx, 112, 44, 10, 38, t.brick[0]); box(ctx, 112, 44, 1, 38, '#d98068'); box(ctx, 121, 44, 1, 38, t.brick[2]);
-  fill(ctx, [[110, 45], [117, 34], [124, 45]], '#3f8a7a'); box(ctx, 116, 32, 2, 3, t.gold[1]);
-  box(ctx, 114, 51, 6, 6, '#f1e6c8'); box(ctx, 116, 52, 1, 3, '#2a2d3a'); box(ctx, 116, 54, 2, 1, '#2a2d3a');
-  box(ctx, 114, 74, 6, 8, '#5a3a2a');
-  // side buildings along the street
-  rect(ctx, 64, 80, 34, 26, t.brick); for (let i = 0; i < 4; i++) box(ctx, 67 + i * 8, 85, 4, 5, t.lit[1]);
-  rect(ctx, 134, 86, 28, 22, ['#e08a62', '#c96f4a', '#984c30']); for (let i = 0; i < 3; i++) box(ctx, 137 + i * 8, 91, 4, 5, t.lit[1]);
-  // the street running toward the hall, with its lamps
-  fill(ctx, [[110, 82], [124, 82], [134, 112], [100, 112]], '#9a9088');
-  for (let i = 0; i < 5; i++) { const y = 86 + i * 6, dx = 6 + i * 3; for (const x of [117 - dx, 117 + dx]) { box(ctx, x, y - 5, 1, 5, t.rail[2]); box(ctx, x - 1, y - 7, 3, 2, t.lit[0]); } }
-}
-
-function wilma(ctx) {
-  const x = 7, w = 48;
-  rect(ctx, x, 40, w, 80, t.wilma);
-  box(ctx, x - 1, 38, w + 2, 3, t.wilma[0]); box(ctx, x + 4, 34, w - 8, 4, t.wilma[1]);
-  for (const ox of [x + 4, x + w / 2 - 2, x + w - 7]) { box(ctx, ox, 30, 3, 4, t.wilma[1]); box(ctx, ox + 1, 28, 1, 2, t.wilma[2]); }
-  for (let row = 0; row < 6; row++) for (let col = 0; col < 5; col++) {
-    const wx = x + 4 + col * 8, wy = 46 + row * 12;
-    box(ctx, wx, wy, 5, 7, row % 2 === col % 3 ? t.lit[0] : '#3e5a5a'); box(ctx, wx, wy + 7, 5, 1, t.wilma[2]);
+// The view as runs of one color, [x, y, width, color], worked out the first time it's painted
+// and kept. The sky is left clear.
+let viewRuns = null;
+function townView() {
+  if (viewRuns) return viewRuns;
+  const { x, far, near, w, h } = roofView, ink = { names: [null], ids: new Map() }, back = new Uint16Array(w * h), front = new Uint16Array(w * h);
+  for (const [layer, px, top] of [['far', back, far], ['near', front, near]]) {
+    const own = standIn(ink, px, w, h);
+    paintTownLayer(standIn(ink, px, w, h, x, top, 2), layer, [x, top, w * 2, h * 2], (item, draw) => {
+      // nothing that's wholly behind the deck and its back wall needs drawing
+      if (item.box && Y(item.box[1], top) >= 112 && X(item.box[0]) >= 28 && X(item.box[0] + item.box[2]) <= 356) return;
+      const house = /^house-([lr])(\d)$/.exec(item.id);
+      if (house) return smallHouse(own, house[1] === 'l' ? -1 : 1, +house[2], avenueLooks[house[1] === 'l' ? 'left' : 'right'][house[2] - 1]);
+      if (item.id.startsWith('street-lamp-')) return smallLamp(own, item);
+      draw(); byHand[item.id]?.(own);
+    });
   }
-  // the vertical WILMA sign
-  rect(ctx, 52, 64, 9, 38, t.red); box(ctx, 52, 64, 9, 1, t.gold[1]); box(ctx, 52, 101, 9, 1, t.gold[2]);
-  'WILMA'.split('').forEach((ch, i) => pixelText(ctx, ch, 56, 67 + i * 7, t.gold[0]));
+  viewRuns = [];
+  for (let y = 0; y < h; y++) for (let from = 0; from < w;) {
+    const color = front[y * w + from] || back[y * w + from];
+    let to = from + 1;
+    while (to < w && (front[y * w + to] || back[y * w + to]) === color) to++;
+    if (color) viewRuns.push([from, y, to - from, ink.names[color]]);
+    from = to;
+  }
+  return viewRuns;
+}
+// The view alone, with nothing of the roof in front of it.
+export function paintRoofView(ctx) { for (const [x, y, w, color] of townView()) box(ctx, x, y, w, 1, color); }
+function skyline(ctx) {
+  // the woods below the roof, wherever the deck and its walls don't cover them
+  box(ctx, 0, 70, 384, 140, t.woods);
+  paintRoofView(ctx);
 }
 
 // ---------- the roof ----------
@@ -171,10 +224,7 @@ function facade(ctx) {
 }
 
 export function paintRoof(ctx) {
-  mountains(ctx);
-  forest(ctx);
-  campus(ctx);
-  wilma(ctx);
+  skyline(ctx);
   deck(ctx);
   facade(ctx);
 }

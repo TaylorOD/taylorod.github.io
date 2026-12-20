@@ -5,19 +5,34 @@ import { helloLine } from './hellos.js';
 
 // Saying hello to the people in town. Anyone out on the paths can be greeted when you walk up to
 // them: something of their own to say, who they are, what they're doing right now and what's next
-// in their week, all read from the same week everyone is drawn from. Walt has his own conversation at his bench, so he isn't
-// one of them.
+// in their week, all read from the same week everyone is drawn from. Walt has his own
+// conversation, the one about the pizza, so he isn't one of them.
 export const neighbors = townsfolk.filter(person => person.id !== 'walt');
 export const helloReach = 46;
+
+// Walt is on his bench all day and all evening, and the bench is where his conversation is in
+// the scene. Late at night he walks home to the Wilma for a few hours and back before dawn. On
+// that walk he can be talked to like anyone else on the path, and it's the same conversation.
+// While he's away there's a note from him on the bench, so the pizza can be left there at any hour.
+const waltNow = time => townWeek(time).find(m => m.id === 'walt');
+const onHisBench = m => !m.inside && !m.moving && m.place === 'bench1a';
+export const waltOnBench = time => onHisBench(waltNow(time));
+// Whether talking at the bench, or to whoever is beside the visitor, is talking to Walt himself.
+export function waltIsHere(player, time) {
+  const m = waltNow(time);
+  return onHisBench(m) || (!m.inside && Math.hypot(m.x - player.x, m.y - player.y) < helloReach);
+}
 
 // The neighbor close enough to say hello to, shaped like the things in a scene you walk up to.
 export function neighborNear(player, time) {
   let best = null, gap = helloReach;
   for (const m of townWeek(time)) {
-    if (m.inside || m.id === 'walt') continue;
+    // on his bench Walt is the bench's own point in the scene
+    if (m.inside || (m.id === 'walt' && onHisBench(m))) continue;
     const d = Math.hypot(m.x - player.x, m.y - player.y);
     if (d < gap) { gap = d; best = m; }
   }
+  if (best?.id === 'walt') return { id: 'walt', label: 'talk to Walt', x: best.x, y: best.y, action: 'delivery' };
   return best ? { id: `hello:${best.id}`, label: `say hello to ${best.person.name}`, x: best.x, y: best.y, action: `hello:${best.id}` } : null;
 }
 
