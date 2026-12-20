@@ -76,10 +76,10 @@ Sees every day: Pip and Theo after school, Ray, Leah.
 Carpenter, works on houses out of town, Mina's husband. Leaves early every weekday heading east and comes home in the evening. Tuesday night he plays at the arcade, Wednesday he watches the surfers from the far bank on the way home, Friday it's the movies with Mina. Saturday is the market and the park with the family, and the Griz game that night. Sunday he takes a coffee to the bridge and watches the surfers in the evening.
 
 ### Pip
-Mina and Ray's daughter, eight. After school she walks to the bookshop with her brother and does her homework in the back until Mina's done, then they all walk home. Wednesday they look in the bookshop windows first. Saturdays she goes round the market with everyone and then plays at the plaza by the carousel, and that night it's the Griz game, in a number 8 jersey with a pennant. Sundays she goes to work with her mom.
+Mina and Ray's daughter, eight. She comes up to her mom's shoulder and wears her red brown hair in pigtails with yellow ties. After school she walks to the bookshop with her brother and does her homework in the back until Mina's done, then they all walk home. Wednesday they look in the bookshop windows first. Saturdays she goes round the market with everyone and then plays at the plaza by the carousel, and that night it's the Griz game, in a number 8 jersey with a pennant. Sundays she goes to work with her mom.
 
 ### Theo
-Mina and Ray's son, six. Goes everywhere a step behind Pip, to the Griz game on Saturday night too, in a number 6 jersey with a pennant of his own.
+Mina and Ray's son, six, and a little smaller than his sister. Goes everywhere a step behind Pip, to the Griz game on Saturday night too, in a number 6 jersey with a pennant of his own.
 
 ### Lena
 Works at SBG. Lives along the river to the west with her dog Juniper, a little red dog with pointy ears. Walks Juniper on the river path every morning and every night, and Juniper goes to work with her. Wednesday is her day off and their long walk across town and back. Sunday lunch on the river bench by the Wilma.

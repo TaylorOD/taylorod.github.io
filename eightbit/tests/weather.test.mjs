@@ -415,6 +415,32 @@ test('the fog lies in the valley in flat bands and leaves the peaks, the L and t
   assert.ok(Math.max(...thin.alphas) < .25);
 });
 
+test('a hood and a wool hat come out the size of the child they are on', async () => {
+  const { sizedFor, drawPose, looks } = await import('../proof/people.js');
+  const { wearOn } = await import('../weather-view.js');
+  for (const id of ['pip', 'theo']) for (const direction of ['down', 'up', 'left', 'right']) {
+    // the child with no hair on, to find the top and the sides of the head
+    const look = castById[id].look, skull = [], moved = []; let tx = 0, ty = 0;
+    const bare = { fillStyle: '', save() { moved.push([tx, ty]); }, restore() { [tx, ty] = moved.pop(); }, translate(x, y) { tx += x; ty += y; }, fillRect(x, y, w, h) { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) skull.push([x + tx + i, y + ty + j]); } };
+    drawPose(bare, { ...look, hair: null, pigtails: false }, { kind: 'stand', direction }, 100, 200);
+    const top = Math.min(...skull.map(p => p[1])), head = skull.filter(p => p[1] < top + 6).map(p => p[0]);
+    for (const gear of ['hood', 'hat']) {
+      const ctx = recorder(); wearOn(ctx, { gear, color: '#c8453d' }, look, 100, 200, direction);
+      assert.deepEqual(ctx.problems, [], `${id} ${gear} ${direction}`);
+      const all = spots(ctx), xs = all.map(p => p[0]), ys = all.map(p => p[1]);
+      // on the head: over the crown, no wider than the head and a little each side, and no lower than the chin
+      assert.ok(Math.min(...ys) < top && Math.min(...ys) >= top - 12, `${id} ${gear} ${direction} sits on the crown`);
+      assert.ok(Math.min(...xs) >= Math.min(...head) - 4 && Math.max(...xs) <= Math.max(...head) + 4, `${id} ${gear} ${direction} fits the head`);
+      assert.ok(Math.max(...ys) <= top + 17, `${id} ${gear} ${direction} stops at the shoulders`);
+      // and smaller than the same thing on a grown up
+      const grown = recorder(); wearOn(grown, { gear, color: '#c8453d' }, looks.taylor, 100, 200, direction);
+      assert.ok(ctx.pixels.size < grown.pixels.size, `${id} ${gear} ${direction} is child sized`);
+    }
+  }
+  const ctx = recorder();
+  assert.equal(sizedFor(ctx, looks.taylor, 100, 200), ctx, 'a grown up is drawn on as before');
+});
+
 test('the cloud that comes over stays in the sky', () => {
   const ctx = recorder({ alpha: true }); cloudDeck(ctx, 1536, 0, 1, '#75818e');
   assert.deepEqual(ctx.problems, []);

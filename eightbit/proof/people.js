@@ -48,8 +48,64 @@ const handColor = look => look.hand || look.skin;
 // A pose is drawn in two parts. The body sorts by the feet. Hands that rest on a surface
 // sort with that surface, so a counter can hide the legs behind it but not the hands on top.
 let only = null;
-const b = (ctx, x, y, w, h, c) => { if (only !== 'hands') box(ctx, x, y, w, h, c); };
-const hb = (ctx, x, y, w, h, look) => { if (only !== 'body') box(ctx, x, y, w, h, handColor(look)); };
+
+// A child is everybody's own blocks with some rows and columns of pixels left out, so the same
+// drawing comes out smaller in every pose and in whatever they have on: a head a little smaller
+// than a grown up's but big for the body under it, a short body, narrow shoulders, thin arms and
+// short legs. look.kid is how old they are. Pip at eight comes out 31 tall where a grown up is 46,
+// and Theo at six 28. Rows count up from the feet and columns out from the middle, so what's left
+// closes up toward the ground and toward the middle. The head keeps the columns its eyes and nose
+// are in, so it has columns of its own, which depend on the way it faces.
+const eight = [-45, -39, -33, -28, -26, -24, -22, -20, -18, -16, -14, -10, -8, -6, -2];
+const childFits = { 8: { rows: eight }, 6: { rows: [...eight, -42, -13, -9] } };
+const bodyColumns = [-13, -12, -8, -6, -3, 3, 6, 8, 12, 13];
+const headColumns = { down: [-6, 6], up: [-6, 6], left: [-2, 4], right: [-4, 2] };
+// the child being drawn and the columns in use, both empty for a grown up
+let fit = null, columns = bodyColumns;
+const leftOut = (list, from, to) => { let n = 0; for (const d of list) if (d >= from && d < to) n++; return n; };
+// where an edge at x or at y ends up once the columns or rows are left out
+const fitX = (x, list = columns) => x > 0 ? x - leftOut(list, 0, x) : x + leftOut(list, x, 0);
+const fitY = (y, rows = fit.rows) => y < 0 ? y + leftOut(rows, y, 0) : y;
+function fitBox(ctx, x, y, w, h, color) {
+  if (!fit) return box(ctx, x, y, w, h, color);
+  const x0 = fitX(Math.round(x)), y0 = fitY(Math.round(y));
+  box(ctx, x0, y0, fitX(Math.round(x + w)) - x0, fitY(Math.round(y + h)) - y0, color);
+}
+// Something a child holds, or a pattern on what they wear, keeps its own size: it's drawn whole,
+// moved to where the fitted point x, y is.
+function whole(ctx, x, y, draw) {
+  if (!fit) return draw();
+  const was = fit, dx = fitX(x) - x, dy = fitY(y) - y;
+  fit = null; ctx.save(); ctx.translate(dx, dy); draw(); ctx.restore(); fit = was;
+}
+// For whatever another file draws on someone. A point on a grown up, x out from the middle and y
+// up from the feet, is here on this look: the same place for a grown up, the fitted one for a child.
+export function fitPoint(look, x, y) {
+  const child = childFits[look.kid];
+  return child ? [fitX(x, bodyColumns), fitY(y, child.rows)] : [x, y];
+}
+// And something drawn over the head by another file, a hood or a wool hat, drawn for someone whose
+// feet are at x, y: this is ctx for a grown up, and for a child a stand in for it that leaves out
+// the same rows and columns of the head, so the hat comes out the size of the head it's on.
+export function sizedFor(ctx, look, x, y, direction = 'down') {
+  const child = childFits[look.kid];
+  if (!child) return ctx;
+  const list = headColumns[direction] || headColumns.down;
+  return {
+    get fillStyle() { return ctx.fillStyle; }, set fillStyle(color) { ctx.fillStyle = color; },
+    fillRect(rx, ry, w, h) {
+      const x0 = fitX(rx - x, list), y0 = fitY(ry - y, child.rows), x1 = fitX(rx + w - x, list), y1 = fitY(ry + h - y, child.rows);
+      if (x1 > x0 && y1 > y0) ctx.fillRect(x + x0, y + y0, x1 - x0, y1 - y0);
+    },
+  };
+}
+
+// How far down a pose sets the body to bring a row of it to the water or the floor: n for a grown
+// up, and for a child as far as brings the same row of their shorter body to the same place.
+const sunk = n => fit ? -fitY(-n) : n;
+
+const b = (ctx, x, y, w, h, c) => { if (only !== 'hands') fitBox(ctx, x, y, w, h, c); };
+const hb = (ctx, x, y, w, h, look) => { if (only !== 'body') fitBox(ctx, x, y, w, h, handColor(look)); };
 
 function hair(ctx, look, direction) {
   if (!look.hair) return;
@@ -78,6 +134,23 @@ function hair(ctx, look, direction) {
   } else {
     b(ctx, -9, -48, 19, 6, c); b(ctx, -9, -43, 3, 8, c); b(ctx, 7, -43, 3, 8, c); b(ctx, -5, -47, 7, 1, hl);
     if (look.curls) { for (const x of [-10, -6, -2, 2, 6]) b(ctx, x, -50, 4, 2, c); b(ctx, -11, -46, 2, 11, c); b(ctx, 10, -46, 2, 11, c); b(ctx, -10, -36, 3, 3, c); b(ctx, 8, -36, 3, 3, c); }
+  }
+}
+
+// Pigtails: a bunch of hair tied out at each side of the head, a tie in a color of its own where
+// each leaves the head. From the front and the back there's one each side. Side on there's the
+// near one, hanging behind the ear to the shoulder.
+function pigtails(ctx, look, direction) {
+  const c = look.hair, tie = look.tie || '#e3ac4f';
+  if (direction === 'left' || direction === 'right') {
+    const r = (x, y, w, h, col) => b(ctx, direction === 'left' ? x : -x - w + 1, y, w, h, col);
+    r(4, -37, 4, 2, tie); r(4, -35, 5, 5, c); r(5, -30, 3, 2, c); r(9, -34, 1, 3, c);
+    return;
+  }
+  for (const s of [-1, 1]) {
+    const r = (x, y, w, h, col) => b(ctx, s < 0 ? x : -x - w + 1, y, w, h, col);
+    r(-13, -42, 3, 8, c); r(-14, -40, 1, 4, c); r(-12, -34, 2, 1, c);
+    r(-10, -40, 1, 3, tie);
   }
 }
 
@@ -120,6 +193,13 @@ function flowing(ctx, look, direction) {
 }
 
 function head(ctx, look, direction, side, facing) {
+  // a child's head leaves out columns of its own, clear of the eyes and the nose
+  const were = columns; if (fit) columns = headColumns[direction];
+  face(ctx, look, direction, side, facing);
+  columns = were;
+}
+function face(ctx, look, direction, side, facing) {
+  const small = Boolean(fit) || look.nose === 'small';
   b(ctx, -8, -43, 17, 16, look.skin); b(ctx, -5, -46, 11, 4, look.skin);
   b(ctx, -5, -43, 7, 2, look.skinLight);
   if (direction !== 'up') {
@@ -132,9 +212,11 @@ function head(ctx, look, direction, side, facing) {
     if (direction === 'down') {
       b(ctx, 4, -36, 2, 2, look.eye);
       if (look.lips) { b(ctx, -1, -31, 3, 1, look.lips); b(ctx, -2, -32, 1, 1, look.lips); b(ctx, 2, -32, 1, 1, look.lips); }
+      // a child's mouth is a short line, so it doesn't read as a moustache on a small face
+      else if (fit) b(ctx, -1, -31, 3, 1, '#6b3f35');
       else b(ctx, -3, -31, 7, 2, look.beard ? look.skin : '#6b3f35');
     } else if (!look.beard) b(ctx, facing < 0 ? -6 : 4, -31, look.lips ? 2 : 3, 1, look.lips || '#6b3f35');
-    if (side) b(ctx, facing < 0 ? (look.nose === 'small' ? -10 : -11) : 8, -35, look.nose === 'small' ? 2 : 3, look.nose === 'small' ? 3 : 4, look.skin);
+    if (side) b(ctx, facing < 0 ? (small ? -10 : -11) : 8, -35, small ? 2 : 3, small ? 3 : 4, look.skin);
     // taller eyes read softer, with thin brows above them a shade of the hair, and a little color
     // on the cheeks
     if (look.eyes === 'tall') {
@@ -151,6 +233,7 @@ function head(ctx, look, direction, side, facing) {
     }
   }
   hair(ctx, look, direction);
+  if (look.pigtails && look.hair) pigtails(ctx, look, direction);
   if (look.beanie) beanie(ctx, look); else if (look.hat) hat(ctx, look);
   if (look.helmet) { b(ctx, -9, -51, 19, 6, look.helmet); b(ctx, -7, -52, 15, 1, look.helmet); b(ctx, -10, -46, 21, 2, mixDark(look.helmet)); b(ctx, -5, -50, 6, 1, '#ffffff'); }
   if (look.glasses && direction !== 'up') glasses(ctx, look, direction);
@@ -219,6 +302,12 @@ function hoodie(ctx, look, direction, side) {
 const jerseyDigits = ['111101101101111', '010110010010111', '110001010100111', '110001010001110', '101101111001001', '111100110001110', '011100111101111', '111001010010010', '111101111101111', '111101111001110'];
 const mixLight = (c, k = .25) => '#' + [1, 3, 5].map(i => { const v = parseInt(c.slice(i, i + 2), 16); return Math.round(v + (255 - v) * k).toString(16).padStart(2, '0'); }).join('');
 function garment(ctx, look, left, top, width, height, direction) {
+  // on a child the pattern keeps its own size and goes on the torso's fitted rectangle
+  if (fit) {
+    const was = fit, x = fitX(left), y = fitY(top), w = fitX(left + width) - x, h = fitY(top + height) - y;
+    fit = null; garment(ctx, look, x, y, w, h, direction); fit = was;
+    return;
+  }
   const front = direction === 'down', right = left + width, style = look.style;
   if (style === 'plaid') {
     const line = look.check || mixDark(look.shirt);
@@ -238,13 +327,15 @@ function garment(ctx, look, left, top, width, height, direction) {
     b(ctx, left, top, width, height, j); b(ctx, left + 1, top + 2, 5, 4, mixLight(j, .2)); b(ctx, right - 2, top + 3, 2, height - 3, dark);
     if (front) { b(ctx, -3, top, 7, height, look.shirt); b(ctx, -4, top + 2, 1, height - 2, dark); b(ctx, 4, top + 2, 1, height - 2, dark); }
   } else if (style === 'jersey') {
-    // a team jersey: a band at each shoulder and round the hem, and the number front and back
-    const trim = look.trim || mixLight(look.shirt, .6), mid = left + (width >> 1);
-    b(ctx, left, top + 1, 3, 2, trim); b(ctx, right - 3, top + 1, 3, 2, trim); b(ctx, left, top + height - 3, width, 1, trim);
+    // a team jersey: a band at each shoulder and round the hem, and the number front and back.
+    // On a short torso, a child's, the bands are thinner and the number sits right under them.
+    const trim = look.trim || mixLight(look.shirt, .6), mid = left + (width >> 1), short = height < 14, drop = short ? 2 : 5;
+    b(ctx, left, top + 1, short ? 2 : 3, short ? 1 : 2, trim); b(ctx, right - (short ? 2 : 3), top + 1, short ? 2 : 3, short ? 1 : 2, trim);
+    b(ctx, left, top + height - (short ? 2 : 3), width, 1, trim);
     if (direction === 'down' || direction === 'up') {
       const digits = String(look.number ?? ''), x0 = mid - Math.floor((digits.length * 4 - 1) / 2);
-      [...digits].forEach((d, n) => { for (let i = 0; i < 15; i++) if (jerseyDigits[d][i] === '1') b(ctx, x0 + n * 4 + (i % 3), top + 5 + Math.floor(i / 3), 1, 1, trim); });
-    } else b(ctx, mid - 1, top + 5, 3, 5, trim);
+      [...digits].forEach((d, n) => { for (let i = 0; i < 15; i++) if (jerseyDigits[d][i] === '1') b(ctx, x0 + n * 4 + (i % 3), top + drop + Math.floor(i / 3), 1, 1, trim); });
+    } else b(ctx, mid - 1, top + drop, 3, short ? 3 : 5, trim);
   } else if (style === 'collar' && front) {
     const collar = look.collar || mixLight(look.shirt, .45);
     b(ctx, -4, top + 2, 3, 2, collar); b(ctx, 2, top + 2, 3, 2, collar); b(ctx, 0, top + 3, 1, height - 4, look.shirtDark);
@@ -282,24 +373,25 @@ function pizzaFront(ctx, px) {
 // ac1533b standing and walking frames. Carrying holds the pizza box like the original.
 export function standing(ctx, look, direction = 'down', frame = 0, carry = false, hold = null, gait = null) {
   // a jog takes long strides, Shirley's shuffle tiny ones
-  const reach = gait === 'jog' ? 3 : gait === 'shuffle' ? 1 : 2, step = [0, reach, 0, -reach][frame % 4], g = girth(look);
+  // A child takes short steps. Their legs and arms are fitted where they hang and then swing whole,
+  // a pixel up or down, so a block never stretches over a row that's left out.
+  const child = Boolean(fit), reach = child ? 1 : gait === 'jog' ? 3 : gait === 'shuffle' ? 1 : 2, swung = [0, reach, 0, -reach][frame % 4], g = girth(look);
+  const step = child ? 0 : swung;
+  const swing = (dy, draw) => { if (child && dy) { ctx.save(); ctx.translate(0, dy); draw(); ctx.restore(); } else draw(); };
   const side = direction === 'left' || direction === 'right';
   const facing = direction === 'left' ? -1 : 1;
-  // A child is the same blocks on shorter legs, so the body and head ride five pixels lower.
-  const lift = look.kid ? 5 : 0;
-  b(ctx, -7, -14 + lift, 6, 13 - step - lift, legColor(look)); b(ctx, 2, -14 + lift, 6, 11 + step - lift, legColor(look));
-  b(ctx, -8, -16 + lift, 8, 8 - lift / 5 * 2, look.shorts); b(ctx, 1, -16 + lift, 8, 8 - lift / 5 * 2, look.shorts);
-  b(ctx, -9, -3 - step, 9, 4, look.shoes); b(ctx, 2, -3 + step, 9, 4, look.shoes);
-  if (lift) { ctx.save(); ctx.translate(0, lift); }
+  swing(-swung, () => b(ctx, -7, -14, 6, 13 - step, legColor(look))); swing(swung, () => b(ctx, 2, -14, 6, 11 + step, legColor(look)));
+  b(ctx, -8, -16, 8, 8, look.shorts); b(ctx, 1, -16, 8, 8, look.shorts);
+  swing(-swung, () => b(ctx, -9, -3 - step, 9, 4, look.shoes)); swing(swung, () => b(ctx, 2, -3 + step, 9, 4, look.shoes));
   if (carry && direction === 'up') pizzaBox(ctx, 7, -30);
   hoodie(ctx, look, direction, side);
   if (!side) {
     const lift = hold && direction === 'down' && hold !== 'bag' && hold !== 'broom';
-    b(ctx, -14 - g, -27 + step, 5, 15, look.sleeve);
+    swing(swung, () => b(ctx, -14 - g, -27 + step, 5, 15, look.sleeve));
     if (lift) { b(ctx, 11 + g, -27, 5, 8, look.sleeve); b(ctx, 8 + g, -22 - (hold === 'food' && frame % 2 ? 6 : 0), 6, 5, look.sleeve); }
-    else b(ctx, 11 + g, carry ? -22 : -27 - step, 5, carry ? 8 : 15, look.sleeve);
-    hb(ctx, -14 - g, -13 + step, 5, 4, look);
-    if (lift) hb(ctx, 6 + g, -23 - (hold === 'food' && frame % 2 ? 6 : 0), 4, 4, look); else hb(ctx, 11 + g, carry ? -15 : -13 - step, 5, 4, look);
+    else swing(carry ? 0 : -swung, () => b(ctx, 11 + g, carry ? -22 : -27 - step, 5, carry ? 8 : 15, look.sleeve));
+    swing(swung, () => hb(ctx, -14 - g, -13 + step, 5, 4, look));
+    if (lift) hb(ctx, 6 + g, -23 - (hold === 'food' && frame % 2 ? 6 : 0), 4, 4, look); else swing(carry ? 0 : -swung, () => hb(ctx, 11 + g, carry ? -15 : -13 - step, 5, 4, look));
     if (look.cane && direction === 'down') cane(ctx, look, 12);
   } else if (gait === 'jog' || gait === 'shuffle') {
     // arms bent at the elbow pumping. Shirley's elbows stick out behind and flap.
@@ -316,20 +408,22 @@ export function standing(ctx, look, direction = 'down', frame = 0, carry = false
     if (hold !== 'rod' && hold !== 'leash') held(ctx, hold, m, high ? -25 : -20, frame);
   } else {
     const arm = facing < 0 ? -9 : 6;
-    b(ctx, arm, carry ? -23 : -27 + step, 5, carry ? 9 : 15, look.sleeveSide); hb(ctx, arm, carry ? -15 : -13 + step, 5, 4, look);
+    swing(carry ? 0 : swung, () => { b(ctx, arm, carry ? -23 : -27 + step, 5, carry ? 9 : 15, look.sleeveSide); hb(ctx, arm, carry ? -15 : -13 + step, 5, 4, look); });
     if (look.cane) cane(ctx, look, arm + 1);
   }
   head(ctx, look, direction, side, facing);
   if (direction === 'up') { hood(ctx, look); apronTies(ctx, look); }
   if (carry && direction !== 'up') pizzaFront(ctx, direction === 'left' ? -29 : direction === 'down' ? -10 : 7);
   if (hold && direction === 'down') held(ctx, hold, (vx, w) => vx, hold === 'bag' || hold === 'broom' ? -13 : hold === 'food' && frame % 2 ? -29 : -23, frame, g);
-  if (lift) ctx.restore();
 }
 
 // Things people carry, at the hand: a coffee, a Basal takeout bag, a book, a sandwich or wrap,
 // and a broom.
 function held(ctx, hold, m, y, frame, g = 0) {
   const at = (vx, vy, w, h, c) => b(ctx, m(vx, w), vy, w, h, c);
+  // a cup, a book and a bite to eat are the same size in a child's hand. A bag and a broom are
+  // fitted with the child, so a bag doesn't drag on the ground.
+  if (fit && (hold === 'cup' || hold === 'book' || hold === 'food')) return whole(ctx, m(13 + g, 4), y, () => held(ctx, hold, m, y, frame, g));
   if (hold === 'cup') { at(13 + g, y - 5, 4, 6, '#f4f0e6'); at(13 + g, y - 3, 4, 2, '#8a5a3a'); at(13 + g, y - 6, 4, 1, '#3a2a22'); }
   else if (hold === 'bag') { at(10 + g, y + 3, 8, 9, '#c79a5e'); at(10 + g, y + 3, 8, 1, '#a8804a'); at(12 + g, y + 6, 4, 3, '#3f6b4a'); }
   else if (hold === 'book') { at(12 + g, y - 6, 6, 7, '#7a3a3a'); at(13 + g, y - 5, 4, 5, '#efe6cf'); }
@@ -414,7 +508,7 @@ export function surf(ctx, look, direction = 'right', frame = 0) {
 export function paddle(ctx, look, frame = 0, direction = 'down') {
   if (direction === 'left' || direction === 'right') return rafting(ctx, look, direction, frame);
   const stroke = [0, 2, 0, -2][frame % 4];
-  ctx.save(); ctx.translate(0, 24);
+  ctx.save(); ctx.translate(0, sunk(24));
   hoodie(ctx, look, 'down', false);
   b(ctx, -13, -27, 5, 9, look.sleeve); b(ctx, 10, -27, 5, 9, look.sleeve);
   if (only !== 'hands') { box(ctx, -16, -26 + stroke, 2, 2, '#d7c39a'); for (let i = 0; i < 12; i++) box(ctx, -14 + i * 2, -24 + stroke - i + (i * stroke) / 6, 2, 2, '#d7c39a'); box(ctx, 9, -38 + stroke, 4, 6, '#dfb367'); }
@@ -441,7 +535,7 @@ function rafting(ctx, look, direction, frame) {
   const f = direction === 'left' ? -1 : 1, m = (vx, w) => f > 0 ? vx : -vx - w;
   const r = (vx, y, w, h, c) => b(ctx, m(vx, w), y, w, h, c);
   const stroke = paddleStroke[frame % 4], [gx, gy] = stroke.grip, [hx, hy] = paddleHold(stroke);
-  const seat = 18;
+  const seat = sunk(18);
   ctx.save(); ctx.translate(0, seat);
   hoodie(ctx, look, direction, true);
   ctx.restore();
@@ -611,7 +705,7 @@ export function kneel(ctx, look, direction = 'right', frame = 0) {
 // with bare arms unless the suit has sleeves; anyone else floats in what they have on.
 export function tube(ctx, look, frame = 0) {
   const lean = frame % 2, arm = look.swim && look.swim !== 'sunshirt' ? look.skin : look.sleeve;
-  ctx.save(); ctx.translate(0, 13);
+  ctx.save(); ctx.translate(0, sunk(13));
   if (look.swim) swimsuit(ctx, look); else hoodie(ctx, look, 'down', false);
   // arms out and resting along the top of the tube
   b(ctx, -15, -27, 5, 5, arm); b(ctx, 11, -27, 5, 5, arm);
@@ -666,7 +760,7 @@ export function tubeFeet(ctx, look, frame = 0) {
 export const poseKinds = ['stand', 'walk', 'lower', 'seatBack', 'seatSide', 'pinballBack', 'counterBack', 'counterFront', 'reachUp', 'kneel', 'seatFront', 'ride', 'surf', 'paddle', 'tube', 'stepDown'];
 
 export function drawPose(ctx, look, pose, x, y, part = null) {
-  only = part;
+  only = part; fit = childFits[look.kid] || null; columns = bodyColumns;
   ctx.save(); ctx.translate(Math.round(x), Math.round(y));
   const { kind, direction = 'down', frame = 0 } = pose;
   if (kind === 'stand' || kind === 'walk') standing(ctx, look, direction, kind === 'walk' ? frame : pose.hold === 'food' ? frame : 0, pose.carry, pose.hold);
@@ -685,7 +779,7 @@ export function drawPose(ctx, look, pose, x, y, part = null) {
   else if (kind === 'reachUp') reachUp(ctx, look, frame);
   else if (kind === 'kneel') kneel(ctx, look, direction, frame);
   // a step down into a stair opening: the standing frame, lower, so the opening's wall hides the legs
-  else if (kind === 'stepDown') { ctx.translate(0, 16); standing(ctx, look, direction, 0); }
+  else if (kind === 'stepDown') { ctx.translate(0, sunk(16)); standing(ctx, look, direction, 0); }
   ctx.restore();
-  only = null;
+  only = null; fit = null;
 }

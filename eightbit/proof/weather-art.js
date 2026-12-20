@@ -18,8 +18,9 @@ const fieldW = 1536, fieldH = 1024;
 
 // ---------- what people wear ----------
 // All of these are drawn over someone already standing at x, y, their feet, with the head where
-// every pose keeps it. A child's head rides five pixels lower and a bench sitter's two: whoever
-// draws them passes a y that much lower.
+// every pose keeps it. A bench sitter's head rides two pixels lower: whoever draws them passes a y
+// that much lower. A child's head is lower and smaller, so whoever draws on a child passes these
+// what sizedFor in people.js gives in place of ctx.
 
 // An umbrella held up in the hand on the f side: the shaft from the grip up past the ear, and
 // the canopy tipped in just over the head. grip is how high the hand is, up from the feet.

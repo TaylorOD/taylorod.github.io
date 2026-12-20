@@ -41,14 +41,48 @@ function height(look, pose) {
   return Math.max(...ys) - Math.min(...ys) + 1;
 }
 
-test('everyone in town is Taylor\'s size on the same grid, kids a little shorter, nobody with a shadow bar', () => {
+test('everyone in town is Taylor\'s size on the same grid, the kids child sized, nobody with a shadow bar', () => {
   // measured from the shoes to the top of the head, leaving hats and hairdos aside
   const taylor = height(looks.taylor, { kind: 'walk', direction: 'down', frame: 0 });
+  // Pip, who's eight, comes to two thirds of a grown up, and Theo, who's six, a little under her
+  const kids = { Pip: taylor - 15, Theo: taylor - 18 };
+  assert.deepEqual(townPeople.filter(look => look.kid).map(look => look.name), Object.keys(kids));
   for (const look of townPeople) for (const direction of ['down', 'up', 'left', 'right']) {
     const tall = height({ ...look, hat: false, helmet: false, hair: null }, { kind: 'walk', direction, frame: 0 });
-    assert.equal(tall, look.kid ? taylor - 5 : taylor, `${look.name} ${direction}`);
+    assert.equal(tall, kids[look.name] ?? taylor, `${look.name} ${direction}`);
   }
   for (const look of townPeople) for (const kind of ['seatFront', 'ride', 'surf', 'paddle']) height(look, { kind, direction: 'right', frame: 1 });
+  // a child isn't a grown up made shorter: the head is a little smaller than a grown up's and
+  // nearly as wide as the shoulders under it, where a grown up's shoulders are far wider
+  const widths = look => {
+    const ctx = recorder(); drawPose(ctx, { ...look, hair: null, pigtails: false }, { kind: 'stand', direction: 'down' }, 0, 0);
+    const spots = [...ctx.pixels.keys()].map(k => k.split(',').map(Number)), top = Math.min(...spots.map(p => p[1]));
+    const across = rows => { const xs = spots.filter(p => rows(p[1])).map(p => p[0]); return Math.max(...xs) - Math.min(...xs) + 1; };
+    return { head: across(y => y < top + 8), body: across(() => true) };
+  };
+  const grown = widths(looks.taylor);
+  for (const look of townPeople.filter(look => look.kid)) {
+    const child = widths(look);
+    assert.ok(child.head < grown.head && child.head >= grown.head - 3, `${look.name}'s head is ${child.head} wide`);
+    assert.ok(child.body - child.head <= 6 && grown.body - grown.head >= 12, `${look.name} is ${child.body} wide at the shoulders`);
+  }
+  // and a child's walk moves each foot one whole pixel, never stretching a shoe
+  for (const look of townPeople.filter(look => look.kid)) for (const direction of ['down', 'left']) {
+    const shoes = frame => { const ctx = recorder(); drawPose(ctx, { ...look, shoes: '#ff00ff' }, { kind: 'walk', direction, frame }, 0, 0); return [...ctx.pixels].filter(([, color]) => color === '#ff00ff').length; };
+    assert.deepEqual([1, 2, 3].map(shoes), [shoes(0), shoes(0), shoes(0)], `${look.name} walking ${direction}`);
+  }
+});
+
+test('Pip has pigtails and her brother has none, from every side', () => {
+  const [pip, theo] = townPeople.filter(look => look.kid);
+  for (const direction of ['down', 'up', 'left', 'right']) {
+    const count = look => { const ctx = recorder(); drawPose(ctx, look, { kind: 'stand', direction }, 0, 0); return [...ctx.pixels.values()].filter(color => color === look.hair).length; };
+    assert.ok(count(pip) > count({ ...pip, pigtails: false }) + 8, `Pip's pigtails ${direction}`);
+    assert.equal(count(theo), count({ ...theo, pigtails: false }), `Theo ${direction}`);
+    // each is tied where it leaves the head
+    const ctx = recorder(); drawPose(ctx, { ...pip, tie: '#ff00ff' }, { kind: 'stand', direction }, 0, 0);
+    assert.ok([...ctx.pixels.values()].includes('#ff00ff'), `the ties ${direction}`);
+  }
 });
 
 test('a surfer rides in a stance: feet wide, low, leaning into the wave, one arm ahead and one behind', () => {

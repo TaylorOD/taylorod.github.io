@@ -224,7 +224,8 @@ sheets.push(sheet('weather', [
   foot('wool hat', 36, 64, (ctx, x, y) => woolHat(ctx, x, y)),
   ...['down', 'left', 'right', 'up'].flatMap(direction => [inWeather(`dex ${direction}`, 'dex', 'rain', { direction }), inWeather(`sam snow ${direction}`, 'sam', 'snow', { direction })]),
   inWeather('leah with scout', 'leah', 'rain', { moving: 'scout', act: 'scout', direction: 'right' }, 110, 84),
-  inWeather('pip', 'pip', 'rain', {}), inWeather('theo in snow', 'theo', 'snow', {}),
+  // the kids: a hood and a wool hat fitted to a child's head, from every side
+  ...['down', 'left', 'right', 'up'].flatMap(direction => [inWeather(`pip ${direction}`, 'pip', 'rain', { direction }), inWeather(`theo snow ${direction}`, 'theo', 'snow', { direction })]),
   ...Object.keys(habits).map(id => inWeather(`${id} rain${gearFor(id, 'rain') ? '' : ' bare'}`, id, 'rain', {})),
   ...Object.keys(habits).map(id => inWeather(`${id} snow${gearFor(id, 'snow') ? '' : ' bare'}`, id, 'snow', {})),
   { label: 'cloud deck rain', w: 360, h: 120, draw: (ctx, x, y) => { ctx.fillStyle = '#75818e'; ctx.fillRect(x, y, 360, 120); ctx.translate(x, y); cloudDeck(ctx, 360, 0, 1, '#75818e'); } },
