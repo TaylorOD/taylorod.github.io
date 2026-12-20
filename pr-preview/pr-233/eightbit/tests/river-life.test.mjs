@@ -46,6 +46,56 @@ test('the raft and its crew stay on the water, clear of the near bank, all the w
   assert.ok(closest <= 6, 'and it still keeps to the near side');
 });
 
+test('the raft is an inflatable with Bo and Cy in it, each with a paddle that goes through a stroke', async () => {
+  const { drawRaft, drawTuber, raftCrew } = await import('../river-life.js');
+  const { tuberLooks, tubeColors, rafterLooks } = await import('../proof/townsfolk.js');
+  const paint = draw => {
+    const pixels = new Map(), stack = []; let tx = 0, ty = 0, cut = Infinity, pending = Infinity;
+    const ctx = { fillStyle: '', save() { stack.push([tx, ty, cut]); }, restore() { [tx, ty, cut] = stack.pop(); }, translate(x, y) { tx += x; ty += y; }, beginPath() {}, rect(x, y, w, h) { pending = y + ty + h; }, clip() { cut = Math.min(cut, pending); },
+      fillRect(x, y, w, h) { assert.ok([x, y, w, h].every(Number.isInteger)); assert.match(this.fillStyle, /^#[0-9a-f]{6}$/); for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if (y + ty + j < cut) pixels.set(`${x + tx + i},${y + ty + j}`, this.fillStyle); } };
+    draw(ctx); return pixels;
+  };
+  const wide = pixels => { const xs = [...pixels.keys()].map(k => +k.split(',')[0]); return Math.max(...xs) - Math.min(...xs) + 1; };
+  assert.deepEqual(raftCrew.map(who => who.id), ['bo', 'cy']);
+  // a Monday morning, so they're in their own shirts
+  const blade = '#f2c230', strokes = [];
+  for (let i = 0; i < 4; i++) {
+    const raft = paint(ctx => drawRaft(ctx, 0, 0, i * 420)), colors = new Set(raft.values());
+    // clearly bigger than an inner tube: nearly half as long again as a tuber with their arms out and the
+    // ripples either side, and twice the length of the tube itself, which is 40 across
+    assert.ok(wide(raft) >= 1.4 * wide(paint(ctx => drawTuber(ctx, 0, 0, tuberLooks[0], tubeColors[0], 0))) && wide(raft) >= 76, `${wide(raft)} long`);
+    // both of them show from the waist up: their shirts, as well as their heads
+    for (const look of rafterLooks) { assert.ok(colors.has(look.skin), `${look.name}'s face`); assert.ok([...raft.values()].filter(c => c === look.shirt).length >= 30, `${look.name}'s shirt`); }
+    // two blades, one for each of them, either side of the middle of the raft
+    const blades = [...raft].filter(([, c]) => c === blade).map(([k]) => k.split(',').map(Number));
+    assert.ok(blades.some(p => p[0] < -14) && blades.some(p => p[0] > -6), `two paddles in frame ${i}`);
+    strokes.push(blades.map(p => p.join()).sort().join(' '));
+  }
+  assert.equal(new Set(strokes).size, 4, 'the paddles move in every frame');
+});
+
+test('tubers passing the raft keep clear of it and its crew, in any week', async () => {
+  const { tubers, drawRaft } = await import('../river-life.js');
+  const { riverTop } = await import('../proof/river-shape.js');
+  // how far above the raft the tops of the crew's heads and their paddles come
+  let top = Infinity; const stack = []; let ty = 0;
+  const ctx = { fillStyle: '', save() { stack.push(ty); }, restore() { ty = stack.pop(); }, translate(x, y) { ty += y; }, beginPath() {}, rect() {}, clip() {}, fillRect(x, y) { top = Math.min(top, y + ty); } };
+  for (let time = 0; time < weekLength; time += 4001) drawRaft(ctx, 0, 0, time);
+  assert.equal(top, -29, 'the raft and its crew stand 29 above its line');
+  // the two only come down the river together some weeks, so look at eight
+  let beside = 0;
+  for (let time = 0; time < weekLength * 8; time += 250) {
+    const raft = raftPosition(time); if (raft.x > 1640) continue;
+    for (const tb of tubers(time)) if (Math.abs(tb.x - raft.x) < 64) {
+      beside++;
+      // a tube and the feet over its rim reach 7 below the tuber
+      assert.ok(tb.y + 7 <= raft.y - 29, `a tuber under the crew at ${time}`);
+      assert.ok(tb.y - 11 > riverTop(tb.x), `a tuber on the far bank at ${time}`);
+    }
+  }
+  assert.ok(beside > 500, 'the tubers and the raft do pass each other');
+});
+
 test('the raft passes in front of anyone on the wave, never at the same depth', async () => {
   const { waveMoment } = await import('../river-life.js');
   for (let time = 0; time < 2520000; time += 500) {
@@ -96,7 +146,8 @@ test('tubers never touch each other, the raft, a rider or the bear, and go round
   for (let time = 0; time < 2520000; time += 250) {
     const group = tubers(time);
     for (const [i, a] of group.entries()) for (const b of group.slice(i + 1)) assert.ok(!overlap(tubeBox(a), tubeBox(b)), `tubers at ${time}`);
-    const raft = raftPosition(time), raftBox = [raft.x - 31, raft.y - 24, 60, 30];
+    // the raft with its crew and their paddles: 80 long, from the tops of their heads to the water
+    const raft = raftPosition(time), raftBox = [raft.x - 40, raft.y - 29, 80, 35];
     const bear = bearMoment(time), bearBox = bear && [bear.x - 34, bear.y - 60, 70, 62];
     const w = waveMoment(time), riders = [...(w.rider ? [w.rider] : []), ...w.paddlers];
     for (const tb of group) {
