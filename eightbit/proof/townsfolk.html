@@ -7,6 +7,7 @@
 import { looks, drawPose } from './people.js';
 import { neighborLooks, studentLooks, fisherLook, surferLook, rafterLooks, riderLooks, visitorLook, dogWalk, bike } from './townsfolk.js';
 import { dogLooks } from '../trail-visitors.js';
+import { raftPaddle } from '../river-life.js';
 import { signText } from './font.js';
 
 // Every town person in every pose they use, at game size, then blown up four times.
@@ -33,7 +34,11 @@ people.forEach((look, r) => {
   let x = 90 + poses.length * cell + cell / 2;
   bike(ctx, x, y, 1, 1, '#d39364'); drawPose(ctx, look, { kind: 'ride', direction: 'right', frame: 1 }, x - 2, y);
   x += cell; ctx.fillStyle = '#e1ad56'; ctx.fillRect(x - 18, y - 2, 38, 3); drawPose(ctx, look, { kind: 'surf', direction: 'right' }, x, y - 2);
-  x += cell; ctx.fillStyle = '#ba6749'; drawPose(ctx, look, { kind: 'paddle' }, x, y - 6); ctx.fillRect(x - 20, y - 6, 40, 5);
+  // in the raft: sitting side on behind a length of its near tube, the paddle over it and the hands on the paddle
+  x += cell; const rafting = { kind: 'paddle', direction: 'left', frame: 1 };
+  ctx.save(); ctx.beginPath(); ctx.rect(x - 26, y - 70, 52, 70); ctx.clip(); drawPose(ctx, look, rafting, x + 8, y - 5); ctx.restore();
+  ctx.fillStyle = '#ba6749'; ctx.fillRect(x - 22, y - 6, 44, 6); ctx.fillStyle = '#e09a78'; ctx.fillRect(x - 22, y - 6, 44, 1);
+  raftPaddle(ctx, x + 8, y - 5, -1, 1, y); drawPose(ctx, look, rafting, x + 8, y - 5, 'hands');
   x += cell; dogWalk(ctx, x, y, 1, r, dogLooks[r % dogLooks.length]);
 });
 window.ready = true;

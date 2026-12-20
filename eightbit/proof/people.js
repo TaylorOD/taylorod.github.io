@@ -409,8 +409,10 @@ export function surf(ctx, look, direction = 'right', frame = 0) {
   ctx.restore();
 }
 
-// Sitting low in a raft, facing the camera from the waist up, paddle across the body.
-export function paddle(ctx, look, frame = 0) {
+// Sitting low in a kayak, facing the camera from the waist up, paddle across the body. With a
+// direction it's someone in a raft instead, side on, see rafting below.
+export function paddle(ctx, look, frame = 0, direction = 'down') {
+  if (direction === 'left' || direction === 'right') return rafting(ctx, look, direction, frame);
   const stroke = [0, 2, 0, -2][frame % 4];
   ctx.save(); ctx.translate(0, 24);
   hoodie(ctx, look, 'down', false);
@@ -419,6 +421,37 @@ export function paddle(ctx, look, frame = 0) {
   hb(ctx, -11, -21 + stroke, 4, 3, look); hb(ctx, 7, -27 - stroke, 4, 3, look);
   head(ctx, look, 'down', false, 1);
   ctx.restore();
+}
+
+// A raft paddle through one stroke, for someone sitting side on and facing right: where the grip
+// at the top is and where the tip of the blade is, in the paddler's own pixels. The catch out
+// ahead, the pull, the finish back by the hip, and the blade lifted clear and swung forward again.
+// Whoever draws the raft draws the paddle from these, over the raft's near side.
+export const paddleStroke = [
+  { grip: [12, -13], tip: [21, 3] }, { grip: [13, -14], tip: [15, 3] }, { grip: [15, -13], tip: [9, 3] }, { grip: [13, -12], tip: [20, -6] },
+];
+// The hand on the shaft, part way down it from the hand on the grip.
+export const paddleHold = ({ grip, tip }) => [Math.round(grip[0] + (tip[0] - grip[0]) * .45), Math.round(grip[1] + (tip[1] - grip[1]) * .45)];
+
+// Sitting in a raft, side on and from the waist up, both arms out ahead: the far hand on the grip
+// of the paddle in front of the chin and the near hand lower down on its shaft, both following
+// the stroke. y is the water under the seat, 18 above where the feet of someone standing would put
+// the same shoulders.
+function rafting(ctx, look, direction, frame) {
+  const f = direction === 'left' ? -1 : 1, m = (vx, w) => f > 0 ? vx : -vx - w;
+  const r = (vx, y, w, h, c) => b(ctx, m(vx, w), y, w, h, c);
+  const stroke = paddleStroke[frame % 4], [gx, gy] = stroke.grip, [hx, hy] = paddleHold(stroke);
+  const seat = 18;
+  ctx.save(); ctx.translate(0, seat);
+  hoodie(ctx, look, direction, true);
+  ctx.restore();
+  // the far arm goes on before the head, the near one after it
+  r(6, gy - 1, gx - 7, 3, look.sleeve);
+  ctx.save(); ctx.translate(0, seat);
+  head(ctx, look, direction, true, f);
+  ctx.restore();
+  r(2, -9, 5, hy + 10, look.sleeveSide); r(5, hy - 1, hx - 6, 3, look.sleeveSide);
+  hb(ctx, m(gx - 1, 3), gy - 1, 3, 3, look); hb(ctx, m(hx - 1, 3), hy - 1, 3, 3, look);
 }
 
 // Seated with the back to the camera. Only the hips and back show above the stool seat.
@@ -641,7 +674,7 @@ export function drawPose(ctx, look, pose, x, y, part = null) {
   else if (kind === 'seatFront') seatFront(ctx, look, frame, pose.hold);
   else if (kind === 'ride') ride(ctx, look, direction, frame);
   else if (kind === 'surf') surf(ctx, look, direction, frame);
-  else if (kind === 'paddle') paddle(ctx, look, frame);
+  else if (kind === 'paddle') paddle(ctx, look, frame, direction);
   else if (kind === 'tube') tube(ctx, look, frame);
   else if (kind === 'seatBack') seatedBack(ctx, look, frame);
   else if (kind === 'lower') lowering(ctx, look, direction);
