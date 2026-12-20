@@ -44,7 +44,7 @@ export const places = {
   bench3a: seat(415, 906, ['park', [430, 960]]), bench3b: seat(441, 906, ['park', [430, 960]]),
   // on the grass bank below the river path, looking at the water and the wave
   bank250: spot(250, 678, 'down', ['river', 250]), bank1020: spot(1020, 678, 'down', ['river', 1020]),
-  bank1150: spot(1150, 678, 'down', ['river', 1150]), bank1180: spot(1180, 678, 'down', ['river', 1180]), bank1390: spot(1390, 678, 'down', ['river', 1390]),
+  bank1150: spot(1150, 678, 'down', ['river', 1150]), bank1180: spot(1180, 678, 'down', ['river', 1180]), bank1390: spot(1390, 678, 'down', ['river', 1390]), bank1416: spot(1416, 678, 'down', ['river', 1416]),
   // beside Walt's bench, to talk to him
   waltSide: spot(506, 650, 'right', ['river', 506]),
   // at the west rail of the bridge, and on the far bank watching the surfers from the south side
@@ -107,8 +107,9 @@ export const activities = {
 // ---------- the week ----------
 // Everyone's outings are in week-plan.js.
 export { weeks };
-// Walt is on his bench all day and all night: the neighbor who ordered the pizza.
-// Nobody's pinned to one spot by the engine any more. Walt's week keeps him on his bench.
+// Nobody's pinned to one spot by the engine any more. Walt, the neighbor who ordered the pizza,
+// is on his bench all day and all evening because his week keeps him there, and the same week
+// walks him home to the Wilma for a few hours late at night.
 export const fixed = {};
 
 // ---------- the walkways ----------

@@ -13,7 +13,8 @@ export const pages = [
 ];
 
 const place = (id, name, hint, spots, extra = {}) => ({ id, page: 'town', name, hint, spots, ...extra });
-// Everyone in town who can be met on the street. Walt has his own sticker, earned at his bench.
+// Everyone in town who can be met on the street. Walt has his own sticker, earned by talking to
+// him: at his bench, or on the path when he's walking home or back.
 const neighbors = cast.filter(person => !person.river && person.id !== 'walt');
 
 export const stickers = [
