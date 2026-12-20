@@ -18,12 +18,12 @@ import { tubeRack, rackTubes } from './float-art.js';
 import { floatTube, floatLook } from '../river-float.js';
 import { looks } from './people.js';
 import { surferLook, makeLook } from './townsfolk.js';
-import { riverCenter } from './river-shape.js';
+import { riverCenter, riverTop, riverBottom } from './river-shape.js';
 import { tuberLooks, tubeColors } from './townsfolk.js';
 import { signText } from './font.js';
 import { cocoWalk, cocoSit, cocoStalk, cocoPounce, cocoSleep, birdModels, drawBird, ospreyPole, ospreyNest } from './birds-art.js';
 import { bigfoot } from './bigfoot-art.js';
-import { paintTownWithProps } from './town.js';
+import { paintTownWithProps, bridge, bridgeDeck } from './town.js';
 import { seasonColors, seasonTree, bareTree, seasonDressing, dressTownFor } from './seasons-art.js';
 import { umbrella, hood, woolHat, rainfall, snowfall, gusts, fogBank, cloudDeck, rainRings, mist } from './weather-art.js';
 import { habits, gearFor } from '../weather-habits.js';
@@ -88,6 +88,15 @@ sheets.push(sheet('street things', [
   foot('photo spot camera', 40, 46, tripodCamera),
   at('carousel', [160, 780, 250, 190], ctx => { carouselBack(ctx); [[-1, 0], [1, 1], [-1, 2], [1, 3]].forEach(([f, i]) => carouselHorse(ctx, 230 + i * 34, 934, f, ['#e8d7ad', '#aa7351', '#d7d4bd', '#795a47'][i], ['#ac5e58', '#668e86', '#bd9551', '#8b7895'][i])); carouselFront(ctx, 0); }),
   foot('brass ring', 24, 26, (ctx, x, y) => brassRing(ctx, x, y - 9)),
+  // the footbridge on its stretch of river: the deck, the footings and the shade, then every post
+  // back to front the way the town sorts them
+  at('bridge', [bridge.x0 - 20, bridge.top - 36, bridge.x1 - bridge.x0 + 40, bridge.bottom - bridge.top + 42], ctx => {
+    const x = bridge.x0 - 20, w = bridge.x1 - bridge.x0 + 40, top = riverTop(bridge.x0), bottom = riverBottom(bridge.x1);
+    ctx.fillStyle = t.grass[1]; ctx.fillRect(x, bridge.top - 36, w, bridge.bottom - bridge.top + 42);
+    ctx.fillStyle = t.river[1]; ctx.fillRect(x, top, w, bottom - top);
+    bridgeDeck(ctx);
+    townThings.filter(item => item.id.startsWith('bridge-')).sort((a, b) => a.base - b.base).forEach(item => item.draw(ctx));
+  }),
 ]));
 
 const frames = (n, make) => Array.from({ length: n }, (_, i) => make(i));
