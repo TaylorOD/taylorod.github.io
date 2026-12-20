@@ -8,22 +8,23 @@
 <div id="sheets"></div>
 <script type="module">
 import { tripodCamera } from './room.js';
+import { roofView, paintRoofView } from './roof.js';
 import { townBuildings, townTrees, townThings, drawTree, lamp, streetLamp, bench, benchBack, trashCan, mailbox, planter, flowerPot, carouselBack, carouselFront, carouselHorse, brassRing } from './town.js';
 import { bearWalk, bearFront, bearBack, bearWade, elk, squirrelSit, squirrelRun, squirrelClimbUp, squirrelClimbDown, squirrelPerch } from './critters.js';
 import { scoutWalking, scoutFront, scoutBack, scoutWatch, scoutPawsUp, scoutSleeping, scoutAwake, scoutPlayBow, scoutBall } from './dog.js';
 import { dogWalk } from './townsfolk.js';
 import { dogLooks } from '../trail-visitors.js';
-import { fishers, drawFisher, drawRider, drawWaiting, drawPaddler, drawWave, wave, drawRaft, drawTuber, winterLook, cooler } from '../river-life.js';
+import { fishers, drawFisher, drawRider, drawWaiting, drawPaddler, drawWave, wave, drawRaft, drawTuber, winterLook, cooler, crewLooks } from '../river-life.js';
 import { tubeRack, rackTubes } from './float-art.js';
 import { floatTube, floatLook } from '../river-float.js';
 import { looks } from './people.js';
 import { surferLook, makeLook } from './townsfolk.js';
-import { riverCenter } from './river-shape.js';
+import { riverCenter, riverTop, riverBottom } from './river-shape.js';
 import { tuberLooks, tubeColors } from './townsfolk.js';
 import { signText } from './font.js';
 import { cocoWalk, cocoSit, cocoStalk, cocoPounce, cocoSleep, birdModels, drawBird, ospreyPole, ospreyNest } from './birds-art.js';
 import { bigfoot } from './bigfoot-art.js';
-import { paintTownWithProps } from './town.js';
+import { paintTownWithProps, bridge, bridgeDeck } from './town.js';
 import { seasonColors, seasonTree, bareTree, seasonDressing, dressTownFor } from './seasons-art.js';
 import { umbrella, hood, woolHat, rainfall, snowfall, gusts, fogBank, cloudDeck, rainRings, mist } from './weather-art.js';
 import { habits, gearFor } from '../weather-habits.js';
@@ -88,6 +89,18 @@ sheets.push(sheet('street things', [
   foot('photo spot camera', 40, 46, tripodCamera),
   at('carousel', [160, 780, 250, 190], ctx => { carouselBack(ctx); [[-1, 0], [1, 1], [-1, 2], [1, 3]].forEach(([f, i]) => carouselHorse(ctx, 230 + i * 34, 934, f, ['#e8d7ad', '#aa7351', '#d7d4bd', '#795a47'][i], ['#ac5e58', '#668e86', '#bd9551', '#8b7895'][i])); carouselFront(ctx, 0); }),
   foot('brass ring', 24, 26, (ctx, x, y) => brassRing(ctx, x, y - 9)),
+  // the footbridge on its stretch of river: the deck, the footings and the shade, then every post
+  // back to front the way the town sorts them
+  at('bridge', [bridge.x0 - 20, bridge.top - 36, bridge.x1 - bridge.x0 + 40, bridge.bottom - bridge.top + 42], ctx => {
+    const x = bridge.x0 - 20, w = bridge.x1 - bridge.x0 + 40, top = riverTop(bridge.x0), bottom = riverBottom(bridge.x1);
+    ctx.fillStyle = t.grass[1]; ctx.fillRect(x, bridge.top - 36, w, bridge.bottom - bridge.top + 42);
+    ctx.fillStyle = t.river[1]; ctx.fillRect(x, top, w, bottom - top);
+    bridgeDeck(ctx);
+    townThings.filter(item => item.id.startsWith('bridge-')).sort((a, b) => a.base - b.base).forEach(item => item.draw(ctx));
+  }),
+  // the town as the arcade roof sees it, at the roof's own size, over a daytime sky and the woods
+  // the roof paints under it
+  { label: 'the town from the arcade roof', w: roofView.w, h: roofView.h, draw: (ctx, x, y) => { ctx.fillStyle = '#9fc4dc'; ctx.fillRect(x, y, roofView.w, 70); ctx.fillStyle = t.pineFar[4]; ctx.fillRect(x, y + 70, roofView.w, roofView.h - 70); ctx.translate(x, y); paintRoofView(ctx); } },
 ]));
 
 const frames = (n, make) => Array.from({ length: n }, (_, i) => make(i));
@@ -125,11 +138,13 @@ sheets.push(sheet('river', [
   foot('gus walking in', 60, 60, (ctx, x, y) => drawFisher(ctx, gus, { x, y: y - 4, mode: 'walk', dir: 'right' }, 110)),
   fisherTile('dale casting', dale, 'cast'), foot('cooler', 24, 24, (ctx, x, y) => cooler(ctx, x, y - 2)), foot('cooler open', 24, 26, (ctx, x, y) => cooler(ctx, x, y - 2, true)),
   at('brennans wave', [wave.west - 4, Math.round(riverCenter(wave.crest)) - 40, wave.east - wave.west + 12, 80], ctx => { ctx.fillStyle = '#106266'; ctx.fillRect(wave.west - 4, riverCenter(wave.crest) - 40, wave.east - wave.west + 12, 80); drawWave(ctx, 0); }),
-  ...['Kai', 'Mia', 'Leo'].map((name, i) => foot(`${name} riding`, 50, 56, (ctx, x, y) => drawRider(ctx, { look: i ? makeLook(name, { skin: ['#c89c76', '#e7bd99', '#bd8d68'][i], hair: ['#38433a', '#2a2430', '#d9a648'][i], shirt: ['#b85e48', '#2f6f8f', '#4a4a52'][i], legs: '#2a2d3a', long: i === 1 }) : surferLook, board: ['#e1ad56', '#7fc0d8', '#e88a98'][i], x, y: y - 6 }, 0))),
+  // the three surfers riding, each through the four frames of keeping their balance
+  ...['Kai', 'Mia', 'Leo'].flatMap((name, i) => frames(4, k => foot(`${name} riding ${k}`, 50, 56, (ctx, x, y) => drawRider(ctx, { look: crewLooks[i], board: ['#e1ad56', '#7fc0d8', '#e88a98'][i], x, y: y - 6 }, k * 600)))),
   foot('jess in the kayak', 50, 46, (ctx, x, y) => drawRider(ctx, { kayak: true, look: makeLook('Jess', { skin: '#efc3a0', hair: '#8c4738', shirt: '#e2483d', legs: '#2a2d3a', helmet: '#f2c230' }), x, y: y - 6 }, 0)),
   foot('paddling in', 44, 22, (ctx, x, y) => drawPaddler(ctx, { look: surferLook, board: '#e1ad56', x, y: y - 6 }, 0)),
   foot('waiting a turn', 50, 56, (ctx, x, y) => drawWaiting(ctx, { look: surferLook, board: '#e1ad56', x: x - 6, y })),
-  ...frames(4, i => foot(`raft ${i}`, 70, 50, (ctx, x, y) => drawRaft(ctx, x, y - 8, i * 420))),
+  // the raft through a whole stroke, Bo and Cy pulling turn about
+  ...frames(4, i => foot(`raft ${i}`, 92, 50, (ctx, x, y) => { ctx.fillStyle = '#106266'; ctx.fillRect(x - 46, y - 26, 92, 26); drawRaft(ctx, x, y - 10, i * 420); })),
   ...tuberLooks.map((look, i) => foot(`tuber ${look.name}`, 54, 46, (ctx, x, y) => { ctx.fillStyle = '#106266'; ctx.fillRect(x - 27, y - 8, 54, 12); drawTuber(ctx, x, y - 6, look, tubeColors[i % tubeColors.length], 0); })),
   ...tubeColors.map((color, i) => foot(`tube ${i + 1} kick`, 54, 46, (ctx, x, y) => { ctx.fillStyle = '#106266'; ctx.fillRect(x - 27, y - 8, 54, 12); drawTuber(ctx, x, y - 6, tuberLooks[(i + 3) % tuberLooks.length], color, 500); })),
   // the float: the rack at the put-in, full and with Taylor's tube out, and Taylor in that tube
@@ -209,7 +224,8 @@ sheets.push(sheet('weather', [
   foot('wool hat', 36, 64, (ctx, x, y) => woolHat(ctx, x, y)),
   ...['down', 'left', 'right', 'up'].flatMap(direction => [inWeather(`dex ${direction}`, 'dex', 'rain', { direction }), inWeather(`sam snow ${direction}`, 'sam', 'snow', { direction })]),
   inWeather('leah with scout', 'leah', 'rain', { moving: 'scout', act: 'scout', direction: 'right' }, 110, 84),
-  inWeather('pip', 'pip', 'rain', {}), inWeather('theo in snow', 'theo', 'snow', {}),
+  // the kids: a hood and a wool hat fitted to a child's head, from every side
+  ...['down', 'left', 'right', 'up'].flatMap(direction => [inWeather(`pip ${direction}`, 'pip', 'rain', { direction }), inWeather(`theo snow ${direction}`, 'theo', 'snow', { direction })]),
   ...Object.keys(habits).map(id => inWeather(`${id} rain${gearFor(id, 'rain') ? '' : ' bare'}`, id, 'rain', {})),
   ...Object.keys(habits).map(id => inWeather(`${id} snow${gearFor(id, 'snow') ? '' : ' bare'}`, id, 'snow', {})),
   { label: 'cloud deck rain', w: 360, h: 120, draw: (ctx, x, y) => { ctx.fillStyle = '#75818e'; ctx.fillRect(x, y, 360, 120); ctx.translate(x, y); cloudDeck(ctx, 360, 0, 1, '#75818e'); } },

@@ -11,7 +11,7 @@ import { wilmaBands } from '../wilma-bands.js';
 // Scout and the wildlife already use outside, so everything in town has the same detail.
 // The layout traces the approved 1536 by 1024 painting piece for piece: the mountains and
 // the M, the Wilma, the street up to Main Hall, the four shops, the arcade, the cabin on
-// the hill, the river walk, the bridge stairs and the carousel park.
+// the hill, the river walk, the footbridge and the carousel park.
 export const town = { width: 1536, height: 1024 };
 
 // Three tones per material, light, base and dark, picked from the painting.
@@ -54,6 +54,8 @@ export const t = {
   flower: ['#f2a08c', '#e9887a', '#f6d75f'],
   white: ['#f4f0e2', '#dcd6c4', '#b9b3a2'],
   red: ['#d5684c', '#b9503c', '#8f3c2e'],
+  // the river in the shade of the bridge
+  shade: ['#0d585d', '#0a4b52', '#083f47'],
 };
 
 // ---------- what was drawn where ----------
@@ -285,16 +287,18 @@ function mountains(ctx) {
   fill(ctx, [[0, 160], [80, 150], [160, 162], [250, 160], [300, 176], [300, 300], [0, 300]], t.ridge[1]);
 }
 
+// The M on Mount Sentinel and the switchback trail up to it. The roof draws them again at its own size.
+export const sentinelM = [[484, 133], [490, 118], [497, 118], [500, 125], [507, 118], [515, 118], [512, 133], [506, 133], [508, 125], [502, 131], [497, 131], [495, 125], [491, 133]];
+export const sentinelTrail = [[499, 135], [472, 150], [506, 164], [468, 180], [500, 194], [458, 214]];
 function sentinel(ctx) {
   // Mount Sentinel, the big green hill behind campus, lit from the left
   fill(ctx, [[175, 192], [260, 168], [380, 132], [460, 104], [535, 84], [560, 104], [620, 150], [700, 196], [760, 214], [760, 320], [175, 320]], t.sentinel[1]);
   fill(ctx, [[535, 84], [560, 104], [620, 150], [700, 196], [760, 214], [760, 320], [600, 320], [560, 200], [540, 120]], t.sentinel[2]);
   fill(ctx, [[175, 192], [260, 168], [380, 132], [460, 104], [535, 84], [470, 116], [390, 144], [280, 178], [200, 196]], t.sentinel[0]);
   // the M, leaning with the slope
-  fill(ctx, [[484, 133], [490, 118], [497, 118], [500, 125], [507, 118], [515, 118], [512, 133], [506, 133], [508, 125], [502, 131], [497, 131], [495, 125], [491, 133]], t.letter[0]);
+  fill(ctx, sentinelM, t.letter[0]);
   // the switchback trail up to it
-  const trail = [[499, 135], [472, 150], [506, 164], [468, 180], [500, 194], [458, 214]];
-  for (let i = 0; i + 1 < trail.length; i++) line(ctx, ...trail[i], ...trail[i + 1], t.trail[0], 2);
+  for (let i = 0; i + 1 < sentinelTrail.length; i++) line(ctx, ...sentinelTrail[i], ...sentinelTrail[i + 1], t.trail[0], 2);
 }
 
 function lHill(ctx) {
@@ -931,9 +935,11 @@ export const avenueTrees = [1.25, 2.25, 3.25, 4.25].map(k => ({ k, y: Math.round
 // the straight bands north of the water. The river, its far bank and the lower path curve, see river-shape.js
 export const riverWalk = { sidewalk: [556, 600], strip: [600, 641], path: [641, 672], bank: [672, 704] };
 // The bridge runs from the front edge of the river path to the back edge of the lower path, so
-// both paths pass its ends, and both ends are built the same: a flat landing between two posts.
-// The deck is the part between the rails.
-export const bridge = { x0: 818, x1: 978, top: 672, bottom: 784, rail: 12, landing: 20, post: 38 };
+// both paths pass its ends, and both ends are built the same: a sill between two posts.
+// The deck is the part between the rails. `plank` is how wide a plank is, `post` how tall a
+// corner post stands, `hand` how high the handrail is and `shade` how far the deck's shade
+// reaches over the water.
+export const bridge = { x0: 818, x1: 978, top: 672, bottom: 784, rail: 12, sill: 4, plank: 8, post: 30, hand: 22, shade: 8 };
 
 function speckle(ctx, x0, y0, x1, y1, tones, n, seed) {
   const rng = rand(seed);
@@ -985,29 +991,59 @@ function ground(ctx) {
   for (let x = sx0 + 1; x < sx0 + sw - 12; x += 24) box(ctx, x + 1, 601, 11, 1, t.sidewalk[0]);
 }
 
-// The wooden stairs down across the river to the park side: a landing at each end, the steps
-// between them, and a rail down each side. The four posts stand up, so they sort with the people,
-// see townThings.
-function bridgeStairs(ctx) {
-  const { x0, x1, top, bottom, rail, landing } = bridge, dx = x0 + rail, dw = x1 - x0 - rail * 2;
+// The footbridge over the river to the park side. The deck is planks laid end to end from one
+// bank to the other, on a sill where each end meets its path, with a stone footing under each
+// corner of the span. A rail runs down each side, a hand high, on a post every few steps and a
+// stouter post at each corner. The deck stands clear of the river, so the water just east of it
+// is in its shade.
+export function bridgeDeck(ctx) {
+  const { x0, x1, top, bottom, rail, sill, plank, shade } = bridge, dx = x0 + rail, dw = x1 - x0 - rail * 2;
+  for (let x = x1 - 2; x < x1 + shade; x++) { const from = riverTop(x) + 3; box(ctx, x, from, 1, riverBottom(x) - from, t.shade[x < x1 + shade - 2 ? 1 : 0]); }
+  for (const [fx, edge] of [[x0 - 11, x0], [x1 - 2, x1]]) {
+    const north = riverTop(edge), south = riverBottom(edge);
+    // on the far bank the footing's face shows down to the water, on the near bank only its top
+    box(ctx, fx, north - 4, 13, 11, t.rock[1]); box(ctx, fx, north - 4, 13, 4, t.rock[0]); box(ctx, fx, north + 6, 13, 1, t.rock[2]);
+    box(ctx, fx, north + 3, 13, 1, t.rock[2]); box(ctx, fx + 4, north, 1, 3, t.rock[2]); box(ctx, fx + 9, north + 4, 1, 2, t.rock[2]);
+    box(ctx, fx, south - 2, 13, 5, t.rock[0]); box(ctx, fx, south + 3, 13, 1, t.rock[1]); box(ctx, fx + 6, south - 2, 1, 5, t.rock[1]);
+  }
   box(ctx, dx - 2, top, dw + 4, bottom - top, t.plank[2]);
-  for (let i = 0, n = Math.round((bottom - top - landing * 2) / 7.2); i < n; i++) {
-    const y = Math.round(top + landing + i * (bottom - top - landing * 2) / n);
-    box(ctx, dx, y, dw, 6, t.plank[1]); box(ctx, dx, y, dw, 1, t.plank[0]);
+  box(ctx, dx, top + sill, dw, bottom - top - sill * 2, t.plank[1]);
+  const rng = rand(41), y0 = top + sill, len = bottom - top - sill * 2;
+  for (let x = dx, i = 0; x < dx + dw; x += plank, i++) {
+    if (i) box(ctx, x, y0, 1, len, t.plank[2]);
+    // where two lengths butt together, a nail either side, and the grain
+    for (let y = y0 + 8 + Math.round(rng() * 30); y < y0 + len - 6; y += 34 + Math.round(rng() * 30)) { box(ctx, x + 1, y, plank - 1, 1, t.plank[2]); box(ctx, x + 2, y - 2, 1, 1, t.plank[2]); box(ctx, x + plank - 2, y + 2, 1, 1, t.plank[2]); }
+    for (let k = 0; k < 2; k++) box(ctx, x + 2 + Math.round(rng() * 3), y0 + 3 + Math.round(rng() * (len - 16)), 1, 5 + Math.round(rng() * 6), rng() < .6 ? t.plank[0] : t.plank[2]);
   }
-  for (const y of [top, bottom - landing]) {
-    box(ctx, dx, y, dw, landing, t.plank[1]); box(ctx, dx, y, dw, 1, t.plank[0]); box(ctx, dx, y + landing - 1, dw, 1, t.plank[2]);
-    for (let x = dx + 2; x < dx + dw; x += 12) box(ctx, x, y + 1, 1, landing - 2, t.plank[2]);
+  for (const y of [top, bottom - sill]) box(ctx, dx, y, dw, sill, t.trunk[1]);
+  box(ctx, dx, top + sill - 1, dw, 1, t.trunk[2]); box(ctx, dx, bottom - sill, dw, 1, t.trunk[2]);
+  // the rail down each side: the beam the posts stand on, and the handrail lifted a hand high
+  for (const sx of [x0, x1 - rail]) {
+    box(ctx, sx + 2, top, 8, bottom - top, t.trunk[1]); box(ctx, sx + 2, top, 2, bottom - top, t.trunk[0]); box(ctx, sx + 8, top, 2, bottom - top, t.trunk[2]);
+    handrail(ctx, sx, top + 6 - bridge.hand, bottom - bridge.post);
   }
-  for (const sx of [x0, x1 - rail]) { box(ctx, sx + 2, top, 8, bottom - top, t.trunk[1]); box(ctx, sx + 2, top, 2, bottom - top, t.trunk[0]); }
 }
-// A post at each corner of the bridge. `foot` is where it stands.
+// The handrail from above: its top in the light, the east edge in shade.
+function handrail(ctx, sx, from, to) { box(ctx, sx + 4, from, 4, to - from, t.plank[0]); box(ctx, sx + 7, from, 1, to - from, t.plank[2]); }
+// The posts along the rails. `foot` is where one stands. The four at the corners are taller and
+// stouter, and the rest stand in pairs between them, a head above the handrail.
 export const bridgePosts = [[bridge.x0, bridge.top + 6], [bridge.x1 - bridge.rail, bridge.top + 6], [bridge.x0, bridge.bottom], [bridge.x1 - bridge.rail, bridge.bottom]]
   .map(([x, foot], i) => ({ id: `bridge-post-${'nw ne sw se'.split(' ')[i]}`, x, foot }));
+export const bridgeRailPosts = [1, 2, 3].flatMap(k => [['w', bridge.x0], ['e', bridge.x1 - bridge.rail]]
+  .map(([side, x]) => ({ id: `bridge-rail-${side}${k}`, x, foot: Math.round(bridge.top + 6 + k * (bridge.bottom - bridge.top - 6) / 4) })));
+// A corner post, with the handrail running on from it toward the front where it's a far one.
 function bridgePost(ctx, x, foot) {
-  const { rail: w, post: h } = bridge;
+  const { rail: w, post: h, hand } = bridge;
   box(ctx, x, foot - h, w, h, t.trunk[1]); box(ctx, x, foot - h, 3, h, t.trunk[0]); box(ctx, x + w - 2, foot - h, 2, h, t.trunk[2]);
-  box(ctx, x - 1, foot - h - 2, w + 2, 4, t.plank[0]);
+  box(ctx, x - 1, foot - h - 2, w + 2, 4, t.plank[0]); box(ctx, x - 1, foot - h + 1, w + 2, 1, t.plank[2]);
+  if (foot < bridge.bottom) handrail(ctx, x, foot - hand, foot);
+}
+// A post along the rail: its head and cap stand above the handrail, which runs on in front of it.
+function bridgeRailPost(ctx, x, foot) {
+  const { hand } = bridge, h = hand + 5;
+  box(ctx, x + 2, foot - h, 8, h, t.trunk[1]); box(ctx, x + 2, foot - h, 2, h, t.trunk[0]); box(ctx, x + 8, foot - h, 2, h, t.trunk[2]);
+  box(ctx, x, foot - h - 2, 12, 3, t.plank[0]); box(ctx, x, foot - h, 12, 1, t.plank[2]);
+  handrail(ctx, x, foot - hand, foot);
 }
 
 // ---------- the park ----------
@@ -1285,6 +1321,7 @@ export const townThings = [
   thing('plaza-planter', 'planter', [473, 883, 24, 22], 905, ctx => planter(ctx, 473, 905, 24, t.white[0], 31)),
   // the bridge's four posts: someone on the river path passes behind the two at the top
   ...bridgePosts.map(({ id, x, foot }) => thing(id, 'post', [x - 1, foot - bridge.post - 2, bridge.rail + 2, bridge.post + 2], foot, ctx => bridgePost(ctx, x, foot))),
+  ...bridgeRailPosts.map(({ id, x, foot }) => thing(id, 'rail', [x, foot - bridge.hand - 7, 12, bridge.hand + 7], foot, ctx => bridgeRailPost(ctx, x, foot))),
   // the ospreys' nest pole on the north bank, west of the bridge
   thing('osprey-pole', 'pole', [437, 601, 32, 108], 708, ctx => { ospreyPole(ctx, 452, 708, 608); ospreyNest(ctx, 452, 608); }),
 ];
@@ -1323,7 +1360,7 @@ export function paintTown(ctx) {
   box(ctx, 0, 300, town.width, town.height - 300, t.pine[4]);
   lHill(ctx); sentinel(ctx); forestBand(ctx);
   hill(ctx); gravelPath(ctx); campusGround(ctx);
-  ground(ctx); bridgeStairs(ctx); park(ctx); carouselBack(ctx);
+  ground(ctx); bridgeDeck(ctx); park(ctx); carouselBack(ctx);
   // then everything that stands up, back to front by the y of its foot
   const standing = [...townTrees.filter(tree => !tree.prop).map(tree => ({ base: tree.base, draw: c => drawTree(c, tree) })),
     ...townBuildings, ...townThings.filter(item => !item.prop)];
@@ -1334,6 +1371,30 @@ export function paintTownWithProps(ctx) {
   paintTown(ctx);
   dressed(ctx, 'carousel', carouselFront);
   for (const prop of [...townProps].sort((a, b) => a.y - b.y)) prop.draw(ctx);
+}
+
+// The far side of town on its own, for the view from the arcade roof, which looks out over the
+// shop roofs and paints what it sees from these same drawings. 'far' is the ranges, Mount Sentinel
+// and the forest across the valley. 'near' is the campus, the avenue and everything else that
+// stands this side of the forest. Only what reaches into the box [x, y, w, h] is drawn, back to
+// front, as it's painted in spring whatever the season, and nothing drawn here is kept as a part.
+// Each piece is handed to `each` with its id and the call that draws it, so whoever is painting
+// can draw one its own way or add to it.
+export function paintTownLayer(ctx, layer, [x, y, w, h], each = (item, draw) => draw()) {
+  const worn = dressing, kept = parts.length;
+  const inView = item => item.box[0] < x + w && item.box[0] + item.box[2] > x && item.box[1] < y + h && item.box[1] + item.box[3] > y;
+  const ground = (id, draw) => each({ id, kind: 'ground' }, () => draw(ctx)), stand = item => each(item, () => item.kind === 'tree' ? drawTree(ctx, item) : item.draw(ctx));
+  dressing = {};
+  try {
+    if (layer === 'far') {
+      ground('ranges', mountains); if (x + w > 1228) ground('jumbo', lHill); ground('sentinel', sentinel); ground('forest', forestBand);
+      townTrees.filter(tree => tree.area === 'forest' && inView(tree)).sort((a, b) => a.base - b.base).forEach(stand);
+    } else {
+      ground('campus', campusGround);
+      [...townTrees.filter(tree => tree.area !== 'forest' && !tree.prop), ...townBuildings, ...townThings.filter(item => !item.prop)].filter(inView).sort((a, b) => a.base - b.base).forEach(stand);
+      townProps.filter(inView).sort((a, b) => a.y - b.y).forEach(prop => each(prop, () => prop.draw(ctx)));
+    }
+  } finally { dressing = worn; parts.length = kept; }
 }
 
 // A carousel horse on the grid, mid gallop, its pole up to the roof.

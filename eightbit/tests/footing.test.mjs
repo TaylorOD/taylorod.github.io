@@ -4,7 +4,7 @@ import { scenes, isWalkable } from '../scenes.js';
 import { bridgeWalk, marketLawn, insidePolygon } from '../town-layout.js';
 import { stalls, marketSpots } from '../market.js';
 import { places } from '../week.js';
-import { bridge, bridgePosts, riverWalk, townThings, townProps, onPlaza, paintTown } from '../proof/town.js';
+import { bridge, bridgePosts, bridgeRailPosts, riverWalk, townThings, townProps, onPlaza, paintTown } from '../proof/town.js';
 import { onParkPath } from '../proof/park-shape.js';
 import { lowPathTop } from '../proof/river-shape.js';
 
@@ -28,7 +28,7 @@ test('nobody can stand over the rails of the bridge', () => {
 });
 
 test('both ends of the bridge are built the same and meet their paths', () => {
-  const { x0, x1, top, bottom, rail, landing, post } = bridge;
+  const { x0, x1, top, bottom, rail, sill, post, hand } = bridge;
   // the deck starts where the river path ends and stops where the lower path starts
   assert.equal(top, riverWalk.path[1]);
   for (let x = x0; x <= x1; x++) assert.equal(lowPathTop(x), bottom, `the lower path bends under the bridge at ${x}`);
@@ -37,12 +37,33 @@ test('both ends of the bridge are built the same and meet their paths', () => {
   const posts = townThings.filter(thing => thing.kind === 'post');
   assert.equal(posts.length, 4);
   for (const p of posts) { assert.deepEqual(p.box.slice(2), [rail + 2, post + 2]); assert.ok(townProps.some(prop => prop.id === p.id), `${p.id} sorts with the people`); }
-  assert.ok(landing * 2 < bottom - top - 40, 'steps between the two landings');
-  // the same landing is painted at both ends: the rows of the deck mirror top to bottom
+  // the rail's posts stand in pairs between the corners, one each side, evenly spaced, a head
+  // above the handrail and shorter than the corner posts, each inside its own rail
+  const between = townThings.filter(thing => thing.kind === 'rail');
+  assert.deepEqual(between.map(p => p.id), bridgeRailPosts.map(p => p.id));
+  assert.ok(between.length >= 4 && between.length % 2 === 0);
+  const feet = [...new Set(bridgeRailPosts.map(p => p.foot))];
+  assert.equal(feet.length * 2, between.length);
+  for (const foot of feet) assert.deepEqual(bridgeRailPosts.filter(p => p.foot === foot).map(p => p.x), [x0, x1 - rail], `a pair at ${foot}`);
+  const stops = [top + 6, ...feet, bottom], gaps = stops.slice(1).map((y, i) => y - stops[i]);
+  assert.ok(Math.max(...gaps) - Math.min(...gaps) <= 1, `posts spaced ${gaps}`);
+  for (const p of between) {
+    const [x, y, w, h] = p.box;
+    assert.ok(h > hand && h < post, `${p.id} is ${h} tall`);
+    assert.ok((x >= x0 && x + w <= x0 + rail) || (x >= x1 - rail && x + w <= x1), `${p.id} stands outside its rail`);
+    assert.ok(y + h === p.base && p.base > top && p.base < bottom && townProps.some(prop => prop.id === p.id), p.id);
+  }
+  // the deck is one run of planks between a sill at each end: every row of it is painted from
+  // rail to rail, and the rows mirror top to bottom, so both ends are laid the same
+  assert.ok(sill > 0 && sill * 2 < bottom - top - 40, 'planks between the two sills');
   const rows = new Map();
   const ctx = { fillStyle: '', fillRect(x, y, w, h) { if (x >= x0 + rail && x + w <= x1 - rail && y >= top && y + h <= bottom && w > 100) for (let r = y; r < y + h; r++) rows.set(r, this.fillStyle); }, save() {}, restore() {}, translate() {} };
   paintTown(ctx);
-  for (let k = 1; k < landing - 1; k++) assert.equal(rows.get(top + k), rows.get(bottom - landing + k), `row ${k} of the landings`);
+  for (let k = 0; k < (bottom - top) / 2; k++) {
+    assert.ok(rows.has(top + k), `row ${k} of the deck is painted`);
+    assert.equal(rows.get(top + k), rows.get(bottom - 1 - k), `row ${k} of the deck`);
+  }
+  assert.notEqual(rows.get(top), rows.get(top + sill), 'a sill at each end');
 });
 
 test('the walk down from the sidewalk, the bridge and its way out are one straight strip', () => {
