@@ -151,7 +151,7 @@ test('the people who live over a shop go up when it shuts, and to bed at their o
   }
 });
 
-test("in the Wilma, Wren's, Raven's and Shirley's windows follow them, and Walt's stays dark", () => {
+test("in the Wilma, Wren's, Raven's, Shirley's and Walt's windows follow them, and Walt's is dark until he gets in late at night", () => {
   const upstairs = where('wilma', false), whose = n => rooms.wilma(n);
   assert.deepEqual([3, 5, 19, 21].map(whose), [['wren'], ['raven'], ['walt'], ['shirley']]);
   assert.ok(upstairs.length > 21);
@@ -165,8 +165,10 @@ test("in the Wilma, Wren's, Raven's and Shirley's windows follow them, and Walt'
       assert.ok(m.inside && m.place === 'wilma', `${id}'s window lit with ${id} out`);
     }
   }
-  assert.equal(count.walt, 0, "Walt's window never lights: he is out on his bench");
   for (const id of ['wren', 'raven', 'shirley']) assert.ok(count[id] > 10, `${id}'s window is lit sometime`);
+  // Walt is out on his bench all evening, so his window is dark until he walks in after midnight
+  assert.ok(count.walt > 0, "Walt's window lights when he gets home");
+  for (const { time, hour } of week) if (hour >= 7 && hour < 24) assert.ok(!lights(time).lit[upstairs.find(i => windows[i].n === 19)], `Walt's window is lit at ${hour}`);
 });
 
 test('the marquee burns from doors until midnight and at no other hour', () => {

@@ -22,17 +22,22 @@ test('everyone in town but Walt can be met somewhere in the week', () => {
   assert.deepEqual([...met].sort(), neighbors.map(person => person.id).sort());
 });
 
-test('only someone outside and within reach is offered, and never Walt', () => {
-  for (let time = 0; time < weekLength; time += 9000) {
+test('only someone outside and within reach is offered, and Walt never for a hello', () => {
+  let onBench = 0, walking = 0;
+  for (let time = 0; time < weekLength; time += 3000) {
     const out = outside(time), walt = out.find(m => m.id === 'walt');
-    assert.notEqual(neighborNear({ x: walt.x, y: walt.y }, time)?.action, 'hello:walt');
-    const near = neighborNear({ x: 700, y: 620 }, time);
+    // on his bench he's the bench's own point in the scene, and on his walk home or back it's
+    // his own conversation that's offered, the one about the pizza
+    if (walt && !walt.moving) { onBench++; assert.ok(!['walt', 'hello:walt'].includes(neighborNear({ x: walt.x, y: walt.y }, time)?.id)); }
+    else if (walt) { walking++; assert.deepEqual(neighborNear({ x: walt.x, y: walt.y }, time), { id: 'walt', label: 'talk to Walt', x: walt.x, y: walt.y, action: 'delivery' }); }
+    const near = neighborNear({ x: 700, y: 620 }, time), others = out.filter(m => m !== walt || walt.moving);
     if (near) {
-      const who = out.find(m => `hello:${m.id}` === near.action);
+      const who = others.find(m => (m.id === 'walt' ? 'walt' : `hello:${m.id}`) === near.id);
       assert.ok(who && Math.hypot(who.x - 700, who.y - 620) < helloReach, 'the one offered is outside and close');
-      assert.ok(out.every(m => m.id === 'walt' || Math.hypot(m.x - 700, m.y - 620) >= Math.hypot(who.x - 700, who.y - 620)), 'and nobody is closer');
-    } else assert.ok(out.every(m => m.id === 'walt' || Math.hypot(m.x - 700, m.y - 620) >= helloReach));
+      assert.ok(others.every(m => Math.hypot(m.x - 700, m.y - 620) >= Math.hypot(who.x - 700, who.y - 620)), 'and nobody is closer');
+    } else assert.ok(others.every(m => Math.hypot(m.x - 700, m.y - 620) >= helloReach));
   }
+  assert.ok(onBench > 500 && walking > 150);
 });
 
 test('every hello says who they are, what they are doing and something different next', () => {

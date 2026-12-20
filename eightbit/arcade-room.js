@@ -21,6 +21,12 @@ const cast = [
 // Rae, Jo and Ash each have their own week, Monday first: the hours they're in the arcade, or null
 // on a day off. When their hours are up they finish the game they're on and walk out the door, and
 // they come back in through it when their hours start again. Monday night they're all in.
+// Who they are, told in full in town-life.md:
+//   Rae  works days in an office downtown, so comes in after work. Tuesday is dinner at Rae's mom's
+//        and Sunday is for staying home.
+//   Jo   chemistry student, in after the last class. Wednesday is lab and Saturday a job on campus.
+//   Ash  cooks at the place across the river where Leo tends bar. Thursday and Friday are the
+//        dinner rush, Saturday is the day off.
 export const regularWeeks = {
   rae: [[17, 23], null, [17, 23.5], [18, 22], [18, 24], [13, 23], null],
   jo: [[15, 21.5], [15, 21], null, [15, 22], [19, 24], null, [12, 18]],

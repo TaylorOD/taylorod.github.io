@@ -4,7 +4,7 @@ import { stadiumToday, stadiumLines } from './game-day.js';
 import { places, carouselStory, carouselShut } from './places.js';
 import { carouselOpen, heldEvening, hush } from './night.js';
 import { createDemo, advanceDemo, renderDemo } from './demos.js';
-import { helloWords } from './neighbors.js';
+import { helloWords, waltIsHere, waltOnBench } from './neighbors.js';
 import { canEnter } from './navigation.js';
 import { dayLine, stillMoment } from './day-line.js';
 import { weatherLine } from './weather.js';
@@ -16,13 +16,15 @@ import { pet } from './art.js';
 import { floatWords } from './river-float.js';
 import { Sound } from './sound.js';
 
+// Keep the pizza machine playable in town without listing it in the portfolio.
+const listedProjects = projects.filter(project => project.id !== 'snowcrust');
 const progress = loadProgress();
 const sound = new Sound();
 const normalURL = new URL('../', import.meta.url);
 const root = document.createElement('div'); root.id = 'eightbit';
 root.innerHTML = `
   <a class="skip-link" href="#directory">skip to the projects</a>
-  <header class="game-header"><a class="brand" href="./" aria-label="8 bit missoula home"><span class="brand-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false" shape-rendering="crispEdges"><path fill="currentColor" d="M2 19v-3h2v-3h2v-3h2V7h4v3h2v3h2v-3h4v3h2v6Z"/><path fill="#fff0cf" d="M8 7h4v3h2v3h-4v-3H8Z"/></svg></span><span>8 BIT MISSOULA<small>A LITTLE PIXEL TOWN IN MONTANA</small></span></a><nav aria-label="Quick navigation"><button data-ui="directory">projects <span>08</span></button><button data-ui="about">about</button><button data-ui="contact">contact</button><button data-ui="sound" aria-pressed="false">sound off</button><a class="normal-site">portfolio ↗</a></nav></header>
+  <header class="game-header"><a class="brand" href="./" aria-label="8 bit missoula home"><span class="brand-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false" shape-rendering="crispEdges"><path fill="currentColor" d="M2 19v-3h2v-3h2v-3h2V7h4v3h2v3h2v-3h4v3h2v6Z"/><path fill="#fff0cf" d="M8 7h4v3h2v3h-4v-3H8Z"/></svg></span><span>8 BIT MISSOULA<small>A LITTLE PIXEL TOWN IN MONTANA</small></span></a><nav aria-label="Quick navigation"><button data-ui="directory">projects <span>${String(listedProjects.length).padStart(2, '0')}</span></button><button data-ui="about">about</button><button data-ui="contact">contact</button><button data-ui="sound" aria-pressed="false">sound off</button><a class="normal-site">portfolio ↗</a></nav></header>
   <main class="game-stage" aria-label="8 bit missoula">
     <canvas class="world-canvas" tabindex="0" aria-label="Explore the town. Arrow keys or WASD to walk. E or Enter to interact. Click a place to walk there, or use the projects menu."></canvas>
     <div class="scene-shade" aria-hidden="true"></div>
@@ -106,7 +108,8 @@ function openProject(id, history = true) {
   const project = projects.find(item => item.id === id); if (!project) return;
   if (!progress.stamps.includes(id)) { progress.stamps.push(id); updateInventory(); sound.chime(); }
   const special = id === 'lilgotchi' ? '<button class="secondary" data-ui="pets">choose a companion</button>' : id === 'snowcrust' ? '<button class="secondary" data-ui="pizza">take a delivery</button>' : '';
-  openDialog(`CARTRIDGE ${String(projects.indexOf(project) + 1).padStart(2, '0')} / ${project.category.toUpperCase()}`, project.name, `
+  const number = listedProjects.indexOf(project) + 1;
+  openDialog(`CARTRIDGE ${number ? String(number).padStart(2, '0') : 'BONUS'} / ${project.category.toUpperCase()}`, project.name, `
     <div class="project-layout"><div class="project-visual" style="--project-color:${project.color}"><img class="project-screenshot" src="../eightbit/previews/${project.id}.jpg" alt="${project.name} running in the browser" loading="lazy"/><span class="screen-caption">${project.category}</span></div><div class="project-copy"><p class="project-description">${project.description}</p><p>${project.detail}</p><div class="tech-label">BUILT WITH</div><p class="tech">${project.stack}</p><div class="dialog-actions"><a class="primary" href="${project.url}">${project.action} ↗</a><a class="secondary" href="https://github.com/TaylorOD/${project.repo}">see the code ↗</a>${special}</div></div></div>${['lilgotchi', 'snowcrust', 'relay'].includes(id) ? '<section class="project-demo" aria-live="polite"></section>' : ''}<div class="project-bottom"><span>✦ stamp collected · ${progress.stamps.length} of 8</span><button data-ui="directory">all the machines →</button></div>`, true);
   if (history) setRoute(`${world.id}/${project.id}`);
   activeDemo = createDemo(id);
@@ -125,7 +128,7 @@ function paintDemo() {
 }
 
 function directory() {
-  openDialog('THE ARCADE / PICK A MACHINE', 'things i’ve built.', `<p class="dialog-lead">some games, some tools, a few experiments. you can open any of them right here.</p><div class="project-directory">${projects.map((project, i) => `<button data-project="${project.id}" style="--project-color:${project.color}"><span class="directory-number">${String(i + 1).padStart(2, '0')}</span><span><strong>${project.name}</strong><small>${project.category}</small></span><span>${progress.stamps.includes(project.id) ? '✦' : '↗'}</span></button>`).join('')}</div><button class="secondary" data-room="arcade">walk around the arcade →</button>`);
+  openDialog('THE ARCADE / PICK A MACHINE', 'things i’ve built.', `<p class="dialog-lead">some games, some tools, a few experiments. you can open any of them right here.</p><div class="project-directory">${listedProjects.map((project, i) => `<button data-project="${project.id}" style="--project-color:${project.color}"><span class="directory-number">${String(i + 1).padStart(2, '0')}</span><span><strong>${project.name}</strong><small>${project.category}</small></span><span>${progress.stamps.includes(project.id) ? '✦' : '↗'}</span></button>`).join('')}</div><button class="secondary" data-room="arcade">walk around the arcade →</button>`);
 }
 
 function choosePet() {
@@ -141,11 +144,11 @@ function hint(id) {
   if(item) openDialog('A LITTLE NUDGE', `looking for ${id}.`, `<p class="dialog-lead">${item.hint}</p><button class="secondary" data-ui="close">keep looking</button>`);
 }
 
-function foundFriend(event) {
+function foundFriend(event, key = 'your neighbor also gave you the rooftop key.') {
   const item=discover(progress,event);
   if(!item) return false;
   updateInventory();
-  openDialog('FOUND A LILGOTCHI', `hello, ${item.id}.`, `<p class="dialog-lead">${progress.found.length===discoveries.length?'that is everyone! all four friends can walk with you.':`you found ${progress.found.length} of ${discoveries.length}. this friend can now walk with you.`}</p>${item.id==='slice'?'<p>your neighbor also gave you the rooftop key. the stairs inside the arcade are yours to use.</p>':''}<button class="primary" data-pet="${item.id}">come with me</button><button class="secondary" data-ui="passport">see the collection</button>`);
+  openDialog('FOUND A LILGOTCHI', `hello, ${item.id}.`, `<p class="dialog-lead">${progress.found.length===discoveries.length?'that is everyone! all four friends can walk with you.':`you found ${progress.found.length} of ${discoveries.length}. this friend can now walk with you.`}</p>${item.id==='slice'?`<p>${key} the stairs inside the arcade are yours to use.</p>`:''}<button class="primary" data-pet="${item.id}">come with me</button><button class="secondary" data-ui="passport">see the collection</button>`);
   return true;
 }
 
@@ -177,13 +180,20 @@ function pizza() {
   openDialog('OPTIONAL SIDE QUEST / SPECIAL DELIVERY', delivered ? 'you’ve earned a slice.' : carrying ? 'one pizza. one short walk.' : 'got a minute?', `<p class="dialog-lead">${delivered ? 'the delivery is done. the rooftop is yours whenever you need a little break.' : carrying ? 'your pizza is still warm. take it to the neighbor on the river bench, west of the bridge.' : 'the neighbor on the river bench, west of the bridge, ordered a pizza. take it over and they’ll let you in on a little secret.'}</p><div class="dialog-actions">${delivered ? '<button class="primary" data-room="rooftop">head up to the rooftop ↑</button>' : carrying ? '<button class="primary" data-room="town">back to main street →</button>' : '<button class="primary" data-ui="take-pizza">i’m on it →</button>'}<button class="secondary" data-ui="close">maybe later</button></div>`);
 }
 
+// Walt is on his bench all day and all evening, and walks home to the Wilma for a few hours late
+// at night. Talking to him is the same wherever he is: on the bench, or beside him on the path.
+// While the bench is empty there's a note from him on it, so the pizza can be left at any hour.
+const townTime = () => world.reduced.matches ? 108000 : world.lifeTime;
+const waltHere = () => !world || waltIsHere(world.player, townTime());
 function delivery() {
+  const here = waltHere();
   if (progress.pizza === 'carrying') {
     progress.pizza = 'delivered'; updateInventory(); sound.chime();
-    if(foundFriend('delivery')) return;
-    openDialog('SIDE QUEST COMPLETE', 'pizza makes friends.', '<div class="quest-exchange" aria-label="Pizza delivered. Rooftop key received."><span>🍕</span><span>↔</span><span class="rooftop-key">⚿</span></div><p class="dialog-lead">“you made it! thanks for bringing dinner. here’s the rooftop key. head up whenever you like.”</p><button class="primary" data-room="rooftop">let’s see the view ↑</button>');
+    if(foundFriend('delivery', here ? undefined : 'the bench was empty, with a note on it: “walked home for a few hours. leave the pizza here. the rooftop key is under the bench. walt”')) return;
+    openDialog('SIDE QUEST COMPLETE', 'pizza makes friends.', `<div class="quest-exchange" aria-label="Pizza delivered. Rooftop key received."><span>🍕</span><span>↔</span><span class="rooftop-key">⚿</span></div><p class="dialog-lead">${here ? '“you made it! thanks for bringing dinner. here’s the rooftop key. head up whenever you like.”' : 'a note on the bench: “walked home for a few hours. if that’s my pizza, leave it here, and thanks. the rooftop key is under the bench. head up whenever you like. walt”'}</p><button class="primary" data-room="rooftop">let’s see the view ↑</button>`);
   } else if (progress.pizza === 'delivered') { if(!foundFriend('delivery')) pizza(); }
-  else openDialog('A NEIGHBOR ON THE BENCH', 'waiting on a pizza.', '<p class="dialog-lead">“if you’re heading to the arcade, could you pick up my order? it’s at the bar.”</p><button class="secondary" data-room="arcade">head to the arcade →</button>');
+  else if (here) openDialog(waltOnBench(townTime()) ? 'A NEIGHBOR ON THE BENCH' : 'THE NEIGHBOR FROM THE BENCH', 'waiting on a pizza.', '<p class="dialog-lead">“if you’re heading to the arcade, could you pick up my order? it’s at the bar.”</p><button class="secondary" data-room="arcade">head to the arcade →</button>');
+  else openDialog('A NOTE ON THE BENCH', 'back before it’s light.', '<p class="dialog-lead">“walked home to the Wilma for a few hours. if you’re heading to the arcade, my order is at the bar. you can leave it here on the bench. walt”</p><button class="secondary" data-room="arcade">head to the arcade →</button>');
 }
 
 // Saying hello to someone in town: something of their own to say, who they are, what they're up
@@ -266,7 +276,8 @@ world = new World(canvas, {
   onPosition: (id, player, time) => { sound.position(id, player, time, world.reduced.matches ? 1 : hush(time)); progress.clock = Math.round(time); showDay(id, time); },
   onDaylight: (id, label) => { sky = label; showDay(id, progress.clock); },
   onRoom: (id, scene) => { dayShown = ''; sound.setRoom(id); root.dataset.room = id; root.querySelector('.place-name').textContent = scene.name; root.querySelector('.place-subtitle').textContent = scene.subtitle; root.querySelector('.footer-location').textContent = id === 'town' ? 'a little visit to missoula.' : 'take your time. look around.'; root.querySelector('.interact').disabled = true; },
-  onNearby: point => { const button = root.querySelector('.interact'); button.disabled = !point; button.querySelector('span').textContent = point?.label || 'walk up to something'; },
+  // while Walt is away from his bench the thing to walk up to there is his note
+  onNearby: point => { const button = root.querySelector('.interact'); button.disabled = !point; button.querySelector('span').textContent = (point?.id === 'bench' && !waltHere() ? 'read the note on the bench' : point?.label) || 'walk up to something'; },
   onMove: (time, room) => { if (!root.querySelector('.welcome').hidden) dismissWelcome(); sound.step(time, room); },
 });
 
