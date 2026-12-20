@@ -51,7 +51,6 @@ export const scenes = {
       point('hidden-cypunk','look beside the pinball',72,472,'find:cypunk',{hit:[22,444,40,32]}),
       stationPoint('poker', 'poker seater', 'poker-seat', 'project:poker', [228, 150, 82, 40]),
       stationPoint('pizza', 'coins and beer', 'bar-front', 'coins', [72, 170, 114, 46]),
-      point('photo','take a photo',480,452,'photo',{hit:[462,388,82,84]}),
       stationPoint('roof', 'stairs to the rooftop', 'stairs-up', 'roof', [324, 8, 56, 240]),
       point('exit','back to main street',arcadeRoom.door.x * 2,arcadeRoom.door.y * 2,'room:town',{hit:[376,480,80,32]}),
     ],
@@ -75,7 +74,6 @@ export const scenes = {
     obstacles: roofObstacles().map(r => r.map(v => v * 2)),
     points: [
       roofStation('view', 'enjoy the view', 'view', 'view', [100, 30, 184, 104]),
-      point('photo','take a photo',400,360,'photo',{hit:[380,296,118,84]}),
       roofStation('exit', 'back to the arcade', 'stairs-down', 'room:arcade', [322, 156, 48, 42]),
     ],
   },

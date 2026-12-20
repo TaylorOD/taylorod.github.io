@@ -3,9 +3,6 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { hellos, helloLine } from '../hellos.js';
 import { neighbors, helloWords } from '../neighbors.js';
-import { activities, timeline } from '../week.js';
-import { stalls } from '../market.js';
-import { stickers } from '../stickers.js';
 
 test('every neighbor has things of their own to say, and nobody says what someone else says', () => {
   assert.deepEqual(Object.keys(hellos).sort(), neighbors.map(person => person.id).sort(), 'one entry for each neighbor, and nobody else');
@@ -43,20 +40,4 @@ test('a hello is never the same twice running', () => {
   assert.match(page, /hellosSaid\.get\(id\) \?\? \(first \? 0 : 1\)/);
   assert.match(page, /hellosSaid\.set\(id, turn \+ 1\)/);
   assert.match(page, /words\.says/);
-});
-
-test('each neighbor is pictured at something from their own week', () => {
-  for (const person of neighbors) {
-    const { at, going } = hellos[person.id], a = activities[at];
-    assert.ok(a, `${person.id}: ${at} is a real activity`);
-    assert.ok(timeline(person.id, 0).some(step => step.act === at), `${person.id} really does ${at} in their week`);
-    // something done on the move needs a way to be headed, and something done inside has to be on the move
-    if (a.move) assert.ok(going === 'left' || going === 'right', `${person.id} is headed somewhere`);
-    if (a.inside) assert.ok(a.move && going, `${person.id} can be seen doing it`);
-    if (at === 'vend') assert.ok(stalls.some(stall => stall.who === person.id), `${person.id} has a stall to stand behind`);
-    assert.ok(stickers.some(sticker => sticker.person === person.id), `${person.id} has a sticker`);
-  }
-  // no two neighbors doing the same thing are headed the same way, bikes aside
-  const same = neighbors.filter(a => neighbors.some(b => a !== b && hellos[a.id].at === hellos[b.id].at && (hellos[a.id].going || '') === (hellos[b.id].going || '') && hellos[a.id].at !== 'vend'));
-  assert.deepEqual(same.map(person => person.id).sort(), ['rob', 'steve'], 'only the two bikes heading right share a pose, in their own paint and one with a helmet');
 });

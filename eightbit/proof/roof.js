@@ -1,5 +1,5 @@
 import { box } from './people.js';
-import { fill, tripodCamera } from './room.js';
+import { fill } from './room.js';
 import { pixelText } from './font.js';
 import { paintTownLayer, sentinelTrail, stadiumShape, avenueHouseGeometry, avenueLooks, t as town } from './town.js';
 import { griz } from './game-day-art.js';
@@ -49,7 +49,6 @@ const furniture = [
   [66, 136, 50, 12],   // bench
   [244, 136, 68, 22],  // table and chairs
   [10, 168, 36, 26],   // yellow planter at the front left
-  [229, 185, 14, 4],   // the camera at the photo spot
 ];
 export const roofStations = roofObjects.flatMap(o => o.stations.map(s => ({ ...s, object: o.id })));
 export const roofObstacles = () => [...roofObjects.map(o => o.collision), ...furniture];
@@ -295,10 +294,8 @@ function frontEdge(ctx) {
   rect(ctx, 0, 198, 384, 8, t.coping); box(ctx, 0, 204, 384, 2, t.coping[2]);
 }
 
-// The postcard is the photo the camera takes, so it's drawn without the camera.
-export function roofLayers(camera = true) {
+export function roofLayers() {
   return [
-    ...(camera ? [{ y: 188, draw: ctx => tripodCamera(ctx, 236, 188) }] : []),
     { y: 130, draw: ctx => planter(ctx, 44, 148, 20, '#f4f0e6') },
     { y: 130, draw: ctx => planter(ctx, 120, 147, 20, '#f0a0a8') },
     { y: 130, draw: ctx => planter(ctx, 314, 145, 26, '#f4f0e6') },

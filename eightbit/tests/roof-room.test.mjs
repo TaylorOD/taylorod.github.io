@@ -29,7 +29,7 @@ test('every roof point is reachable and the seated ones stand on their station a
     const s = roofStations.find(item => item.id === point.station);
     assert.deepEqual({ x: point.x, y: point.y }, { x: s.approach.x * 2, y: s.approach.y * 2 }, point.id);
   }
-  assert.deepEqual(scene.points.map(p => p.action).sort(), ['photo', 'room:arcade', 'view']);
+  assert.deepEqual(scene.points.map(p => p.action).sort(), ['room:arcade', 'view']);
 });
 
 test('at the view both hands rest on the parapet', () => {
@@ -76,8 +76,8 @@ test('the view from the roof is the street\'s own town at half size, with the sk
   const street = new Set(); paintTownWithProps({ set fillStyle(color) { street.add(color); }, fillRect() {} });
   for (const color of colors) assert.ok(street.has(color), `${color} isn't a color of the town's`);
   assert.ok(!colors.has(snow[0]));
-  // the sky is clear above the skyline: nothing touches the top edge, so the postcard's sky runs
-  // on above it, and no sky shows lower than the band of it the roof paints, down to the top of
+  // the sky is clear above the skyline: nothing touches the top edge, so the town clock's sky
+  // runs on above it, and no sky shows lower than the band of it the roof paints, down to the top of
   // the back wall. Below that the deck is in front, and the woods fill in beside it
   for (let x = 0; x < w; x++) {
     assert.ok(top[x] >= 4 && top[x] < roof.skyline + 30, `the skyline at ${x} is ${top[x]}`);

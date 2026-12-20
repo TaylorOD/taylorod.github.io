@@ -1411,19 +1411,3 @@ export function carouselHorse(ctx, x, y, facing, coat, saddle) {
   poly([[6, -5], [13, -1], [15, 3], [12, 4], [10, 1], [4, -1]], coat);
   r(-4, -14, 10, 4, saddle); r(-1, -10, 5, 5, saddle); r(0, -9, 2, 2, '#edc77e');
 }
-
-// The brass ring the dragon hands out now and then, the one that wins another ride. It's a band
-// of brass lit from the upper left like everything else in town, with a glint where the light
-// lands. cx, cy is the middle of the ring.
-export function brassRing(ctx, cx, cy) {
-  const outer = 8, inner = 4.4, tones = [t.gold[0], t.gold[1], t.gold[2], '#8f6a2c'];
-  for (let dy = -outer; dy < outer; dy++) for (let dx = -outer; dx < outer; dx++) {
-    const px = dx + .5, py = dy + .5, d = Math.hypot(px, py);
-    if (d > outer || d < inner) continue;
-    // how squarely this bit of the band faces the light: the outer half of the band catches it
-    // on the upper left, the inner half on the lower right
-    const lit = (-px - py) / d / Math.SQRT2 * (d > (outer + inner) / 2 ? 1 : -1);
-    box(ctx, cx + dx, cy + dy, 1, 1, tones[lit > .5 ? 0 : lit > -.2 ? 1 : lit > -.75 ? 2 : 3]);
-  }
-  box(ctx, cx - 6, cy - 4, 1, 2, '#fffaf0'); box(ctx, cx - 5, cy - 6, 2, 1, '#fffaf0');
-}
