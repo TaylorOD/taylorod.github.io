@@ -51,6 +51,38 @@ test('everyone in town is Taylor\'s size on the same grid, kids a little shorter
   for (const look of townPeople) for (const kind of ['seatFront', 'ride', 'surf', 'paddle']) height(look, { kind, direction: 'right', frame: 1 });
 });
 
+test('a surfer rides in a stance: feet wide, low, leaning into the wave, one arm ahead and one behind', () => {
+  const marked = { ...surferLook, hand: '#ff00ff', shoes: '#00ff00' };
+  const find = (ctx, color) => [...ctx.pixels].filter(([, c]) => c === color).map(([k]) => k.split(',').map(Number));
+  const standing = recorder(); drawPose(standing, marked, { kind: 'stand', direction: 'right' }, 0, 0);
+  const top = ctx => Math.min(...[...ctx.pixels.keys()].map(k => +k.split(',')[1]));
+  const stances = new Set();
+  for (const frame of [0, 1, 2, 3]) {
+    const ctx = recorder(); drawPose(ctx, marked, { kind: 'surf', direction: 'right', frame }, 0, 0);
+    assert.deepEqual([...new Set(ctx.problems)], []);
+    const hands = find(ctx, '#ff00ff'), shoes = find(ctx, '#00ff00');
+    const behind = hands.filter(p => p[0] < 0), ahead = hands.filter(p => p[0] > 0);
+    assert.ok(behind.length && ahead.length, 'a hand each side of the body');
+    // the back hand is up and the front hand lower: never the two level, as they were in a T
+    assert.ok(Math.max(...behind.map(p => p[1])) < Math.min(...ahead.map(p => p[1])), `the arms at different heights in frame ${frame}`);
+    // feet wide apart on the board, with a gap between them wider than a foot
+    const xs = shoes.map(p => p[0]).sort((a, b) => a - b), gap = Math.max(...xs.slice(1).map((x, i) => x - xs[i]));
+    assert.ok(gap >= 9 && xs.at(-1) - xs[0] >= 22, `the feet in frame ${frame}`);
+    // lower than standing, the head out ahead of the middle of the feet
+    assert.ok(top(ctx) >= top(standing) + 3, 'crouched');
+    const headXs = [...ctx.pixels.keys()].map(k => k.split(',').map(Number)).filter(p => p[1] < top(ctx) + 6).map(p => p[0]);
+    assert.ok((Math.min(...headXs) + Math.max(...headXs)) / 2 > (xs[0] + xs.at(-1)) / 2 + 1, 'leaning forward');
+    stances.add([...ctx.pixels.keys()].sort().join());
+    // and it's the same stance turned round facing the other way: the back hand up, the front one lower
+    const other = recorder(); drawPose(other, marked, { kind: 'surf', direction: 'left', frame }, 0, 0);
+    const turned = find(other, '#ff00ff');
+    assert.ok(Math.max(...turned.filter(p => p[0] > 0).map(p => p[1])) < Math.min(...turned.filter(p => p[0] < 0).map(p => p[1])), `turned round in frame ${frame}`);
+  }
+  assert.equal(stances.size, 3, 'three stances over the four frames');
+  // it holds for everyone who can be drawn on a board, long hair and all
+  for (const look of townPeople) for (const frame of [0, 1, 2, 3]) height(look, { kind: 'surf', direction: 'left', frame });
+});
+
 test('dogs and bikes in town are on the grid too', () => {
   for (const coat of dogLooks) for (const f of [1, -1]) { const ctx = recorder(); dogWalk(ctx, 100, 100, f, 1, coat); assert.deepEqual(ctx.problems, []); }
   const ctx = recorder(); bike(ctx, 100, 100, -1, 1, '#d39364'); assert.deepEqual(ctx.problems, []);

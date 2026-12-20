@@ -387,16 +387,25 @@ export function ride(ctx, look, direction = 'right', frame = 0) {
   ctx.restore();
 }
 
-// Crouched on a surfboard, side on, knees bent and arms out for balance.
+// Riding a surfboard, side on to it and looking the way it points: feet wide apart, knees bent out
+// over them and the hips low between, the body leaning forward into the wave, the front arm out
+// ahead and a little down and the back arm up and out behind. The four frames are small shifts of
+// balance: level, sinking into the knees with the arms tipping, level, and up a touch the other way.
 export function surf(ctx, look, direction = 'right', frame = 0) {
   const f = direction === 'left' ? -1 : 1, m = (vx, w) => f > 0 ? vx : -vx - w;
   const r = (vx, y, w, h, c) => b(ctx, m(vx, w), y, w, h, c);
-  const sway = frame % 2;
-  r(-8, -9, 5, 7, legColor(look)); r(4, -9, 5, 7, legColor(look));
-  r(-9, -3, 8, 3, look.shoes); r(3, -3, 8, 3, look.shoes);
-  r(-7, -13, 15, 6, look.shorts);
-  ctx.save(); ctx.translate(0, 5);
-  upperSide(ctx, look, direction, () => { r(-15, -27 + sway, 10, 3, look.sleeveSide); hb(ctx, m(-18, 3), -27 + sway, 3, 3, look); r(6, -28 - sway, 10, 3, look.sleeveSide); hb(ctx, m(16, 3), -28 - sway, 3, 3, look); });
+  const tip = [0, 1, 0, -1][frame % 4], sink = tip > 0 ? 1 : 0, leg = legColor(look);
+  // the back leg, then the front one with its knee pushed out ahead
+  r(-12, -7, 5, 4, leg); r(-12, -10 + sink, 6, 4, look.shorts); r(-13, -3, 8, 3, look.shoes);
+  r(8, -7, 5, 4, leg); r(8, -11 + sink, 6, 5, look.shorts); r(6, -3, 8, 3, look.shoes);
+  r(-8, -14 + sink, 15, 7, look.shorts);
+  ctx.save(); ctx.translate(2 * f, 4 + sink);
+  // the back arm goes on first, behind the body
+  r(-13, -27 - tip, 8, 3, look.sleeveSide); r(-16, -29 - tip, 5, 3, look.sleeveSide); hb(ctx, m(-18, 3), -31 - tip, 3, 3, look);
+  hoodie(ctx, look, direction, true);
+  r(4, -27, 5, 5, look.sleeveSide); r(8, -24 + tip, 6, 3, look.sleeveSide); hb(ctx, m(14, 3), -23 + tip, 3, 3, look);
+  ctx.translate(f, 0);
+  head(ctx, look, direction, true, f);
   ctx.restore();
 }
 

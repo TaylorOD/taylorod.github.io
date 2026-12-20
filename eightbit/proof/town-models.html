@@ -14,7 +14,7 @@ import { bearWalk, bearFront, bearBack, bearWade, elk, squirrelSit, squirrelRun,
 import { scoutWalking, scoutFront, scoutBack, scoutWatch, scoutPawsUp, scoutSleeping, scoutAwake, scoutPlayBow, scoutBall } from './dog.js';
 import { dogWalk } from './townsfolk.js';
 import { dogLooks } from '../trail-visitors.js';
-import { fishers, drawFisher, drawRider, drawWaiting, drawPaddler, drawWave, wave, drawRaft, drawTuber, winterLook, cooler } from '../river-life.js';
+import { fishers, drawFisher, drawRider, drawWaiting, drawPaddler, drawWave, wave, drawRaft, drawTuber, winterLook, cooler, crewLooks } from '../river-life.js';
 import { tubeRack, rackTubes } from './float-art.js';
 import { floatTube, floatLook } from '../river-float.js';
 import { looks } from './people.js';
@@ -138,7 +138,8 @@ sheets.push(sheet('river', [
   foot('gus walking in', 60, 60, (ctx, x, y) => drawFisher(ctx, gus, { x, y: y - 4, mode: 'walk', dir: 'right' }, 110)),
   fisherTile('dale casting', dale, 'cast'), foot('cooler', 24, 24, (ctx, x, y) => cooler(ctx, x, y - 2)), foot('cooler open', 24, 26, (ctx, x, y) => cooler(ctx, x, y - 2, true)),
   at('brennans wave', [wave.west - 4, Math.round(riverCenter(wave.crest)) - 40, wave.east - wave.west + 12, 80], ctx => { ctx.fillStyle = '#106266'; ctx.fillRect(wave.west - 4, riverCenter(wave.crest) - 40, wave.east - wave.west + 12, 80); drawWave(ctx, 0); }),
-  ...['Kai', 'Mia', 'Leo'].map((name, i) => foot(`${name} riding`, 50, 56, (ctx, x, y) => drawRider(ctx, { look: i ? makeLook(name, { skin: ['#c89c76', '#e7bd99', '#bd8d68'][i], hair: ['#38433a', '#2a2430', '#d9a648'][i], shirt: ['#b85e48', '#2f6f8f', '#4a4a52'][i], legs: '#2a2d3a', long: i === 1 }) : surferLook, board: ['#e1ad56', '#7fc0d8', '#e88a98'][i], x, y: y - 6 }, 0))),
+  // the three surfers riding, each through the four frames of keeping their balance
+  ...['Kai', 'Mia', 'Leo'].flatMap((name, i) => frames(4, k => foot(`${name} riding ${k}`, 50, 56, (ctx, x, y) => drawRider(ctx, { look: crewLooks[i], board: ['#e1ad56', '#7fc0d8', '#e88a98'][i], x, y: y - 6 }, k * 600)))),
   foot('jess in the kayak', 50, 46, (ctx, x, y) => drawRider(ctx, { kayak: true, look: makeLook('Jess', { skin: '#efc3a0', hair: '#8c4738', shirt: '#e2483d', legs: '#2a2d3a', helmet: '#f2c230' }), x, y: y - 6 }, 0)),
   foot('paddling in', 44, 22, (ctx, x, y) => drawPaddler(ctx, { look: surferLook, board: '#e1ad56', x, y: y - 6 }, 0)),
   foot('waiting a turn', 50, 56, (ctx, x, y) => drawWaiting(ctx, { look: surferLook, board: '#e1ad56', x: x - 6, y })),
