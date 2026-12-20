@@ -287,16 +287,18 @@ function mountains(ctx) {
   fill(ctx, [[0, 160], [80, 150], [160, 162], [250, 160], [300, 176], [300, 300], [0, 300]], t.ridge[1]);
 }
 
+// The M on Mount Sentinel and the switchback trail up to it. The roof draws them again at its own size.
+export const sentinelM = [[484, 133], [490, 118], [497, 118], [500, 125], [507, 118], [515, 118], [512, 133], [506, 133], [508, 125], [502, 131], [497, 131], [495, 125], [491, 133]];
+export const sentinelTrail = [[499, 135], [472, 150], [506, 164], [468, 180], [500, 194], [458, 214]];
 function sentinel(ctx) {
   // Mount Sentinel, the big green hill behind campus, lit from the left
   fill(ctx, [[175, 192], [260, 168], [380, 132], [460, 104], [535, 84], [560, 104], [620, 150], [700, 196], [760, 214], [760, 320], [175, 320]], t.sentinel[1]);
   fill(ctx, [[535, 84], [560, 104], [620, 150], [700, 196], [760, 214], [760, 320], [600, 320], [560, 200], [540, 120]], t.sentinel[2]);
   fill(ctx, [[175, 192], [260, 168], [380, 132], [460, 104], [535, 84], [470, 116], [390, 144], [280, 178], [200, 196]], t.sentinel[0]);
   // the M, leaning with the slope
-  fill(ctx, [[484, 133], [490, 118], [497, 118], [500, 125], [507, 118], [515, 118], [512, 133], [506, 133], [508, 125], [502, 131], [497, 131], [495, 125], [491, 133]], t.letter[0]);
+  fill(ctx, sentinelM, t.letter[0]);
   // the switchback trail up to it
-  const trail = [[499, 135], [472, 150], [506, 164], [468, 180], [500, 194], [458, 214]];
-  for (let i = 0; i + 1 < trail.length; i++) line(ctx, ...trail[i], ...trail[i + 1], t.trail[0], 2);
+  for (let i = 0; i + 1 < sentinelTrail.length; i++) line(ctx, ...sentinelTrail[i], ...sentinelTrail[i + 1], t.trail[0], 2);
 }
 
 function lHill(ctx) {
@@ -1369,6 +1371,30 @@ export function paintTownWithProps(ctx) {
   paintTown(ctx);
   dressed(ctx, 'carousel', carouselFront);
   for (const prop of [...townProps].sort((a, b) => a.y - b.y)) prop.draw(ctx);
+}
+
+// The far side of town on its own, for the view from the arcade roof, which looks out over the
+// shop roofs and paints what it sees from these same drawings. 'far' is the ranges, Mount Sentinel
+// and the forest across the valley. 'near' is the campus, the avenue and everything else that
+// stands this side of the forest. Only what reaches into the box [x, y, w, h] is drawn, back to
+// front, as it's painted in spring whatever the season, and nothing drawn here is kept as a part.
+// Each piece is handed to `each` with its id and the call that draws it, so whoever is painting
+// can draw one its own way or add to it.
+export function paintTownLayer(ctx, layer, [x, y, w, h], each = (item, draw) => draw()) {
+  const worn = dressing, kept = parts.length;
+  const inView = item => item.box[0] < x + w && item.box[0] + item.box[2] > x && item.box[1] < y + h && item.box[1] + item.box[3] > y;
+  const ground = (id, draw) => each({ id, kind: 'ground' }, () => draw(ctx)), stand = item => each(item, () => item.kind === 'tree' ? drawTree(ctx, item) : item.draw(ctx));
+  dressing = {};
+  try {
+    if (layer === 'far') {
+      ground('ranges', mountains); if (x + w > 1228) ground('jumbo', lHill); ground('sentinel', sentinel); ground('forest', forestBand);
+      townTrees.filter(tree => tree.area === 'forest' && inView(tree)).sort((a, b) => a.base - b.base).forEach(stand);
+    } else {
+      ground('campus', campusGround);
+      [...townTrees.filter(tree => tree.area !== 'forest' && !tree.prop), ...townBuildings, ...townThings.filter(item => !item.prop)].filter(inView).sort((a, b) => a.base - b.base).forEach(stand);
+      townProps.filter(inView).sort((a, b) => a.y - b.y).forEach(prop => each(prop, () => prop.draw(ctx)));
+    }
+  } finally { dressing = worn; parts.length = kept; }
 }
 
 // A carousel horse on the grid, mid gallop, its pole up to the roof.

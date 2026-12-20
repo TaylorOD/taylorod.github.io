@@ -8,6 +8,7 @@
 <div id="sheets"></div>
 <script type="module">
 import { tripodCamera } from './room.js';
+import { roofView, paintRoofView } from './roof.js';
 import { townBuildings, townTrees, townThings, drawTree, lamp, streetLamp, bench, benchBack, trashCan, mailbox, planter, flowerPot, carouselBack, carouselFront, carouselHorse, brassRing } from './town.js';
 import { bearWalk, bearFront, bearBack, bearWade, elk, squirrelSit, squirrelRun, squirrelClimbUp, squirrelClimbDown, squirrelPerch } from './critters.js';
 import { scoutWalking, scoutFront, scoutBack, scoutWatch, scoutPawsUp, scoutSleeping, scoutAwake, scoutPlayBow, scoutBall } from './dog.js';
@@ -97,6 +98,9 @@ sheets.push(sheet('street things', [
     bridgeDeck(ctx);
     townThings.filter(item => item.id.startsWith('bridge-')).sort((a, b) => a.base - b.base).forEach(item => item.draw(ctx));
   }),
+  // the town as the arcade roof sees it, at the roof's own size, over a daytime sky and the woods
+  // the roof paints under it
+  { label: 'the town from the arcade roof', w: roofView.w, h: roofView.h, draw: (ctx, x, y) => { ctx.fillStyle = '#9fc4dc'; ctx.fillRect(x, y, roofView.w, 70); ctx.fillStyle = t.pineFar[4]; ctx.fillRect(x, y + 70, roofView.w, roofView.h - 70); ctx.translate(x, y); paintRoofView(ctx); } },
 ]));
 
 const frames = (n, make) => Array.from({ length: n }, (_, i) => make(i));
