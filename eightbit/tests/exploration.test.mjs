@@ -49,3 +49,22 @@ test('the pizza directions send the player to the bench the neighbor is on', asy
   assert.ok(stations.some(station => station.id === 'bar-front'));
   assert.doesNotMatch(copy, /coin counter/);
 });
+
+test('the pizza can be delivered at any hour, whether Walt is on his bench, on his walk or at home', async () => {
+  const { readFileSync } = await import('node:fs');
+  const copy = readFileSync(new URL('../portfolio.js', import.meta.url), 'utf8');
+  const delivery = copy.slice(copy.indexOf('function delivery() {'), copy.indexOf('function photo() {'));
+  // carrying the pizza to the bench always delivers it: nothing about where Walt is comes first
+  assert.match(delivery, /^function delivery\(\) \{\n  const here = waltHere\(\);\n  if \(progress\.pizza === 'carrying'\) \{\n    progress\.pizza = 'delivered';/);
+  // with Walt there he says thanks himself, and with the bench empty it's his note, with the same key
+  assert.match(delivery, /here \? '“you made it!/);
+  assert.ok((delivery.match(/rooftop key is under the bench/g) || []).length === 2 && /A NOTE ON THE BENCH/.test(delivery));
+  // the bench in the scene is always there to walk up to, and Walt on his walk is offered too
+  assert.ok(scenes.town.points.some(point => point.id === 'bench' && point.action === 'delivery'));
+  const { neighborNear, waltIsHere } = await import('../neighbors.js');
+  const { personMoment } = await import('../week.js');
+  const { timeAt } = await import('../clock.js');
+  const walking = personMoment('walt', timeAt(3, 1)), home = personMoment('walt', timeAt(3, 2.5));
+  assert.ok(walking.moving && neighborNear({ x: walking.x + 10, y: walking.y }, timeAt(3, 1)).action === 'delivery');
+  assert.ok(home.inside && home.place === 'wilma' && !waltIsHere({ x: 560, y: 656 }, timeAt(3, 2.5)) && waltIsHere({ x: 560, y: 656 }, timeAt(3, 12)));
+});

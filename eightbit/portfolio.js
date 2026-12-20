@@ -4,7 +4,7 @@ import { stadiumToday, stadiumLines } from './game-day.js';
 import { places, carouselStory, carouselShut } from './places.js';
 import { carouselOpen, heldEvening, hush } from './night.js';
 import { createDemo, advanceDemo, renderDemo } from './demos.js';
-import { helloWords } from './neighbors.js';
+import { helloWords, waltIsHere, waltOnBench } from './neighbors.js';
 import { canEnter } from './navigation.js';
 import { dayLine, stillMoment } from './day-line.js';
 import { weatherLine } from './weather.js';
@@ -149,11 +149,11 @@ function hint(id) {
   if(item) openDialog('A LITTLE NUDGE', `looking for ${id}.`, `<p class="dialog-lead">${item.hint}</p><button class="secondary" data-ui="close">keep looking</button>`);
 }
 
-function foundFriend(event) {
+function foundFriend(event, key = 'your neighbor also gave you the rooftop key.') {
   const item=discover(progress,event);
   if(!item) return false;
   updateInventory();
-  openDialog('FOUND A LILGOTCHI', `hello, ${item.id}.`, `<p class="dialog-lead">${progress.found.length===discoveries.length?'that is everyone! your Missoula postcard is ready.':`you found ${progress.found.length} of ${discoveries.length}. this friend can now walk with you.`}</p>${item.id==='slice'?'<p>your neighbor also gave you the rooftop key. the stairs inside the arcade are yours to use.</p>':''}<button class="primary" data-pet="${item.id}">come with me</button><button class="secondary" data-ui="passport">see the collection</button>`);
+  openDialog('FOUND A LILGOTCHI', `hello, ${item.id}.`, `<p class="dialog-lead">${progress.found.length===discoveries.length?'that is everyone! your Missoula postcard is ready.':`you found ${progress.found.length} of ${discoveries.length}. this friend can now walk with you.`}</p>${item.id==='slice'?`<p>${key} the stairs inside the arcade are yours to use.</p>`:''}<button class="primary" data-pet="${item.id}">come with me</button><button class="secondary" data-ui="passport">see the collection</button>`);
   return true;
 }
 
@@ -185,13 +185,20 @@ function pizza() {
   openDialog('OPTIONAL SIDE QUEST / SPECIAL DELIVERY', delivered ? 'you’ve earned a slice.' : carrying ? 'one pizza. one short walk.' : 'got a minute?', `<p class="dialog-lead">${delivered ? 'the delivery is done. the rooftop is yours whenever you need a little break.' : carrying ? 'your pizza is still warm. take it to the neighbor on the river bench, west of the bridge.' : 'the neighbor on the river bench, west of the bridge, ordered a pizza. take it over and they’ll let you in on a little secret.'}</p><div class="dialog-actions">${delivered ? '<button class="primary" data-room="rooftop">head up to the rooftop ↑</button>' : carrying ? '<button class="primary" data-room="town">back to main street →</button>' : '<button class="primary" data-ui="take-pizza">i’m on it →</button>'}<button class="secondary" data-ui="close">maybe later</button></div>`);
 }
 
+// Walt is on his bench all day and all evening, and walks home to the Wilma for a few hours late
+// at night. Talking to him is the same wherever he is: on the bench, or beside him on the path.
+// While the bench is empty there's a note from him on it, so the pizza can be left at any hour.
+const townTime = () => world.reduced.matches ? 108000 : world.lifeTime;
+const waltHere = () => !world || waltIsHere(world.player, townTime());
 function delivery() {
+  const here = waltHere();
   if (progress.pizza === 'carrying') {
     progress.pizza = 'delivered'; updateInventory(); sound.chime();
-    if(foundFriend('delivery')) return;
-    openDialog('SIDE QUEST COMPLETE', 'pizza makes friends.', '<div class="quest-exchange" aria-label="Pizza delivered. Rooftop key received."><span>🍕</span><span>↔</span><span class="rooftop-key">⚿</span></div><p class="dialog-lead">“you made it! thanks for bringing dinner. here’s the rooftop key. head up whenever you like.”</p><button class="primary" data-room="rooftop">let’s see the view ↑</button>');
+    if(foundFriend('delivery', here ? undefined : 'the bench was empty, with a note on it: “walked home for a few hours. leave the pizza here. the rooftop key is under the bench. walt”')) return;
+    openDialog('SIDE QUEST COMPLETE', 'pizza makes friends.', `<div class="quest-exchange" aria-label="Pizza delivered. Rooftop key received."><span>🍕</span><span>↔</span><span class="rooftop-key">⚿</span></div><p class="dialog-lead">${here ? '“you made it! thanks for bringing dinner. here’s the rooftop key. head up whenever you like.”' : 'a note on the bench: “walked home for a few hours. if that’s my pizza, leave it here, and thanks. the rooftop key is under the bench. head up whenever you like. walt”'}</p><button class="primary" data-room="rooftop">let’s see the view ↑</button>`);
   } else if (progress.pizza === 'delivered') { if(!foundFriend('delivery')) pizza(); }
-  else openDialog('A NEIGHBOR ON THE BENCH', 'waiting on a pizza.', '<p class="dialog-lead">“if you’re heading to the arcade, could you pick up my order? it’s at the bar.”</p><button class="secondary" data-room="arcade">head to the arcade →</button>');
+  else if (here) openDialog(waltOnBench(townTime()) ? 'A NEIGHBOR ON THE BENCH' : 'THE NEIGHBOR FROM THE BENCH', 'waiting on a pizza.', '<p class="dialog-lead">“if you’re heading to the arcade, could you pick up my order? it’s at the bar.”</p><button class="secondary" data-room="arcade">head to the arcade →</button>');
+  else openDialog('A NOTE ON THE BENCH', 'back before it’s light.', '<p class="dialog-lead">“walked home to the Wilma for a few hours. if you’re heading to the arcade, my order is at the bar. you can leave it here on the bench. walt”</p><button class="secondary" data-room="arcade">head to the arcade →</button>');
 }
 
 function photo() {
@@ -280,11 +287,13 @@ addEventListener('pagehide', keepClock);
 document.addEventListener('visibilitychange', () => { if (document.hidden) keepClock(); });
 
 world = new World(canvas, {
-  progress, onAction: handleAction,
+  // Walt's sticker is for talking to Walt, at his bench or on his walk: the note on an empty bench isn't that
+  progress, onAction: (action, spot) => handleAction(action, action !== 'delivery' ? spot : waltHere() ? { id: 'bench' } : null),
   onPosition: (id, player, time) => { sound.position(id, player, time, world.reduced.matches ? 1 : hush(time)); progress.clock = Math.round(time); showDay(id, time); },
   onDaylight: (id, label) => { sky = label; showDay(id, progress.clock); },
   onRoom: (id, scene) => { dayShown = ''; sound.setRoom(id); root.dataset.room = id; root.querySelector('.place-name').textContent = scene.name; root.querySelector('.place-subtitle').textContent = scene.subtitle; root.querySelector('.footer-location').textContent = id === 'town' ? 'a little visit to missoula.' : 'take your time. look around.'; root.querySelector('.interact').disabled = true; },
-  onNearby: point => { const button = root.querySelector('.interact'); button.disabled = !point; button.querySelector('span').textContent = point?.label || 'walk up to something'; },
+  // while Walt is away from his bench the thing to walk up to there is his note
+  onNearby: point => { const button = root.querySelector('.interact'); button.disabled = !point; button.querySelector('span').textContent = (point?.id === 'bench' && !waltHere() ? 'read the note on the bench' : point?.label) || 'walk up to something'; },
   onMove: (time, room) => { if (!root.querySelector('.welcome').hidden) dismissWelcome(); sound.step(time, room); },
 });
 

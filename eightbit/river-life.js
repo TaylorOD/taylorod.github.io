@@ -225,7 +225,11 @@ export function drawWave(ctx, time) {
 
 // Turns on the wave. On a session a few surfers take turns: one rides, the others wait on the
 // near bank with their boards, and when a ride ends the rider paddles back in and the next one
-// paddles out. Some mornings a kayaker plays on the wave instead. Late at night nobody's there.
+// paddles out. Some mornings, and on Sunday afternoon, a kayaker plays on the wave instead. Late
+// at night nobody's there. Kai is on every evening session and four of the mornings, between
+// which he works at Runner's Edge on weekdays. Mia comes after class and at the weekend, never on
+// Tuesday or Thursday, her days at the hospital. Leo bartends late, so he surfs until dark first.
+// Jess has the wave to herself, before work and on Sunday afternoon.
 export const crewLooks = [surferLook,
   makeLook('Mia', { skin: '#e7bd99', hair: '#2a2430', shirt: '#2f6f8f', legs: '#2a2d3a', long: true }),
   makeLook('Leo', { skin: '#bd8d68', hair: '#d9a648', shirt: '#4a4a52', legs: '#2a2d3a' })];
@@ -306,9 +310,10 @@ export function drawWaiting(ctx, w) {
 
 // ---------- the raft ----------
 export const raftScale = 1;
-// Bo and Cy guide trips down through town, with their own hours each day and Wednesday off,
-// Monday first. A trip that would start outside those hours just doesn't go, so the raft waits
-// upstream out of sight. The same goes for a trip that would run into snow or fog.
+// Bo and Cy guide trips down through town, six days a week all year, with their own hours each
+// day and Wednesday off, Monday first. A trip that would start outside those hours just doesn't
+// go, so the raft waits upstream out of sight. The same goes for a trip that would run into snow
+// or fog.
 export const raftTrip = 1750 * 36;
 export const raftDays = [[9, 19], [10, 17], null, [9, 19], [9, 19.5], [8, 20], [9, 18]];
 export const raftRuns = time => { const c = clock(time), hours = raftDays[c.day]; return !!hours && between(c, hours[0], hours[1]); };
