@@ -53,16 +53,13 @@ jobs:
             rsync -a --exclude='tin-helm/' previews/pr-preview/ _site/pr-preview/
           fi
           rsync -a --exclude='/card-movements.html' private-game/dist/ _site/tin-helm/
-          for f in index.html entry.css entry.mjs; do
-            cp "private-game/hosting/pages/$f" "_site/tin-helm/$f"
-          done
           test -f _site/index.html
           test -f _site/projects.html
           test -f _site/montana-policy-atlas/index.html
           test -f _site/tin-helm/ui.mjs
           test -z "$(find _site -type l -print -quit)"
-          grep -q 'tin-form' _site/tin-helm/index.html
-          node --check _site/tin-helm/entry.mjs
+          grep -Fq 'src="./ui.mjs"' _site/tin-helm/index.html
+          node --check _site/tin-helm/ui.mjs
           node --test private-game/tests/*.test.mjs
       - name: Upload Pages build
         uses: actions/upload-pages-artifact@v4
