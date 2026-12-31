@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thousand Year Old Vampire · Journal</title>
+<script>
+  // set the light or dark look before the page draws, so it never flashes the wrong one
+  (function () {
+    var t = localStorage.getItem("tyov-theme") || "auto";
+    if (t === "auto") t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    document.documentElement.dataset.theme = t;
+  })();
+</script>
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="art/medallion.svg" type="image/svg+xml">
+</head>
+<body>
+<header class="bar">
+  <h1 class="label"><span>Thousand Year Old Vampire</span></h1>
+  <nav>
+    <button id="btn-undo" title="Undo (Ctrl+Z outside text fields)">Undo</button>
+    <button id="btn-index" title="Browse every prompt by its tags">Prompts</button>
+    <button id="btn-copy">Copy as text</button>
+    <button id="btn-save">Save</button>
+    <label class="filebtn">Load<input id="file-load" type="file" accept=".json,application/json"></label>
+    <button id="btn-settings">Options</button>
+    <button id="btn-new">New game</button>
+  </nav>
+</header>
+
+<div id="loading" class="notice">Loading your book…</div>
+<div id="nodata" class="notice" hidden>
+  <h2>No book data yet</h2>
+  <p>Stop the server and run <code>python3 start.py --rebuild</code>. It reads your copy of the book from your Downloads folder.</p>
+</div>
+
+<main id="game" hidden>
+  <section id="viewer" aria-label="Book page">
+    <div class="viewer-head">
+      <span id="page-label"></span>
+      <span id="page-for"></span>
+    </div>
+    <div class="page-wrap">
+      <button class="pnav prev" id="page-prev" aria-label="Previous page">‹</button>
+      <img id="page-img" alt="Book page" title="Click to enlarge">
+      <button class="pnav next" id="page-next" aria-label="Next page">›</button>
+    </div>
+    <div class="viewer-tools">
+      <button id="page-back" title="Back to this prompt's page">Back to prompt</button>
+      <label class="rules-pick">Rules <select id="rules-pick"></select></label>
+      <details id="fix">
+        <summary>Wrong page?</summary>
+        <div class="fix-body">
+          <p>Go to the right page with ‹ ›, then:</p>
+          <button id="fix-set">Use this page for <b id="fix-key"></b></button>
+          <label><input type="checkbox" id="fix-shift"> and shift the later prompts in this set by the same amount</label>
+          <button id="fix-reset" class="quiet">Reset this prompt to the automatic match</button>
+          <p class="small" id="fix-note"></p>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <section id="play" aria-label="Prompt and journal">
+    <div id="create" hidden></div>
+
+    <div id="playing">
+      <div id="guide" hidden></div>
+      <div id="prompt-card">
+        <div class="prompt-head">
+          <span id="prompt-key" class="key"></span>
+          <span id="prompt-set" class="set"></span>
+          <span id="roll-out" class="roll"></span>
+        </div>
+        <div id="prompt-text" class="prompt-text"></div>
+        <div id="prompt-tags" class="chips tags" aria-label="Tags"></div>
+        <div class="prompt-tools">
+          <label id="ver-wrap">Version <select id="ver"></select></label>
+          <label id="end-wrap" hidden>Alternate ending <select id="end-pick"></select></label>
+        </div>
+      </div>
+
+      <div id="over-banner" hidden>
+        <h2>The game is over.</h2>
+        <p id="over-reason"></p>
+      </div>
+
+      <div id="aging" class="box" hidden></div>
+      <div id="tasks"></div>
+
+      <div id="write">
+        <div id="journal-wrap">
+          <label for="draft" class="lbl">Journal <span class="small">(as much as you like)</span></label>
+          <textarea id="draft" rows="7" placeholder="Write what happens…"></textarea>
+        </div>
+        <label for="exp-draft" class="lbl">Experience <span class="small">(one sentence, first person: what happened and why it matters)</span></label>
+        <textarea id="exp-draft" rows="3" placeholder="I…"></textarea>
+        <div class="to-memory">
+          <span>Put it in</span>
+          <select id="exp-target"></select>
+          <label class="noexp"><input type="checkbox" id="no-exp"> this prompt makes no Experience</label>
+        </div>
+        <div id="mind-full" class="box" hidden></div>
+      </div>
+      <div class="actions">
+        <button id="btn-record" class="primary">Record</button>
+        <button id="btn-roll" class="primary">Roll d10 − d6</button>
+      </div>
+      <details class="manual">
+        <summary>Move by hand</summary>
+        <label>Go to prompt <input id="goto" type="number" min="1" max="135" inputmode="numeric"></label>
+        <button id="btn-goto">Go</button>
+        <label>Use alternate ending <select id="end-any"></select></label>
+        <button id="btn-end-any">Use</button>
+      </details>
+    </div>
+  </section>
+
+  <section id="sheet" aria-label="Character sheet">
+    <div class="tabs" role="tablist">
+      <button role="tab" data-tab="sheet-pane" aria-selected="true">Vampire</button>
+      <button role="tab" data-tab="chron-pane">Chronicle <span id="chron-count"></span></button>
+    </div>
+    <div id="sheet-pane" class="pane">
+      <input id="vamp-name" class="vname" placeholder="Your vampire's name">
+      <h3 class="lettered">Memories <span class="small" id="mem-count"></span></h3>
+      <div id="memories"></div>
+      <h3 class="lettered">Diary <span class="small">(holds up to 4 Memories)</span></h3>
+      <div id="diary"></div>
+      <h3 class="lettered">Skills</h3>
+      <ul id="skills" class="items"></ul>
+      <h3 class="lettered">Resources</h3>
+      <ul id="resources" class="items"></ul>
+      <h3 class="lettered">Characters</h3>
+      <ul id="characters" class="items"></ul>
+      <h3 class="lettered">Marks</h3>
+      <ul id="marks" class="items"></ul>
+      <h3 class="lettered">Forgotten Memories</h3>
+      <ul id="forgotten" class="forgotten"></ul>
+    </div>
+    <div id="chron-pane" class="pane" hidden>
+      <ol id="chronicle"></ol>
+    </div>
+  </section>
+</main>
+
+<dialog id="dlg-new">
+  <form method="dialog">
+    <h2>New game</h2>
+    <p>You'll make a new vampire step by step, the way the book does it, and then start on the prompts.</p>
+    <p class="small">This replaces the game in progress. Save it first if you want to keep it.</p>
+    <div class="actions">
+      <button value="cancel">Cancel</button>
+      <button id="new-go" value="go" class="primary">Make a vampire</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlg-welcome">
+  <form method="dialog">
+    <h2>New here?</h2>
+    <p>Thousand Year Old Vampire is a journaling game you play alone. You follow one vampire across the centuries as they lose almost everything.</p>
+    <ol class="how">
+      <li>First you make them, as a mortal and then as a vampire. It takes six short steps.</li>
+      <li>Then you roll dice to move through the prompts. Each one asks what happened and changes your vampire.</li>
+      <li>You answer in a sentence or two. Over time their sheet becomes their story.</li>
+    </ol>
+    <p class="small">The book's own page for each step is shown beside it, if you want the full rules.</p>
+    <div class="actions"><button value="ok" class="primary">Make my vampire</button></div>
+  </form>
+</dialog>
+
+<dialog id="dlg-index" class="wide">
+  <form method="dialog">
+    <div class="ix-top">
+      <h2>Prompts</h2>
+      <button value="close" aria-label="Close">Close ✕</button>
+    </div>
+    <p class="small">Every entry is tagged with the game words it uses, and with what it does to them. Pick tags to see only the entries that have all of them.</p>
+    <div id="ix-tags" class="chips"></div>
+    <div class="ix-find">
+      <input id="ix-words" type="search" placeholder="Find words…" aria-label="Find words">
+      <button type="button" id="ix-clear" class="quiet">Clear</button>
+    </div>
+    <p id="ix-count" class="small"></p>
+    <ol id="ix-list"></ol>
+  </form>
+</dialog>
+
+<dialog id="dlg-settings">
+  <form method="dialog">
+    <h2>Options</h2>
+    <label><input type="checkbox" id="opt-shuffle"> Shuffle in alternatives</label>
+    <label><input type="checkbox" id="opt-playon"> Play on to 135</label>
+    <label><input type="checkbox" id="opt-journal"> Journaling game (a journal entry as well as each Experience)</label>
+    <label>Look <select id="opt-theme">
+      <option value="auto">Match this computer</option>
+      <option value="light">Light, like the printed pages</option>
+      <option value="dark">Dark, like the photocopied credits</option>
+    </select></label>
+    <p class="small" id="data-info"></p>
+    <div class="actions"><button value="ok" class="primary">Done</button></div>
+  </form>
+</dialog>
+
+<div id="lightbox" hidden>
+  <div class="lb-bar">
+    <button id="lb-prev">‹ Prev</button>
+    <span id="lb-label"></span>
+    <button id="lb-next">Next ›</button>
+    <button id="lb-zoom">Actual size</button>
+    <button id="lb-close">Close ✕</button>
+  </div>
+  <div class="lb-scroll"><img id="lb-img" alt="Book page, enlarged"></div>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>

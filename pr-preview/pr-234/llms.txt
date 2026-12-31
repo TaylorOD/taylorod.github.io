@@ -1,0 +1,8 @@
+# Taylor Dorsett
+
+> Personal site of Taylor Dorsett, a software engineer in Missoula, MT.
+
+## Pages
+
+- [Home](https://www.taylordorsett.com/)
+- [Projects](https://www.taylordorsett.com/projects.html): Things I've built

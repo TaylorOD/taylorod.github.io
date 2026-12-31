@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 300" width="600" height="300">
+  <!-- Marbled endpaper: indigo and cream stone pattern with gold veins, made from noise (no image). -->
+  <filter id="swirl" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency=".006 .011" numOctaves="2" seed="21" result="warp"/>
+    <feTurbulence type="fractalNoise" baseFrequency=".02" numOctaves="3" seed="4" result="ink"/>
+    <feDisplacementMap in="ink" in2="warp" scale="90" xChannelSelector="R" yChannelSelector="G" result="marb"/>
+    <feColorMatrix in="marb" type="matrix" values="2.2 0 0 0 -.6  2.2 0 0 0 -.6  2.2 0 0 0 -.6  0 0 0 0 1" result="grey"/>
+    <feComponentTransfer in="grey" result="stone">
+      <feFuncR type="discrete" tableValues=".10 .17 .32 .62 .84 .90 .93"/>
+      <feFuncG type="discrete" tableValues=".19 .29 .46 .74 .89 .93 .93"/>
+      <feFuncB type="discrete" tableValues=".36 .49 .64 .82 .88 .89 .88"/>
+    </feComponentTransfer>
+    <!-- veins: edges between the bands, picked out in gold -->
+    <feComponentTransfer in="grey" result="steps">
+      <feFuncR type="discrete" tableValues="0 .17 .33 .5 .67 .83 1"/>
+    </feComponentTransfer>
+    <feConvolveMatrix in="steps" order="3" kernelMatrix="0 -1 0 -1 4 -1 0 -1 0" preserveAlpha="true" result="edge"/>
+    <feColorMatrix in="edge" type="matrix" values="0 0 0 0 .78  0 0 0 0 .62  0 0 0 0 .30  6 0 0 0 0" result="gold"/>
+    <feMerge><feMergeNode in="stone"/><feMergeNode in="gold"/></feMerge>
+  </filter>
+  <rect width="600" height="300" filter="url(#swirl)"/>
+</svg>

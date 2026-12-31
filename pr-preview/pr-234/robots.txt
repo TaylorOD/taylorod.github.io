@@ -1,0 +1,4 @@
+# Hello, robots. Crawl away.
+
+User-agent: *
+Allow: /

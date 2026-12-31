@@ -1,0 +1,56 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>town proof</title>
+<style>
+  body { margin: 0; background: #1b2226; color: #e8dcc0; font: 13px system-ui; }
+  canvas { image-rendering: pixelated; display: block; }
+  .row { display: flex; gap: 8px; padding: 8px; align-items: flex-start; }
+  label { margin-right: 10px; }
+</style>
+<div class="row">
+  <label>view <select id="view"><option>side</option><option>grid</option><option>painting</option><option>flip</option></select></label>
+  <label>crop <input id="crop" size="22" placeholder="x,y,w,h"></label>
+  <label>zoom <input id="zoom" size="3" value="1"></label>
+</div>
+<div class="row" id="out"></div>
+<script type="module">
+import { paintTownWithProps as paintTown } from './town.js';
+import { daylight, paintSky } from '../daylight.js';
+const img = new Image(); await new Promise((ok, fail) => { img.onload = ok; img.onerror = fail; img.src = '../assets/town.png'; });
+const grid = document.createElement('canvas'); grid.width = 1536; grid.height = 1024;
+{ const g = grid.getContext('2d'); paintSky(g, 1536, 210, daylight(0, true)); paintTown(g); }
+const painting = document.createElement('canvas'); painting.width = 1536; painting.height = 1024;
+painting.getContext('2d').drawImage(img, 0, 0);
+window.townCanvases = { grid, painting };
+function show() {
+  const params = new URLSearchParams(location.hash.slice(1));
+  const view = params.get('view') || 'side', zoom = +(params.get('zoom') || 1);
+  const [x, y, w, h] = (params.get('crop') || '0,0,1536,1024').split(',').map(Number);
+  document.getElementById('view').value = view; document.getElementById('zoom').value = zoom; document.getElementById('crop').value = [x, y, w, h].join(',');
+  const out = document.getElementById('out'); out.innerHTML = '';
+  const sources = view === 'side' ? [painting, grid] : view === 'grid' ? [grid] : view === 'painting' ? [painting] : [painting, grid];
+  const sheet = document.createElement('canvas');
+  const across = view === 'side' && w * 2 > h * 1.3 ? 1 : sources.length;
+  const down = Math.ceil(sources.length / across);
+  sheet.width = w * zoom * across + (across - 1) * 4; sheet.height = h * zoom * down + (down - 1) * 4; sheet.id = 'sheet';
+  const ctx = sheet.getContext('2d'); ctx.imageSmoothingEnabled = false; ctx.fillStyle = '#1b2226'; ctx.fillRect(0, 0, sheet.width, sheet.height);
+  sources.forEach((src, i) => ctx.drawImage(src, x, y, w, h, (i % across) * (w * zoom + 4), Math.floor(i / across) * (h * zoom + 4), w * zoom, h * zoom));
+  out.append(sheet);
+}
+for (const id of ['view', 'crop', 'zoom']) document.getElementById(id).onchange = () => {
+  location.hash = `view=${document.getElementById('view').value}&crop=${document.getElementById('crop').value}&zoom=${document.getElementById('zoom').value}`;
+};
+addEventListener('hashchange', show); show();
+window.ready = true;
+// Save the current sheet for review.
+window.saveSheet = name => fetch(`/__save?name=arcade-${name}.png&scratch=1`, { method: 'POST', body: document.getElementById('sheet').toDataURL() }).then(r => r.text());
+// The most common colors inside a rectangle of the painting, for picking tones.
+window.colorsIn = (x, y, w, h, n = 8, step = 8) => {
+  const data = painting.getContext('2d').getImageData(x, y, w, h).data, counts = new Map();
+  for (let i = 0; i < data.length; i += 4) {
+    const key = [0, 1, 2].map(c => Math.round(data[i + c] / step) * step).map(v => Math.min(255, v).toString(16).padStart(2, '0')).join('');
+    counts.set(key, (counts.get(key) || 0) + 1);
+  }
+  return [...counts].sort((a, b) => b[1] - a[1]).slice(0, n).map(([k, c]) => `#${k} ${Math.round(c * 100 / (w * h))}%`).join('  ');
+};
+</script>
