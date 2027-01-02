@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 260" width="160" height="260">
+  <!-- A dried blood smear that runs down and fades, with a few spots. -->
+  <defs>
+    <filter id="soak" x="-20%" y="-20%" width="140%" height="140%">
+      <feTurbulence type="fractalNoise" baseFrequency=".09" numOctaves="3" seed="12"/>
+      <feDisplacementMap in="SourceGraphic" scale="7"/>
+      <feGaussianBlur stdDeviation=".6"/>
+    </filter>
+    <linearGradient id="fade" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7b2a2c" stop-opacity=".05"/>
+      <stop offset=".35" stop-color="#7b2a2c" stop-opacity=".55"/>
+      <stop offset=".8" stop-color="#7b2a2c" stop-opacity=".45"/>
+      <stop offset="1" stop-color="#7b2a2c" stop-opacity=".12"/>
+    </linearGradient>
+  </defs>
+  <g filter="url(#soak)">
+    <path d="M8 20 C30 26 50 22 66 30 C74 44 84 70 96 100 C108 130 118 160 132 196 C136 208 138 220 130 226 C120 230 112 220 108 206 C98 176 88 144 76 112 C66 86 58 58 50 44 C38 36 20 32 8 20 Z" fill="url(#fade)"/>
+    <circle cx="142" cy="240" r="6" fill="#7b2a2c" fill-opacity=".45"/>
+    <circle cx="150" cy="226" r="2.5" fill="#7b2a2c" fill-opacity=".4"/>
+  </g>
+</svg>

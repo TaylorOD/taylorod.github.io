@@ -1,0 +1,14 @@
+{
+  "name": "tyov-local",
+  "private": true,
+  "type": "module",
+  "description": "Thousand Year Old Vampire, played locally from your own copy of the book",
+  "scripts": {
+    "test": "node --test tests/engine.test.js tests/book.test.js",
+    "test:browser": "playwright test",
+    "test:all": "npm test && npm run test:browser"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2"
+  }
+}
